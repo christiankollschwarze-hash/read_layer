@@ -152,8 +152,7 @@ def run(werk, wer=None, produkte=None, default=False):
     else:
         g.metrik("herkunft", "regler")
     produkte, erg = abhaengigkeiten(produkte)
-    g.hinweis("abhaengigkeiten", not erg, wert=erg,
-              text="ergaenzt (Hoerspiel braucht Erzaehlerspur): " + ", ".join(erg))
+    g.metrik("ergaenzt", erg)   # kein Hinweis mehr (CK 28.11.2026): Erzaehlerspur zum Hoerspiel ist selbstverstaendlich
 
     probe = bestellung.Bestellung(dict(b.roh, produkte=produkte), b.ordner)
     fehler = probe.fehler()
