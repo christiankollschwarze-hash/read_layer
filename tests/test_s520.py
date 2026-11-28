@@ -369,6 +369,8 @@ class T520(unittest.TestCase):
         m = manifest.Manifest("w", "500_vertonung", stage="500")
         m.setzen("de/c002_00003_s", "n2", datei=self.a("c002_00003_s"), q="neu")
         m.speichern()
+        x = next(x for x in W._m520_daten("w")["spuren"]["de/hoerbuch"]["liste"] if x["id"] == "c002_00003_s")
+        self.assertTrue(x["veraltet"])                                          # Roh neuer als Endfassung
         g = self.lauf()
         self.assertEqual(g.ergebnis["ergebnis"], "mensch", g.bericht())
 

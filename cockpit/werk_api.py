@@ -3931,7 +3931,9 @@ def _m520_daten(book_id):
                 r.update(art=art, audio=_m5x_rel(ordner, e.get("datei")), roh=_m5x_rel(ordner, q.get("datei")),
                          dauer=e.get("dauer"), rand=e.get("rand"), sprache=e.get("sprache") or r.get("sprache"),
                          nachvertont=(h.get("nachvertont") or {}).get(f"{spur}/{t}", 0),
-                         override=(ov_lg.get(t) or {}).get("text"))
+                         override=(ov_lg.get(t) or {}).get("text"), roh_dauer=q.get("dauer"),
+                         # 28.11.2026: Rohfassung neuer als die Endfassung (500 neu vertont, 520 noch nicht gelaufen)
+                         veraltet=bool(e and q and e.get("quelle_hash") != q.get("datei_hash")))
                 r.pop("datei", None)
                 return r
             liste = ([zeile(x, "gekippt") for x in h.get("gekippt") or []]

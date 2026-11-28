@@ -2850,7 +2850,7 @@ MON["520"]={
          <td style="max-width:420px">${esc(x.text||"")}${sp.text?`<br><span class="klein">erkannt: ${esc(sp.text)}</span>`:""}
           ${/^c\d+_\d+_[a-z]+$/.test(x.id)?`<br><input type="text" size="28" placeholder="So soll es klingen (z. B. zwölf)" value="${esc(this.ovs()[x.id]??"")}" oninput="MON['520'].ovSet('${x.id}',this.value)">
           ${x.override?`<br><span class="klein">Override aktiv: „${esc(x.override)}“ (– eintragen = zurücksetzen)</span>`:""}`:""}</td>
-         <td>${this.pl(x.roh)}</td><td>${this.pl(x.audio)}<br><span class="klein">${x.dauer!=null?(+x.dauer).toFixed(1)+" s":""}</span></td>
+         <td>${this.pl(x.roh)}<br><span class="klein">${x.roh_dauer!=null?(+x.roh_dauer).toFixed(1)+" s":""}</span></td><td>${this.pl(x.audio)}<br><span class="klein">${x.dauer!=null?(+x.dauer).toFixed(1)+" s":""}</span>${x.veraltet?'<br><span class="klein err">veraltet – Roh ist neuer, „neu bauen“ (Gate 500 muss frei sein)</span>':""}</td>
          <td class="klein"><label><input type="checkbox" ${n.has(x.id)?"checked":""} onchange="MON['520'].tg('satz','${x.id}',this.checked)"> neu bauen</label>
           ${x.art!="angenommen"?`<br><label><input type="checkbox" ${a.has(x.id)?"checked":""} onchange="MON['520'].tg('an','${x.id}',this.checked)"> annehmen</label>`:""}
           <br><a href="#${esc(M.book_id)}/${esc(s.quelle)}">→ ${esc(s.quelle)} neu vertonen</a></td></tr>`;}).join("")}</table>`:'<div class="klein">keine Einträge</div>'}

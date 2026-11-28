@@ -6,6 +6,7 @@
 - Ursache 2: Sprechtext-Kette 400 → 500 → 520 brach ab, weil 500 mit „mensch“ endet (alte Befunde: de 41 auffällige Sätze 1,2 % > 1 %); die Cockpit-Folge lief nur bei Exit 0 weiter. Jetzt `WeiterBeiMensch` (Exit 3 läuft weiter, Exit 2 stopp bricht ab) für den 500-Schritt und für alle Teile außer dem letzten; Log-Zeile „[cockpit] Exit 3 (mensch) - Folge laeuft weiter“.
 - Bleibt fachlich: 520 verlangt Gate 500 frei. Nach jeder Neuvertonung steht 500 wieder auf mensch, solange die Auffällig-Quote > 1 % ist → 500 Hörliste annehmen bzw. Regler, oder 500 mit Grund freigeben; dann 520 (WotW: c022_00033_s de neu vertont, 520 dafür offen).
 - Tests je Datei grün: test_s520 20 (Teile), test_cockpit_werk 13 (neu `test_folge_weiter_bei_mensch`), test_s500 35.
+- Nachtrag: WotW de c022_00033_s war in 520 halbiert, weil die Endfassung (22:57) aus einer älteren Rohfassung stammte; 520 lief auf die neue Roh (23:04) nie, da Gate 500 mensch war. Nach Freigabe 500 durch CK: 520 neu, Endfassung 10,1 s (vorher 4,2 s), Whisper ok, CER 0, Gate 520 AUTO. Monitor 520 zeigt jetzt die Roh-Dauer und „Endfassung veraltet“, wenn die Roh neuer ist (`veraltet` in `_m520_daten`, Test in test_s520).
 
 ## 520 auf Modal: eine Welle, Modell je Container einmal, Log je Phase (28.11.2026, CK: „Dauert ewig“)
 
