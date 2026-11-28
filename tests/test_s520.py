@@ -348,6 +348,23 @@ class T520(unittest.TestCase):
                   {"lang": "de", "spur": "hoerbuch", "annehmen": ["c002_00003_s"], "grund": "x", "trocken": True}):
             with self.assertRaises(ValueError, msg=e):
                 W._m520_argv("w", e, "CK")
+        # 28.11.2026: Hoerliste in mehreren Spuren -> ein Lauf je Teil, Regler nur im letzten
+        f = W._m520_argv("w", {"teile": [{"lang": "de", "spur": "hoerbuch", "satz": ["c001_00002_s"],
+                                          "annehmen": ["c002_00003_s"]},
+                                         {"lang": "de", "spur": "hoerspiel", "satz": ["c001_00002_s"]}],
+                               "grund": "ok", "lufs": -19}, "CK")
+        self.assertEqual([x[6:] for x in f], [["--lang=de", "--spur=hoerbuch", "--annehmen=c002_00003_s", "--grund=ok",
+                                               "--satz=c001_00002_s"],
+                                              ["--lang=de", "--spur=hoerspiel", "--satz=c001_00002_s", "--lufs=-19"]])
+        self.assertEqual([type(x).__name__ for x in f], ["WeiterBeiMensch", "list"])
+        f = W._m520_argv("w", {"teile": [{"lang": "de", "spur": "hoerbuch", "annehmen": ["c002_00003_s"]}],
+                               "trocken": True}, "CK")
+        self.assertEqual(f[0][6:], ["--lang=de", "--spur=hoerbuch", "--trocken"])
+        for e in ({"teile": []}, {"teile": [{"lang": "de", "spur": "hoerbuch", "annehmen": ["c002_00003_s"]}]},
+                  {"teile": [{"lang": "de", "spur": "hoerbuch", "sprechtext": {"c001_00002_s": "x"}}]},
+                  {"teile": [{"satz": ["c001_00002_s"]}]}):
+            with self.assertRaises(ValueError, msg=e):
+                W._m520_argv("w", e, "CK")
         wav(self.a("c002_00003_s"), 1.4, seed=77)                               # neue Roh-WAV -> Annahme verfaellt
         m = manifest.Manifest("w", "500_vertonung", stage="500")
         m.setzen("de/c002_00003_s", "n2", datei=self.a("c002_00003_s"), q="neu")

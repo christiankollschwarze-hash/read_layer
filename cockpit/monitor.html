@@ -2887,8 +2887,12 @@ MON["520"]={
     const E=this.E,d=M.daten,e={};
     const ks=[...new Set([...Object.entries(E.satz),...Object.entries(E.an)].filter(([,s])=>s.size).map(([k])=>k)
       .concat(Object.entries(E.ov).filter(([,o])=>Object.keys(o).length).map(([k])=>k)))];
-    if(ks.length>1){alert("Hörliste in mehreren Sprachen/Spuren geändert: bitte einzeln übernehmen.");return;}
-    if(ks.length){const s=d.spuren[ks[0]];e.lang=s.sprache;e.spur=s.spur;
+    if(ks.length>1&&Object.values(E.ov).some(o=>Object.keys(o).length)){alert("Sprechtext geändert und Hörliste in mehreren Sprachen/Spuren: Sprechtext bitte einzeln übernehmen.");return;}
+    if(ks.length>1){                                   // 28.11.2026: je Sprache/Spur ein 520-Lauf nacheinander
+      e.teile=ks.map(k=>{const s=d.spuren[k],t={lang:s.sprache,spur:s.spur},n=[...(E.satz[k]||[])],a=[...(E.an[k]||[])];
+        if(n.length)t.satz=n;if(a.length&&!trocken)t.annehmen=a;return t;});
+      if(!trocken&&e.teile.some(t=>t.annehmen)){if(!E.grund.trim()){alert("Annehmen braucht einen Grund");return;}e.grund=E.grund.trim();}
+    }else if(ks.length){const s=d.spuren[ks[0]];e.lang=s.sprache;e.spur=s.spur;
       const n=[...(E.satz[ks[0]]||[])],a=[...(E.an[ks[0]]||[])];
       if(a.length){if(!E.grund.trim()){alert("Annehmen braucht einen Grund");return;}e.annehmen=a;e.grund=E.grund.trim();}
       if(n.length)e.satz=n;

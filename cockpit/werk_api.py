@@ -387,6 +387,12 @@ def regler_argv(book_id, stage, werte, wer):
     return argv, r["aktion"]
 
 
+class WeiterBeiMensch(list):
+    """Aufruf in einer Folge, nach dem die Folge auch bei Exit 3 (Gate mensch) weiterlaeuft (28.11.2026: 520-Sprechtext
+    400 -> 500 -> 520; 500 endete wegen alter auffaelliger Saetze mit mensch, 520 lief nie). Exit 2 (stopp) bricht ab."""
+    ok = (0, 3)
+
+
 class Laeufe:
     """Ein Unterprozess je Werk (Lauf oder Regler), Log in cockpit/logs/werk_<id>_<zeit>.log."""
 
@@ -415,9 +421,13 @@ class Laeufe:
 
         def warten():
             rc = p.wait()
+            vorher = folge[0]
             for a in folge[1:]:
-                if rc != 0 or j["gestoppt"]:
+                if rc not in getattr(vorher, "ok", (0,)) or j["gestoppt"]:
                     break
+                if rc != 0:
+                    fh.write(f"[cockpit] Exit {rc} (mensch) - Folge laeuft weiter\n")
+                vorher = a
                 fh.write("$ " + " ".join(a[1:]) + "\n")
                 fh.flush()
                 j["proc"] = subprocess.Popen(a, cwd=BASE, stdout=fh, stderr=subprocess.STDOUT, env=env)
@@ -3958,6 +3968,28 @@ def _m520_daten(book_id):
 
 
 def _m520_argv(book_id, e, wer):
+    if e.get("teile") is not None:                  # 28.11.2026: Hoerliste in mehreren Sprachen/Spuren -> ein Lauf je Teil
+        teile = e["teile"]
+        if not isinstance(teile, list) or not teile or len(teile) > 8:
+            raise ValueError("Teile: 1-8 Sprache/Spur-Eintraege")
+        rest = {k: v for k, v in e.items() if k not in ("teile", "grund", "trocken")}
+        folge = []
+        for i, t in enumerate(teile):
+            if not isinstance(t, dict) or t.get("sprechtext"):
+                raise ValueError("Teile: nur Satz neu bauen/annehmen (Sprechtext einzeln uebernehmen)")
+            sub = {k: t[k] for k in ("lang", "spur", "satz", "annehmen") if t.get(k)}
+            if not (sub.get("lang") and sub.get("spur")):
+                raise ValueError("Teile brauchen Sprache und Spur")
+            if sub.get("annehmen"):
+                sub["grund"] = e.get("grund")
+            if e.get("trocken"):
+                sub.pop("annehmen", None)
+                sub["trocken"] = True
+            if i == len(teile) - 1:                     # Regler/Tempo einmal, im letzten Lauf
+                sub.update(rest)
+            x = _m520_argv(book_id, sub, wer)
+            folge += x if x and isinstance(x[0], list) else [x]
+        return [WeiterBeiMensch(x) for x in folge[:-1]] + folge[-1:]   # mensch in einer Sprache haelt die naechste nicht auf
     import re as _re
     from pipeline import s500_vertonung_gemini as P5, s520_audio_pruefung as P
     b = bestellung.lesen(book_id)
@@ -4007,8 +4039,8 @@ def _m520_argv(book_id, e, wer):
         mod = "pipeline.s500_vertonung_gemini" if q == "500" else "pipeline.s510_hoerspiel_hybrid"
         neu = list(ov)                                  # auch "-" (zuruecksetzen) vertont neu
         frei = min(5.0, max(0.5, 0.15 * len(neu)))     # Fish vertont ganze Bloecke; Klick auf Uebernehmen = Freigabe
-        vor = [a4] + ([[PY, "-m", mod, book_id, "--wer", wer, f"--lang={lg}", f"--kosten-freigeben={lg}={frei:g}"]
-                       + [f"--satz={t}" for t in neu]]
+        vor = [a4] + ([WeiterBeiMensch([PY, "-m", mod, book_id, "--wer", wer, f"--lang={lg}",
+                                        f"--kosten-freigeben={lg}={frei:g}"] + [f"--satz={t}" for t in neu])]
                       if neu else [])
     a += [f"--satz={tid_ok(t)}" for t in dict.fromkeys(list(e.get("satz") or []) + list(ov))]
     for k, v in (e.get("tempo") or {}).items():

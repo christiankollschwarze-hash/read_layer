@@ -1,5 +1,12 @@
 # PROJEKTSTAND — Read Layer
 
+## 520 Hörliste: Korrekturen starteten nicht (28.11.2026, CK: „Korrekturlauf startet nicht“ / „Das soll einer verstehen“)
+
+- Ursache 1: Häkchen in en und de zugleich → Monitor zeigte nur den Hinweis „bitte einzeln übernehmen“ (sah aus wie die Rückfrage) und startete nichts. Jetzt: `teile` je Sprache/Spur → ein 520-Lauf je Teil nacheinander (Regler/Tempo im letzten, Sprechtext weiterhin einzeln). `_m520_argv` + `MON['520'].los`.
+- Ursache 2: Sprechtext-Kette 400 → 500 → 520 brach ab, weil 500 mit „mensch“ endet (alte Befunde: de 41 auffällige Sätze 1,2 % > 1 %); die Cockpit-Folge lief nur bei Exit 0 weiter. Jetzt `WeiterBeiMensch` (Exit 3 läuft weiter, Exit 2 stopp bricht ab) für den 500-Schritt und für alle Teile außer dem letzten; Log-Zeile „[cockpit] Exit 3 (mensch) - Folge laeuft weiter“.
+- Bleibt fachlich: 520 verlangt Gate 500 frei. Nach jeder Neuvertonung steht 500 wieder auf mensch, solange die Auffällig-Quote > 1 % ist → 500 Hörliste annehmen bzw. Regler, oder 500 mit Grund freigeben; dann 520 (WotW: c022_00033_s de neu vertont, 520 dafür offen).
+- Tests je Datei grün: test_s520 20 (Teile), test_cockpit_werk 13 (neu `test_folge_weiter_bei_mensch`), test_s500 35.
+
 ## 520 auf Modal: eine Welle, Modell je Container einmal, Log je Phase (28.11.2026, CK: „Dauert ewig“)
 
 - Befund WotW-Lauf 520 (21:34–22:28, 52 min, Ergebnis auto): Schätzung „~4 min“ zählte nur das lokale Kapitel-Schneiden. Die Modal-Phasen liefen ohne Ausgabe: de FA 11 min, de Whisper 18 min, en FA 8 min, en Whisper ~10 min.

@@ -263,5 +263,25 @@ class T(unittest.TestCase):
         S.entscheiden(self.w, "310", "frei", "CK", "ok", scope="c002/de")
         self.assertEqual(A.werk(self.w)["ampel"]["farbe"], "ruhe")
 
+    def test_folge_weiter_bei_mensch(self):               # 28.11.2026: 520-Kette 400 -> 500 (mensch) -> 520
+        alt = A.LOGDIR
+        A.LOGDIR = tempfile.mkdtemp()
+        try:
+            def lauf(folge):
+                L = A.Laeufe()
+                L.start("x", folge, "t")
+                j = L.jobs["x"]
+                t0 = time.time()
+                while j["exit"] is None and time.time() - t0 < 30:
+                    time.sleep(0.1)
+                with open(j["log"], encoding="utf-8") as f:
+                    return j["exit"], f.read().count("$ ")
+            ex = lambda c: [sys.executable, "-c", f"import sys;sys.exit({c})"]
+            self.assertEqual(lauf([ex(3), ex(0)]), (3, 1))
+            self.assertEqual(lauf([A.WeiterBeiMensch(ex(3)), ex(0)]), (0, 2))
+            self.assertEqual(lauf([A.WeiterBeiMensch(ex(2)), ex(0)]), (2, 1))
+        finally:
+            A.LOGDIR = alt
+
 if __name__ == "__main__":
     unittest.main()
