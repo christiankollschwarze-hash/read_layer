@@ -285,7 +285,7 @@
     "melville-h": "",
     "machen-a": "",
     "fanu-jsl": "",
-    "wells-hgg": "",
+    "wells-hgg": "Q42511",
     "austen-j": "",
     "shaw-b": "",
     "burroughs-er": "",
@@ -371,7 +371,7 @@
     "footner-h": "",
     "hawthorne-n": "",
     "disraeli-beob": "",
-    "boothby-g": "",
+    "boothby-g": "Q252307",
     "spinoza-bd": "",
     "mitford-b": "",
     "herbert-hw": "",
@@ -429,5 +429,19 @@
     "milne-aa": "",
     "sunzi": "Q37151",
     "navarra-b": "Q134929384"
+  },
+  "archiviert": {
+    "a-bid-for-fortune-or-dr-nikola-s-vendetta": {
+      "datum": "2026-11-28T06:55:08+01:00",
+      "wer": "CK",
+      "rolle": "admin",
+      "grund": "Testwerk, nach Recherche aus dem Werk-Katalog genommen",
+      "ordner": "archive/werke/2026-11-28_a-bid-for-fortune-or-dr-nikola-s-vendetta",
+      "herkunft": "authors/boothby-g/books/a-bid-for-fortune-or-dr-nikola-s-vendetta",
+      "index_wert": "boothby-g",
+      "autor_ordner_mit": false,
+      "ausgeliefert": false,
+      "katalog_offen": false
+    }
   }
 }

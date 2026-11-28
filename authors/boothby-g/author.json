@@ -1,18 +1,19 @@
 {
-  "wikidata_id": "",
-  "verified": false,
+  "wikidata_id": "Q252307",
+  "verified": true,
   "name_display": "Guy Boothby",
   "name_sort": "",
   "geburtsjahr": 1867,
   "todesjahr": 1905,
-  "geburtsort": "",
-  "wirkungssprache": "",
+  "geburtsort": "Adelaide",
+  "wirkungssprache": "en",
   "notable_works": [],
   "epoche": "",
   "stilrichtung": [],
   "bedeutung_kurz": "",
-  "quelle_weich": "",
+  "quelle_weich": "https://en.wikipedia.org/wiki/Guy_Boothby",
   "werke_im_bestand": [
     "a-bid-for-fortune-or-dr-nikola-s-vendetta"
-  ]
+  ],
+  "autor_geschlecht": "maennlich"
 }
