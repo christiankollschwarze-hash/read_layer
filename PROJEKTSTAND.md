@@ -10,7 +10,7 @@
   „Hoerspiel“ und „Hoerspiel (ext.)“ einzeln schaltbar, Kosten auf hs/hsx. Produktion folgt hinten in der Pipeline:
   s700 artefakte(extern, hoerspiel) haengt Befund „Hoerspiel-Export (extern) baut die Pipeline noch nicht“ an –
   Scope bleibt zu, es wird nicht still nur die Erzaehlerspur geliefert. OFFEN: Export-Fassung 650/700/710.
-- Nachtrag: Gate-Hinweis „ergaenzt (Hoerspiel braucht Erzaehlerspur)“ entfernt (CK), nur noch Metrik ergaenzt.
+- Nachtrag: Gate-Hinweis „ergaenzt (Hoerspiel braucht Erzaehlerspur)“ entfernt (CK), nur noch Metrik ergaenzt; ebenso die Zeile „automatisch ergaenzt“ in der Vorschau unter der Formate-Tabelle.
 - Nachtrag: Box „Empfehlung Hoerspiel“ steht jetzt zwischen Werk-Kopf und Formate (CK: Empfehlung vor der Wahl).
 - Tests test_s095 (14, neu Abhaengigkeit + Matrix), test_bestellung, test_kette, test_cockpit_werk, test_s710,
   test_s300 gruen; test_s700 nur die 2 bekannten Importfehler. Browsercheck Smoke-Werk ohne Speichern.

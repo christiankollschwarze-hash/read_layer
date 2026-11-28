@@ -1478,7 +1478,6 @@ MON["095"]={
     this.V=r;const t=$("tab095");if(t)t.innerHTML=this.tabelle(d);
     if(r.fehler.length){el.innerHTML=`<span class="err">Ungültige Kombination: ${r.fehler.map(esc).join("<br>")}</span>`;return;}
     const h=[];
-    if(r.ergaenzt.length)h.push(`<span class="z mensch">automatisch ergänzt</span> Hörspiel braucht die Hörbuch-Erzählerspur derselben Sprache: ${esc(r.ergaenzt.map(x=>x.split(":")[0]).join(", "))}`);
     if(this.intern()){const alt=new Set(d.laeuft),neu=new Set(r.stages),nm=s=>`${s} ${esc(d.namen[s]||"")}`;
       const dazu=r.stages.filter(s=>!alt.has(s)),weg=d.laeuft.filter(s=>!neu.has(s));
       h.push(`Kette: ${r.stages.length} Stages${dazu.length?` · <b>neu:</b> ${dazu.map(nm).join(", ")}`:""}${weg.length?` · <b>entfällt:</b> ${weg.map(nm).join(", ")}`:""}${!dazu.length&&!weg.length?" · unverändert":""}`);
