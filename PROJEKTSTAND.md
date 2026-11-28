@@ -1,5 +1,45 @@
 # PROJEKTSTAND — Read Layer
 
+## AP Werk archivieren – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_archivieren/)
+IST VORHER: daten/index.json = {"books": {<id>: <autor_slug> | "user:<uid>"}, "authors": {<slug>: <Q-ID>}} (Werte
+  Strings, kein Objekt je Werk). werk_api.werke_liste() (Cache 30 s; Startseite, Kunden-Cockpit) und werke()
+  (Titelwechsel werk.html, Upload-Diff) lasen alle books. Ordner authors/<autor>/books/<id> bzw. users/<uid>/works/<id>;
+  ampel_alle() sucht per glob in diesen Ordnern. Keine Funktion zum Archivieren/Verwerfen.
+ENTSCHEIDUNG: Feld „archiviert“ als eigener Index-Bereich {"archiviert": {<id>: {datum, wer, rolle, grund, ordner,
+  herkunft, index_wert, autor_ordner_mit, ausgeliefert, katalog_offen}}}, books[<id>] bleibt stehen (Werk bleibt im
+  Index; ein Objekt statt String in books haette alle Leser gebrochen). config.book_dir() zeigt fuer archivierte Werke
+  auf den Archivordner (Protokoll lesbar, 710-Zurueckziehen weiter moeglich). Rolle kurator wie admin (laut Startprompt,
+  nicht nur eigene Werke).
+NEU:
+- pipeline/werk_archiv.py (Kern + CLI): `python -m pipeline.werk_archiv pruefen|archivieren|wiederherstellen|liste <id>
+  --grund TEXT [--wer CK] [--ausgeliefert-ok]`; Exit 0 ok, 1 Fehler, 2 Stopp, 3 zweite Bestaetigung noetig.
+  Ordner -> archive/werke/<datum>_<id>/ (verschieben); Autor ohne weitere Werke: Rest des Autor-Ordners nach
+  <archiv>/_autor/<slug>/ (zurueck beim Wiederherstellen); ist er gesperrt (Windows), bleibt er mit Hinweis liegen.
+  Index atomar (_save_index), Sicherung vorher nach archive/werke/_index_sicherung/. Protokoll status.json
+  (aktion archiviert/wiederhergestellt, wer, rolle, grund, von, nach). Fehler nach dem Verschieben -> Ordner zurueck.
+  Schutz: Stage/Teil „laeuft“, Fortschritt laeuft, kosten.jsonl < 15 min alt, Cockpit-Lauf -> Stopp mit Meldung;
+  710 frei = ausgeliefert -> zweite Bestaetigung; Katalogeintrag wird NICHT automatisch zurueckgenommen, Meldung/Knopf
+  sagen, dass das manuell in Monitor 710 noetig ist (s710 --zurueckziehen). Rechte admin/kurator; verlag nur eigene,
+  nicht ausgelieferte Werke; autor nein. Wiederherstellen: Ziel frei und books[<id>] unveraendert, sonst Stopp.
+- Cockpit: werke()/werke_liste() blenden Archiv aus, ?archiv=1 zeigt es (Feld archiviert); Cache wird beim Archivieren/
+  Wiederherstellen geleert. werk.html: Filter „Archiv anzeigen“ (Titelwechsel), Box „Archiv“ mit Grund (Pflicht),
+  „Werk archivieren“ + Rueckfrage (+ zweite bei ausgeliefert), bei archiviert Banner + „Wiederherstellen“; Lauf-/
+  Entscheidungsrechte gesperrt. start.html: Filter „Archiv anzeigen“, Zeile „archiviert <datum>“ + „Wiederherstellen“.
+  Routen POST /api/werk/<id>/archivieren {grund, bestaetigt}, /wiederherstellen {grund}. run.py: archiviert -> Stopp (2).
+TEST: tests/test_werk_archiv.py 14 gruen; test_cockpit_werk, test_kunde, test_s080, test_s100, test_s150 gruen;
+  test_s195 1 Fehler (Umlaut-Zeichensatz, identisch ohne die Aenderung).
+  Smoke u-smoketest-the-mirror-sisters (Port 8767, keine Live-Kosten): Knopf -> beide Rueckfragen (710 frei, Katalog-
+  hinweis), Ordner verschoben, aus Listen verschwunden (264/265), run.py Stopp, Lauf-Knoepfe weg; Startseite Archiv-
+  Filter -> Wiederherstellen -> Ordner zurueck, Index ohne „archiviert“, Protokoll 2 Eintraege.
+ERGEBNIS: „A Bid for Fortune“ (a-bid-for-fortune-or-dr-nikola-s-vendetta) per CLI archiviert (CK, Grund „Testwerk, nach
+  Recherche aus dem Werk-Katalog genommen“) -> archive/werke/2026-11-28_a-bid-for-fortune-or-dr-nikola-s-vendetta/.
+  Erster Versuch: authors/boothby-g/books gesperrt -> sauber zurueckgerollt; danach Wiederholung eingebaut.
+  authors/boothby-g/ (author.json + leerer books/) BLIEB LIEGEN (Ordner von anderem Programm gesperrt) – bei Bedarf von
+  Hand loeschen/verschieben; index authors["boothby-g"] bleibt.
+OFFEN: (1) Datenaenderungen nicht committet (daten/index.json, Loeschung book.json): index.json enthaelt noch fremde
+  ungesicherte Aenderungen (wells-hgg Q-ID). (2) Cockpit-Server 8765 neu starten. (3) author.json „werke_im_bestand“
+  nennt das archivierte Werk weiter.
+
 ## AP Text-Editor in Stage 120 – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_120editor/)
 IST VORHER: Monitor 120 = Kapitel-Gate-Tabelle, Fremdsprache-Box, Abkuerzungs-Box, Gegenueberstellung je Kapitel
   (Original | modernisiert; Absatz anklicken -> Handtext = --absatz-text K:N, „neu“ = --absatz), Regler, „Übernehmen und

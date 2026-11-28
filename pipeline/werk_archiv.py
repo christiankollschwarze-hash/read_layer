@@ -166,6 +166,17 @@ def _ziel_ordner(book_id):
     return p
 
 
+def _versuche(f, n=10):
+    """Dateisystem-Schritt mit Wiederholung (Windows: PermissionError, solange ein Leser den Ordner offen hat)."""
+    for i in range(n):
+        try:
+            return f()
+        except PermissionError:
+            if i == n - 1:
+                raise
+            time.sleep(0.2 * (i + 1))
+
+
 def _protokoll(book_id, **eintrag):
     with status.aendern(book_id) as d:
         status._protokoll(d, **eintrag)
@@ -190,17 +201,21 @@ def archivieren(book_id, grund, wer=None, ausgeliefert_ok=False, extra_laufend=N
     ziel = _ziel_ordner(book_id)
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
     sicherung = _index_sichern(idx, "archivieren", book_id)
-    shutil.move(quelle, ziel)
-    autor_mit = False
+    _versuche(lambda: shutil.move(quelle, ziel))
+    autor_mit, hinweise = False, list(p["hinweise"])
     try:
         if not herkunft_wert.startswith("user:"):
             adir = config.author_dir(herkunft_wert)
             books = os.path.join(adir, "books")
             if os.path.isdir(adir) and not (os.path.isdir(books) and os.listdir(books)):
-                if os.path.isdir(books):
-                    os.rmdir(books)
-                shutil.move(adir, os.path.join(ziel, "_autor", herkunft_wert))
-                autor_mit = True
+                try:                                  # Windows: frisch geleerter Ordner kurz gesperrt (Explorer/Indexer)
+                    _versuche(lambda: os.path.isdir(books) and os.rmdir(books))
+                    _versuche(lambda: shutil.move(adir, os.path.join(ziel, "_autor", herkunft_wert)))
+                    autor_mit = True
+                except OSError as ex:
+                    os.makedirs(books, exist_ok=True)
+                    hinweise.append(f"Autor-Ordner {_rel(adir)} blieb liegen (gesperrt: {ex.strerror or ex}) – "
+                                    f"Werk ist trotzdem archiviert")
         eintrag = {"datum": _jetzt(), "wer": wer, "rolle": p["rolle"], "grund": grund.strip(), "ordner": _rel(ziel),
                    "herkunft": _rel(quelle), "index_wert": herkunft_wert, "autor_ordner_mit": autor_mit,
                    "ausgeliefert": p["ausgeliefert"], "katalog_offen": p["katalog_offen"]}
@@ -213,7 +228,7 @@ def archivieren(book_id, grund, wer=None, ausgeliefert_ok=False, extra_laufend=N
         raise
     _protokoll(book_id, wer=wer, rolle=p["rolle"], aktion="archiviert", grund=grund.strip(),
                von=eintrag["herkunft"], nach=eintrag["ordner"])
-    return {"ok": True, "eintrag": eintrag, "index_sicherung": _rel(sicherung), "hinweise": p["hinweise"]}
+    return {"ok": True, "eintrag": eintrag, "index_sicherung": _rel(sicherung), "hinweise": hinweise}
 
 
 # ------------------------------------------------------------------ Wiederherstellen
@@ -245,13 +260,13 @@ def wiederherstellen(book_id, grund, wer=None):
                     f"bitte von Hand abgleichen")
     sicherung = _index_sichern(idx, "wiederherstellen", book_id)
     if autor_zurueck:
-        shutil.move(autor_q, autor_z)
+        _versuche(lambda: shutil.move(autor_q, autor_z))
         try:
             os.rmdir(os.path.join(quelle, "_autor"))
         except OSError:
             pass
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
-    shutil.move(quelle, ziel)
+    _versuche(lambda: shutil.move(quelle, ziel))
     del idx["archiviert"][book_id]
     if not idx["archiviert"]:
         del idx["archiviert"]

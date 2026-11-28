@@ -83,6 +83,22 @@ class T(unittest.TestCase):
         p = S.laden("a-bid")["protokoll"]
         self.assertEqual([x["aktion"] for x in p[-2:]], ["archiviert", "wiederhergestellt"])
 
+    def test_autor_ordner_gesperrt(self):
+        alt_rmdir, alt_sleep = os.rmdir, A.time.sleep
+        def gesperrt(p):
+            raise PermissionError(5, "Zugriff verweigert", p)
+        os.rmdir, A.time.sleep = gesperrt, (lambda s: None)
+        try:
+            r = A.archivieren("a-bid", "x", "CK")
+        finally:
+            os.rmdir, A.time.sleep = alt_rmdir, alt_sleep
+        self.assertFalse(r["eintrag"]["autor_ordner_mit"])
+        self.assertTrue(any("blieb liegen" in h for h in r["hinweise"]))
+        self.assertTrue(os.path.isfile(os.path.join(self.r, "authors", "boothby-g", "author.json")))
+        self.assertIn("archiviert", config._load_index())
+        A.wiederherstellen("a-bid", "zurueck", "CK")
+        self.assertTrue(os.path.isfile(os.path.join(self.r, "authors", "boothby-g", "books", "a-bid", "book.json")))
+
     def test_autor_bleibt_bei_weiteren_werken(self):
         e = A.archivieren("zweites", "weg", "CK")["eintrag"]
         self.assertFalse(e["autor_ordner_mit"])
