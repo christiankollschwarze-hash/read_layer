@@ -75,8 +75,8 @@ class T(unittest.TestCase):
         from pipeline import bestellung
         b = bestellung.lesen(W)
         a = P.angebot(b, 100000)
-        self.assertAlmostEqual(a["vertonung_de"], 0.63)      # 500 + 410 + 520 je 100.000 Zeichen
-        self.assertAlmostEqual(a["wortzeiten_de"], 0.07)     # 0,075 gerundet (Banker's rounding)
+        self.assertAlmostEqual(a["vertonung_de"], 0.57)      # 500 + 410 + 520 je 100.000 Zeichen + Kaltstart 0,23
+        self.assertAlmostEqual(a["wortzeiten_de"], 0.03)     # eine TAELLA-Spur
         self.assertNotIn("hoerspiel_de", a)
 
     def test_angebot_hoerspiel_teilt_erzaehlerspur(self):
@@ -86,11 +86,12 @@ class T(unittest.TestCase):
         from pipeline import bestellung
         b = bestellung.lesen(W)
         nur_hb = P.angebot(bestellung.Bestellung(dict(b.roh, produkte=b.produkte[:1]), b.ordner), 100000)
-        eig = {"werte": {"rede_anteil": 0.52, "n_sprecher": 5, "buehne_rollen": 0, "figuren_210": 10}}
+        eig = {"werte": {"rede_anteil": 0.5, "n_sprecher": 5, "buehne_rollen": 0, "figuren_210": 10}}
         a = P.angebot(b, 100000, eig)
         self.assertEqual(a["vertonung_de"], nur_hb["vertonung_de"])
         self.assertEqual([k for k in a if k.startswith("vertonung")], ["vertonung_de"])
-        self.assertAlmostEqual(a["hoerspiel_de"], round(0.34 + 0.065 + 0.33 + 10 * 0.02, 2))  # VC x2 bei 52 % Rede
+        self.assertAlmostEqual(a["wortzeiten_de"], 0.06)     # 530 je Spur: Hoerbuch + Hoerspiel
+        self.assertAlmostEqual(a["hoerspiel_de"], round(0.29 * 0.5 + 0.035 + 0.33 + 0.12 + 10 * 0.02, 2))
 
     def test_veraltet_nach_aenderung(self):
         self.buch()

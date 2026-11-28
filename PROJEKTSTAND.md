@@ -1,5 +1,21 @@
 # PROJEKTSTAND — Read Layer
 
+## Kostenmodell 095 nachgemessen – ERLEDIGT 28.11.2026 (CK; Sicherung archive/2026-11-28_095_kosten/)
+- Monte Cristo 1-1 erster Durchlauf getrennt von Nachbesserungen (1,98 $ = ~45 %, nicht eingerechnet):
+  500 0,962 $ (davon ~0,23 Kaltstart 206 s) · 510 VC 0,547 $ (2.440 Jobs, 13.612 s Figurenaudio = 45 %) ·
+  520 Hoerbuch 0,454 + Hoerspiel 0,335 $ · 530 0,122 + 0,086 $ · 540 0,134 $ · 420/430 1,269 $.
+- Echter Rede-Anteil (420, deutscher Text) 49 %, 19 VC-Figuren. VC je Audiosekunde ~1,3x Vertonung,
+  je Werk bei 49 % Rede ~0,57x.
+- Neue Saetze je 100.000 Zeichen: vertonung 0,19 + ANGEBOT_KALTSTART_USD 0,23 fix je Sprache · pruefung 0,12 und
+  wortzeiten 0,03 JE SPUR · vc 0,29 bei 100 % Rede (x Rede-Anteil) · trennung 0,035 · regie 0,33 unveraendert.
+  ANGEBOT_VC_REDE_REF entfaellt, neu ANGEBOT_REDE_STANDARD 0,25.
+- Probe MC-Groesse: Erzaehlerspur 1,53 $ (gemessen 1,53), Wortzeiten 0,23 (0,21), Hoerspiel-Zuschlag 2,78 $
+  bei 49 %/19 Figuren (gemessen 2,29 + QWEN). Tests test_s095, test_bestellung, test_kette, test_cockpit_werk,
+  test_s300, test_s115 gruen.
+- OFFEN: hoerspiel_eignung erkennt Gedankenstrich-Dialog (franz. „—“) nicht: MC misst 23,4 % statt 49 % ->
+  VC-Schaetzung zu niedrig (MC 2,33 statt 2,78 $), Urteil ggf. zu streng. Ob MC-Figuren neue QWEN-Stimmen waren, ist
+  nicht geloggt.
+
 ## Kostenmodell 095 auf Modal-Linie – ERLEDIGT 27.11.2026 (CK; Sicherung archive/2026-11-27_095_kosten/)
 - Grundlage: CK – Audio laeuft auf Modal (Fish Drama 3 selbst gehostet, nur Rechenzeit); Messung Monte Cristo 1-1
   (382.130 Zeichen, 15 Kap.): 500 0,962 $ + 510 VC 0,640 $ = 1,60 $ (CK-Zahl bestaetigt); 410 0,112; 420+430 1,269;

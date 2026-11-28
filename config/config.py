@@ -274,25 +274,27 @@ MODAL_A10G_USD_H = 1.10  # Modal A10G (Listenpreis ~1,10 $/h, Schaetzung; Fish-V
 MODAL_T4_USD_H = 0.59   # Modal T4 (Pruefaligner 345, bisher PREIS_T4_S 0.000164 $/s)
 # Stueckpreise USD je Aufruf (usage_log.log_stueck). None = Preis unbekannt, nur Anzahl gezaehlt.
 # Kostenangebot 095 (Selbstkosten-Schaetzung, USD je 100.000 Zeichen Werktext). Text: Mediane aus kosten.jsonl
-# (01.11.2026, ~35 Werke). Audio (27.11.2026, CK): Produktionslinie Modal = Fish Drama 3 selbst gehostet,
-# nur Rechenzeit; gemessen an Monte Cristo 1-1 (382.130 Zeichen, 15 Kapitel, ohne Nachbesserungen).
-# Eine Erzaehlerspur je Sprache – Hoerbuch und Hoerspiel teilen sie (CK); Hoerspiel = Zuschlag.
+# (01.11.2026, ~35 Werke). Audio (CK 27./28.11.2026): Produktionslinie Modal = Fish Drama 3 selbst gehostet,
+# nur Rechenzeit. Saetze = ERSTER Durchlauf Monte Cristo 1-1 (382.130 Zeichen, 15 Kap., 8,4 h Audio, 49 % Rede,
+# 19 VC-Figuren), Nachbesserungen (1,98 $ = ~45 %) nicht eingerechnet. Eine Erzaehlerspur je Sprache – Hoerbuch und
+# Hoerspiel teilen sie (CK); 520/530 laufen je Spur (Hoerbuch-Spur, Hoerspiel-Spur).
 ANGEBOT_USD_100K = {
     "grund": 0.18,              # 200 Tagger + 210 Profil + 600 Klappentext + 610 Cover
     "modernisierung": 0.07,     # 120 (nur fassung modernisiert)
     "uebersetzung": 1.55,       # je Zielsprache: 300 + 310 + 330
     "anker": 0.11,              # je TAELLA-Zielsprache: 340
-    "vertonung": 0.25,          # je Audiosprache: 500 Fish Drama 3, Modal H100 (MC 0,962 $)
+    "vertonung": 0.19,          # je Audiosprache: 500 Fish Drama 3, Modal H100 (MC 0,962 $ minus Kaltstart)
     "caster": 0.03,             # je Audiosprache: 410 Stimmenwahl (MC 0,112 $)
-    "pruefung": 0.35,           # je Audiosprache: 520 Whisper-Pruefung + Lautheit, Modal L4 (MC 1,325 $)
-    "wortzeiten": 0.075,        # je TAELLA-Audiosprache: 530 Forced Alignment (MC 0,287 $)
-    "vc": 0.17,                 # je Hoerspiel-Sprache: 510 Chatterbox-VC bei VC_REDE_REF Rede-Anteil (MC 0,640 $)
-    "trennung": 0.065,          # je Hoerspiel-Sprache: 540 Trennung (MC 0,243 $)
+    "pruefung": 0.12,           # je Spur: 520 Whisper-Pruefung + Lautheit, Modal L4 (MC 0,454 / 0,335 $)
+    "wortzeiten": 0.03,         # je TAELLA-Spur: 530 Forced Alignment (MC 0,122 / 0,086 $)
+    "vc": 0.29,                 # je Hoerspiel-Sprache bei 100 % Rede: 510 Chatterbox-VC A10G (MC 0,547 $ bei 49 %)
+    "trennung": 0.035,          # je Hoerspiel-Sprache: 540 Trennung, Modal T4 (MC 0,134 $)
     "regie": 0.33,              # je Hoerspiel-Sprache: 420 Sprecherzuordnung + 430 Fish-Regie (MC 1,269 $)
     "hoerbuch_basic": 0.50,     # nur s500_vertonung_gemini (Altlinie Gemini-TTS)
     "hoerbuch_premium": 1.50,   # nur s500_vertonung_gemini (Altlinie Gemini-TTS)
 }
-ANGEBOT_VC_REDE_REF = 0.26        # Rede-Anteil Monte Cristo 1-1; VC skaliert linear mit dem Rede-Anteil des Werks
+ANGEBOT_KALTSTART_USD = 0.23      # je Audiosprache fix: Kaltstart Fish H100 (MC 206 s)
+ANGEBOT_REDE_STANDARD = 0.25      # Rede-Anteil, wenn die Hoerspiel-Eignung keinen liefert
 ANGEBOT_QWEN_USD_FIGUR = 0.02     # QWEN-Stimmdesign je neue Figur (~4 Kandidaten + Referenz, Modal)
 ANGEBOT_FIGUREN_STANDARD = 8      # Figurenzahl, wenn die Hoerspiel-Eignung keine liefert
 ANGEBOT_EUR_JE_USD = 0.86   # Anzeige Monitor 095 in € (Wert aus Vertrieb/Pricing-Simulator; von CK bestaetigt 27.11.2026)
