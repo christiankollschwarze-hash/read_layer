@@ -108,5 +108,99 @@
       "zusatz": []
     }
   ],
-  "fassung": "modernisiert"
+  "fassung": "modernisiert",
+  "glossar_fest": {
+    "Martians": {
+      "de": "Marsianer"
+    },
+    "handling-machine": {
+      "de": "Steuerungsgerät"
+    }
+  },
+  "figuren_fest": {
+    "Elphinstone": {
+      "tts_de": "Elfinstoan"
+    },
+    "Major Eden": {
+      "tts_de": "Meijor Iden"
+    },
+    "Markham": {
+      "tts_de": "MArkem"
+    },
+    "Lavelle": {
+      "tts_de": "Lävell"
+    },
+    "Albin": {
+      "tts_de": "Älbin"
+    },
+    "Denning": {
+      "tts_de": "Denning"
+    },
+    "Gregg": {
+      "tts_de": "Greg"
+    },
+    "Marvin": {
+      "tts_de": "Marvin"
+    },
+    "Lord Garrick": {
+      "tts_de": "Lord Gärick"
+    },
+    "Howes": {
+      "tts_de": "Hous"
+    },
+    "Philips": {
+      "tts_de": "Filips"
+    },
+    "Carver": {
+      "tts_de": "Karver"
+    },
+    "Lessing": {
+      "tts_de": "Lessing"
+    },
+    "Henderson": {
+      "tts_de": "Hendersn"
+    },
+    "Stent": {
+      "tts_de": "Stänt"
+    },
+    "Lord Hilton": {
+      "tts_de": "Lord Hiltn"
+    },
+    "Thomas Lobb": {
+      "tts_de": "Thomes Lobb"
+    },
+    "Mrs. Elphinstone": {
+      "tts_de": "Misis Elfinstoan"
+    },
+    "Miss Elphinstone": {
+      "tts_de": "Mis Elfinstoan"
+    },
+    "Professor Howes": {
+      "tts_de": "Professor Hous"
+    }
+  },
+  "audio_regler": {
+    "betonung": 7,
+    "emotion": 7,
+    "tempo": 6
+  },
+  "casting": "work/casting.json",
+  "casting_regler": {
+    "erzaehler": {
+      "de": "m_mittel_08",
+      "en": "m_mittel_08"
+    },
+    "figuren": {},
+    "statisten": [],
+    "design_prompt": {},
+    "schwelle": 70,
+    "f0_abstand": 0.12,
+    "max_ensemble": 15,
+    "min_anteil": 2.0,
+    "max_text": 400000,
+    "modell": null,
+    "reihe_erbe": true,
+    "geschichten": null,
+    "grundhaltung": {}
+  }
 }
