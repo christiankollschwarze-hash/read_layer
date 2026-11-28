@@ -34,6 +34,15 @@ class TErkennung(unittest.TestCase):
         for ersatz in (False, True):
             self.assertEqual(F.erkennen(kap, "en", F.regler({}), ersatz), [])
 
+    def test_englisch_me_a_kein_spanisch(self):
+        """Befund CK 28.11.2026: 'me'/'a' sind auch spanisch – im englischen Werk kein Beleg fuer Spanisch."""
+        kap = [("I", ["A boy came running towards me.", "A sudden chill came over me.",
+                      "He passed me, wishing me good night.",
+                      "Around me, my imagination found a thousand noiseless enemies moving."])]
+        self.assertEqual(F.erkennen(kap, "en", F.regler({}), True), [])
+        self.assertEqual(F.sprache("El hombre que no tiene nada en la casa.", "en", True)[0], "es")
+        self.assertEqual(F.sprache("Je ne regrette rien, mais la vie est dure.", "en", True)[0], "fr")
+
     @unittest.skipIf(F.verfahren() != "lingua", "lingua fehlt")
     def test_kurzes_zitat(self):
         z = F.erkennen([("I", ["She looked at him.", "Je ne regrette rien."])], "en", F.regler({}))

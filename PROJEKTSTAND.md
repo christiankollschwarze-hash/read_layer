@@ -1,5 +1,16 @@
 # PROJEKTSTAND — Read Layer
 
+## Befund 120 Fremdsprache: englische Sätze als Spanisch – BEHOBEN 28.11.2026 (CK)
+BEFUND: War of the Worlds, 5 „Zitate“ Spanish p 0,667 („A boy came running towards me.“). Ursache: lingua fehlt ->
+  Ersatzerkennung über Funktionswörter; „me“ nur in der spanischen Liste, „a“ in beiden gezählt -> es 2 : en 1.
+FIX s120_fremd.sprache: für Fremdsprachen zählen nur Wörter, die NICHT auch Funktionswort der Werksprache sind, jedes
+  Wort einmal; englische Liste + me/my/us/our/your/them/over/into/than/then/very/all/one/could/some/any/upon/where/how.
+  Test test_englisch_me_a_kein_spanisch (13 Tests, 4 Fehler wie vorher: lingua/Zeichensatz).
+WIRKUNG (erst beim nächsten 120-Lauf): War of the Worlds 5/5 entfallen; Monte Cristo 1 (fr) 29/30 entfallen (französische
+  Sätze als es/it/nl gemeldet), übrig „--Non... si.... Je me rappelle....“ (it 0,5); Kunst des Krieges (de) 3/3 entfallen –
+  „O ging's erst heim“ war als Spanisch erkannt und schon als „übertragen“ entschieden -> nach Neulauf prüfen, dass der
+  Originalsatz wieder im Text steht. Dauerhafte Lösung: py -3.11 -m pip install lingua-language-detector.
+
 ## AP Stage 120 Text-Editor und Kapitelansicht – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_120editor/kapitelansicht/)
 IST VORHER (Monitor 120): Kopfbox „1 Anzeigen · Kapitel-Gate“ mit „N erkannt (raw.txt) · Referenz M · Titeltreffer x %“,
   Struktur „nicht bestätigt“, Tabelle #/ERKANNT/ABS./WÖRTER ROH/NEU/LÄNGE/AUSR./LÜCKEN/MAN./Kästchen „neu“/INHALTSVERZEICHNIS

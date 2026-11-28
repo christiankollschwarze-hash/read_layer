@@ -39,7 +39,8 @@ _LEER = re.compile(r"\s+")
 # Ersatzverfahren: haeufige Funktionswoerter je Sprache (nur ohne lingua)
 _STOP = {
     "en": "the and of to a in that is was he for it with as his on be at by i this had not are but from or have an they "
-          "which you were her she there would their we him been has when who will more no if out so said what up its",
+          "which you were her she there would their we him been has when who will more no if out so said what up its "
+          "me my us our your them over into than then very all one could some any upon where how",   # 28.11.2026: me/my …
     "de": "der die das und in den von zu mit sich des auf für ist im dem nicht ein eine als auch es an werden aus er hat "
           "dass sie nach wird bei einer um am sind noch wie einem über einen so zum war haben nur oder aber vor zur bis",
     "fr": "le la les de des du et à un une en que qui dans pour pas au sur ne se ce il elle sont est avec plus par vous "
@@ -114,7 +115,12 @@ def sprache(satz, quellsprache, ersatz=False):
     if not woerter:
         return quellsprache, 1.0
     text = " ".join(woerter)
-    zaehl = {lg: sum(1 for x in woerter if x.lower().strip("’'") in s) for lg, s in _STOP.items()}
+    # 28.11.2026 (Befund CK: "A boy came running towards me." -> Spanish): fuer Fremdsprachen zaehlen nur Woerter,
+    # die NICHT auch Funktionswort der Werksprache sind ("a", "me"), und jedes Wort nur einmal.
+    w_ = [x.lower().strip("’'") for x in woerter]
+    eigen = _STOP.get(quellsprache, set())
+    zaehl = {lg: (sum(1 for x in w_ if x in s) if lg == quellsprache else len({x for x in w_ if x in s and x not in eigen}))
+             for lg, s in _STOP.items()}
     det = None if ersatz else _lingua(set(SPRACHEN) | {quellsprache})
     if det is not None:
         v = det.compute_language_confidence_values(text)
