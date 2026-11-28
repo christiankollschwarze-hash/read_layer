@@ -1173,7 +1173,7 @@ def _m120_daten(book_id):
         w_roh += wo
         w_neu += wn if wn is not None else wo
         liste.append({"k": k, "titel": t, "absaetze": len(po), "woerter": wo, "woerter_neu": wn,
-                      "vorhanden": bool(pn), "aktuell": n.get("quelle_hash") == S.hash_obj({"t": t, "p": po}),
+                      "vorhanden": bool(pn), "aktuell": S.kapitel_aktuell(n, t, po),
                       "fassung": n.get("fassung"), "laenge": round(zn / zo, 2) if pn and zo else None,
                       "ausreisser": aus, "fehlend": len(n.get("fehlend") or []), "manuell": len(n.get("manuell") or [])})
     standard = S._param(None, None, None, None)

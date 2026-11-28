@@ -291,6 +291,23 @@ class T(unittest.TestCase):
         self.assertEqual(self.lauf(kapitel_ok=True), "auto")           # alles da -> normal weiter, kein LLM
         self.assertEqual(self.aufrufe, n)
 
+    def test_titel_umbenennen_ohne_neumodernisierung(self):
+        """Befund CK 28.11.2026: 21 Titel 'Ii.' -> 'II.' umbenannt -> galten als nicht modernisiert (Kosten)."""
+        self.werk()
+        self.assertEqual(self.lauf(), "auto")
+        n, alt_text = self.aufrufe, self.kap(1)["paragraphs"]
+        tk = M.text_kapitel("w")
+        pos = M.positionen(tk["bloecke"], tk["kap"])
+        pos[0]["titel"] = "CHAPTER I. The Road (neu)"
+        self.assertEqual(self.lauf(kapitel_hand={"kapitel": pos}, grund="Titel"), "auto")   # kein Halt "starten"
+        self.assertEqual(self.aufrufe, n)                                # kein LLM-Aufruf
+        self.assertEqual(self.kap(1)["title"], "CHAPTER I. The Road (neu)")
+        self.assertEqual(self.kap(1)["paragraphs"], alt_text)            # modernisierter Text bleibt
+        with open(os.path.join(self.dir, "raw_modernized.txt"), encoding="utf-8") as f:
+            self.assertIn("The Road (neu)", f.read())
+        from cockpit import werk_api as W
+        self.assertTrue(all(k["aktuell"] for k in W._m120_daten("w")["kapitel"]))
+
     def test_kapitel_hand_nur_text_quelle(self):
         self.werk(quelle="user_epub", mandant="user:x")
         with self.assertRaises(ValueError):

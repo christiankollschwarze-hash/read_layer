@@ -321,7 +321,8 @@ function naechsterStandard(){
     return schrittFertig(st);
   }
   const k=M.kette,i=k.findIndex(x=>x.stage==st),v=k.slice(0,i).find(x=>!(x.nachbar&&!x.mitlaufend_in)&&!["frei","auto","entfaellt"].includes(x.zustand));
-  if(v&&monZiel(v.stage)!=v.stage)return schritt(`${st} kann erst laufen, wenn die automatische Prüfung „${esc(v.name)}“ in Stage ${monZiel(v.stage)} durch ist.`,`<a class="knopf haupt" href="#${esc(M.book_id)}/${monZiel(v.stage)}">→ ${monZiel(v.stage)} öffnen</a>`);
+  if(v&&monZiel(v.stage)!=v.stage)return schritt(`${st} kann erst laufen, wenn die automatische Prüfung „${esc(v.name)}“ (gehört zu Stage ${monZiel(v.stage)}) durch ist – sie ist noch nicht gelaufen.`,  // 28.11.2026: Knopf startet die Prüfung (vorher Sackgasse „→ 120 öffnen“)
+    darf?`<button class="haupt" onclick="laufLos('nur','${esc(v.stage)}')">Prüfung „${esc(v.name)}“ jetzt laufen lassen</button>`:`<a class="knopf haupt" href="#${esc(M.book_id)}/${monZiel(v.stage)}">→ ${monZiel(v.stage)} öffnen</a>`);
   if(v)return schritt(`${st} kann erst laufen, wenn <b>${v.stage} ${esc(v.name)}</b> fertig ist.`,`<a class="knopf haupt" href="#${esc(M.book_id)}/${v.stage}">→ ${v.stage} öffnen</a>`);
   return schritt(`${st} ist noch nicht gelaufen.`,darf?`<button class="haupt" onclick="pruefen()">${st} starten</button>`:"");
 }
@@ -747,10 +748,13 @@ MON["120"]={
         return k("",d.vorschlag?`<button class="haupt" onclick="MON['120'].vorschlagZeigen()">Kapitel nach Inhaltsverzeichnis übernehmen (Vorschau)</button>`:`<button class="haupt" onclick="$('kaptab').scrollIntoView()">Kapitel unten zuordnen</button> <span class="klein">fehlende: „Kapitelanfang setzen“ · falsche: „entfernen“</span>`,t,1);}
       return k("",`<button class="haupt" onclick="MON['120'].bestaetigen()">Kapitelstruktur bestätigen</button>`,`Alle <b>${st.n_kap} Kapitel</b> aus dem Inhaltsverzeichnis wurden im Text gefunden. Bitte kurz durchsehen und bestätigen.`);}
     const ok=`Kapitel stimmen (${d.kapitel.length}).`;
+    const ml=(M.mitlaeufer||[]).find(m=>m.bestellt!==false&&!["frei","auto","entfaellt"].includes(m.zustand));
+    const mlKnopf=ml?`<button class="haupt" onclick="laufLos('nur','${esc(ml.stage)}')">Prüfung „${esc(ml.name)}“ laufen lassen</button>`:"";
     if(mod&&fehltK)return k("",`<button class="haupt" onclick="MON['120'].modStart()">Modernisierung starten (~${d.kosten_usd.toLocaleString("de-DE",{minimumFractionDigits:2})} $)</button>`,`${ok} ${fehltK} von ${d.kapitel.length} Kapiteln sind noch nicht modernisiert.`);
     if(F)return k("",`<button class="haupt" onclick="document.querySelector('.t120f').scrollIntoView({block:'center'})">Fremdsprachige Zitate entscheiden</button>`,`${ok} ${F} fremdsprachige Zitate warten auf eine Entscheidung.`,1);
     if(A)return k("",`<button class="haupt" onclick="$('abk120').scrollIntoView()">Abkürzungen entscheiden</button>`,`${ok} ${A} Abkürzungen warten auf eine Entscheidung.`,1);
     if(z=="mensch"||z=="stopp")return k("",`<button class="haupt" onclick="MON['120'].nurAuff=true;MON['120'].zeige(MON['120'].TE.k||1);">Auffällige Absätze im Vergleich prüfen</button> <span class="klein">danach oben „Freigeben“</span>`,`${ok} Die Prüfung meldet Auffälligkeiten (siehe oben).`,1);
+    if(z=="frei"&&ml)return k("",mlKnopf,`${ok} 120 ist fertig, aber die automatische Prüfung „${esc(ml.name)}“ ist noch nicht gelaufen – ohne sie geht es nach 120 nicht weiter.`,1);
     if(z=="frei")return k("",`<a class="knopf haupt" href="#${encodeURIComponent(M.book_id)}/195">Weiter zu 195</a>`,`${ok} 120 ist fertig${mod?" – Text modernisiert":""}.`);
     return k("",`<button class="haupt" onclick="MON['120'].los()">120 laufen lassen</button>`,ok);},
   kapBox(d){const mod=d.fassung=="modernisiert",g=d.grenzen,KE=this.KE,st=(KE&&KE.vorschau)||d.struktur,txt=d.quelle_art=="text";

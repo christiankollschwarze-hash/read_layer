@@ -1,5 +1,16 @@
 # PROJEKTSTAND — Read Layer
 
+## Befund 200 „kann erst laufen, wenn … Eingangsvertrag in 120“ (War of the Worlds) – BEHOBEN 28.11.2026 (CK)
+URSACHE: 190 (Eingangsvertrag, läuft in der Kette mit 120) war nie gelaufen: 120 wurde per Entscheidung freigegeben, dann
+  195 einzeln gestartet. Monitor 200 schickte nach 120, 120 meldete „fertig“ -> Sackgasse. Dazu: CK hatte 21 Kapiteltitel
+  korrigiert („Ii.“ -> „II.“); der Titel steckt im quelle_hash -> 120 hielt sie für nicht modernisiert („Modernisierung
+  starten: 21 Kapitel“), der nächste Lauf hätte sie neu modernisiert (Kosten) nur wegen des Titels.
+FIX: s120.kapitel_aktuell(): Absätze gleich, nur Titel neu = aktuell -> Text übernommen, Titel ersetzt, kein LLM (Lauf,
+  nur-Kapitel-Prüfung, Monitor). Monitor: Standard-„Nächster Schritt“ startet eine offene mitlaufende Prüfung direkt
+  („Prüfung „Eingangsvertrag“ jetzt laufen lassen“, run.py nur 190) statt „→ 120 öffnen“; 120 zeigt offene Mitläufer
+  vor „Weiter zu 195“. Test test_titel_umbenennen_ohne_neumodernisierung (test_s120 29 grün).
+OFFEN War of the Worlds: Kapitel-JSON/raw_modernized.txt tragen noch die alten Titel; 120 neu (0 $, Titel) + 190 + 195.
+
 ## Befund 120 Fremdsprache: englische Sätze als Spanisch – BEHOBEN 28.11.2026 (CK)
 BEFUND: War of the Worlds, 5 „Zitate“ Spanish p 0,667 („A boy came running towards me.“). Ursache: lingua fehlt ->
   Ersatzerkennung über Funktionswörter; „me“ nur in der spanischen Liste, „a“ in beiden gezählt -> es 2 : en 1.

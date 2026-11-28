@@ -369,6 +369,13 @@ def kap_aus_positionen(bl, pos):
     return kap
 
 
+def kapitel_aktuell(n, titel, paras):
+    """Modernisiertes Kapitel n (chapter-N.json) passt zur Quelle (titel, paras)? Eine reine Titelaenderung
+    (Absaetze gleich, nur Titel neu – z. B. 'Ii.' -> 'II.') zaehlt als aktuell: kein neuer LLM-Lauf (28.11.2026)."""
+    qh = (n or {}).get("quelle_hash")
+    return bool(qh) and qh in (hash_obj({"t": titel, "p": paras}), hash_obj({"t": n.get("title"), "p": paras}))
+
+
 def _kapitel_datei(werk):
     return os.path.join(config.work_dir(werk), "120_kapitel.json")
 
@@ -902,9 +909,10 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         [staerke, modell, temperatur is not None, stueck, kapitel, absatz, absatz_text, force,
          any((fremd or {}).values()), any(v is not None and v != [] for v in (abk or {}).values())])
     if nur_kapitel and fassung == "modernisiert":
-        offen_k = [k for k, (t, po) in enumerate(kap, 1)
-                   if (_lesen(p_) if os.path.exists(p_ := os.path.join(mod_dir(werk), f"chapter-{k}.json")) else {})
-                   .get("quelle_hash") != hash_obj({"t": t, "p": po})]
+        def _n(k):
+            p_ = os.path.join(mod_dir(werk), f"chapter-{k}.json")
+            return _lesen(p_) if os.path.exists(p_) else {}
+        offen_k = [k for k, (t, po) in enumerate(kap, 1) if not kapitel_aktuell(_n(k), t, po)]
         if offen_k:
             z = sum(_zeichen(p) for _t, p in kap)
             g.metrik("kapitel_ohne_modernisierung", len(offen_k))
@@ -954,6 +962,8 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         alt = _lesen(pc) if os.path.exists(pc) else {}
         if alt.get("paragraphs_vor_fremd"):              # Basis vor eingesetzten Uebertragungen
             alt = dict(alt, paragraphs=alt["paragraphs_vor_fremd"])
+        if alt.get("quelle_hash") and alt.get("quelle_hash") != qh and kapitel_aktuell(alt, titel, paras):
+            alt = dict(alt, quelle_hash=qh)              # nur Titel geaendert (28.11.2026): Text uebernehmen, kein LLM
         if altbestand(alt, titel, paras, fassung):
             alt = dict(alt, quelle_hash=qh, fassung=fassung, param=ALT_PARAM,
                        fehlend=_unveraendert(paras, alt["paragraphs"]))
