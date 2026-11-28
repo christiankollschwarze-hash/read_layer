@@ -478,6 +478,10 @@ RUN_MODE = "live"
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
 GEMINI_API_KEY   = os.environ.get("GEMINI_API_KEY", "").strip()
 MISTRAL_API_KEY = (os.environ.get("MISTRAL_API_KEY") or "").strip()   # EU-Variante D (26.11.2026)
+# EU-Modus (28.11.2026, pipeline/eu_modus.py): True = alle Werke; je Werk book.json "modus": "eu" | "standard".
+# DeepSeek-Aufgaben laufen dann ueber Mistral (api.eu.mistral.ai, deepseek-v4-1-flash-1017), Gemini/OpenRouter/Fish-Cloud gesperrt.
+EU_MODUS = False
+MISTRAL_EU_AUFSCHLAG = 1.1     # Regionaler Endpunkt: Aufschlag laut Drittquellen (Aug. 2026), mit Mistral-Rechnung pruefen
 OPENROUTER_API_KEY = (os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPEN_ROUTER_API_KEY") or os.environ.get("open_router") or "").strip()   # Modelltests: MODELS-Eintrag "or/<anbieter>/<modell>"
 FAL_KEY          = (os.environ.get("FAL_KEY") or os.environ.get("FAL.AI_API_KEY") or "").strip()
 GCS_BUCKET       = os.environ.get("GCS_BUCKET", "readlayer-taella-content").strip()
@@ -581,6 +585,8 @@ GRENZEN = {
     # DeepSeek: Konto-Grenze 500 (v4-pro) / 2.500 (v4-flash) gleichzeitig, kein Aufpreis.
     # Standard 12 Spuren ueber alles, regelbar. Angeschlossen: api_layer (jeder DeepSeek-Aufruf).
     "deepseek":   {"gleichzeitig": 12, "ttl_s": 900, "konto": {"deepseek-v4-pro": 500, "deepseek-v4-flash": 2500, "deepseek-flash": 2500}},
+    # Mistral (EU-Modus, 28.11.2026): Konto 333 Anfragen/min, 10 Mio. Token/min (Header 28.11.). Angeschlossen: api_layer.
+    "mistral":    {"gleichzeitig": 24, "ttl_s": 900},
     # Gemini 3.8 Flash TTS, Tier 2 (AI Studio 22.11.2026): 1.000 RPM, 100K TPM, 10.000 RPD.
     # Ziel 500 RPM (Puffer). Angeschlossen: tts_client._gemini_call.
     "gemini_tts": {"rpm_ziel": 500, "rpm": 1000, "rpd": 10000},

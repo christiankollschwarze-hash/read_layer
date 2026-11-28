@@ -117,6 +117,8 @@ def _gemini_payload(text: str, style: str, voice: str, mime: str, lang: str = No
 
 def _gemini_call(text: str, style: str, voice: str, mime: str, lang: str = None) -> bytes:
     import requests
+    from pipeline import eu_modus
+    eu_modus.sperre("Gemini-TTS (Google)", ersatz="im Monitor 500 Vertonung mit Fish waehlen (laeuft auf Modal)")
     if not config.GEMINI_API_KEY:
         raise EnvironmentError("GEMINI_API_KEY fehlt (live-Modus).")
     payload = _gemini_payload(text, style, voice, mime, lang)

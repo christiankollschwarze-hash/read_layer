@@ -1,5 +1,23 @@
 # PROJEKTSTAND — Read Layer
 
+## EU-Modus (ohne US-/China-Anbieter) – EINGEBAUT 28.11.2026 (CK; Standard noch AUS)
+SCHALTER: config.EU_MODUS (alle Werke, Standard False) oder je Werk book.json "modus": "eu" | "standard" (Werk-Wert gewinnt).
+WIRKUNG (pipeline/eu_modus.py): Text-LLM DeepSeek -> deepseek-v4-1-flash-1017 bei Mistral über api.eu.mistral.ai (gleiches
+  offene Modell, Benchmark 28.11.); Mistral-Modelle über den EU-Endpunkt; Gemini/OpenRouter-Text -> EUModusSperre.
+  Gesperrt mit Laien-Meldung: Gemini-TTS (tts_client), Gemini-Bild/Cover (s610 -> Cover hochladen), Gemini-Stimmdesign
+  (voice_registry), Fish-Cloud-API (fish_motor._post). fish_motor.weg: EU-Werk -> immer Modal (wie Kundenwerk; ohne
+  FISH_MODAL_FREI -> Stopp). Modal-Region EU stellt CK im Modal-Konto ein (+15 %, nicht im Code).
+KOSTEN: usage_log Nachtrabatt (50 %) nur noch bei DeepSeek direkt (vorher hätte der Modellname „deepseek…“ ihn auch bei
+  Mistral abgezogen); EU-Endpunkt mit config.MISTRAL_EU_AUFSCHLAG 1,1 (laut Drittquellen, mit Mistral-Rechnung prüfen);
+  Zeile kosten.jsonl mit region "eu". Grenze config.GRENZEN["mistral"] 24 gleichzeitig (Konto: 333 Anfragen/min,
+  10 Mio. Token/min laut Header 28.11.; am 26.11. noch 15/min).
+TEST: tests/test_eu_modus.py 6 grün (Routing direkt/EU/global/Werk-Ausnahme, mistral/-Präfix, Kosten, Sperren Gemini/Fish);
+  test_fish 65, test_grenzen, s300/310/410/500/610/115/120, mock, kunde, cockpit_werk grün. Echte Probe: api_layer mit
+  EU_MODUS -> api.eu.mistral.ai, deepseek-v4-1-flash-1017, Übersetzung korrekt; Gemini gesperrt.
+PREIS gegenüber DeepSeek direkt: Listenpreis gleich (0,30/1,20 $), aber ohne Nachtrabatt (DeepSeek nachts/Wochenende −50 %)
+  und ggf. +10 % EU-Endpunkt -> je nach Uhrzeit gleich bis ~2,2x; absolut ~0,03–0,035 $ je 10.000 Wörter Übersetzung.
+OFFEN: Entscheidung CK EU_MODUS global an; Anzeige/Wahl im Cockpit (095/Werkansicht); Vertonung im EU-Modus nur Fish.
+
 ## Benchmark Übersetzung Mistral Large 4 vs. DeepSeek – 28.11.2026 (Auftrag CK: Übersetzung auf Large 4; UMSTELLUNG OFFEN)
 Werkzeug tools/bench_uebersetzung.py (gleiches Kapitel/Prompt/Stückelung 20 Sätze, schreibt nicht in work/), Bericht
   Claude outputs/bench_uebersetzung/the-hound-of-the-baskervilles_c002_20261128_0955.md. Baskerville c002, 150 Sätze, 2.262 W.

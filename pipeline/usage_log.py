@@ -192,7 +192,7 @@ def _deepseek_peak(now_utc):
     return now_utc.weekday() < 5 and (1 <= now_utc.hour < 4 or 6 <= now_utc.hour < 10)
 
 
-def _usd(model, t_in, t_cache, t_out, now_utc):
+def _usd(model, t_in, t_cache, t_out, now_utc, provider=None, region=None):
     p = getattr(_config(), "PREISE", {}).get(model)
     if not p:
         return None
@@ -203,8 +203,10 @@ def _usd(model, t_in, t_cache, t_out, now_utc):
     if g and t_in > g.get("schwelle", 200000):
         p = {**p, **g}
     faktor = 1.0
-    if model.startswith("deepseek") and not _deepseek_peak(now_utc):
-        faktor = 0.5
+    if model.startswith("deepseek") and provider in (None, "deepseek") and not _deepseek_peak(now_utc):
+        faktor = 0.5                       # Nachtrabatt nur bei DeepSeek direkt (nicht bei Mistral, 28.11.2026)
+    if provider == "mistral" and region == "eu":
+        faktor *= float(getattr(_config(), "MISTRAL_EU_AUFSCHLAG", 1.0))
     miss = max(0, t_in - t_cache)
     usd = (miss * p.get("in", 0) + t_cache * p.get("cache", p.get("in", 0)) + t_out * p.get("out", 0)) / 1e6
     return round(usd * faktor, 6)
@@ -229,7 +231,8 @@ def log(model, provider, usage, extra=None):
             t_out = (usage.get("candidatesTokenCount", 0) or 0) + (usage.get("thoughtsTokenCount", 0) or 0)
         now = _jetzt()
         row = {"zeit": now.isoformat(timespec="seconds"), "stage": stage, **zus, "modell": model,
-               "in": t_in, "cache": t_cache, "out": t_out, "usd": _usd(model, t_in, t_cache, t_out, now)}
+               "in": t_in, "cache": t_cache, "out": t_out, "usd": _usd(model, t_in, t_cache, t_out, now, provider,
+                                                                       (extra or {}).get("region"))}
         if extra:
             row.update({k: v for k, v in extra.items() if k != "usd" or v is not None})
         _schreiben(book, row)

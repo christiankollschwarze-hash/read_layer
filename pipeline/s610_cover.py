@@ -188,6 +188,8 @@ def prompt_bauen(title, author, mood, motiv=""):
 def _api(prompt, model, api_key):
     """Ein Aufruf. -> (bytes|None, mime, text, usage)"""
     import requests
+    from pipeline import eu_modus
+    eu_modus.sperre("Gemini-Bild (Google)", ersatz="Cover-Bild hochladen (Monitor 610)")
     payload = {"contents": [{"parts": [{"text": prompt}]}],
                "generationConfig": {"responseModalities": ["TEXT", "IMAGE"],
                                     "imageConfig": {"aspectRatio": COVER_ASPECT, "imageSize": COVER_SIZE}}}

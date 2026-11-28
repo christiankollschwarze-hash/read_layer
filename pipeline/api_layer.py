@@ -148,9 +148,16 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
 
     # modell=... je Aufruf (22.11.2026): parallele Spuren schreiben config.MODELS nicht mehr um
     model = kwargs.get("modell") or config.MODELS[task]
+    # EU-Modus (28.11.2026, pipeline/eu_modus.py): DeepSeek -> dasselbe Modell bei Mistral (EU-Endpunkt), US-Anbieter gesperrt.
+    # "mistral/<id>" = Fremdmodell ueber die Mistral-API auch ausserhalb des EU-Modus.
+    from pipeline import eu_modus
+    model, eu = eu_modus.text_modell(model)
+    ueber_mistral = eu or model.startswith(("mistral/", "mistral-", "magistral-", "ministral-"))
+    if model.startswith("mistral/"):
+        model = model.split("/", 1)[1]
 
     # --- DeepSeek ---
-    if model.startswith("deepseek"):
+    if model.startswith("deepseek") and not ueber_mistral:
         if not config.DEEPSEEK_API_KEY:
             raise EnvironmentError("DEEPSEEK_API_KEY fehlt (live-Modus).")
         resp = _post_robust(
@@ -216,11 +223,11 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
         return (content or "").strip()
 
     # --- Mistral (26.11.2026, EU-Variante D: Regie & Co; Modellname "mistral-..." bzw. "magistral-...") ---
-    if model.startswith(("mistral-", "magistral-", "ministral-")):
+    if ueber_mistral:
         if not getattr(config, "MISTRAL_API_KEY", ""):
             raise EnvironmentError("MISTRAL_API_KEY fehlt (.env).")
         resp = _post_robust(
-            "https://api.mistral.ai/v1/chat/completions", anbieter="mistral",
+            eu_modus.MISTRAL_EU_URL if eu else "https://api.mistral.ai/v1/chat/completions", anbieter="mistral",
             headers={"Authorization": f"Bearer {config.MISTRAL_API_KEY}", "Content-Type": "application/json"},
             json={
                 "model": model,
@@ -232,7 +239,7 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
         resp.raise_for_status()
         js = resp.json()
         from pipeline import usage_log
-        usage_log.log(model, "mistral", js.get("usage"), {"task": task})
+        usage_log.log(model, "mistral", js.get("usage"), {"task": task, **({"region": "eu"} if eu else {})})
         if isinstance(kwargs.get("info"), dict):
             kwargs["info"]["finish_reason"] = js["choices"][0].get("finish_reason")
         content = js["choices"][0]["message"]["content"]

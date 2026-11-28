@@ -159,6 +159,8 @@ def _modell_pruefen(headers):
 
 def _post(pfad, versuche=6, **kw):
     import requests
+    from pipeline import eu_modus
+    eu_modus.sperre("Fish-Cloud-API (fish.audio)", ersatz="Fish ueber Modal (EU-Region)")
     letzte = None
     for v in range(versuche):
         with _SEM:
@@ -330,7 +332,10 @@ def weg(b, lg, zeichen=0, einzel=False):
     wahl = weg_roh(getattr(b, "roh", None), lg)
     schwelle = int(getattr(config, "FISH_MODAL_AB_ZEICHEN", 60000))
     frei = bool(getattr(config, "FISH_MODAL_FREI", False))
-    if ist_kundenwerk(b):
+    from pipeline import eu_modus
+    if eu_modus.aktiv(b=b):
+        w, grund = "modal", "EU-Modus (keine Fish-Cloud)" + (" – Wahl api uebergangen" if wahl == "api" else "")
+    elif ist_kundenwerk(b):
         w, grund = "modal", "Kundenwerk (Datenschutz)" + (" – Wahl api uebergangen" if wahl == "api" else "")
     elif einzel:
         w, grund = "api", "Einzelaktion (kein Kaltstart)"
@@ -342,7 +347,7 @@ def weg(b, lg, zeichen=0, einzel=False):
         w, grund = "modal", f"auto: {zeichen} >= {schwelle} Zeichen"
     out = {"weg": w, "grund": grund, "wahl": wahl, "zeichen": int(zeichen), "stopp": None}
     if w == "modal" and not frei:
-        if ist_kundenwerk(b):
+        if ist_kundenwerk(b) or eu_modus.aktiv(b=b):
             out["stopp"] = "Kundenwerk braucht Modal, Self-Hosting noch nicht freigegeben (config.FISH_MODAL_FREI)"
         else:
             out.update(weg="api", grund=grund + " – Modal noch nicht freigegeben, Fallback api")
