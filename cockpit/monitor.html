@@ -1436,13 +1436,13 @@ MON["095"]={
       <span>Quelle</span><span>${esc(d.quelle_text)}</span>
       <span>Ausgangssprache</span><span>${esc(this.sn(d.quellsprache))}</span>
       <span>Mandant</span><span>${esc(d.mandant_text)}</span></div></div>
-    <div class="box"><h2>Formate</h2>
-     <div id="tab095">${this.tabelle(d)}</div>
-     <div id="vs095" class="klein" style="margin-top:8px"></div></div>
     <div class="box"><h2>Empfehlung Hörspiel</h2><div class="feld">
       <span>Urteil</span><span><span class="z ${farbe}">${esc(ei.urteil)}</span></span>
       ${intern?`<span>Gründe</span><span class="klein">${ei.gruende.map(esc).join("<br>")}</span>`:""}</div>
       ${intern?`<div class="klein">Messung am Rohtext (wörtliche Rede, wiederkehrende Sprecher, Bühnenform), 0 $. Empfehlung, keine Sperre: Hörspiel trotz „ungeeignet“ geht, wird dann im Popup eigens bestätigt.</div>`:""}</div>
+    <div class="box"><h2>Formate</h2>
+     <div id="tab095">${this.tabelle(d)}</div>
+     <div id="vs095" class="klein" style="margin-top:8px"></div></div>
     <div class="box"><h2>Abschluss</h2>
      <div class="akt"><button class="haupt" onclick="MON['095'].popup()">Speichern / Freigeben</button>
       <button onclick="MON['095'].E=null;MON['095'].neuZeichnen()">Änderungen verwerfen</button>
