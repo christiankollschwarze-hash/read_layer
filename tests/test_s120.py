@@ -59,7 +59,7 @@ class T(unittest.TestCase):
         self.tmp.cleanup()
 
     def werk(self, text=None, **kw):
-        with open(os.path.join(self.dir, "raw.txt"), "w") as f:
+        with open(os.path.join(self.dir, "raw.txt"), "w", encoding="utf-8") as f:   # wie die Pipeline liest
             f.write(roh() if text is None else text)
         b = {"book_slug": "w", "quelle": "gutenberg", "quellsprache": "en", "fassung": "modernisiert",
              "mandant": "somnio", "titel_original": "Test",
@@ -74,7 +74,7 @@ class T(unittest.TestCase):
 
     def kap(self, n, orig=False):
         p = os.path.join(self.dir, "work", "modernized", f"chapter-{n}{'.original' if orig else ''}.json")
-        with open(p) as f:
+        with open(p, encoding="utf-8") as f:
             return json.load(f)
 
     def gate(self):

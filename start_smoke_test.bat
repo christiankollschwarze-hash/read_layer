@@ -10,6 +10,8 @@ rem Ohne Pause am Ende (fuer Aufruf aus anderen Skripten): set SMOKE_NOPAUSE=1
 chcp 65001 >nul
 set PYTHONIOENCODING=utf-8
 cd /d "%~dp0"
+rem Pflicht-Paket Spracherkennung (Stage 120 Fremdsprache, 28.11.2026): fehlt es, wird es nachinstalliert
+py -3.11 -c "import lingua" 2>nul || (echo lingua-language-detector fehlt - wird installiert ... & py -3.11 -m pip install lingua-language-detector)
 title READ LAYER - Smoke-Test
 set W=u-smoketest-the-mirror-sisters
 set WD=users\smoketest\works\%W%

@@ -10,6 +10,12 @@ WIRKUNG (erst beim nächsten 120-Lauf): War of the Worlds 5/5 entfallen; Monte C
   Sätze als es/it/nl gemeldet), übrig „--Non... si.... Je me rappelle....“ (it 0,5); Kunst des Krieges (de) 3/3 entfallen –
   „O ging's erst heim“ war als Spanisch erkannt und schon als „übertragen“ entschieden -> nach Neulauf prüfen, dass der
   Originalsatz wieder im Text steht. Dauerhafte Lösung: py -3.11 -m pip install lingua-language-detector.
+NACHTRAG (CK „fest einbauen“): lingua-language-detector 2.1.1 installiert (py -3.11); cockpit_start.bat und
+  start_smoke_test.bat prüfen beim Start „import lingua“ und installieren bei Fehlen nach. Erkennung jetzt „lingua“:
+  alle Prüfsätze richtig (auch „O ging's erst heim“ = de, „Non… si… Je me rappelle“ = fr). Bestand mit lingua: Monte
+  Cristo 1 30/30 und Kunst des Krieges 3/3 Funde entfallen beim nächsten 120-Lauf, War of the Worlds schon 0 (120 neu
+  geprüft, frei, 0 $). Die „4 Fehler“ in test_s120_fremd lagen NICHT an lingua, sondern an test_s120.werk()/kap(): raw.txt
+  und Kapitel-JSON ohne UTF-8 (cp1252) -> „é“ verloren; behoben -> test_s120_fremd 13/13, test_s120_abk 10/10, test_s120 28/28.
 
 ## AP Stage 120 Text-Editor und Kapitelansicht – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_120editor/kapitelansicht/)
 IST VORHER (Monitor 120): Kopfbox „1 Anzeigen · Kapitel-Gate“ mit „N erkannt (raw.txt) · Referenz M · Titeltreffer x %“,
