@@ -1,5 +1,56 @@
 # PROJEKTSTAND — Read Layer
 
+## AP Stage 120 Text-Editor und Kapitelansicht – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_120editor/kapitelansicht/)
+IST VORHER (Monitor 120): Kopfbox „1 Anzeigen · Kapitel-Gate“ mit „N erkannt (raw.txt) · Referenz M · Titeltreffer x %“,
+  Struktur „nicht bestätigt“, Tabelle #/ERKANNT/ABS./WÖRTER ROH/NEU/LÄNGE/AUSR./LÜCKEN/MAN./Kästchen „neu“/INHALTSVERZEICHNIS
+  (Zeile i neben Verzeichniszeile i, ohne Zuordnung), Kästchen „Kapitelstruktur bestätigen“ nur zusammen mit „Übernehmen“.
+  Danach Fremdsprache, Abkürzungen, „2 Vergleich · Text bearbeiten“ (heute früher gebaut), Regler, „3 Speichern“.
+URSACHE War of the Worlds (3 statt 29): im Text stehen Überschriften zweizeilig („I.“ + „THE EVE OF THE WAR.“, „BOOK ONE“ +
+  „THE COMING OF THE MARTIANS“), im Verzeichnis einzeilig -> kapitel_nach_referenz fand nichts, die Heuristik nahm
+  „BOOK ONE“-Untertitel, einen Zeitungs-Satzanfang („remarkable Story From Woking“) und „Book Two“.
+TEIL B NEU:
+- s120: zweiter Zuordnungsversuch mit verbundenen zweizeiligen Überschriften (_ueberschriften_verbinden) – NUR als
+  Rückfall, damit schon modernisierte Werke unverändert bleiben (Bestand 256 Text-Werke: 7 ändern sich, alle vorher kaputt
+  erkannt: War of the Worlds 3->27, Time Machine 1->17 [modernisiert als 1 Kapitel „Contents“ -> Altbestand-Schutz greift,
+  nichts ohne --force], Case-Book of Sherlock Holmes 20->12, Aristide Pujol 26->9, Valley of Fear 16->15, Man Next Door
+  32->31, Middlemarch 87->88 [Prelude]). ist_gruppe(): Teil-Überschriften auch mit Untertitel („BOOK ONE.—…“).
+  text_kapitel() (Blöcke, Erkennung, Vorschlag nach Verzeichnis, Gruppen), positionen()/kap_aus_positionen() (Kapitel <->
+  Blockpositionen kopf/ab/bis). Kapitelgrenzen von Hand: --kapitel-datei (work/120_kapitel.json „hand“ mit Text-Hash; Rohtext
+  geändert -> verworfen + Hinweis), gilt als bestätigt, Protokoll aktion=kapitel; --kapitel-auto. Nur Text-Quelle (raw.txt).
+  Reine Kapitel-Aktion (bestätigen / Grenzen / automatisch) startet KEIN LLM: fehlen modernisierte Kapitel -> Mensch
+  „Kapitel stimmen. Modernisierung starten (~x $)“ (vorher hätte „bestätigen“ sofort live modernisiert).
+- werk_api: Zuordnung je Verzeichniszeile (LCS über Titelvergleich: paar | fehlt | extra | gruppe), Zähler, Positionen,
+  kapitel_gate_ok; Teil-Abruf art=bloecke (Absätze zum Anfang-Setzen, Bereich oder Suche) und art=vorschau (Kapitelliste
+  aus Positionen prüfen, ohne Speichern); _m120_argv kapitel_hand / kapitel_auto.
+- Monitor 120: Kasten „Nächster Schritt“ (eine Lage in Laiensprache + genau ein Knopf: Kapitelgrenzen speichern | 120 neu
+  prüfen [veraltet] | Kapitel nach Inhaltsverzeichnis übernehmen | Kapitel unten zuordnen | Kapitelstruktur bestätigen |
+  Modernisierung starten | Zitate/Abkürzungen entscheiden | Auffällige Absätze prüfen | Weiter zu 195). Box „1 Kapitel“:
+  Spalten Inhaltsverzeichnis | Kapitel im Text | Absätze | Wörter (Rohtext -> modernisiert) | Auffälligkeiten als
+  ausgeschriebene Chips mit Tooltip (sehr kurz, Länge %, Absätze stark verändert, Lücken, von Hand) + Aktionen;
+  Teil-Überschriften als Gruppenzeile („zählt nicht als Kapitel“); fehlt -> „nicht gefunden“ + „Kapitelanfang setzen“
+  (Absatzliste zwischen den Nachbarkapiteln, Suche, Vorschlag hervorgehoben, Nummer „II.“ davor zählt zur Überschrift);
+  extra -> „entfernen“ (Text zum Kapitel davor) / „umbenennen“; Änderungsleiste mit Grund + „Kapitelgrenzen speichern“
+  (Rückfrage bei Abweichung bzw. Kosten); Vorschau „Kapitel nach Inhaltsverzeichnis“ mit „So übernehmen“; „automatische
+  Erkennung verwenden“; „Kapitelstruktur bestätigen“ aktiv erst bei Übereinstimmung oder Häkchen „so annehmen, obwohl es
+  abweicht“. Kästchen „neu“ -> „Kapitel neu modernisieren“ (nur wenn modernisiert vorhanden). ePub-Werke: nur Anzeige
+  („kommen aus dem ePub – Rücksprung 150“). Fachwörter Referenz/Titeltreffer entfernt.
+TEIL A: war schon da (Vergleich · Text bearbeiten, heute): kapitelweise, editiert raw_modernized.txt über 120-Handtext
+  (Sicherung, atomar, Protokoll, „Text gespeichert“), macht Folgestufen veraltet (text_manuell_hash), Warnung bei
+  ungespeicherten Änderungen, ersetzt die frühere Gegenüberstellung (kein Doppel), Rechte über 080 „bestellen“,
+  Rolle verlag ohne interne Hinweise. Keine weitere Änderung nötig.
+TEST: test_s120 28 grün (neu: kapitel_zweizeilige_ueberschriften, kapitel_von_hand, nur_kapitel_aktion_ohne_llm,
+  kapitel_hand_nur_text_quelle, monitor_zuordnung; ohne_inhaltsverzeichnis angepasst: Bestätigen startet kein LLM mehr),
+  test_cockpit_werk grün. Browser (8767): War of the Worlds 27/27, BOOK ONE/TWO als Gruppen, Kasten „Modernisierung
+  starten (~0,23 $)“; Kapitel II entfernt -> „nicht gefunden“ -> „Kapitelanfang setzen“ -> Absatz „THE FALLING STAR.“
+  -> Grenze = Original (kopf „II.“), „passt“; NICHT gespeichert (hätte bei WotW nichts gekostet, aber Status geändert).
+  Smoke (ePub, original): Kapitel 2/2, Kasten „120 neu prüfen“ (veraltet nach 115) -> echter Lauf 0 $ -> frei.
+PRÜFFRAGE: Ein Laie sieht oben einen Satz zur Lage und genau einen Knopf; Kapitelzeilen sind Verzeichnis gegen Text.
+  Rest: der Rahmen (Gate-Kopf) zeigt weiterhin zusätzlich „120 neu prüfen“ / „Freigeben“ – nicht Teil dieses AP.
+OFFEN: (1) Kapiteltitel aus der Erkennung schreiben römische Zahlen klein („Ii. the Falling Star.“) – nicht geändert, weil
+  ein neuer Titel bei modernisierten Werken alle Kapitel neu (kostenpflichtig) erzeugen würde; Lösung nur für neue Werke
+  oder per „umbenennen“. (2) Smoke: 190 jetzt veraltet – Ursache ein alter text_manuell_hash aus dem Editor-Test von heute
+  früh (Status beim Zurücksetzen nicht mit zurückgesetzt); 190 neu laufen lassen. (3) Cockpit 8765 neu starten.
+
 ## AP 115 Prüfung mit LLM-Probe + 120 Vergleichsansicht – ERLEDIGT 28.11.2026 (CK; Sicherung archive/2026-11-28_115_vergleich/)
 IST VORHER: Monitor 115 = Feldliste (Fassung, Default, Mandant, Quellsprache, Recht, Umfang, Kosten), Radio-Wahl, Textprobe
   aus raw.txt (3 Absaetze Mitte) – keine Pruefung, keine Empfehlung. Monitor 120: Kapitel-Gate, Fremdsprache, Abkuerzungen,

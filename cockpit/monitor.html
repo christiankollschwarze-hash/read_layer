@@ -28,6 +28,17 @@ details.ausnahme{margin-top:10px}
 .schnitt{cursor:pointer;font-size:11px;color:var(--ink-3);text-align:center;border-top:1px dashed transparent;padding:1px 0}
 .schnitt:hover{color:var(--ink);border-top-color:var(--line)}.schnitt.an{color:var(--s-mensch);border-top:2px solid var(--s-mensch);font-weight:600}
 .liste120{max-height:75vh;overflow:auto;border-top:1px solid var(--line)}
+.naechst{padding:12px 16px;margin-bottom:12px;border:1px solid var(--s-frei,#3a3);border-radius:var(--r-s,8px);background:color-mix(in srgb,var(--s-frei,#3a3) 6%,transparent)}
+.naechst.warn{border-color:var(--s-mensch);background:color-mix(in srgb,var(--s-mensch) 8%,transparent)}
+.k120 td{vertical-align:top}.k120 tr.kz-fehlt td{background:color-mix(in srgb,var(--s-stopp) 6%,transparent)}
+.k120 tr.kz-extra td{background:color-mix(in srgb,var(--s-mensch) 8%,transparent)}.k120 tr.kgr td{background:var(--tint);padding-top:10px}
+.k120 .zahl,.kapt .zahl{text-align:right;white-space:nowrap}
+.kesetz{margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.kesetzen{max-height:45vh;overflow:auto;border-top:1px solid var(--line);margin-top:6px}
+.keb{padding:4px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}.keb:hover{background:var(--tint)}
+.keb.kurz{font-weight:600}.keb.treffer{outline:2px solid var(--s-frei,#3a3)}
+.kebar{margin-top:10px;padding:10px 12px;border:1px solid var(--s-mensch);border-radius:8px}
+a.knopf{display:inline-block;padding:6px 14px;border-radius:999px;text-decoration:none}
 .vgz{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.55}
 .vgz.aus{background:color-mix(in srgb,var(--s-mensch) 7%,transparent)}
 .vgz.geaendert .vgt{outline:2px solid color-mix(in srgb,var(--s-mensch) 60%,transparent);outline-offset:2px}
@@ -646,7 +657,7 @@ MON["120"]={
         ${sel=="eigen"?`<input value="${esc((h||"").trim())}" style="width:140px" onchange="MON['120'].abkSet('${b.id}',this.value.trim()||' ')">`:""}`;};
     const wt=b=>{const key=lg+":"+b.abk;return `<input placeholder="Wort für Werktabelle" value="${esc(E.abkwerk[key]??"")}" style="width:150px" onchange="MON['120'].abkWerk('${esc(key)}',this.value)">`;};
     const herk={sprache:"Sprachtabelle",werk:"Werktabelle",hand:"von Hand"};
-    return `<div class="box"><h2>Abkürzungen im Lesetext · ${A.stellen.length} ausgeschrieben · ${A.befunde.length} offen</h2>
+    return `<div class="box" id="abk120"><h2>Abkürzungen im Lesetext · ${A.stellen.length} ausgeschrieben · ${A.befunde.length} offen</h2>
      <div class="klein">Gleiche Tabelle wie 400 (Sprache ${esc(lg)} + Werktabelle), Ziffern bleiben („ch. 65“ → „chapter 65“). Deterministisch, 0 $. Offene Stellen: <b>ausschreiben</b> (Wort wählen) · <b>bleibt stehen</b> · <b>in die Werktabelle</b> (gilt für alle gleichen Stellen und für 400).</div>
      ${A.befunde.length?`<table class="kapt"><tr><th>Stelle</th><th>Kontext</th><th>Entscheidung</th><th>Werktabelle</th></tr>
       ${A.befunde.map(b=>`<tr class="${hand(b.id)===undefined?"ohne":""}"><td class="klein">${b.kapitel}:${b.absatz}</td><td>${esc(b.kontext)}</td><td>${wahl(b)}</td><td>${wt(b)}</td></tr>`).join("")}</table>`:'<div class="klein">keine offenen Abkürzungen</div>'}
@@ -667,31 +678,133 @@ MON["120"]={
   falle(v){for(const z of M.daten.fremd.zitate)if((z.entscheidung||"offen")=="offen")this.E.fremd[z.id]=v;this.neuZeichnen();},
   freg(k,v){const rg=M.daten.fremd.regler;if(v==rg[k])delete this.E.fregler[k];else this.E.fregler[k]=v;this.zf();},
   neuZeichnen(){$("inhalt").innerHTML=this.html(M.daten);this.danach(M.daten);},
+  // ---- Kapitelansicht (28.11.2026, CK): Laiensprache, Zuordnung je Inhaltsverzeichnis-Zeile, Grenzen per Klick,
+  // genau ein nächster Schritt. KE = Bearbeitungsstand der Kapitelgrenzen (nur Text-Quelle raw.txt).
+  KE:null,
+  keStart(){const d=M.daten;if(this.KE)return true;const P=d.struktur&&d.struktur.positionen;
+    if(!P){alert(d.quelle_art=="epub"?"Die Kapitel kommen aus dem ePub (Stage 150) – dort ändern.":"Die Kapitel lassen sich hier nicht zuordnen – bitte Rücksprung 100 (Rohtext prüfen).");return false;}
+    this.KE={pos:P.map(c=>({...c})),gruppen:[...(d.gruppen||[])],grund:"",vorschau:null,setzen:null,aenderungen:0,fehler:null};return true;},
+  async keVorschau(){const KE=this.KE;KE.aenderungen++;
+    const v=await api(`/api/werk/${B()}/monitor/120/teil?art=vorschau&pos=${encodeURIComponent(JSON.stringify(KE.pos))}&gruppen=${encodeURIComponent(JSON.stringify(KE.gruppen))}`);
+    if(v.fehler){KE.fehler=v.fehler;}else{KE.fehler=null;KE.vorschau=v;}this.neuZeichnen();},
+  keEntfernen(k){if(!this.keStart())return;const P=this.KE.pos,i=k-1;
+    if(i==0){if(P.length<2)return alert("Das einzige Kapitel kann nicht entfernt werden.");
+      if(!confirm(`„${P[0].titel}“ ist kein Kapitel? Der Text davor gilt dann als Vorspann und fällt weg.`))return;P.splice(0,1);}
+    else{P[i-1].bis=P[i].bis;P.splice(i,1);}   // Text des falschen Kapitels gehört zum vorigen
+    this.keVorschau();},
+  keUmbenennen(k){if(!this.keStart())return;const c=this.KE.pos[k-1],t=prompt("Neuer Kapiteltitel:",c.titel);if(t==null||!t.trim())return;c.titel=t.trim();this.keVorschau();},
+  async keSetzen(ref){if(!this.keStart())return;const KE=this.KE;KE.setzen={ref,such:"",liste:null};
+    // Suchbereich: zwischen den Nachbarn im Inhaltsverzeichnis (Anfang des Kapitels davor bis Ende des Kapitels danach)
+    const zl=(KE.vorschau||M.daten.struktur).zeilen,j=zl.findIndex(z=>z.art=="fehlt"&&z.ref==ref);
+    const vor=zl.slice(0,j).reverse().find(z=>z.k),nach=zl.slice(j+1).find(z=>z.k);
+    const von=vor?KE.pos[vor.k-1].ab:0,bis=nach?KE.pos[nach.k-1].bis+1:von+300;
+    KE.setzen.bereich=[von,Math.min(bis,von+400)];this.neuZeichnen();this.keListe();},
+  async keListe(){const S=this.KE&&this.KE.setzen;if(!S)return;
+    const q=S.such?`suche=${encodeURIComponent(S.such)}`:`von=${S.bereich[0]}&bis=${S.bereich[1]}`;
+    const r=await api(`/api/werk/${B()}/monitor/120/teil?art=bloecke&${q}`);S.liste=r.fehler?{fehler:r.fehler}:r.bloecke;
+    const el=$("kesetzen");if(el)el.innerHTML=this.keListeHtml();
+    // Vorschlag: Absatz, der dem Verzeichniseintrag am ähnlichsten ist, hervorheben
+    const n=x=>x.toLowerCase().replace(/[^a-z0-9]/g,""),ziel=n(S.ref.replace(/^[ivxlc\d]+[.\s]+/i,""));
+    const t=(S.liste||[]).find(b=>b.kurz&&ziel&&n(b.text).includes(ziel));if(t){const e=$("keb"+t.i);if(e){e.classList.add("treffer");e.scrollIntoView({block:"center"});}}},
+  keListeHtml(){const S=this.KE.setzen,L=S.liste;if(!L)return '<div class="klein">lädt …</div>';if(L.fehler)return `<div class="err">${esc(L.fehler)}</div>`;
+    return L.length?L.map(b=>`<div class="keb ${b.kurz?"kurz":""}" id="keb${b.i}" onclick="MON['120'].keWahl(${b.i})"><span class="klein">${b.i}</span> ${esc(b.text)}</div>`).join(""):'<div class="klein">nichts gefunden</div>';},
+  keWahl(i){const KE=this.KE,P=KE.pos,ref=KE.setzen.ref,L=KE.setzen.liste||[];
+    const c=P.findIndex(x=>x.kopf<=i&&i<=x.bis);
+    if(c<0)return alert("Dieser Absatz liegt außerhalb der Kapitel (Vorspann). Bitte einen Absatz innerhalb des Texts wählen.");
+    if(i<=P[c].ab)return alert(`Hier beginnt schon das Kapitel „${P[c].titel}“.`);
+    const kurz=j=>{const b=L.find(x=>x.i==j);return b?b.kurz:false;};
+    const nur_nr=j=>{const b=L.find(x=>x.i==j);return !!b&&/^(chapter\s+|kapitel\s+)?[ivxlc\d]+\.?$/i.test(b.text.trim());};
+    if(kurz(i)&&nur_nr(i-1)&&i-1>P[c].ab)i=i-1;          // "II." direkt vor dem Titel gehört zur Überschrift
+    let ab=i;if(kurz(i)){ab=i+1;if(kurz(i+1)&&ab<P[c].bis)ab=i+2;}   // Überschrift (1–2 kurze Absätze) gehört nicht zum Text
+    if(ab>P[c].bis)return alert("Nach diesem Absatz folgt kein Text mehr – bitte die Überschrift oder den ersten Satz des Kapitels wählen.");
+    const neu={titel:ref.replace(/\s+/g," ").trim(),kopf:i,ab,bis:P[c].bis};P[c].bis=i-1;P.splice(c+1,0,neu);
+    KE.setzen=null;this.keVorschau();},
+  keAbbrechen(){if(this.KE&&this.KE.aenderungen&&!confirm("Änderungen an den Kapitelgrenzen verwerfen?"))return;this.KE=null;this.neuZeichnen();},
+  keSpeichern(){const KE=this.KE,d=M.daten;if(!KE)return;
+    const st=KE.vorschau||d.struktur,mod=d.fassung=="modernisiert",fertig=d.kapitel.some(k=>k.vorhanden);
+    if(!st.passt&&!confirm(`Die Kapitel passen noch nicht ganz zum Inhaltsverzeichnis (${st.fehlt} fehlen, ${st.extra} zusätzlich). Trotzdem so speichern?`))return;
+    if(mod&&fertig&&!confirm("Geänderte Kapitel werden beim nächsten Lauf neu modernisiert (kostet im Live-Modus) und die Folgestufen laufen neu. Weiter?"))return;
+    speichern({kapitel_hand:{kapitel:KE.pos,gruppen:KE.gruppen,grund:KE.grund||"Kapitelgrenzen im Monitor 120 gesetzt"}}).then(ok=>{if(ok)this.KE=null;});},
+  vorschlagZeigen(){this.VS=!this.VS;this.neuZeichnen();},
+  vorschlagUebernehmen(){const v=M.daten.vorschlag;if(!v||!v.positionen)return alert("Vorschlag lässt sich nicht übernehmen (Text nicht zuordenbar).");
+    const mod=M.daten.fassung=="modernisiert",fertig=M.daten.kapitel.some(k=>k.vorhanden);
+    if(mod&&fertig&&!confirm("Geänderte Kapitel werden beim nächsten Lauf neu modernisiert (kostet im Live-Modus). Weiter?"))return;
+    speichern({kapitel_hand:{kapitel:v.positionen,gruppen:M.daten.gruppen,grund:"Kapitel nach Inhaltsverzeichnis übernommen"}}).then(ok=>{if(ok)this.VS=false;});},
+  autoWieder(){if(!confirm("Eigene Kapitelgrenzen verwerfen und die automatische Erkennung verwenden?"))return;speichern({kapitel_auto:true});},
+  bestaetigen(){speichern({kapitel_ok:true});},
+  modStart(){speichern({});},
+  // Kasten oben: Lage in Laiensprache + genau ein nächster Schritt
+  naechster(d){const st=(this.KE&&this.KE.vorschau)||d.struktur,mod=d.fassung=="modernisiert",z=(M.stage||{}).zustand;
+    const fehltK=d.kapitel.filter(k=>!k.vorhanden).length,F=d.fremd&&d.fremd.offen&&Object.values(d.fremd.offen).reduce((a,b)=>a+(+b||0),0),A=d.abk&&d.abk.aktiv?(d.abk.befunde||[]).length:0;
+    const k=(t,knopf,lage,warn)=>`<div class="naechst ${warn?"warn":""}"><div>${lage}</div><div class="akt"><span class="klein">Nächster Schritt:</span> ${knopf}</div></div>`;
+    if(this.KE&&this.KE.aenderungen)return k("",`<button class="haupt" onclick="$('kebar').scrollIntoView({block:'center'})">Kapitelgrenzen speichern</button>`,`Du hast die Kapitelgrenzen geändert (noch nicht gespeichert).`);
+    const va=(M.stage||{}).veraltet||[];
+    if(va.length)return k("",`<button class="haupt" onclick="pruefen()">120 neu prüfen</button>`,`Eine Stage davor hat sich geändert (${va.map(v=>esc(v[0])).join(", ")}) – 120 ist veraltet und muss neu geprüft werden.`,1);
+    if(!d.kapitel_gate_ok){
+      if(!st||!st.n_kap)return k("",`<button class="haupt" onclick="laufLos('ab','100')">Zurück zu 100: Rohtext prüfen</button>`,"Im Text wurden keine Kapitel gefunden.",1);
+      if(st.n_ref==null)return k("",`<button class="haupt" onclick="MON['120'].bestaetigen()">Kapitelstruktur bestätigen</button>`,`Im Text steht kein Inhaltsverzeichnis. Erkannt wurden <b>${st.n_kap} Kapitel</b> – bitte die Liste unten durchsehen (Titel anklicken zeigt den Text) und bestätigen, wenn sie stimmt.`,1);
+      if(!st.passt){const t=`Im Inhaltsverzeichnis stehen <b>${st.n_ref} Kapitel</b>, im Text erkannt wurden <b>${st.n_kap}</b>`+(st.fehlt?` – ${st.fehlt} nicht gefunden`:"")+(st.extra?`, ${st.extra} gehören nicht dazu`:"")+". Bitte die Kapitelgrenzen prüfen.";
+        return k("",d.vorschlag?`<button class="haupt" onclick="MON['120'].vorschlagZeigen()">Kapitel nach Inhaltsverzeichnis übernehmen (Vorschau)</button>`:`<button class="haupt" onclick="$('kaptab').scrollIntoView()">Kapitel unten zuordnen</button> <span class="klein">fehlende: „Kapitelanfang setzen“ · falsche: „entfernen“</span>`,t,1);}
+      return k("",`<button class="haupt" onclick="MON['120'].bestaetigen()">Kapitelstruktur bestätigen</button>`,`Alle <b>${st.n_kap} Kapitel</b> aus dem Inhaltsverzeichnis wurden im Text gefunden. Bitte kurz durchsehen und bestätigen.`);}
+    const ok=`Kapitel stimmen (${d.kapitel.length}).`;
+    if(mod&&fehltK)return k("",`<button class="haupt" onclick="MON['120'].modStart()">Modernisierung starten (~${d.kosten_usd.toLocaleString("de-DE",{minimumFractionDigits:2})} $)</button>`,`${ok} ${fehltK} von ${d.kapitel.length} Kapiteln sind noch nicht modernisiert.`);
+    if(F)return k("",`<button class="haupt" onclick="document.querySelector('.t120f').scrollIntoView({block:'center'})">Fremdsprachige Zitate entscheiden</button>`,`${ok} ${F} fremdsprachige Zitate warten auf eine Entscheidung.`,1);
+    if(A)return k("",`<button class="haupt" onclick="$('abk120').scrollIntoView()">Abkürzungen entscheiden</button>`,`${ok} ${A} Abkürzungen warten auf eine Entscheidung.`,1);
+    if(z=="mensch"||z=="stopp")return k("",`<button class="haupt" onclick="MON['120'].nurAuff=true;MON['120'].zeige(MON['120'].TE.k||1);">Auffällige Absätze im Vergleich prüfen</button> <span class="klein">danach oben „Freigeben“</span>`,`${ok} Die Prüfung meldet Auffälligkeiten (siehe oben).`,1);
+    if(z=="frei")return k("",`<a class="knopf haupt" href="#${encodeURIComponent(M.book_id)}/195">Weiter zu 195</a>`,`${ok} 120 ist fertig${mod?" – Text modernisiert":""}.`);
+    return k("",`<button class="haupt" onclick="MON['120'].los()">120 laufen lassen</button>`,ok);},
+  kapBox(d){const mod=d.fassung=="modernisiert",g=d.grenzen,KE=this.KE,st=(KE&&KE.vorschau)||d.struktur,txt=d.quelle_art=="text";
+    if(!st)return "";
+    const kz=k=>KE&&KE.vorschau?KE.vorschau.kapitel[k-1]:d.kapitel[k-1];
+    const auff=k=>{if(KE&&KE.vorschau)return "";const x=d.kapitel[k-1];if(!x)return "";const a=[];
+      if(x.woerter<d.kurz_woerter)a.push(`<span class="z mensch" title="weniger als ${d.kurz_woerter} Wörter – evtl. kein echtes Kapitel">sehr kurz</span>`);
+      if(mod&&x.laenge!=null&&(x.laenge<g.laenge[0]||x.laenge>g.laenge[1]))a.push(`<span class="z mensch" title="modernisierter Text ist ${Math.round(x.laenge*100)} % so lang wie der Rohtext (erwartet ${g.laenge[0]*100}–${g.laenge[1]*100} %)">Länge ${Math.round(x.laenge*100)} %</span>`);
+      if(x.ausreisser)a.push(`<span class="z mensch" title="Absätze, die beim Modernisieren deutlich kürzer oder länger wurden">${x.ausreisser} Absätze stark verändert</span>`);
+      if(x.fehlend)a.push(`<span class="z stopp" title="Absätze ohne modernisierten Text">${x.fehlend} Lücken</span>`);
+      if(x.manuell)a.push(`<span class="z frei" title="von Hand bearbeitete Absätze">${x.manuell} von Hand</span>`);
+      return a.join(" ");};
+    const wz=x=>x?(x.woerter_neu!=null&&mod?`${x.woerter.toLocaleString("de-DE")} → ${x.woerter_neu.toLocaleString("de-DE")}`:x.woerter.toLocaleString("de-DE")):"";
+    const zeilen=st.zeilen.map(z=>{
+      if(z.art=="gruppe")return `<tr class="kgr"><td colspan="5"><b>${esc(z.ref)}</b> <span class="klein">Teil-Überschrift, zählt nicht als Kapitel</span></td></tr>`;
+      const x=z.k?kz(z.k):null,tit=x?esc(x.titel)||"<i>ohne Titel</i>":"";
+      const akt=[];
+      if(z.art=="fehlt"&&txt)akt.push(`<button onclick="MON['120'].keSetzen(${JSON.stringify(z.ref).replace(/"/g,"&quot;")})">Kapitelanfang setzen</button>`);
+      if(z.k&&txt){if(z.art=="extra")akt.push(`<button onclick="MON['120'].keEntfernen(${z.k})" title="kein Kapitel – Text gehört zum Kapitel davor">entfernen</button>`);
+        akt.push(`<button class="klein" onclick="MON['120'].keUmbenennen(${z.k})">umbenennen</button>`);}
+      if(z.k&&mod&&!KE&&d.kapitel[z.k-1]&&d.kapitel[z.k-1].vorhanden)akt.push(`<label class="klein"><input type="checkbox" ${this.E.kapitel.has(z.k)?"checked":""} onchange="MON['120'].kap(${z.k},this.checked)"> Kapitel neu modernisieren</label>`);
+      const setz=KE&&KE.setzen&&z.art=="fehlt"&&KE.setzen.ref==z.ref;
+      return `<tr id="kz${z.k||""}" class="kz-${z.art}">
+        <td>${z.ref?esc(z.ref):'<span class="klein">steht nicht im Inhaltsverzeichnis</span>'}</td>
+        <td>${z.k?(KE?tit:`<a href="javascript:MON['120'].zeige(${z.k})" title="Text dieses Kapitels unten anzeigen">${tit}</a>`):'<span class="z stopp">nicht gefunden</span>'}</td>
+        <td class="zahl">${x?x.absaetze.toLocaleString("de-DE"):""}</td><td class="zahl">${wz(x)}</td>
+        <td>${auff(z.k)} ${akt.join(" ")}</td></tr>`+
+        (setz?`<tr><td colspan="5"><div class="kesetz"><b>Kapitelanfang für „${esc(z.ref)}“:</b> den Absatz anklicken, mit dem das Kapitel beginnt (Überschrift oder erster Satz).
+          <div class="akt"><input placeholder="Text suchen, z. B. ein Wort aus der Überschrift" size="40" value="${esc(KE.setzen.such)}" onkeydown="if(event.key=='Enter'){MON['120'].KE.setzen.such=this.value;MON['120'].keListe();}">
+          <button onclick="MON['120'].KE.setzen=null;MON['120'].neuZeichnen()">abbrechen</button></div><div id="kesetzen" class="kesetzen">${this.keListeHtml()}</div></div></td></tr>`:"");}).join("");
+    const vs=this.VS&&d.vorschlag?`<div class="kesetz"><b>Vorschau: Kapitel nach Inhaltsverzeichnis (${d.vorschlag.kapitel.length})</b>
+      <table class="kapt"><tr><th>#</th><th>Kapitel</th><th class="zahl">Absätze</th><th class="zahl">Wörter</th></tr>${d.vorschlag.kapitel.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.titel)}</td><td class="zahl">${c.absaetze}</td><td class="zahl">${c.woerter.toLocaleString("de-DE")}</td></tr>`).join("")}</table>
+      <div class="akt"><button class="haupt" onclick="MON['120'].vorschlagUebernehmen()">So übernehmen</button> <button onclick="MON['120'].vorschlagZeigen()">abbrechen</button></div></div>`:"";
+    const bar=KE?`<div class="kebar" id="kebar">${KE.fehler?`<div class="err">${esc(KE.fehler)}</div>`:""}
+      <b>${KE.aenderungen} Änderungen an den Kapitelgrenzen</b> – ${st.n_kap} Kapitel${st.n_ref!=null?` · Inhaltsverzeichnis ${st.n_ref}`:""}${st.passt?' <span class="z frei">passt</span>':""}
+      <div class="akt">Grund <input size="40" placeholder="z. B. Kapitel I–X fehlten" value="${esc(KE.grund)}" oninput="MON['120'].KE.grund=this.value">
+       <button class="haupt" onclick="MON['120'].keSpeichern()">Kapitelgrenzen speichern</button> <button onclick="MON['120'].keAbbrechen()">verwerfen</button></div></div>`:"";
+    const status=d.hand?`<div class="klein">Kapitelgrenzen von Hand gesetzt (${esc(d.hand.wer||"")} ${esc((d.hand.wann||"").slice(0,16).replace("T"," "))}${d.hand.grund?" – "+esc(d.hand.grund):""}) · <a href="javascript:MON['120'].autoWieder()">automatische Erkennung verwenden</a></div>`
+      :d.hand_veraltet?'<div class="klein err">Eigene Kapitelgrenzen passten nicht mehr zum Text (Rohtext geändert) – es gilt wieder die automatische Erkennung.</div>':"";
+    const best=d.bestaetigt?'<span class="z frei">Kapitelstruktur bestätigt</span>':d.kapitel_gate_ok?'<span class="z frei">Kapitel passen zum Inhaltsverzeichnis</span>':
+      `<button onclick="MON['120'].bestaetigen()" ${st.passt||st.n_ref==null||$("kann120")?.checked?"":"disabled"} id="best120">Kapitelstruktur bestätigen</button>
+       ${st.passt||st.n_ref==null?"":`<label class="klein"><input type="checkbox" id="kann120" onchange="$('best120').disabled=!this.checked"> so annehmen, obwohl es vom Inhaltsverzeichnis abweicht</label>`}`;
+    return `<div class="box" id="kaptab"><h2>1 Kapitel</h2>
+      <div class="klein">Fassung <b>${esc(d.fassung)}</b>${d.fassung_aus_115?"":" (noch nicht in 115 entschieden)"}${mod?"":" – der Text bleibt wie er ist, hier werden nur die Kapitel geprüft"} · Kapitel ${txt?"aus dem Rohtext":"aus dem ePub (150)"}</div>
+      ${status}${vs}
+      <table class="kapt k120" style="margin-top:8px"><tr><th>Inhaltsverzeichnis</th><th>Kapitel im Text</th><th class="zahl">Absätze</th><th class="zahl">Wörter${mod?" (Rohtext → modernisiert)":""}</th><th></th></tr>${zeilen}</table>
+      ${bar}
+      <div class="akt" style="margin-top:8px">${best}</div>
+      ${txt?"":'<div class="klein">Kapitelgrenzen falsch? Sie kommen aus dem ePub – Rücksprung 150.</div>'}
+    </div>`;},
   html(d){
     if(d.fehler)return `<div class="box"><span class="err">${esc(d.fehler)}</span></div>`;
-    const mod=d.fassung=="modernisiert",ref=d.referenz||[],g=d.grenzen;
-    const par=d.param||d.standard;
-    const n=Math.max(d.kapitel.length,ref.length);
-    let zeilen="";
-    for(let i=0;i<n;i++){
-      const k=d.kapitel[i],r=ref[i];
-      const lz=k&&k.laenge!=null?`<span class="z ${k.laenge<g.laenge[0]||k.laenge>g.laenge[1]?"mensch":"frei"}">${k.laenge}</span>`:"";
-      zeilen+=`<tr id="kz${k?k.k:"x"+i}">${k?`<td>${k.k}</td><td><a href="javascript:MON['120'].zeige(${k.k})">${esc(k.titel)||"<i>ohne Titel</i>"}</a></td>
-        <td>${k.absaetze}</td><td>${k.woerter<d.kurz_woerter?`<span class="z mensch">${k.woerter}</span>`:k.woerter}</td><td>${k.woerter_neu!=null?k.woerter_neu:""}</td>
-        ${mod?`<td>${lz}</td><td>${k.ausreisser||""}</td><td>${k.fehlend?`<span class="z stopp">${k.fehlend}</span>`:""}</td><td>${k.manuell||""}</td>
-        <td><label class="klein"><input type="checkbox" ${this.E.kapitel.has(k.k)?"checked":""} onchange="MON['120'].kap(${k.k},this.checked)"> neu</label></td>`:""}`
-        :`<td></td><td class="klein">–</td><td></td><td></td><td></td>${mod?"<td></td><td></td><td></td><td></td><td></td>":""}`}
-        <td class="klein">${esc(r||"")}</td></tr>`;
-    }
-    return `<div class="box"><h2>1 Anzeigen · Kapitel-Gate</h2>
-     <div class="feld">
-      <span>Fassung</span><span><b>${esc(d.fassung)}</b>${d.fassung_aus_115?"":' <span class="klein">(abgeleitet, 115 nicht gelaufen)</span>'}${mod?"":' <span class="klein">– Text wird unverändert durchgereicht, nur Kapitel-Gate</span>'}</span>
-      <span>Kapitel</span><span>${d.kapitel.length} erkannt (${esc(d.herkunft)}) · Referenz ${ref.length||"keine"}${d.titel_treffer!=null?" · Titeltreffer "+Math.round(d.titel_treffer*100)+" %":""}</span>
-      <span>Struktur</span><span>${d.bestaetigt?'<span class="z frei">bestätigt</span>':'<span class="z mensch">nicht bestätigt</span>'}</span></div>
-     <table class="kapt" style="margin-top:10px"><tr><th>#</th><th>erkannt</th><th>Abs.</th><th>Wörter roh</th><th>neu</th>${mod?"<th>Länge</th><th>Ausr.</th><th>Lücken</th><th>man.</th><th></th>":""}<th>Inhaltsverzeichnis</th></tr>${zeilen}</table>
-     <div class="akt"><label><input type="checkbox" id="kok120"> Kapitelstruktur bestätigen</label></div>
-     <div class="klein">Grenzen falsch? Dann Rücksprung 100 und dort den Rohtext korrigieren (Kapitelüberschriften); 120 erkennt danach neu. Länge ${g.laenge[0]}–${g.laenge[1]} je Kapitel, Absatz-Ausreißer außerhalb ${g.ausreisser[0]}–${g.ausreisser[1]}.</div>
-    </div>
+    const mod=d.fassung=="modernisiert",par=d.param||d.standard;
+    return `${this.naechster(d)}${this.kapBox(d)}
     ${this.fremdBox(d)}
     ${this.abkBox(d)}
     ${this.vgBox(d)}
@@ -794,7 +907,6 @@ MON["120"]={
   los(){
     if(this.teGeaendert()&&!confirm(`Im Vergleich (Kapitel ${this.TE.k}) sind Textänderungen noch nicht gespeichert – „Text speichern“ dort. Trotzdem ohne sie weiter?`))return;
     const d=M.daten,E=this.E,e={};
-    if($("kok120").checked)e.kapitel_ok=true;
     if(d.fassung=="modernisiert"){
       const par=d.param||d.standard;
       if($("st120").value!=par.staerke)e.staerke=$("st120").value;

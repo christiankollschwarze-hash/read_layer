@@ -1069,8 +1069,82 @@ def _m120_kap(book_id):
     try:
         kap, ref, herkunft = S.original_kapitel(book_id, b)
         return b, S, kap, ref, herkunft, None
-    except (FileNotFoundError, RuntimeError) as e:
+    except (FileNotFoundError, RuntimeError, ValueError) as e:
         return b, S, [], None, None, str(e)
+
+
+def _m120_text(book_id, b):
+    """Text-Quelle (raw.txt): s120.text_kapitel, sonst None (ePub)."""
+    from pipeline import s120_modernisierung as S, s090_eingang
+    if s090_eingang.eingangsart(b.roh)[0] not in bestellung.TEXT_EINGANG:
+        return None
+    try:
+        return S.text_kapitel(book_id)
+    except (FileNotFoundError, RuntimeError, ValueError):
+        return None
+
+
+def _m120_passt(S, a, b_):
+    """Verzeichniseintrag a passt zu erkanntem Kapiteltitel b_ (wie Kapitel-Gate, ohne Nummernzwang)."""
+    import difflib
+    na, nb = S._norm(a), S._norm(b_)
+    if not na or not nb:
+        return False
+    if na == nb or (len(na) >= 4 and len(nb) >= 4 and (na in nb or nb in na)):
+        return True
+    ka, kb = S.kapitel_schluessel(a), S.kapitel_schluessel(b_)
+    if ka and kb and ka[:2] == kb[:2]:
+        return True
+    return difflib.SequenceMatcher(None, na, nb).ratio() >= S.TITEL_AEHNLICH
+
+
+def _m120_zuordnung(S, titel, ref_voll, gruppen):
+    """Zeilen je Verzeichniseintrag mit dem erkannten Kapitel in derselben Zeile (Reihenfolge erhalten):
+    {art: gruppe|paar|fehlt|extra, ref, k}. Ohne Verzeichnis: nur Kapitelzeilen."""
+    gset = set(gruppen or [])
+    if not ref_voll:
+        return [{"art": "extra", "ref": None, "k": i} for i in range(1, len(titel) + 1)]
+    R = [(j, t) for j, t in enumerate(ref_voll) if t not in gset and S._norm(t)]
+    n, m = len(R), len(titel)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]                 # laengste gemeinsame Zuordnung
+    for i in range(n - 1, -1, -1):
+        for k in range(m - 1, -1, -1):
+            dp[i][k] = max(dp[i + 1][k], dp[i][k + 1],
+                           dp[i + 1][k + 1] + 1 if _m120_passt(S, R[i][1], titel[k]) else 0)
+    paare, i, k = [], 0, 0
+    while i < n and k < m:
+        if _m120_passt(S, R[i][1], titel[k]) and dp[i][k] == dp[i + 1][k + 1] + 1:
+            paare.append(("paar", i, k)); i += 1; k += 1
+        elif dp[i + 1][k] >= dp[i][k + 1]:
+            paare.append(("fehlt", i, None)); i += 1
+        else:
+            paare.append(("extra", None, k)); k += 1
+    paare += [("fehlt", x, None) for x in range(i, n)] + [("extra", None, x) for x in range(k, m)]
+    zeilen, gruppe_bei = [], {}
+    for j, t in enumerate(ref_voll):
+        if t in gset:
+            nxt = next((x for x, (jj, _t) in enumerate(R) if jj > j), n)
+            gruppe_bei.setdefault(nxt, []).append(t)
+    for art, i, k in paare:
+        if i is not None:
+            for g in gruppe_bei.pop(i, []):
+                zeilen.append({"art": "gruppe", "ref": g, "k": None})
+        zeilen.append({"art": art, "ref": R[i][1] if i is not None else None, "k": k + 1 if k is not None else None})
+    for g in sum(gruppe_bei.values(), []):
+        zeilen.append({"art": "gruppe", "ref": g, "k": None})
+    return zeilen
+
+
+def _m120_struktur(S, tk, kap, ref_voll, gruppen):
+    """Kapitelansicht: Zuordnung, Zaehler, Positionen (zum Bearbeiten)."""
+    titel = [t for t, _p in kap]
+    zl = _m120_zuordnung(S, titel, ref_voll, gruppen)
+    n_ref = sum(1 for z in zl if z["art"] in ("paar", "fehlt"))
+    fehlt = sum(1 for z in zl if z["art"] == "fehlt")
+    extra = sum(1 for z in zl if z["art"] == "extra")
+    return {"zeilen": zl, "n_ref": n_ref if ref_voll else None, "n_kap": len(kap), "fehlt": fehlt,
+            "extra": extra if ref_voll else 0, "passt": bool(ref_voll) and not fehlt and not extra,
+            "positionen": S.positionen(tk["bloecke"], kap) if tk else None}
 
 
 def _m120_neu(S, book_id, k):
@@ -1103,10 +1177,27 @@ def _m120_daten(book_id):
                       "fassung": n.get("fassung"), "laenge": round(zn / zo, 2) if pn and zo else None,
                       "ausreisser": aus, "fehlend": len(n.get("fehlend") or []), "manuell": len(n.get("manuell") or [])})
     standard = S._param(None, None, None, None)
+    tk = _m120_text(book_id, b) if not fehler else None
+    ref_voll = (tk or {}).get("ref_voll") or ref
+    gruppen = (tk or {}).get("gruppen") or []
+    struktur = _m120_struktur(S, tk, kap, ref_voll, gruppen) if kap else None
+    vorschlag = None
+    if tk and tk.get("vorschlag") and [t for t, _p in tk["vorschlag"]] != [t for t, _p in kap]:
+        vk = tk["vorschlag"]
+        vorschlag = {"kapitel": [{"titel": t, "absaetze": len(p), "woerter": S._woerter(p)} for t, p in vk],
+                     "positionen": S.positionen(tk["bloecke"], vk)}
+    hand = (tk or {}).get("hand")
     return {"fassung": fassung, "fassung_aus_115": "fassung" not in b.abgeleitet, "fehler": fehler,
+            "quelle_art": "text" if tk else "epub", "struktur": struktur, "vorschlag": vorschlag,
+            "gruppen": gruppen, "bloecke_n": len(tk["bloecke"]) if tk else None,
+            "hand": ({k: hand.get(k) for k in ("wer", "wann", "grund")} if hand else None),
+            "hand_veraltet": bool((tk or {}).get("hand_veraltet")),
             "herkunft": herkunft, "referenz": ref, "kapitel": liste,
             "woerter": {"roh": w_roh, "neu": w_neu, "fertig": all(x["vorhanden"] for x in liste) if liste else False},
             "bestaetigt": S.kapitel_bestaetigt(book_id, kap) if kap else False,
+            "kapitel_gate_ok": bool(kap) and (S.kapitel_bestaetigt(book_id, kap) or bool(
+                ref and len(S.ohne_struktur(ref)) == len(S.ohne_struktur([t for t, _p in kap]))
+                and S.titel_treffer(kap, ref) >= S.TITEL_TREFFER_MIN)),
             "titel_treffer": round(S.titel_treffer(kap, ref), 3) if ref else None,
             "param": param if isinstance(param, dict) and "staerke" in param else None,
             "standard": standard, "staerken": list(S.SYS), "kosten_usd": round(S._kosten(z_ges), 2),
@@ -1149,6 +1240,8 @@ def _m120_fremd(book_id, b, modell):
 
 
 def _m120_teil(book_id, q):
+    if q.get("art") in ("bloecke", "vorschau"):
+        return _m120_kapitel_teil(book_id, q)
     b, S, kap, _r, _h, fehler = _m120_kap(book_id)
     if fehler:
         raise ValueError(fehler)
@@ -1170,6 +1263,33 @@ def _m120_teil(book_id, q):
                       "gleich": c == a, "fehlend": i in fehl, "manuell": i in man})
     return {"k": k, "titel": t, "paare": paare, "fassung": n.get("fassung"),
             "woerter": {"roh": S._woerter(po), "neu": S._woerter(pn) if pn else None}}
+
+
+def _m120_kapitel_teil(book_id, q):
+    """art=bloecke: Absaetze des entfaserten Texts (von/bis oder suche) zum Setzen eines Kapitelanfangs.
+    art=vorschau: Kapitelliste aus Positionen (JSON in q['pos']) pruefen -> Zuordnung + Zaehler, ohne Speichern."""
+    import json as _j
+    b = bestellung.lesen(book_id)
+    tk = _m120_text(book_id, b)
+    if not tk:
+        raise ValueError("Kapitelgrenzen von Hand nur bei Text-Quelle (raw.txt)")
+    from pipeline import s120_modernisierung as S
+    bl = tk["bloecke"]
+    if q.get("art") == "bloecke":
+        such = (q.get("suche") or "").strip().lower()
+        if such:
+            idx = [i for i, x in enumerate(bl) if such in x.lower()][:80]
+        else:
+            von = max(0, int(q.get("von") or 0))
+            bis = min(len(bl), max(von + 1, int(q.get("bis") or von + 150)), von + 400)
+            idx = list(range(von, bis))
+        return {"n": len(bl), "bloecke": [{"i": i, "text": " ".join(bl[i].split())[:260], "kurz": len(bl[i]) <= 120}
+                                          for i in idx]}
+    pos = _j.loads(q.get("pos") or "[]")
+    kap = S.kap_aus_positionen(bl, pos)                        # wirft ValueError mit Laien-tauglichem Text
+    st = _m120_struktur(S, tk, kap, tk.get("ref_voll"), _j.loads(q.get("gruppen") or "null") or tk["gruppen"])
+    st["kapitel"] = [{"titel": t, "absaetze": len(p), "woerter": S._woerter(p)} for t, p in kap]
+    return st
 
 
 _TOKEN = re.compile(r"\s+|[^\s]+")
@@ -1234,6 +1354,27 @@ def _m120_argv(book_id, e, wer):
     argv = [PY, "-m", "pipeline.s120_modernisierung", book_id, "--wer", wer]
     if e.get("kapitel_ok"):
         argv.append("--kapitel-ok")
+    kh = e.get("kapitel_hand")
+    if kh is not None:                                  # Kapitelgrenzen von Hand (Kapitelansicht 28.11.2026)
+        grund = " ".join((kh.get("grund") or "").split()) or "Kapitelgrenzen im Monitor 120 gesetzt"
+        pos = kh.get("kapitel") or []
+        if not pos:
+            raise ValueError("keine Kapitel")
+        b_ = bestellung.lesen(book_id)
+        tk = _m120_text(book_id, b_)
+        if not tk:
+            raise ValueError("Kapitelgrenzen von Hand nur bei Text-Quelle (raw.txt)")
+        from pipeline import s120_modernisierung as S_
+        S_.kap_aus_positionen(tk["bloecke"], pos)        # vorab pruefen
+        pd_ = os.path.join(config.work_dir(book_id), "_editor")
+        os.makedirs(pd_, exist_ok=True)
+        pf = os.path.join(pd_, "120_kapitel_hand.json")
+        with open(pf, "w", encoding="utf-8") as f:
+            json.dump({"kapitel": [{k: c[k] for k in ("titel", "kopf", "ab", "bis")} for c in pos],
+                       "gruppen": kh.get("gruppen") or tk["gruppen"]}, f, ensure_ascii=False, indent=1)
+        argv += [f"--kapitel-datei={pf}", f"--grund={grund}"]
+    if e.get("kapitel_auto"):
+        argv.append("--kapitel-auto")
     if e.get("staerke"):
         argv.append(f"--staerke={e['staerke']}")
     if e.get("temperatur") not in (None, ""):

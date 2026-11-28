@@ -32,6 +32,11 @@ Text-Editor:  (28.11.2026) Monitor 120 bearbeitet den Werktext kapitelweise; gea
               --absatz-datei (wie --absatz-text, manuell) mit --grund. Aenderung von raw_modernized.txt: alte Datei nach
               work/sicherung/120_raw_modernized_<zeit>.txt, neue atomar, Protokoll (wer/wann/Grund). Manuelle Absaetze
               -> Metrik text_manuell_hash (Signatur aendert sich -> Folgestages ab 190 veraltet).
+Kapitel:      (28.11.2026) Zweizeilige Ueberschriften ('I.' + Titel) werden vor der Zuordnung zum Verzeichnis verbunden.
+              Kapitelgrenzen von Hand (Monitor 120): --kapitel-datei PFAD (JSON {kapitel [{titel, kopf, ab, bis}] =
+              Blockpositionen im entfaserten Text, gruppen [Sammelueberschriften]}) -> work/120_kapitel.json "hand"
+              (mit Text-Hash; raw.txt geaendert -> verworfen + Hinweis), gilt als bestaetigt, Protokoll aktion=kapitel.
+              --kapitel-auto verwirft sie. Nur Text-Quelle (raw.txt).
 Exit: 0 auto, 2 Stopp, 3 Mensch.
 """
 import argparse
@@ -226,11 +231,17 @@ def kapitel_schluessel(s):
 
 def kapitel_nach_referenz(text, ref):
     """Kapitelgrenzen entlang des Inhaltsverzeichnisses: Ueberschrift = Block, der dem naechsten erwarteten
-    Eintrag entspricht und dem Fliesstext folgt. -> [(titel, absaetze)] oder None (Referenz nicht gefunden)."""
+    Eintrag entspricht und dem Fliesstext folgt. -> [(titel, absaetze)] oder None (Referenz nicht gefunden).
+    28.11.2026: scheitert die Zuordnung, zweiter Versuch mit verbundenen zweizeiligen Ueberschriften ('I.' + Titel).
+    Nur als Rueckfall, damit bereits modernisierte Werke (Dracula, Hound …) unveraendert bleiben."""
+    return _nach_referenz(text, ref, False) or _nach_referenz(text, ref, True)
+
+
+def _nach_referenz(text, ref, verbinden):
     soll = [_norm(t) for t in ohne_struktur(ref) if _norm(t)]
     if not soll:
         return None
-    blocks = [x.strip() for x in re.split(r"\n\s*\n", text) if x.strip()]
+    blocks = _ueberschriften_verbinden(bloecke(text), ref) if verbinden else bloecke(text)
     ist_hr = lambda x: bool(re.fullmatch(r"[\*\u2014\-\s]{3,}", x))
 
     schl = [kapitel_schluessel(t) for t in ohne_struktur(ref) if _norm(t)]
@@ -280,21 +291,160 @@ def kapitel_nach_referenz(text, ref):
     return (kap, gliederung) if pos == len(soll) else None
 
 
+# ------------------------------------------------------------ Kapitelgrenzen (28.11.2026, Monitor 120 Kapitelansicht)
+GRUPPE = re.compile(STRUKTUR.pattern + r"(\s*[\u2014\u2013:\-.]+\s*\S.*)?$", re.I)
+
+
+def ist_gruppe(t):
+    """Sammelueberschrift (BOOK ONE, PART II, VOLUME I – auch mit Untertitel 'BOOK ONE.—THE COMING …')."""
+    return bool(GRUPPE.fullmatch((t or "").strip()))
+
+
+def bloecke(flach):
+    return [x.strip() for x in re.split(r"\n\s*\n", flach) if x.strip()]
+
+
+def _block_absatz(x):
+    return HR if re.fullmatch(r"[\*\u2014\-\s]{3,}", x) else " ".join(z.strip() for z in x.split("\n"))
+
+
+def _ueberschriften_verbinden(bl, ref):
+    """Aufeinanderfolgende kurze Bloecke, die zusammen einem Verzeichniseintrag entsprechen, zu einem Block
+    verbinden ('I.' + 'THE EVE OF THE WAR.' -> 'I. THE EVE OF THE WAR.'; 'BOOK ONE' + 'THE COMING …')."""
+    soll = {_norm(t) for t in (ref or []) if _norm(t)}
+    out, i = [], 0
+    while i < len(bl):
+        x = bl[i]
+        if i + 1 < len(bl) and len(x) <= 40 and len(bl[i + 1]) <= 100 and _norm(x) not in soll \
+                and _norm(x + " " + bl[i + 1]) in soll:
+            out.append(x.rstrip() + " " + bl[i + 1].lstrip())
+            i += 2
+            continue
+        out.append(x)
+        i += 1
+    return out
+
+
+def positionen(bl, kap):
+    """Kapitel -> Blockpositionen [{titel, kopf, ab, bis}] (Absaetze der Reihe nach im Blockstrom gesucht).
+    kopf = erster Ueberschriftenblock vor ab (bis 2 kurze Bloecke, keine Sammelueberschrift), None wenn nicht
+    zuordenbar."""
+    abs_ = [_block_absatz(x) for x in bl]
+    out, ptr = [], 0
+    for t, ps in kap:
+        idx = []
+        for p in ps:
+            j = ptr
+            while j < len(abs_) and abs_[j] != p:
+                j += 1
+            if j >= len(abs_):
+                return None
+            idx.append(j)
+            ptr = j + 1
+        if not idx:
+            return None
+        ab = kopf = idx[0]
+        grenze = out[-1]["bis"] if out else -1
+        while kopf - 1 > grenze and ab - (kopf - 1) <= 2 and len(bl[kopf - 1]) <= 120 and abs_[kopf - 1] != HR                 and not ist_gruppe(bl[kopf - 1]):
+            kopf -= 1
+        out.append({"titel": t, "kopf": kopf, "ab": ab, "bis": idx[-1]})
+    return out
+
+
+def kap_aus_positionen(bl, pos):
+    """[{titel, kopf, ab, bis}] -> [(titel, absaetze)]; prueft Reihenfolge und Grenzen."""
+    kap, vorher = [], -1
+    for i, c in enumerate(pos, 1):
+        kopf, ab, bis = int(c["kopf"]), int(c["ab"]), int(c["bis"])
+        if not (vorher < kopf <= ab <= bis < len(bl)):
+            raise ValueError(f"Kapitel {i} ({c.get('titel')!r}): Grenzen {kopf}/{ab}/{bis} ungueltig "
+                             f"(Reihenfolge, Ueberlappung oder ausserhalb des Textes)")
+        titel = " ".join(str(c.get("titel") or "").split())
+        if not titel:
+            raise ValueError(f"Kapitel {i}: Titel fehlt")
+        kap.append((titel, [_block_absatz(x) for x in bl[ab:bis + 1]]))
+        vorher = bis
+    if not kap:
+        raise ValueError("keine Kapitel")
+    return kap
+
+
+def _kapitel_datei(werk):
+    return os.path.join(config.work_dir(werk), "120_kapitel.json")
+
+
+def kapitel_hand_lesen(werk):
+    p = _kapitel_datei(werk)
+    return (_lesen(p).get("hand") if os.path.exists(p) else None) or None
+
+
+def text_kapitel(werk):
+    """Alles zur Kapitelerkennung einer Text-Quelle (raw.txt): Bloecke, Erkennung, Vorschlag nach Verzeichnis,
+    Grenzen von Hand. -> dict kap, ref, herkunft, bloecke, gruppen, vorschlag, hand, hand_veraltet, text_hash."""
+    text = _gutenberg_text(werk)
+    flach = epub._rewrap(text)
+    bl = bloecke(flach)
+    th = hash_obj(bl)
+    ref_voll = inhaltsverzeichnis(text)
+    kap = epub._split_chapters(flach)
+    herkunft, gliederung, vorschlag = "raw.txt", [], None
+    if ref_voll:
+        r = kapitel_nach_referenz(flach, ref_voll)
+        if r:
+            vorschlag, gliederung = r
+            if len(ohne_struktur(ref_voll)) != len(ohne_struktur([t for t, _p in kap])):
+                kap = vorschlag                                     # Heuristik weicht ab -> entlang Verzeichnis
+    gruppen = list(gliederung) or [t for t in (ref_voll or []) if ist_gruppe(t)]
+    hand = kapitel_hand_lesen(werk)
+    hand_veraltet = bool(hand) and hand.get("text_hash") != th
+    if hand and not hand_veraltet:
+        kap = kap_aus_positionen(bl, hand["kapitel"])
+        herkunft = "raw.txt (von Hand)"
+        gruppen = list(hand.get("gruppen") or gruppen)
+    ref = [t for t in ref_voll if t not in gruppen] if ref_voll else None
+    return {"kap": kap, "ref": ref, "ref_voll": ref_voll, "herkunft": herkunft, "bloecke": bl, "gruppen": gruppen,
+            "vorschlag": vorschlag, "hand": hand, "hand_veraltet": hand_veraltet, "text_hash": th}
+
+
+def kapitel_hand_setzen(werk, pos, gruppen, wer, grund):
+    """Kapitelgrenzen von Hand speichern (+ Struktur bestaetigt, Protokoll)."""
+    tk = text_kapitel(werk)
+    kap = kap_aus_positionen(tk["bloecke"], pos)                 # prueft
+    p = _kapitel_datei(werk)
+    rec = _lesen(p) if os.path.exists(p) else {}
+    rec["hand"] = {"text_hash": tk["text_hash"], "kapitel": [{k: c[k] for k in ("titel", "kopf", "ab", "bis")}
+                                                             for c in pos],
+                   "gruppen": list(gruppen or []), "wer": wer, "grund": grund,
+                   "wann": datetime.datetime.now().isoformat(timespec="seconds")}
+    json_atomar(p, rec, indent=2)
+    kapitel_bestaetigen(werk, kap, wer)
+    from pipeline import status
+    with status.aendern(werk) as st:
+        status._protokoll(st, wer=wer, aktion="kapitel", stage=STAGE, grund=grund, kapitel=len(kap))
+    return kap
+
+
+def kapitel_hand_loeschen(werk, wer, grund=None):
+    p = _kapitel_datei(werk)
+    if not os.path.exists(p):
+        return False
+    rec = _lesen(p)
+    if not rec.pop("hand", None):
+        return False
+    json_atomar(p, rec, indent=2)
+    from pipeline import status
+    with status.aendern(werk) as st:
+        status._protokoll(st, wer=wer, aktion="kapitel_automatisch", stage=STAGE, grund=grund)
+    return True
+
+
 def original_kapitel(werk, b):
     """-> (kapitel [(titel, absaetze)], referenz [titel] | None, herkunft)."""
     from pipeline import s090_eingang
     d = mod_dir(werk)
     if s090_eingang.eingangsart(b.roh)[0] in bestellung.TEXT_EINGANG:
-        text = _gutenberg_text(werk)
-        flach = epub._rewrap(text)
-        kap = epub._split_chapters(flach)
-        ref = inhaltsverzeichnis(text)
-        if ref and len(ohne_struktur(ref)) != len(ohne_struktur([t for t, _p in kap])):
-            r = kapitel_nach_referenz(flach, ref)               # Heuristik weicht ab -> entlang Referenz
-            if r:
-                kap, gliederung = r
-                ref = [t for t in ref if t not in gliederung]    # Sammelueberschriften sind keine Kapitel
-        return kap, ref, "raw.txt"          # Front-/Endmatter entfernt _write_marked_source (wie bisher)
+        tk = text_kapitel(werk)             # Heuristik / entlang Verzeichnis / Grenzen von Hand (28.11.2026)
+        return tk["kap"], tk["ref"], tk["herkunft"]   # Front-/Endmatter entfernt _write_marked_source (wie bisher)
     kap, i = [], 1
     while True:
         po, pc = (os.path.join(d, f"chapter-{i}.original.json"), os.path.join(d, f"chapter-{i}.json"))
@@ -690,11 +840,13 @@ def abk_schritt(g, werk, b, kap, wer, abk, fassung):
 
 
 def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None, kapitel=None,
-        absatz=None, absatz_text=None, kapitel_ok=False, force=False, fremd=None, abk=None, grund=None):
+        absatz=None, absatz_text=None, kapitel_ok=False, force=False, fremd=None, abk=None, grund=None,
+        kapitel_hand=None, kapitel_auto=False):
     """Gate 120. Rueckgabe auto | mensch | stopp.
     fremd = {entscheidung [ID=E], text [ID=T], annehmen [ID|alle], neu [ID], regler {schwelle, min_woerter, vorgabe}}"""
     wer = s080_mandant.nutzer(wer)
     regler = any([staerke, modell, temperatur is not None, stueck, kapitel, absatz, absatz_text, kapitel_ok, force,
+                  kapitel_hand, kapitel_auto,
                   any((fremd or {}).values()), any(v is not None and v != [] for v in (abk or {}).values())])
     if regler:
         s080_mandant.darf(werk, "bestellen", wer)
@@ -712,6 +864,15 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         fassung = "original"
     g.metrik("fassung", fassung)
 
+    if kapitel_hand is not None or kapitel_auto:
+        from pipeline import s090_eingang
+        if s090_eingang.eingangsart(b.roh)[0] not in bestellung.TEXT_EINGANG:
+            raise ValueError("Kapitelgrenzen von Hand nur bei Text-Quelle (raw.txt); ePub-Kapitel kommen aus 150")
+        if kapitel_auto:
+            kapitel_hand_loeschen(werk, wer, grund)
+        else:
+            kapitel_hand_setzen(werk, kapitel_hand.get("kapitel") or [], kapitel_hand.get("gruppen"), wer,
+                                grund or kapitel_hand.get("grund") or "Kapitelgrenzen von Hand")
     try:
         kap, ref, herkunft = original_kapitel(werk, b)
     except (FileNotFoundError, RuntimeError) as e:
@@ -725,11 +886,33 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
 
     if kapitel_ok:
         kapitel_bestaetigen(werk, kap, wer)
+    hd = kapitel_hand_lesen(werk)
+    if hd and herkunft == "raw.txt":
+        g.hinweis("kapitel_hand_veraltet", False,
+                  text="Kapitelgrenzen von Hand passen nicht mehr zum Text (raw.txt geaendert) -> automatische Erkennung")
     if not kapitel_gate(g, werk, kap, ref, herkunft):
         e = g.entscheide(mensch_immer=True, mensch_grund="Kapitel-Gate: Kapitelstruktur pruefen "
                          f"(python -m pipeline.s120_modernisierung {werk} --kapitel-ok)")
         print(g.bericht())
         return e
+
+    # Nur Kapitel-Aktion (bestaetigen / Grenzen von Hand / automatisch, 28.11.2026): kein LLM-Lauf nebenbei.
+    # Fehlen modernisierte Kapitel, haelt 120 hier an; die Modernisierung startet der Mensch eigens (Kosten).
+    nur_kapitel = (kapitel_ok or kapitel_hand is not None or kapitel_auto) and not any(
+        [staerke, modell, temperatur is not None, stueck, kapitel, absatz, absatz_text, force,
+         any((fremd or {}).values()), any(v is not None and v != [] for v in (abk or {}).values())])
+    if nur_kapitel and fassung == "modernisiert":
+        offen_k = [k for k, (t, po) in enumerate(kap, 1)
+                   if (_lesen(p_) if os.path.exists(p_ := os.path.join(mod_dir(werk), f"chapter-{k}.json")) else {})
+                   .get("quelle_hash") != hash_obj({"t": t, "p": po})]
+        if offen_k:
+            z = sum(_zeichen(p) for _t, p in kap)
+            g.metrik("kapitel_ohne_modernisierung", len(offen_k))
+            e = g.entscheide(mensch_immer=True, mensch_grund=(
+                f"Kapitel stimmen ({len(kap)}). Modernisierung starten: {len(offen_k)} Kapitel "
+                f"(~{_kosten(z):.2f} $ fuer das ganze Werk)"))
+            print(g.bericht())
+            return e
 
     d = mod_dir(werk)
     os.makedirs(d, exist_ok=True)
@@ -875,6 +1058,9 @@ def main(argv=None):
     ap.add_argument("--absatz-datei", help='JSON {"K:N": TEXT} (Text-Editor Monitor 120)')
     ap.add_argument("--grund", help="Grund (Protokoll, Pflicht beim Text-Editor)")
     ap.add_argument("--kapitel-ok", action="store_true", help="erkannte Kapitelstruktur bestaetigen")
+    ap.add_argument("--kapitel-datei", help='JSON {"kapitel": [{titel, kopf, ab, bis}], "gruppen": [...]} '
+                                            '(Kapitelgrenzen von Hand, Monitor 120; Bloecke wie text_kapitel)')
+    ap.add_argument("--kapitel-auto", action="store_true", help="Kapitelgrenzen von Hand verwerfen (automatisch)")
     ap.add_argument("--force", action="store_true", help="alle Kapitel neu")
     ap.add_argument("--fremd", action="append", metavar="ID=E", help="uebertragen|behalten|kein|offen")
     ap.add_argument("--fremd-text", action="append", metavar="ID=TEXT", help="Uebertragung von Hand (Saetze mit ||)")
@@ -894,11 +1080,16 @@ def main(argv=None):
              "regler": {"schwelle": a.fremd_schwelle, "min_woerter": a.fremd_min, "vorgabe": a.fremd_vorgabe}}
     if not any(fremd["regler"].values()):
         fremd["regler"] = None
+    kh = None
+    if a.kapitel_datei:
+        with open(a.kapitel_datei, encoding="utf-8") as f:
+            kh = json.load(f)
     try:
         e = run(a.werk, a.wer, a.staerke, a.modell, a.temperatur, a.stueck, a.kapitel, a.absatz,
                 a.absatz_text, a.kapitel_ok, a.force, fremd,
                 {"entscheidung": a.abk, "werk": a.abk_werk,
-                 "lesetext": None if a.abk_lesetext is None else a.abk_lesetext == "an"}, a.grund)
+                 "lesetext": None if a.abk_lesetext is None else a.abk_lesetext == "an"}, a.grund,
+                kh, a.kapitel_auto)
     except ValueError as x:
         print(f"[120] Fehler: {x}")
         return 1

@@ -122,7 +122,9 @@ class T(unittest.TestCase):
         self.assertEqual(self.lauf(), "mensch")
         self.assertEqual(self.aufrufe, 0)
         self.assertFalse(os.path.exists(os.path.join(self.dir, "raw_modernized.txt")))
-        self.assertEqual(self.lauf(kapitel_ok=True), "auto")
+        self.assertEqual(self.lauf(kapitel_ok=True), "mensch")     # 28.11.2026: Bestaetigen startet kein LLM
+        self.assertEqual(self.aufrufe, 0)
+        self.assertEqual(self.lauf(), "auto")                      # Modernisierung eigens gestartet
         self.assertEqual(self.lauf(), "auto")
 
     def test_laenge_mensch(self):
@@ -218,6 +220,101 @@ class T(unittest.TestCase):
         self.assertEqual(self.lauf(absatz_text=["1:2=Margaret walked to Dunmore and London, as told." * 3]), "mensch")
         self.assertEqual(self.kap(1)["manuell"], [1])
         self.assertTrue(self.kap(1)["paragraphs"][1].startswith("Margaret walked"))
+
+    # ---- Kapitelansicht (28.11.2026)
+    @staticmethod
+    def roh_zweizeilig():
+        """Wie War of the Worlds: Teil-Ueberschriften, Verzeichnis einzeilig, im Text 'I.' + Titel getrennt."""
+        t = "The Project Gutenberg eBook of Test\n\n*** START OF THE PROJECT GUTENBERG EBOOK TEST ***\n\nTEST\n\n"
+        t += ("CONTENTS\n\n BOOK ONE.—THE ROAD\n\n I. THE ROAD NORTH.\n\n II. THE LETTER.\n\n"
+              " BOOK TWO.—THE CITY\n\n I. UNDER FOOT.\n\n\n\n\n\n")
+        t += "BOOK ONE\n\nTHE ROAD\n\n"
+        for n, titel in (("I.", "THE ROAD NORTH."), ("II.", "THE LETTER.")):
+            t += f"{n}\n\n{titel}\n\n" + "\n\n".join(textwrap.fill(SATZ * 2 + f"Part {i}.", 70) for i in range(3)) + "\n\n"
+        t += "BOOK TWO\n\nTHE CITY\n\nI.\n\nUNDER FOOT.\n\n"
+        t += "“REMARKABLE STORY FROM DUNMORE,”\n\n" + textwrap.fill(SATZ * 3, 70) + "\n\n"
+        t += "\n\n".join(textwrap.fill(SATZ * 2 + f"Part {i}.", 70) for i in range(3)) + "\n\n"
+        return t + "*** END OF THE PROJECT GUTENBERG EBOOK TEST ***\nlicense text\n"
+
+    def werk_zweizeilig(self):
+        self.werk(fassung="original")
+        with open(os.path.join(self.dir, "raw.txt"), "w", encoding="utf-8") as f:
+            f.write(self.roh_zweizeilig())
+
+    def test_kapitel_zweizeilige_ueberschriften(self):
+        self.werk_zweizeilig()
+        tk = M.text_kapitel("w")
+        self.assertEqual([t for t, _p in tk["kap"]], ["I. the Road North.", "Ii. the Letter.", "I. Under Foot."])
+        self.assertEqual(len(tk["gruppen"]), 2)                         # BOOK ONE / BOOK TWO = Teil-Ueberschriften
+        self.assertEqual(len(tk["ref"]), 3)
+        self.assertTrue(M.ist_gruppe("BOOK ONE.—THE ROAD") and M.ist_gruppe("PART II") and not M.ist_gruppe("I. THE ROAD"))
+        pos = M.positionen(tk["bloecke"], tk["kap"])
+        self.assertEqual(M.kap_aus_positionen(tk["bloecke"], pos), tk["kap"])      # Positionen <-> Kapitel
+        self.assertEqual(tk["bloecke"][pos[1]["kopf"]], "II.")
+        self.assertEqual(self.lauf(), "auto")                            # 3 = 3, alle Titel getroffen
+
+    def test_kapitel_von_hand(self):
+        self.werk_zweizeilig()
+        tk = M.text_kapitel("w")
+        pos = M.positionen(tk["bloecke"], tk["kap"])
+        i = next(j for j, x in enumerate(tk["bloecke"]) if x.startswith("“REMARKABLE"))
+        neu = [dict(c) for c in pos]                                    # falsches Kapitel einfuegen (wie WotW)
+        neu.append({"titel": "Remarkable", "kopf": i + 1, "ab": i + 1, "bis": neu[2]["bis"]})
+        neu[2]["bis"] = i
+        with self.assertRaises(ValueError):
+            M.kap_aus_positionen(tk["bloecke"], [neu[1], neu[0]])        # Reihenfolge falsch
+        self.assertEqual(self.lauf(kapitel_hand={"kapitel": neu, "gruppen": tk["gruppen"]}, grund="Test"), "auto")
+        tk2 = M.text_kapitel("w")
+        self.assertEqual(tk2["herkunft"], "raw.txt (von Hand)")
+        self.assertEqual(len(tk2["kap"]), 4)
+        self.assertTrue(M.kapitel_bestaetigt("w", tk2["kap"]))           # von Hand = bestaetigt
+        self.assertEqual([p["aktion"] for p in S.laden("w")["protokoll"] if p.get("aktion", "").startswith("kapitel")],
+                         ["kapitel"])
+        with open(os.path.join(self.dir, "raw.txt"), "w", encoding="utf-8") as f:   # Text geaendert -> Hand verworfen
+            f.write(self.roh_zweizeilig().replace("Part 0.", "Part zero."))
+        tk3 = M.text_kapitel("w")
+        self.assertTrue(tk3["hand_veraltet"])
+        self.assertEqual(tk3["herkunft"], "raw.txt")
+        self.lauf()
+        self.assertIn("passen nicht mehr", " ".join(self.gate().get("hinweise") or []))
+        self.lauf(kapitel_auto=True)
+        self.assertIsNone(M.kapitel_hand_lesen("w"))
+
+    def test_nur_kapitel_aktion_ohne_llm(self):
+        self.werk()                                                     # modernisiert, noch nichts erzeugt
+        self.assertEqual(self.lauf(kapitel_ok=True), "mensch")         # bestaetigen startet keine Modernisierung
+        self.assertEqual(self.aufrufe, 0)
+        self.assertIn("Modernisierung starten", " ".join(self.gate()["gate"]["gruende"]))
+        self.assertEqual(self.lauf(), "auto")                           # eigener Lauf modernisiert
+        self.assertGreater(self.aufrufe, 0)
+        n = self.aufrufe
+        self.assertEqual(self.lauf(kapitel_ok=True), "auto")           # alles da -> normal weiter, kein LLM
+        self.assertEqual(self.aufrufe, n)
+
+    def test_kapitel_hand_nur_text_quelle(self):
+        self.werk(quelle="user_epub", mandant="user:x")
+        with self.assertRaises(ValueError):
+            self.lauf(kapitel_auto=True)
+
+    def test_monitor_zuordnung(self):
+        from cockpit import werk_api as W
+        self.werk_zweizeilig()
+        d = W._m120_daten("w")
+        st = d["struktur"]
+        self.assertEqual((st["n_ref"], st["n_kap"], st["passt"]), (3, 3, True))
+        self.assertEqual([z["art"] for z in st["zeilen"]], ["gruppe", "paar", "paar", "gruppe", "paar"])
+        self.assertTrue(d["kapitel_gate_ok"])
+        pos = [dict(c) for c in st["positionen"]]
+        pos[0]["bis"] = pos[1]["bis"]                                     # Kapitel II "vergessen"
+        del pos[1]
+        v = W._m120_teil("w", {"art": "vorschau", "pos": json.dumps(pos)})
+        self.assertEqual((v["n_kap"], v["fehlt"], v["passt"]), (2, 1, False))
+        self.assertEqual([z["art"] for z in v["zeilen"]][1:3], ["paar", "fehlt"])
+        b = W._m120_teil("w", {"art": "bloecke", "suche": "under foot"})
+        self.assertTrue(any(x["text"] == "UNDER FOOT." for x in b["bloecke"]))
+        a = W._m120_argv("w", {"kapitel_hand": {"kapitel": st["positionen"], "grund": "g"}}, "CK")
+        self.assertTrue(any(x.startswith("--kapitel-datei=") for x in a))
+        self.assertIn("--kapitel-auto", W._m120_argv("w", {"kapitel_auto": True}, "CK"))
 
     def test_vergleich_segmente(self):
         from cockpit import werk_api as W
