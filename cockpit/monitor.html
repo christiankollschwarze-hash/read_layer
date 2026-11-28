@@ -1502,7 +1502,6 @@ MON["095"]={
     const m=document.createElement("div");m.className="modal095";m.id="modal095";
     m.innerHTML=`<div class="karte" role="dialog" aria-modal="true" aria-labelledby="t095"><h2 id="t095">Bestellung bestätigen</h2>
       <p>Du bestellst für <b>${esc(d.titel)}</b>:</p><ul>${this.beschreibung()}</ul>
-      ${V.ergaenzt.length?`<p class="klein">Für das Hörspiel wird automatisch die Hörbuch-Erzählerspur mitbestellt.</p>`:""}
       <p class="gross">Geschätzte Kosten: <b>${k?"ca. "+sum+" €":"noch nicht berechenbar"}</b></p>
       <p class="klein">Das ist eine Schätzung. Liegen die tatsächlichen Kosten in der Produktion mehr als 20 % darüber, fragen wir noch einmal nach – sonst läuft alles ohne weitere Rückfrage.</p>
       ${hs&&d.eignung.urteil=="ungeeignet"?`<p class="err">Achtung: Laut Empfehlung eignet sich das Werk kaum für ein Hörspiel. Mit „Ja“ bestellst du es trotzdem.</p>`:""}
