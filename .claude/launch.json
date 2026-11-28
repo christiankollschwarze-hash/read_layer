@@ -4,9 +4,23 @@
     {
       "name": "cockpit",
       "runtimeExecutable": "py",
-      "runtimeArgs": ["-3.11", "cockpit/server.py"],
+      "runtimeArgs": [
+        "-3.11",
+        "cockpit/server.py"
+      ],
       "port": 8765,
       "url": "http://127.0.0.1:8765"
+    },
+    {
+      "name": "cockpit-test",
+      "runtimeExecutable": "py",
+      "runtimeArgs": [
+        "-3.11",
+        "-c",
+        "import sys;sys.path.insert(0,'cockpit');import server;server.PORT=8767;server.main()"
+      ],
+      "port": 8767,
+      "url": "http://127.0.0.1:8767"
     }
   ]
 }

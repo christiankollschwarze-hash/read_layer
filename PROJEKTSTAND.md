@@ -1,5 +1,30 @@
 # PROJEKTSTAND — Read Layer
 
+## AP Mitlaufende Stages ausblenden – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_mitlaufend/)
+IST VORHER: Leiste/Werkansicht zeigten alle bestellten Stages; Nachbarn aus kette.NACHBAR (080/090->095, 300->310,
+  320->330) als kleine Chips bzw. graue Zeilen „läuft mit“, Befunde als Zeile im Gate-Kopf; nur 095 blendete 080/090
+  aus (ausser beim Anhalten). 190 und 700 waren normale Stages mit eigenem Monitor, „Weiter mit“ landete z. B. auf 190/700.
+NEU (nur Anzeige – kette.py/NACHBAR, run.py, Gates, Stage-Nummern, Protokoll unveraendert):
+- werk_api.MITLAUFEND 080/090->095, 190->120 (ohne 120: 150), 300/320->310, 700->710; ist keine Zielstage bestellt,
+  bleibt die Stage sichtbar. werk(): Felder mitlaufend_in / mitlaufend; naechster.monitor = Zielstage.
+  monitor(): mitlaeufer = Anzeige-Zuordnung (330 zeigt 320 nicht mehr), 700 bringt seine Monitor-Daten mit (MITLAUF_DATEN).
+- stage_hilfe.json: je mitlaufender Stage „mitlauf“ (Laientext Funktion) und „stopp“ (was bei Stopp zu tun ist).
+- monitor.html: Leiste, Werkansicht-Liste und „Weiter mit“ ohne mitlaufende Stages; Aufruf #werk/190 o. ae. springt zur
+  Zielstage. Abschnitt „Läuft automatisch mit“ je Zielstage (grün = in Ordnung, Text aus „mitlauf“). Haelt eine an:
+  Zielstage in der Leiste rot/gelb, Zeile im Gate-Kopf, Abschnitt oben mit rotem Rand, Grund, „Was zu tun ist“,
+  Rücksprung, „Prüfung erneut laufen lassen“ (bzw. Freigeben/Anhalten bei mensch); Nächster Schritt verweist dorthin.
+- Sonderfall 700: in Monitor 710 Vertragsbericht je Produkt (Bausteine, zurückhalten / wieder liefern, Vertrag erneut
+  prüfen) und bei Verlagen die Endabnahme (gesamt oder je Produkt); 710-Texte verweisen nicht mehr auf Stage 700.
+- Admin: Schalter „mitlaufende Stages“ (Monitor) / „mitlaufende zeigen“ (Werkansicht) oder URL ?alle – nur Rolle admin.
+- .claude/launch.json: Konfiguration cockpit-test (Server-Kopie Port 8767).
+TEST: test_cockpit_werk (12, neu test_mitlaufend), test_kette, test_kunde, test_s710, test_s095, test_bestellung grün;
+  test_s700 nur die 2 bekannten Importfehler. Browser Smoke u-smoketest-the-mirror-sisters (Port 8767, nichts geschrieben):
+  Leiste ohne 080/090/190/300/320/700, 190->120 und 700->710 umgeleitet, 120 fertig -> „Weiter mit 195“, Stopp 190 und
+  Endabnahme 700 per Browser-Simulation geprüft, Verlag ohne Schalter, Admin-Schalter zeigt alle. Keine Konsolenfehler.
+OFFEN: (1) Feintuning 100 (PROMPT_stage100_feintuning.md) nicht auffindbar/kein Eintrag – laut Startprompt vorher geplant.
+  (2) „Neu prüfen“ der Zielstage startet nur die Zielstage; nachlaufende 190/320 laufen mit der Kette oder per Knopf im Abschnitt.
+  (3) Laufender Cockpit-Server 8765 braucht Neustart.
+
 ## 095: EPUB3 wieder waehlbar, Hoerspiel (ext.) bestellbar – ERLEDIGT 28.11.2026 (CK; Sicherung archive/2026-11-28_095_kosten/)
 - Ursache EPUB3-Sperre: Hoerspiel-Bestellung ergaenzte eine zweite Hoerbuch-Zeile „premium“; beim Neuladen ueberschrieb
   sie die Basic-Zeile, premium erlaubt kein epub. Fix: s095.abhaengigkeiten ergaenzt nur noch, wenn die Sprache GAR

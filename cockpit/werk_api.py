@@ -172,6 +172,24 @@ def nutzer_liste():
         {"id": k, "rolle": v.get("rolle"), "name": v.get("name", k)} for k, v in (reg.get("nutzer") or {}).items()]}
 
 
+# Mitlaufende Stages (CK 28.11.2026): rein automatische Stages ohne Entscheidung des Menschen verschwinden fuer
+# Kurator und Verlag aus Stage-Leiste, Monitor-Listen und Werkansicht. Ihre Funktion (stage_hilfe.json „mitlauf“)
+# und ihr Pruefergebnis zeigt der Monitor der Zielstage im Abschnitt „Laeuft automatisch mit“, ein Stopp dort mit
+# Grund. NUR ANZEIGE – Ablauf (kette.NACHBAR, run.py, Gates, Protokoll) bleibt unveraendert. Ziel = erste bestellte
+# Stage der Liste (190: 150 bei ePub-Eingang ohne 120); ist keine bestellt, bleibt die Stage sichtbar.
+MITLAUFEND = {"080": ("095",), "090": ("095",), "190": ("120", "150"), "300": ("310",), "320": ("310",),
+              "700": ("710",)}
+MITLAUF_DATEN = ("700",)     # Mitlaeufer, deren Monitor-Daten die Zielstage mitbringt (Vertragsbericht je Produkt in 710)
+
+
+def mitlaufend_in(stage, laeuft):
+    """Zielstage, in deren Monitor <stage> angezeigt wird (None = eigene, sichtbare Stage)."""
+    s = status._norm(stage)
+    if s not in laeuft:
+        return None
+    return next((z for z in MITLAUFEND.get(s, ()) if z in laeuft), None)
+
+
 def werk(book_id, wer=None):
     """Alles fuer die Einzeltitel-Ansicht. Schreibt nichts."""
     d = status.laden(book_id)
@@ -215,11 +233,13 @@ def werk(book_id, wer=None):
                  vorgaenger=kette.wirksame_vorgaenger(s, laeuft, RUN.IN_KETTE) if bestellt else [],
                  sprachen=sprachen, fehlende_teile=fehlt, veraltet=alt,
                  nachbar=kette.nachbar(s), mitlaeufer=kette.mitlaeufer(s), nur_kosten=nur_kosten(s, st),
+                 mitlaufend_in=mitlaufend_in(s, laeuft),
+                 mitlaufend=[m for m in MITLAUFEND if mitlaufend_in(m, laeuft) == s],
                  kosten=(kosten.get("stages") or {}).get(s), regler=REGLER.get(s),
                  manifeste=_manifeste(book_id, s))
         stages.append(e)
         if naechster is None and bestellt and (z not in status.FREI or fehlt or alt):
-            naechster = {"stage": s, "monitor": kette.nachbar(s) or s, "zustand": z,
+            naechster = {"stage": s, "monitor": mitlaufend_in(s, laeuft) or kette.nachbar(s) or s, "zustand": z,
                          "ruecksprung": rs[0][0] if rs else None,
                          "grund": "Teile offen" if fehlt else ("veraltet" if alt else z)}
 
@@ -676,9 +696,17 @@ def monitor(book_id, stage, wer=None):
         except Exception as e:
             dfehler = f"{type(e).__name__}: {e}"
     kette_kurz = [{"stage": s["stage"], "name": s["name"], "zustand": s["zustand"], "nachbar": s["nachbar"],
-                   "veraltet": bool(s.get("veraltet") or s.get("fehlende_teile"))}
+                   "mitlaufend_in": s["mitlaufend_in"], "veraltet": bool(s.get("veraltet") or s.get("fehlende_teile"))}
                   for s in w["stages"] if s["bestellt"]]
-    mit = [s for s in w["stages"] if s["stage"] in kette.mitlaeufer(stage) and s["bestellt"]]
+    # Abschnitt „Laeuft automatisch mit“: Anzeige-Zuordnung MITLAUFEND, sonst Ablauf-Nachbarn aus kette.py
+    mit = [s for s in w["stages"] if s["bestellt"] and (s["mitlaufend_in"] == stage
+                                                        or (s["nachbar"] == stage and not s["mitlaufend_in"]))]
+    for i, m in enumerate(mit):
+        if m["stage"] in MITLAUF_DATEN and MONITOR_DATEN.get(m["stage"]):
+            try:
+                mit[i] = dict(m, daten=MONITOR_DATEN[m["stage"]](book_id))
+            except Exception as e:
+                mit[i] = dict(m, daten_fehler=f"{type(e).__name__}: {e}")
     return {"book_id": book_id, "wer": w["wer"], "rolle": w["rolle"], "rechte": w["rechte"], "ampel": w["ampel"],
             "run_mode": w["run_mode"], "lauf": w["lauf"], "naechster": w["naechster"], "kette": kette_kurz,
             "titel": _titel(book_id),

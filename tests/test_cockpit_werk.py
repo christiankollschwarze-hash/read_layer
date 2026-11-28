@@ -97,16 +97,45 @@ class T(unittest.TestCase):
         self.assertTrue(A.aktion(self.w, "override", "320", "CK", "Smoke", nach="frei")["ok"])
         self.assertEqual(S.laden(self.w)["stages"]["320"]["override"]["grund"], "Smoke")
 
+    def test_mitlaufend(self):
+        """Mitlaufende Stages (CK 28.11.2026): nur Anzeige – Zielstage zeigt sie, Ablauf (kette/run.py) unveraendert."""
+        from pipeline import kette
+        self._stand()
+        d = A.werk(self.w)
+        st = {s["stage"]: s for s in d["stages"]}
+        self.assertEqual({s: st[s]["mitlaufend_in"] for s in ("080", "090", "190", "300", "320", "700")},
+                         {"080": "095", "090": "095", "190": "120", "300": "310", "320": "310", "700": "710"})
+        self.assertEqual((st["120"]["mitlaufend"], st["310"]["mitlaufend"], st["710"]["mitlaufend"]),
+                         (["190"], ["300", "320"], ["700"]))
+        self.assertIsNone(st["310"]["mitlaufend_in"])
+        self.assertEqual(kette.NACHBAR, {"080": "095", "090": "095", "300": "310", "320": "330"})
+        # Stopp einer mitlaufenden Stage: naechster Schritt fuehrt in den Monitor der Zielstage, dort mit Grund
+        S.ergebnis(self.w, "310", "auto", scope="c002/de")
+        S.ergebnis(self.w, "320", "stopp", gruende=["ID-Menge de unvollstaendig"], ruecksprung="310")
+        d = A.werk(self.w)
+        self.assertEqual((d["naechster"]["stage"], d["naechster"]["monitor"]), ("320", "310"))
+        m = A.monitor(self.w, "310")
+        x = {k["stage"]: k for k in m["mitlaeufer"]}
+        self.assertEqual(list(x), ["300", "320"])
+        self.assertEqual((x["320"]["zustand"], x["320"]["befunde"]), ("stopp", ["ID-Menge de unvollstaendig"]))
+        self.assertEqual({k["stage"]: k["mitlaufend_in"] for k in m["kette"]}["320"], "310")
+        # 700 bringt seinen Vertragsbericht in 710 mit (Daten oder Fehlertext, nie still weg)
+        m7 = [k for k in A.monitor(self.w, "710")["mitlaeufer"] if k["stage"] == "700"][0]
+        self.assertTrue("daten" in m7 or "daten_fehler" in m7)
+        # ohne bestellte Zielstage bleibt die Stage sichtbar
+        self.assertIsNone(A.mitlaufend_in("190", {"190", "195"}))
+        self.assertEqual(A.mitlaufend_in("190", {"150", "190"}), "150")
+
     def test_nachbar_monitor(self):
         self._stand()
         S.ergebnis(self.w, "300", "stopp", gruende=["Luecke"], ruecksprung="210")
         d = A.werk(self.w)
         self.assertEqual((d["naechster"]["stage"], d["naechster"]["monitor"]), ("300", "310"))
         m = A.monitor(self.w, "310")
-        self.assertEqual([x["stage"] for x in m["mitlaeufer"]], ["300"])
+        self.assertEqual([x["stage"] for x in m["mitlaeufer"]], ["300", "320"])          # 320 Anzeige in 310 (28.11.)
         self.assertEqual(m["mitlaeufer"][0]["ruecksprung_ziele"], [{"ziel": "210", "scope": None}])
-        self.assertEqual({k["stage"]: k["nachbar"] for k in m["kette"]}["320"], "330")
-        self.assertEqual(A.monitor(self.w, "330")["mitlaeufer"][0]["stage"], "320")
+        self.assertEqual({k["stage"]: k["nachbar"] for k in m["kette"]}["320"], "330")         # Ablauf unveraendert
+        self.assertEqual([x["stage"] for x in A.monitor(self.w, "330")["mitlaeufer"]], [])
         # Monitor 310 "uebernehmen": 300 nicht frei -> run.py --only 300 vorweg; frei -> nichts
         self.assertEqual([a[1:5] for a in A.mitlauf_argv(self.w, "310", "CK")], [["run.py", self.w, "--only", "300"]])
         S.ergebnis(self.w, "300", "auto")

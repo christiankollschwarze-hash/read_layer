@@ -81,6 +81,8 @@ details.ausnahme{margin-top:10px}
 .schritt a.mit::before{width:4px;height:4px}
 .mitl{margin-top:6px;padding:4px 8px;border-left:2px dashed var(--line);font-size:12px;color:var(--ink-3)}
 .mitl.halt{color:inherit;border-left-color:var(--s-stopp)}
+.mitlauf .ml{padding:8px 0;border-top:1px solid var(--line)}.mitlauf .ml:first-of-type{border-top:0}
+.mitlauf.halt{border:2px solid var(--s-stopp)}.mitlauf .ml.halt{background:color-mix(in srgb,var(--s-stopp) 6%,transparent);padding:8px}
 .fsbar{display:inline-block;width:240px;height:10px;border:1px solid #8886;border-radius:5px;overflow:hidden;vertical-align:middle;background:#8881}
 .fsbar>span{display:block;height:100%;background:var(--s-frei,#3a3);transition:width .8s}
 .fsbar.k{width:80px;height:7px;margin-left:6px}
@@ -89,6 +91,7 @@ details.ausnahme{margin-top:10px}
  <a class="marke" href="/"></a><span class="seitentitel">Gate-Monitor</span>
  <span id="kopfwerk"></span>
  <span style="margin-left:auto"></span>
+ <label id="alleL" class="klein" style="display:none" title="Nur Admin: mitlaufende Stages zur Fehlersuche einblenden (auch per URL /monitor?alle)"><input type="checkbox" id="alle" onchange="sessionStorage.setItem('alleStages',this.checked?'1':'');laden()"> mitlaufende Stages</label>
  Nutzer <select id="wer" onchange="sessionStorage.setItem('wer',this.value);laden()"></select>
  <a id="zurueck" href="/werk">← Werkansicht</a>
 </header>
@@ -96,8 +99,10 @@ details.ausnahme{margin-top:10px}
 <main>
  <div class="ampel a-ruhe" id="ampel"><span class="dot"></span><span id="ampeltext">–</span></div>
  <div class="box" id="gate"></div>
+ <div id="mitlauf0"></div>
  <div id="schritt0"></div>
  <div id="inhalt"></div>
+ <div id="mitlauf1"></div>
  <div id="freigabe2"></div>
  <div class="box" id="ergebnis"><h2>Ergebnis</h2><div class="klein">lädt …</div></div>
  <div class="box" id="laufbox" style="display:none"><h2>Lauf</h2><div id="laufinfo" class="klein"></div><pre id="log">–</pre></div>
@@ -124,14 +129,19 @@ async function laden(){
   const d=await api(`/api/werk/${encodeURIComponent(z.id)}/monitor/${z.stage}?wer=${encodeURIComponent($("wer").value)}`);
   if(d.fehler){$("gate").innerHTML=`<span class="err">${esc(d.fehler)}</span>`;return;}
   M=d;$("zurueck").href="/werk#"+encodeURIComponent(d.book_id);
+  $("alleL").style.display=d.rolle=="admin"?"":"none";$("alle").checked=alleZeigen();
+  if(d.stage.mitlaufend_in&&!alleZeigen()){location.hash=`${z.id}/${d.stage.mitlaufend_in}`;return;}   // ausgeblendet -> Zielstage
   $("kopfwerk").innerHTML=`<b>${esc(d.titel)}</b> <span class="klein">${esc(d.book_id)}</span>`;
-  $("kette").innerHTML=d.kette.filter(k=>!(d.stage.stage=="095"&&k.nachbar=="095"&&!["stopp","mensch"].includes(k.zustand))).map(k=>k.nachbar
-   ?`<a class="mit ${esc(k.zustand)} ${k.stage==d.stage.stage?"akt":""}" title="${esc(k.name)}: ${esc(k.zustand)} – läuft mit ${esc(k.nachbar)}" href="#${esc(d.book_id)}/${k.nachbar}">${k.stage}</a>`
-   :`<a class="${esc(k.zustand)} ${k.stage==d.stage.stage?"akt":""} ${k.veraltet?"veraltet":""}" title="${esc(k.name)}: ${esc(k.zustand)}${k.veraltet?" – veraltet, neu laufen lassen":""}" href="#${esc(d.book_id)}/${k.stage}">${k.stage}${k.veraltet?" ↻":""}</a>`).join("");
+  $("kette").innerHTML=d.kette.filter(k=>!k.mitlaufend_in||alleZeigen()).map(k=>{
+    const ver=k.mitlaufend_in||k.nachbar;
+    if(ver)return `<a class="mit ${esc(k.zustand)} ${k.stage==d.stage.stage?"akt":""}" title="${esc(k.name)}: ${esc(k.zustand)} – läuft automatisch mit ${esc(ver)}" href="#${esc(d.book_id)}/${k.mitlaufend_in&&alleZeigen()?k.stage:ver}">${k.stage}</a>`;
+    const h=mitHalt(k.stage),zu=h.length?(h.some(m=>m.zustand=="stopp")?"stopp":"mensch"):k.zustand;
+    return `<a class="${esc(zu)} ${k.stage==d.stage.stage?"akt":""} ${k.veraltet?"veraltet":""}" title="${esc(k.name)}: ${esc(k.zustand)}${h.length?" – automatische Prüfung wartet: "+h.map(m=>esc(m.name)).join(", "):""}${k.veraltet?" – veraltet, neu laufen lassen":""}" href="#${esc(d.book_id)}/${k.stage}">${k.stage}${k.veraltet?" ↻":""}</a>`;}).join("");
   document.title=`${d.stage.stage} ${d.stage.name} – ${d.book_id}`;
   LAUF=d.lauf||null;ampelZeigen(d.ampel);gateZeigen();
   const mon=MON[d.stage.stage];
   $("schritt0").innerHTML=mon&&mon.naechster&&d.daten?"":naechsterStandard();
+  {const ml=mitlaufHtml(),mh=mitHalt(d.stage.stage).length;$("mitlauf0").innerHTML=mh?ml:"";$("mitlauf1").innerHTML=mh?"":ml;}
   if(d.daten_fehler)$("inhalt").innerHTML=`<div class="box err">Monitor-Daten: ${esc(d.daten_fehler)}</div>`;
   else if(mon&&d.daten){$("inhalt").innerHTML=mon.html(d.daten);mon.danach&&mon.danach(d.daten);}
   else $("inhalt").innerHTML=allgemein(d.stage);
@@ -156,7 +166,7 @@ function gateZeigen(){
   else if(s.gruende.length)h+=`<div class="hin">${s.gruende.map(esc).join("<br>")}</div>`;
   else h+=`<div class="klein">keine Befunde</div>`;
   if(s.hinweise.length)h+=`<div class="hin klein" style="margin-top:4px"><b>Hinweise:</b> ${s.hinweise.map(esc).join(" · ")}</div>`;
-  h+=mitHtml(s);
+  {const mh=mitHalt(s.stage);if(mh.length)h+=`<div class="bef"><b>Automatische Prüfung wartet:</b> ${mh.map(m=>`${esc(m.name)} ${zb(m.zustand)}`).join(", ")} – Grund und was zu tun ist stehen direkt unten unter „Läuft automatisch mit“.</div>`;}
   const kn=[];
   if(r.lauf.ok){
     kn.push(`<button onclick="pruefen()">${s.stage=="095"?"Produktwahl Erstprüfung":s.stage+" neu prüfen"}</button>`);
@@ -167,18 +177,71 @@ function gateZeigen(){
   $("gate").innerHTML=h;
   const f2=$("freigabe2");if(f2)f2.innerHTML=s.zustand=="mensch"&&r.entscheiden.ok?`<div class="box">${freigabeHtml("2")}</div>`:"";
 }
-// Nachbar-Stages (21.11.2026): laufen mit dieser Stage, Befunde und Rücksprung erscheinen hier
-function mitHtml(s){
-  // 095 (Stage-Feintuning 27.11.2026): mitlaufende 080/090 für den Kurator ausblenden – nur wenn sie anhalten, sichtbar
-  return (M.mitlaeufer||[]).filter(m=>s.stage!="095"||["stopp","mensch"].includes(m.zustand)).map(m=>{
-    const halt=["stopp","mensch"].includes(m.zustand),rs=m.ruecksprung_ziele||[];
-    let h=`<div class="mitl ${halt?"halt":""}">↳ <b>${m.stage} ${esc(m.name)}</b> ${zb(m.zustand)} <span class="klein">läuft automatisch mit ${s.stage}</span>`;
-    if(halt){
-      h+=m.befunde.length?`<div class="bef">${m.befunde.map(esc).join("<br>")}</div>`:(m.gruende.length?`<div class="hin">${m.gruende.map(esc).join("<br>")}</div>`:"");
-      if(M.rechte.lauf.ok&&rs.length)h+=`<div class="akt">${rs.map(z=>`<button onclick="laufLos('ab','${esc(z.ziel)}')">Rücksprung ${esc(z.ziel)}${z.scope?" ("+esc(z.scope)+")":""}</button>`).join("")}</div>`;
-    }
-    return h+"</div>";
-  }).join("");
+// Mitlaufende Stages (CK 28.11.2026): rein automatische Stages sind für Kurator und Verlag ausgeblendet. Ihre Funktion
+// (stage_hilfe.json „mitlauf“) und ihr Prüfergebnis zeigt die Zielstage im Abschnitt „Läuft automatisch mit“; hält eine
+// an, steht der Abschnitt oben mit Grund und Abhilfe. Admin: Schalter „mitlaufende Stages“ oder /monitor?alle.
+const HALT=["stopp","mensch"];
+function alleZeigen(){if(!M||M.rolle!="admin")return false;try{if(sessionStorage.getItem("alleStages")=="1")return true;}catch(e){}return new URLSearchParams(location.search).has("alle");}
+function mitHalt(st){return st==(M.stage||{}).stage?(M.mitlaeufer||[]).filter(m=>HALT.includes(m.zustand)):(M.kette||[]).filter(m=>m.mitlaufend_in==st&&HALT.includes(m.zustand));}
+function monZiel(st){const k=(M.kette||[]).find(x=>x.stage==st);return k&&k.mitlaufend_in&&!alleZeigen()?k.mitlaufend_in:st;}
+function mitlaufHtml(){
+  const L=M.mitlaeufer||[];if(!L.length)return "";
+  const halt=L.some(m=>HALT.includes(m.zustand));
+  return `<div class="box mitlauf ${halt?"halt":""}"><h2>Läuft automatisch mit</h2>
+   <div class="klein">Diese Prüfungen gehören zu ${esc(M.stage.stage)} ${esc(M.stage.name)} und laufen ohne dein Zutun mit. Du musst nur handeln, wenn eine davon nicht grün ist.</div>
+   ${L.map(mitlaufZeile).join("")}</div>`;
+}
+function mitlaufZeile(m){
+  const h=HILFE[m.stage]||{},z=m.zustand,ok=["frei","auto"].includes(z),rs=(m.ruecksprung_ziele||[]).filter(x=>x.ziel);
+  const farbe=ok?"frei":z=="stopp"?"stopp":z=="mensch"?"mensch":"offen";
+  const wort=ok?"in Ordnung":{stopp:"angehalten",mensch:"wartet auf Entscheidung",offen:"noch nicht gelaufen",laeuft:"läuft gerade",entfaellt:"entfällt"}[z]||z;
+  let x=`<div class="ml ${HALT.includes(z)?"halt":""}"><div><span class="z ${farbe}">${esc(wort)}</span> <b>${esc(m.name)}</b>${alleZeigen()?` <a class="klein" href="#${esc(M.book_id)}/${m.stage}">Stage ${m.stage}</a>`:""}${(m.veraltet||[]).length&&ok?' <span class="klein">· veraltet, läuft beim nächsten Durchgang neu</span>':""}</div>
+   <div>${esc(h.mitlauf||h.warum||"")}</div>`;
+  if(m.stage=="700")return x+vertrag700(m)+"</div>";
+  if(HALT.includes(z)){
+    const gr=(m.befunde||[]).length?m.befunde:(m.gruende||[]);
+    x+=`${gr.length?`<div class="bef"><b>Grund:</b><br>${gr.map(esc).join("<br>")}</div>`:""}
+     <div><b>Was zu tun ist:</b> ${z=="mensch"?"Befund ansehen und entscheiden.":esc(h.stopp||h.mensch||"Ursache beheben, dann die Prüfung erneut laufen lassen.")}${rs.length?` Die Ursache liegt in ${rs.map(r=>`<a href="#${esc(M.book_id)}/${monZiel(r.ziel)}">Stage ${esc(monZiel(r.ziel))}</a>`).join(", ")}.`:""}</div>`;
+    const kn=[];
+    if(M.rechte.lauf.ok){for(const r of rs)kn.push(`<button onclick="laufLos('ab','${esc(r.ziel)}')">Rücksprung ${esc(r.ziel)}${r.scope?" ("+esc(r.scope)+")":""}</button>`);
+      kn.push(`<button onclick="laufLos('nur','${m.stage}')">Prüfung „${esc(m.name)}“ erneut laufen lassen</button>`);}
+    if(z=="mensch"&&M.rechte.entscheiden.ok){const k="m"+m.stage;
+      kn.push(`<input type="text" id="ausgrund${k}" placeholder="Begründung (Pflicht)" size="40"><button class="haupt" onclick="entscheideMit('${m.stage}','frei','${k}')">Freigeben</button><button onclick="entscheideMit('${m.stage}','stopp','${k}')">Anhalten</button>`);}
+    if(kn.length)x+=`<div class="akt">${kn.join("")}</div>`;
+  }else if(z=="offen")x+=`<div class="klein">Läuft beim nächsten Durchgang der Kette mit.</div>`;
+  return x+"</div>";
+}
+async function entscheideMit(st,nach,k){
+  const el=$("ausgrund"+k),grund=el?el.value.trim():"";if(!grund){alert("Begründung ist Pflicht");el&&el.focus();return;}
+  const r=await api(`/api/werk/${B()}/aktion`,{art:"entscheiden",stage:st,nach,grund,wer:$("wer").value});
+  if(!r.ok)alert(r.fehler);laden();
+}
+// 700 Auslieferungs-Vertrag im Monitor 710 (Sonderfall CK 28.11.2026): Vertragsbericht je Produkt; bei Verlagen die Endabnahme
+function vertrag700(m){
+  const d=m.daten,V=MON["700"],z=m.zustand;
+  if(!d)return m.daten_fehler?`<div class="err klein">${esc(m.daten_fehler)}</div>`:"";
+  let x="";
+  if(!d.zeit)x+=`<div class="klein">Der Vertrag ist noch nicht geprüft.</div>`;
+  if(d.id_deckung.ok===false)x+=`<div class="err klein">Satz-IDs fehlen: ${Object.entries(d.id_deckung.fehlt).map(([lg,n])=>esc(lg)+" "+n).join(", ")} → <a href="#${esc(M.book_id)}/310">310</a></div>`;
+  if(z=="mensch"&&M.rechte.entscheiden.ok)x+=`<div class="freigabe"><h3>Endabnahme</h3><div>${V.entscheidungText(d)}</div>
+    <div class="akt"><input type="text" id="ausgrundm700" placeholder="Begründung (Pflicht), z. B. alle Produkte angesehen" size="52">
+     <button class="haupt" onclick="entscheideMit('700','frei','m700')">Endabnahme erteilen</button><button onclick="entscheideMit('700','stopp','m700')">Anhalten (Stopp)</button></div></div>`;
+  else if(z=="mensch")x+=`<div class="hin">Wartet auf die Endabnahme durch jemanden mit Freigaberecht.</div>`;
+  if(z=="stopp"&&(m.befunde||[]).length)x+=`<div class="bef"><b>Grund:</b><br>${m.befunde.slice(0,5).map(esc).join("<br>")}${m.befunde.length>5?"<br>…":""}</div><div><b>Was zu tun ist:</b> Unten am roten Baustein die Stage öffnen und dort beheben – oder das Produkt zurückhalten. Danach den Vertrag erneut prüfen.</div>`;
+  const darf=M.rechte.lauf.ok;
+  x+=`<table class="kapt" style="margin-top:6px"><tr><th>Produkt</th><th>Prüfung</th><th>Bausteine (grün = ok, Klick öffnet die Stage)</th><th>liefern</th></tr>
+   ${d.produkte.map(p=>`<tr><td>${V.pn(p)}</td>
+    <td>${zb(p.zustand)}${p.zustand=="mensch"&&M.rechte.entscheiden.ok?`<br><input type="text" id="ab700_${String(p.scope).replace(/\W/g,"_")}" placeholder="Begründung (Pflicht)" size="18"> <button onclick="MON['700'].abnehmen('${esc(p.scope)}')">abnehmen</button>`:""}</td>
+    <td>${p.artefakte.length?p.artefakte.map(a=>{const ok=!(a.befunde||[]).length;return `<a href="#${esc(M.book_id)}/${esc(monZiel(a.stage))}" title="${esc((a.befunde||[]).join("; ")||a.datei||"")}" style="text-decoration:none"><span class="z ${ok?"frei":"stopp"}">${esc(a.stage)} ${esc(a.name.replace(/_[a-z]{2}$/,""))}</span></a>`;}).join(" "):'<span class="klein">–</span>'}
+     ${p.gruende.length&&p.zustand=="stopp"?`<div class="klein err">${p.gruende.slice(0,3).map(esc).join("<br>")}${p.gruende.length>3?"<br>…":""}</div>`:""}</td>
+    <td class="klein">${p.zurueckgehalten?`<span class="z mensch">zurückgehalten</span> ${esc(p.zurueckgehalten.wer||"")}: ${esc(p.zurueckgehalten.grund||"")}${darf?`<br><button onclick="halt700('${esc(p.scope)}',false)">wieder liefern</button>`:""}`
+      :`${p.liefern?"ja":"nein"}${darf?`<br><button onclick="halt700('${esc(p.scope)}',true)">zurückhalten</button>`:""}`}</td></tr>`).join("")}</table>
+   ${darf?`<div class="akt"><button onclick="laufLos('nur','700')">Vertrag erneut prüfen</button> <span class="klein">0 $</span></div>`:""}`;
+  return x;
+}
+async function halt700(sc,halt){
+  const e={};if(halt){const g=prompt("Grund fürs Zurückhalten von "+sc+" (Pflicht):");if(!g||!g.trim())return;e.zurueckhalten=[sc];e.grund=g.trim();}else e.liefern=[sc];
+  await speichern(e,"700");
 }
 function freigabeHtml(k){
   if(M.stage.nur_kosten)return `<div class="freigabe"><h3>Kostenfreigabe nötig</h3>
@@ -208,8 +271,9 @@ function entscheidungStandard(){
 }
 function naechsterStandard(){
   const s=M.stage,st=s.stage,z=s.zustand,darf=M.rechte.lauf.ok;
-  if(s.nachbar)return schritt(`${st} läuft automatisch mit Stage ${s.nachbar}.`,`<a class="knopf haupt" href="#${esc(M.book_id)}/${s.nachbar}">→ ${s.nachbar} öffnen</a>`);
+  {const ver=s.mitlaufend_in||s.nachbar;if(ver)return schritt(`${st} läuft automatisch mit Stage ${ver} (für Kurator und Verlag ausgeblendet).`,`<a class="knopf haupt" href="#${esc(M.book_id)}/${ver}">→ ${ver} öffnen</a>`);}
   if(LAUF&&LAUF.laeuft)return schritt("Es läuft gerade ein Lauf. Bitte warten – Fortschritt und Log stehen unten unter „Lauf“.","");
+  if(mitHalt(st).length)return schrittMitHalt(st);
   if(z=="mensch"&&s.nur_kosten)return schritt(`${st} wartet nur auf die Kostenfreigabe. Kosten unten je Sprache prüfen und dort freigeben.`,"");
   if(z=="mensch")return schritt("Oben im Kasten „Entscheidung nötig“ lesen, was die Stage gefunden hat. Passt es: dort freigeben. Sonst unten korrigieren und „Übernehmen“.","");
   if(z=="stopp")return (s.ruecksprung_ziele||[]).some(x=>x.ziel&&x.ziel!=st)
@@ -220,7 +284,8 @@ function naechsterStandard(){
     if((s.veraltet||[]).length)return schritt(`${st} ist veraltet – eine Stage davor hat sich danach geändert (${s.veraltet.map(v=>esc(v[0])).join(", ")}).`,darf?`<button class="haupt" onclick="pruefen()">${st} neu prüfen</button>`:"");
     return schrittFertig(st);
   }
-  const k=M.kette,i=k.findIndex(x=>x.stage==st),v=k.slice(0,i).find(x=>!x.nachbar&&!["frei","auto","entfaellt"].includes(x.zustand));
+  const k=M.kette,i=k.findIndex(x=>x.stage==st),v=k.slice(0,i).find(x=>!(x.nachbar&&!x.mitlaufend_in)&&!["frei","auto","entfaellt"].includes(x.zustand));
+  if(v&&monZiel(v.stage)!=v.stage)return schritt(`${st} kann erst laufen, wenn die automatische Prüfung „${esc(v.name)}“ in Stage ${monZiel(v.stage)} durch ist.`,`<a class="knopf haupt" href="#${esc(M.book_id)}/${monZiel(v.stage)}">→ ${monZiel(v.stage)} öffnen</a>`);
   if(v)return schritt(`${st} kann erst laufen, wenn <b>${v.stage} ${esc(v.name)}</b> fertig ist.`,`<a class="knopf haupt" href="#${esc(M.book_id)}/${v.stage}">→ ${v.stage} öffnen</a>`);
   return schritt(`${st} ist noch nicht gelaufen.`,darf?`<button class="haupt" onclick="pruefen()">${st} starten</button>`:"");
 }
@@ -236,8 +301,9 @@ async function entscheide(nach,k){
 }
 function allgemein(s){
   const m=Object.entries(s.metriken||{});
-  const kopf=s.nachbar
-   ?`Diese Stage braucht keinen Monitor – sie läuft automatisch mit <a href="#${esc(M.book_id)}/${s.nachbar}">${s.nachbar}</a> oder springt zurück. Befunde und Rücksprung zeigt der Monitor ${s.nachbar}.`
+  const ver=s.mitlaufend_in||s.nachbar;
+  const kopf=ver
+   ?`Diese Stage braucht keinen Monitor – sie läuft automatisch mit <a href="#${esc(M.book_id)}/${ver}">${ver}</a> oder springt zurück. Prüfergebnis, Befunde und Rücksprung zeigt der Monitor ${ver} unter „Läuft automatisch mit“.`
    :`Angezeigt: Prüfwerte und Teile; die Dateien stehen unter „Ergebnis“.`;
   return `<div class="box"><h2>Daten des Gates</h2><div class="klein">${kopf}</div>
    ${m.length?"<table>"+m.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")+"</table>":""}
@@ -303,12 +369,12 @@ async function laufLos(modus,von){
   if(!r.ok)alert(r.fehler);else laufZeigen(r.lauf);
 }
 function pruefen(){laufLos("nur",M.stage.stage);}
-async function speichern(eingabe){
-  const body={...eingabe,wer:$("wer").value};
-  const v=await api(`/api/werk/${B()}/monitor/${M.stage.stage}`,{...body,nur_vorschau:true});
+async function speichern(eingabe,stage){
+  const body={...eingabe,wer:$("wer").value},st=stage||M.stage.stage;
+  const v=await api(`/api/werk/${B()}/monitor/${st}`,{...body,nur_vorschau:true});
   if(!v.ok){alert(v.fehler);return;}
-  if(!confirm("Übernehmen und "+M.stage.stage+" neu prüfen?\n\n"+v.cmd.replace(/--rohtext-aus=\S+/,"--rohtext-aus=<Editor>")))return;
-  const r=await api(`/api/werk/${B()}/monitor/${M.stage.stage}`,body);
+  if(!confirm("Übernehmen und "+(stage&&monZiel(st)!=st?"die Prüfung neu laufen lassen":st+" neu prüfen")+"?\n\n"+v.cmd.replace(/--rohtext-aus=\S+/,"--rohtext-aus=<Editor>")))return;
+  const r=await api(`/api/werk/${B()}/monitor/${st}`,body);
   if(!r.ok)alert(r.fehler);else{ED=null;laufZeigen(r.lauf);return true;}
 }
 function laufZeigen(l){
@@ -1531,7 +1597,7 @@ MON["095"]={
       const e=await api(`/api/werk/${B()}/aktion`,{art:"entscheiden",stage:"095",nach:"frei",grund:`Bestellung und geschätzte Kosten (ca. ${sum} €) im Popup bestätigt`,wer});
       if(!e.ok){msg(`<span class="err">${esc(e.fehler)}</span>`);frei();return;}}
     this.schliessen();this.E=null;this.V=null;
-    const k=d.kette,i=k.findIndex(x=>x.stage=="095"),n=k.slice(i+1).find(x=>!x.nachbar);
+    const k=d.kette,i=k.findIndex(x=>x.stage=="095"),n=k.slice(i+1).find(sichtbar);
     if(n)location.hash=`${M.book_id}/${n.stage}`;else laden();
   }
 };
@@ -2925,7 +2991,10 @@ MON["615"]={
 };
 // ---------- Nächster Schritt (UX-Regel CK 22.11.2026: je Monitor genau ein sichtbarer nächster Schritt)
 function schritt(text,knopf){return `<div class="box schritt"><h2>Nächster Schritt</h2><div>${text}</div>${knopf?`<div class="akt">${knopf}</div>`:""}</div>`;}
-function schrittFertig(st){const k=M.kette,i=k.findIndex(x=>x.stage==st),n=k.slice(i+1).find(x=>!x.nachbar);
+function schrittMitHalt(st){const h=mitHalt(st);
+  return schritt(`${st} selbst ist ${["frei","auto"].includes(M.stage.zustand)?"fertig":"noch nicht durch"}, aber die automatische Prüfung ${h.map(m=>`„${esc(m.name)}“`).join(", ")} ${h.some(m=>m.zustand=="stopp")?"hat angehalten":"wartet auf eine Entscheidung"}. Grund und was zu tun ist: oben unter „Läuft automatisch mit“.`,"");}
+const sichtbar=x=>!x.nachbar&&!x.mitlaufend_in;   // „Weiter mit“ springt nur auf sichtbare Stages
+function schrittFertig(st){if(mitHalt(st).length)return schrittMitHalt(st);const k=M.kette,i=k.findIndex(x=>x.stage==st),n=k.slice(i+1).find(sichtbar);
   return schritt(`${st} ist fertig.${n?` Weiter mit <b>${n.stage} ${esc(n.name)}</b>.`:" Das Werk ist vollständig durchgelaufen."}`,n?`<a class="knopf haupt" href="#${esc(M.book_id)}/${n.stage}">→ ${n.stage} öffnen</a>`:"");}
 MON["650"]={
   E:null,lg:null,pf:null,
@@ -3222,12 +3291,12 @@ MON["710"]={
     if(o.katalog.length)t.push(d.verlag?`<b>Abnahme Verlag:</b> TÆLLA ${o.katalog.map(k=>esc(k.sprache)).join(", ")} ist hochgeladen, aber noch unsichtbar. Freigeben macht es im Katalog sichtbar.`
       :`<b>Erstes Freischalten:</b> Das Werk liegt fertig in der Cloud, ist aber noch unsichtbar. Freigeben stellt es in den öffentlichen TÆLLA-Katalog (einmal je Werk, spätere Updates laufen automatisch).`);
     if(o.katalog.length)t.push(`„Freigeben“ hier oben schaltet <b>nur den TÆLLA-Katalog</b> frei.`);
-    if(o.extern.length)t.push(`<b>Hörbuch-Plattformen:</b> Das Paket ${o.extern.map(k=>esc(k.sprache)).join(", ")} liegt bereit (unten im Kasten „Plattform-Paket“). Herunterladen, von Hand auf den Plattformen hochladen und erst danach dort „Upload bestätigen“. Willst du (noch) nicht auf Plattformen ausliefern: den Kanal in <a href="#${esc(M.book_id)}/700">700</a> zurückhalten.`);
+    if(o.extern.length)t.push(`<b>Hörbuch-Plattformen:</b> Das Paket ${o.extern.map(k=>esc(k.sprache)).join(", ")} liegt bereit (unten im Kasten „Plattform-Paket“). Herunterladen, von Hand auf den Plattformen hochladen und erst danach dort „Upload bestätigen“. Willst du (noch) nicht auf Plattformen ausliefern: das Produkt im Auslieferungs-Vertrag (Abschnitt „Läuft automatisch mit“) zurückhalten.`);
     if(o.rest.length)t.push(o.rest.map(k=>esc(k.scope)+": "+k.gruende.map(esc).join("; ")).join(" · "));
     return t.join("<br>");},
   freigeben(grund){const o=this.offen(M.daten),e={grund,wer:$("wer").value};
     if(o.katalog.length)e.freigeben=true;   // nur Katalog – Plattform-Upload wird je Sprache unten bestätigt
-    else if(o.extern.length){alert("Offen ist nur der Plattform-Upload. Bitte unten im Kasten „Plattform-Paket“ je Sprache bestätigen, wenn du hochgeladen hast – oder den Kanal in 700 zurückhalten.");return;}
+    else if(o.extern.length){alert("Offen ist nur der Plattform-Upload. Bitte unten im Kasten „Plattform-Paket“ je Sprache bestätigen, wenn du hochgeladen hast – oder das Produkt im Auslieferungs-Vertrag (Abschnitt „Läuft automatisch mit“) zurückhalten.");return;}
     else{entscheideStandard("frei",grund);return;}
     api(`/api/werk/${B()}/monitor/710`,e).then(r=>{if(!r.ok)alert(r.fehler);else laufZeigen(r.lauf);});},
   hochgeladen(lg){const el=$("hg710_"+lg),g=el?el.value.trim():"";
@@ -3237,10 +3306,13 @@ MON["710"]={
   naechster(d){
     const o=this.offen(d),st=M.stage.zustand;
     if(this.geaendert())return schritt(this.E.zurueck?"Werk aus dem Katalog nehmen (Dateien bleiben liegen).":"Du hast Auslieferungs-Regler geändert. Übernehmen startet 710 (0 $ LLM, nur Upload).",`<button class="haupt" onclick="MON['710'].los(false)">Übernehmen und 710 starten</button>`);
-    if(!["frei","auto"].includes(d.zustand_700))return schritt(`Ausgeliefert wird nur, was der Auslieferungs-Vertrag (700) freigibt – 700 steht auf „${esc(d.zustand_700)}“.`,`<a class="knopf haupt" href="#${esc(M.book_id)}/700">→ 700 öffnen</a>`);
+    const z7=d.zustand_700;
+    if(z7=="mensch")return schritt("Endabnahme: Produkte oben im Abschnitt „Läuft automatisch mit“ ansehen und dort abnehmen. Erst danach wird ausgeliefert.","");
+    if(z7=="stopp")return schritt("Der Auslieferungs-Vertrag meldet Produkte, die noch nicht lieferbar sind. Grund und Abhilfe stehen oben unter „Läuft automatisch mit“.","");
+    if(!["frei","auto"].includes(z7))return schritt("Vor der Auslieferung prüft der Auslieferungs-Vertrag, ob für jedes Produkt alles da und freigegeben ist. Er ist noch nicht gelaufen (0 $).",M.rechte.lauf.ok?`<button class="haupt" onclick="laufLos('nur','700')">Vertrag prüfen</button>`:"");
     if(o.katalog.length)return schritt(`Oben im Kasten „Entscheidung nötig“ freigeben – das stellt das Werk in den TÆLLA-Katalog.${o.extern.length?" Die Hörbuch-Plattformen sind ein eigener Schritt (unten, „Plattform-Paket“).":""}`,"");
     if(o.extern.length)return schritt(`Plattform-Paket ${o.extern.map(k=>esc(k.sprache)).join(", ")} herunterladen, auf den Plattformen hochladen und danach unten im Kasten „Plattform-Paket“ den Upload bestätigen. Nicht auf Plattformen ausliefern? Kanal in 700 zurückhalten.`,
-      o.extern.map(k=>{const x=M.daten.extern[k.sprache]||{};return x.paket?`<a class="knopf haupt" download="${esc(M.book_id)}_${esc(k.sprache)}_plattform.zip" href="/paket.zip?p=${encodeURIComponent(x.paket)}">Paket ${esc(k.sprache)} herunterladen</a>`:"";}).join(" ")+` <a class="knopf" href="#${esc(M.book_id)}/700">→ 700 (zurückhalten)</a>`);
+      o.extern.map(k=>{const x=M.daten.extern[k.sprache]||{};return x.paket?`<a class="knopf haupt" download="${esc(M.book_id)}_${esc(k.sprache)}_plattform.zip" href="/paket.zip?p=${encodeURIComponent(x.paket)}">Paket ${esc(k.sprache)} herunterladen</a>`:"";}).join(" ")+``);
     if(st=="stopp")return schritt("710 ist angehalten. Ursache oben unter „Befunde“ – Upload-Fehler: einfach neu starten; sonst Rücksprung.",`<button class="haupt" onclick="pruefen()">710 neu starten</button>`);
     if(["frei","auto"].includes(st))return schritt(d.zurueckgezogen?"Das Werk ist zurückgezogen (unsichtbar).":"Ausgeliefert. Das Werk ist im Katalog.","");
     return schritt("Noch nicht ausgeliefert. Tipp: erst „Probelauf“ unten – er zeigt im Lauf-Log, welche Dateien neu/geändert/verwaist wären.",`<button class="haupt" onclick="pruefen()">710 ausliefern</button>`);
@@ -3252,7 +3324,7 @@ MON["710"]={
     h+=`<div class="box"><h2>1 Anzeigen</h2>
      <div class="feld"><span>Katalog</span><span>${d.privat?"privat (nur für den Nutzer)":d.zurueckgezogen?`<span class="z mensch">zurückgezogen</span> ${esc(d.zurueckgezogen.wer||"")}: ${esc(d.zurueckgezogen.grund||"")}`:d.freigabe?`freigeschaltet von ${esc(d.freigabe.wer)} ${esc((d.freigabe.wann||"").slice(0,16).replace("T"," "))}`:'<span class="klein">noch nicht freigeschaltet</span>'}</span>
       <span>Standardziel</span><span>${esc(d.standardziel)} · Bitrate TÆLLA ${esc(d.bitrate)}</span></div>
-     <table class="kapt" style="margin-top:8px"><tr><th>Sprache · Kanal</th><th>Zustand</th><th>lieferbar laut 700</th><th>Hinweis</th></tr>
+     <table class="kapt" style="margin-top:8px"><tr><th>Sprache · Kanal</th><th>Zustand</th><th>lieferbar laut Vertrag</th><th>Hinweis</th></tr>
       ${d.kanaele.map(k=>`<tr><td>${esc(k.sprache)} · ${this.KN[k.kanal]||esc(k.kanal)}</td><td>${zb(k.zustand)}</td><td class="klein">${k.lieferbar_700.map(esc).join(", ")||"–"}</td><td class="klein">${k.gruende.map(esc).join("<br>")}</td></tr>`).join("")}</table></div>`;
     for(const z of d.ziele)h+=`<div class="box"><h2>Ziel ${esc(z.kennung)} ${z.standard?'<span class="klein">(Standard)</span>':'<span class="klein">(Test, ohne Status)</span>'}</h2>
      <div class="klein">${esc(z.prefix||"")} · Katalog ${esc(z.katalog||"")} · ${z.sichtbar?"sichtbar":"nicht sichtbar"} · ${esc((z.zeit||"").slice(0,16).replace("T"," "))}</div>
@@ -3276,7 +3348,7 @@ MON["710"]={
      ${admin&&!d.privat?`<details style="margin-top:6px"><summary class="klein">Werk zurückziehen (Admin)</summary><div class="akt"><label><input type="checkbox" ${E.zurueck?"checked":""} onchange="MON['710'].E.zurueck=this.checked;MON['710'].neuZeichnen()"> aus dem Katalog nehmen</label>
       <input type="text" size="44" placeholder="Grund (Pflicht)" value="${esc(E.grund)}" oninput="MON['710'].E.grund=this.value"></div></details>`:""}</div>
     <div class="box"><h2>3 Speichern</h2><div class="akt"><button onclick="MON['710'].los(false)">Übernehmen und 710 starten</button> <button onclick="MON['710'].los(true)">Probelauf (lädt nichts hoch)</button></div>
-     <div class="klein">Kosten: nur Cloud-Speicher/Upload. Probelauf listet im Lauf-Log die Dateien, die neu, geändert oder verwaist wären. Befunde zu Inhalten → <a href="#${esc(M.book_id)}/700">700</a>.</div></div>`;
+     <div class="klein">Kosten: nur Cloud-Speicher/Upload. Probelauf listet im Lauf-Log die Dateien, die neu, geändert oder verwaist wären. Befunde zu Inhalten: Auslieferungs-Vertrag unter „Läuft automatisch mit“.</div></div>`;
     return h;
   },
   danach(){},

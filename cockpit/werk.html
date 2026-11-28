@@ -31,6 +31,7 @@ div.akt input[type=text]{min-width:220px}
  <button onclick="laden()">Laden</button>
  Nutzer <select id="wer" onchange="laden()"></select>
  <label><input type="checkbox" id="weg"> entfallene zeigen</label>
+ <label id="alleL" style="display:none" title="Nur Admin: mitlaufende Stages zur Fehlersuche einblenden (auch per URL /werk?alle)"><input type="checkbox" id="alle"> mitlaufende zeigen</label>
  <span id="info" class="klein"></span>
  <span id="global" style="margin-left:auto"></span>
  <a href="/">← Werkwahl</a>
@@ -59,7 +60,7 @@ async function start(){
   $("wer").innerHTML=n.nutzer.map(u=>`<option value="${esc(u.id)}" ${u.id==(sessionStorage.getItem("wer")||n.standard)?"selected":""}>${esc(u.id)} (${esc(u.rolle)})</option>`).join("");
   const w=await api("/api/werke");$("werke").innerHTML=w.map(x=>`<option value="${esc(x)}">`).join("");
   const h=decodeURIComponent(location.hash.slice(1));if(h){$("werk").value=h;laden();}
-  $("weg").onchange=zeichnen;$("werk").onkeydown=e=>{if(e.key=="Enter")laden();};
+  $("weg").onchange=zeichnen;$("alle").onchange=()=>{try{sessionStorage.setItem("alleStages",$("alle").checked?"1":"");}catch(e){}zeichnen();};$("werk").onkeydown=e=>{if(e.key=="Enter")laden();};
 }
 async function laden(){
   const id=$("werk").value.trim();if(!id)return;location.hash=encodeURIComponent(id);
@@ -67,26 +68,34 @@ async function laden(){
   if(d.fehler){$("kopf").innerHTML=`<span class="err">${esc(d.fehler)}</span>`;$("stages").innerHTML="";return;}
   W=d;zeichnen();laufZeigen(d.lauf);letzteFarbe=d.ampel.farbe;ampelZeigen(d.ampel);
 }
+// Mitlaufende Stages (CK 28.11.2026): für Kurator/Verlag ausgeblendet, Prüfergebnis erscheint bei der Zielstage.
+// Admin: Schalter „mitlaufende zeigen“ oder /werk?alle.
+const HALT=["stopp","mensch"];
+function alleZeigen(){if(!W||W.rolle!="admin")return false;try{if(sessionStorage.getItem("alleStages")=="1")return true;}catch(e){}return new URLSearchParams(location.search).has("alle");}
+const mitIn=st=>W.stages.filter(m=>m.mitlaufend_in==st);
 function zeichnen(){
   const d=W;if(!d)return;const b=d.bestellung||{};
+  $("alleL").style.display=d.rolle=="admin"?"":"none";$("alle").checked=alleZeigen();
   const prod=(b.produkte||[]).map(p=>`${p.sprache}:${p.inhalt}${p.stufe?":"+p.stufe:""}:${(p.kanaele||[]).join(",")}`).join(" · ");
   const n=d.naechster;
   $("kopf").innerHTML=`<h2>${esc(d.book_id)}</h2>
    <div>Bestellung: ${esc(prod)||"–"} <span class="klein">(${esc(b.quellsprache)}→${esc((b.zielsprachen||[]).join(","))}, Mandant ${esc(b.mandant)})</span></div>
    ${d.bestellung_fehler.length?`<div class="err">${d.bestellung_fehler.map(esc).join("<br>")}</div>`:""}
    <div>Kosten (Ist): <b>${usd(d.kosten_gesamt)||"0"}</b> · Status aktualisiert ${esc(d.aktualisiert||"–")}${d.status_vorhanden?"":" <span class='err'>(status.json fehlt)</span>"}</div>
-   <div>Nächster Schritt: ${n?`<b>${n.stage}</b> ${zb(n.zustand)} ${esc(n.grund)}${n.ruecksprung?" → Rücksprung "+esc(n.ruecksprung):""} <a href="/monitor#${encodeURIComponent(d.book_id)}/${n.monitor||n.stage}">Monitor ${n.monitor&&n.monitor!=n.stage?n.monitor+" ":""}öffnen →</a>`:"<b>alles frei</b>"}</div>
+   <div>Nächster Schritt: ${n&&n.monitor!=n.stage&&!alleZeigen()?`<b>${n.monitor}</b> – automatische Prüfung „${esc((d.stages.find(x=>x.stage==n.stage)||{}).name||"")}“ ${zb(n.zustand)}${n.ruecksprung?" → Rücksprung "+esc(n.ruecksprung):""} <a href="/monitor#${encodeURIComponent(d.book_id)}/${n.monitor}">Monitor ${n.monitor} öffnen →</a>`:n?`<b>${n.stage}</b> ${zb(n.zustand)} ${esc(n.grund)}${n.ruecksprung?" → Rücksprung "+esc(n.ruecksprung):""} <a href="/monitor#${encodeURIComponent(d.book_id)}/${n.monitor||n.stage}">Monitor ${n.monitor&&n.monitor!=n.stage?n.monitor+" ":""}öffnen →</a>`:"<b>alles frei</b>"}</div>
    <div class="klein">Nutzer ${esc(d.wer)} (${esc(d.rolle)}) · darf: ${Object.entries(d.rechte).filter(([k,v])=>v.ok).map(([k])=>k).join(", ")||"nichts"}</div>`;
-  $("stages").innerHTML=d.stages.filter(s=>s.bestellt||$("weg").checked||!["entfaellt"].includes(s.zustand)).map(stageHtml).join("");
+  $("stages").innerHTML=d.stages.filter(s=>(s.bestellt||$("weg").checked||!["entfaellt"].includes(s.zustand))&&(!s.mitlaufend_in||alleZeigen())).map(stageHtml).join("");
   $("protokoll").innerHTML="<table>"+d.protokoll.map(p=>`<tr><td class="klein">${esc((p.wann||"").slice(5,16).replace("T"," "))}</td><td>${esc(p.wer)}</td><td>${esc(p.aktion)} ${esc(p.stage||"")}${p.scope?"/"+esc(p.scope):""}</td><td>${p.von?esc(p.von)+"→"+esc(p.nach):""}</td><td class="klein">${esc(p.grund||"")}</td></tr>`).join("")+"</table>";
   laufKnoepfe();
 }
 function stageHtml(s){
   const nt=Object.keys(s.teile).length;
   const flags=(s.fehlende_teile.length?`<span class="flag">Teile offen</span>`:"")+(s.veraltet.length?`<span class="flag">veraltet</span>`:"")+(s.bedarf_abweichung?`<span class="flag">Bedarf ≠ Status</span>`:"")+(s.befunde.length?`<span class="flag" style="color:var(--r)">${s.befunde.length} Befund(e)</span>`:"");
-  const mit=s.nachbar?` <span class="klein">↳ läuft mit ${esc(s.nachbar)}</span>`:"";
-  return `<div class="st ${s.bestellt?"":"weg"} ${s.nachbar?"mit":""} ${offen.has(s.stage)?"auf":""}" id="st${s.stage}">
-   <div class="kopf" onclick="umschalten('${s.stage}')"><b>${s.stage}</b><span>${esc(s.name)}${mit}${hilfeKnopf(s.stage)}${flags}<span id="fsk${s.stage}"></span></span><span>${zb(s.zustand)}</span><span class="klein">${nt?nt+" Teile":""}</span><span class="klein">${usd(s.kosten)}</span></div>
+  const ver=s.mitlaufend_in||s.nachbar,mh=mitIn(s.stage).filter(m=>HALT.includes(m.zustand));
+  const mit=ver?` <span class="klein">↳ läuft mit ${esc(ver)}</span>`:"";
+  const fl2=mh.length?`<span class="flag" style="color:var(--r)" title="${esc(mh.map(m=>m.name+": "+m.zustand).join(", "))}">automatische Prüfung ${mh.some(m=>m.zustand=="stopp")?"angehalten":"wartet"}</span>`:"";
+  return `<div class="st ${s.bestellt?"":"weg"} ${ver?"mit":""} ${offen.has(s.stage)?"auf":""}" id="st${s.stage}">
+   <div class="kopf" onclick="umschalten('${s.stage}')"><b>${s.stage}</b><span>${esc(s.name)}${mit}${hilfeKnopf(s.stage)}${flags}${fl2}<span id="fsk${s.stage}"></span></span><span>${zb(s.zustand)}</span><span class="klein">${nt?nt+" Teile":""}</span><span class="klein">${usd(s.kosten)}</span></div>
    <div class="detail">${offen.has(s.stage)?detailHtml(s):""}</div></div>`;
 }
 function umschalten(st){offen.has(st)?offen.delete(st):offen.add(st);zeichnen();}
@@ -94,8 +103,11 @@ function liste(t,a,cls){return a&&a.length?`<div class="${cls}"><b>${t}:</b> ${a
 function metr(m){const e=Object.entries(m||{});return e.length?"<table>"+e.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")+"</table>":"";}
 function detailHtml(s){
   const rs=s.ruecksprung_ziele.map(r=>r.ziel+(r.scope?` (${r.scope})`:"")).join(", ");
-  const mon=s.nachbar||s.stage;
-  let h=`<div><a href="/monitor#${encodeURIComponent(W.book_id)}/${mon}">Monitor ${mon} öffnen →</a>${s.nachbar?` <span class="klein">(kein eigener Monitor – läuft automatisch mit ${esc(s.nachbar)} oder springt zurück)</span>`:""}</div><div class="klein">Gate ${esc(s.gate||"–")} · ${esc(s.wer||"")} ${esc((s.wann||"").replace("T"," ").slice(0,16))} · Versuche ${s.versuche}${s.sprachen?" · Sprachen "+esc(s.sprachen.join(",")):""}${s.vorgaenger.length?" · nach "+esc(s.vorgaenger.join(",")):""}</div>`;
+  const ver=s.mitlaufend_in||s.nachbar,mon=ver||s.stage;
+  let h=`<div><a href="/monitor#${encodeURIComponent(W.book_id)}/${mon}">Monitor ${mon} öffnen →</a>${ver?` <span class="klein">(kein eigener Monitor – läuft automatisch mit ${esc(ver)} oder springt zurück)</span>`:""}</div>`;
+  const ml=mitIn(s.stage);
+  if(ml.length)h+=`<div class="klein"><b>Läuft automatisch mit:</b> ${ml.map(m=>`${esc(m.name)} ${zb(m.zustand)}${(m.befunde||[]).length&&HALT.includes(m.zustand)?" – "+esc(m.befunde[0]):""}`).join(" · ")}</div>`;
+  h+=`<div class="klein">Gate ${esc(s.gate||"–")} · ${esc(s.wer||"")} ${esc((s.wann||"").replace("T"," ").slice(0,16))} · Versuche ${s.versuche}${s.sprachen?" · Sprachen "+esc(s.sprachen.join(",")):""}${s.vorgaenger.length?" · nach "+esc(s.vorgaenger.join(",")):""}</div>`;
   h+=liste("Befunde",s.befunde,"bef")+(rs?`<div><b>Rücksprung:</b> ${esc(rs)}</div>`:"")+liste("Gründe (Gate)",s.befunde.length?[]:s.gruende,"hin")+liste("Hinweise",s.hinweise,"hin");
   if(s.fehlende_teile.length)h+=`<div class="flag">Teile laut Bestellung offen: ${esc(s.fehlende_teile.join(", "))}</div>`;
   if(s.veraltet.length)h+=`<div class="flag">veraltet nach: ${esc(s.veraltet.map(v=>v[0]+" ("+v[1].slice(5,16)+")").join(", "))}</div>`;
