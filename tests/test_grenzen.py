@@ -152,5 +152,19 @@ class TG(unittest.TestCase):
             spuren.parallel(None, "999", list(range(10)), kaputt, 4, fortschritt_an=False, text=False)
 
 
+    def test_modal_stuecke_eine_welle(self):              # 28.11.2026: 520/510 in einer Welle statt 6-9
+        from pipeline import spuren as SP
+        st = SP.modal_stuecke(range(3522))
+        self.assertEqual(len(st), 10)
+        self.assertLessEqual(max(map(len, st)) - min(map(len, st)), 1)
+        self.assertEqual(sum(st, []), list(range(3522)))
+        self.assertEqual([len(x) for x in SP.modal_stuecke(range(45))], [15, 15, 15])
+        self.assertEqual(SP.modal_stuecke([]), [])
+        os.environ["READLAYER_GRENZE_MODAL"] = "3"
+        try:
+            self.assertEqual(len(SP.modal_stuecke(range(1000))), 3)
+        finally:
+            del os.environ["READLAYER_GRENZE_MODAL"]
+
 if __name__ == "__main__":
     unittest.main()

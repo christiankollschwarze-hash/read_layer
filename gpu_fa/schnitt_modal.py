@@ -25,12 +25,18 @@ image = (
 )
 
 
+_AL = None
+
+
 @app.function(image=image, gpu=["L4", "A10G", "T4"], volumes={"/vol": vol}, timeout=3 * 3600, **REGION_KW)
 def zeiten(chunk: list) -> dict:
     """chunk: [{key, wav, woerter}] (wav relativ zum Volume). Gibt {key: [(t0, t1)|None je Wort]}."""
     import sys
     sys.path.insert(0, "/rl")
     vol.reload()
-    from pipeline.fa_mms import Aligner
-    AL = Aligner()
+    global _AL
+    if _AL is None:                       # je Container einmal laden (28.11.2026)
+        from pipeline.fa_mms import Aligner
+        _AL = Aligner()
+    AL = _AL
     return {j["key"]: AL.ausrichten("/vol" + j["wav"], j["woerter"]) for j in chunk}

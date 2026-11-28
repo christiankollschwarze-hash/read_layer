@@ -1,5 +1,13 @@
 # PROJEKTSTAND — Read Layer
 
+## 520 auf Modal: eine Welle, Modell je Container einmal, Log je Phase (28.11.2026, CK: „Dauert ewig“)
+
+- Befund WotW-Lauf 520 (21:34–22:28, 52 min, Ergebnis auto): Schätzung „~4 min“ zählte nur das lokale Kapitel-Schneiden. Die Modal-Phasen liefen ohne Ausgabe: de FA 11 min, de Whisper 18 min, en FA 8 min, en Whisper ~10 min.
+- Ursachen: Stücke zu 40 (FA) bzw. 60 (Whisper) Sätzen = 59–88 Aufrufe je Sprache in Wellen zu 10 (`spuren.modal_map` wartet je Welle auf den langsamsten); je Aufruf MMS_FA bzw. Whisper large-v3 neu geladen; Whisper schrieb jeden Satz zweimal ab (nur für die Spracherkennung).
+- Fix: `spuren.modal_stuecke` teilt in höchstens so viele gleich große Stücke wie Modal-Plätze (Grenze 10) → eine Welle (510/520/530 über `s510.zeiten`, 520 Whisper). `gpu_fa/schnitt_modal.py` und `gpu_sprache/sprache_modal.py` laden das Modell je Container einmal. Whisper erkennt die Sprache per `detect_language` (Rückfall auf den alten Weg). 520 schreibt Beginn und Ende jeder Modal-Phase ins Log.
+- Geprüft lokal: `detect_language` = alte Erkennung an 10 Sätzen (de/en, gleiche Sprache und Wahrscheinlichkeit); Aufteilung 3522 → 10 × 352/353. Tests je Datei grün: test_s520 20, test_s510 33, test_s530 14, test_grenzen 13 (neu `test_modal_stuecke_eine_welle`). Auf Modal noch nicht gelaufen – nächster 520-Lauf zeigt die Dauer. Sicherung `archive/2026-11-28_520_modal_tempo/`.
+- Offen: `usage_log.log_gpu` in 520 bucht die Wandzeit, nicht die GPU-Sekunden aller Container (Kosten eher zu niedrig bei 10 parallelen Containern).
+
 ## Monitor 500 öffnete nicht (28.11.2026, CK: „komme nicht auf die Stage 500“)
 
 - Ursache: `s500.wav_info` las bei jedem Monitor-Aufruf alle WAVs (WotW: 5454) und wertete jedes Sample in reinem Python aus (max/min/sum) – `_m500_daten` brauchte ~70 s, die Seite blieb so lange auf 430 stehen.

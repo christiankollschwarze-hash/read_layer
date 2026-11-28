@@ -267,7 +267,9 @@ def fa_zeiten(jobs, werk, lg, art):
     if not jobs:
         return {}
     t0 = time.time()
+    print(f"[520] Raender {lg}: Ausrichtung (FA, {art}) fuer {len(jobs)} Saetze ...", flush=True)
     out = s510.zeiten(jobs, werk, lg, art)
+    print(f"[520] Raender {lg}: Ausrichtung fertig ({(time.time() - t0) / 60:.1f} min)", flush=True)
     if art == "modal":
         usage_log.log_gpu(werk, STAGE, time.time() - t0, extra={"sprache": lg, "teil": "fa"})
     return out
@@ -316,8 +318,11 @@ def sprache_modal(jobs, werk, lg):
     out = {}
     with app.run():
         from pipeline import spuren as SP              # Modal-Grenze (10 Jobs, alle Stages)
-        for res in SP.modal_map(pruefen, [arbeit[i:i + 60] for i in range(0, len(arbeit), 60)]):
+        stuecke = SP.modal_stuecke(arbeit)
+        print(f"[520] Whisper {lg} auf Modal: {len(arbeit)} Saetze in {len(stuecke)} Aufrufen ...", flush=True)
+        for res in SP.modal_map(pruefen, stuecke):
             out.update(res)
+    print(f"[520] Whisper {lg} fertig ({(time.time() - t0) / 60:.1f} min)", flush=True)
     usage_log.log_gpu(werk, STAGE, time.time() - t0, extra={"sprache": lg, "teil": "whisper"})
     return out
 

@@ -215,7 +215,9 @@ def zeiten_modal(jobs, werk, lg):
                 arbeit.append({"key": key, "wav": ziel, "woerter": w})
         out = {}
         from pipeline import spuren as SP              # Modal-Grenze (10 Jobs, alle Stages)
-        for res in SP.modal_map(zeiten, [arbeit[i:i + 40] for i in range(0, len(arbeit), 40)]):
+        stuecke = SP.modal_stuecke(arbeit)
+        print(f"[FA] Modal: {len(arbeit)} WAVs in {len(stuecke)} Aufrufen", flush=True)
+        for res in SP.modal_map(zeiten, stuecke):
             out.update(res)
     return out
 

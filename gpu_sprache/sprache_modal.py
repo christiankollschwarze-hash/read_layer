@@ -25,23 +25,38 @@ image = (
 )
 
 
+_M = None
+
+
+def _sprache_erkennen(m, a):
+    """-> (top, {sprache: p}). detect_language (faster-whisper >= 1.1) statt einer zweiten vollen Abschrift;
+    sonst wie bisher transcribe(language=None)."""
+    if hasattr(m, "detect_language"):
+        top, _p, alle = m.detect_language(a)
+        return top, dict(alle or [])
+    segs, info = m.transcribe(a, language=None, beam_size=1, without_timestamps=True,
+                              condition_on_previous_text=False, vad_filter=False)
+    list(segs)
+    return info.language, dict(info.all_language_probs or [])
+
+
 @app.function(image=image, gpu=["L4", "A10G", "T4"], timeout=3600, **REGION_KW)
 def pruefen(chunk: list) -> dict:
     import io
     from faster_whisper import WhisperModel
     from faster_whisper.audio import decode_audio
-    m = WhisperModel("/modell", device="cuda", compute_type="float16")
+    global _M
+    if _M is None:                        # je Container einmal laden (28.11.2026)
+        _M = WhisperModel("/modell", device="cuda", compute_type="float16")
+    m = _M
     out = {}
     for j in chunk:
         try:
             a = decode_audio(io.BytesIO(j["wav"]), sampling_rate=16000)
-            segs, info = m.transcribe(a, language=None, beam_size=1, without_timestamps=True,
-                                      condition_on_previous_text=False, vad_filter=False)
-            list(segs)
-            probs = dict(info.all_language_probs or [])
+            top, probs = _sprache_erkennen(m, a)
             segs, _ = m.transcribe(a, language=j["lg"], beam_size=1, without_timestamps=True,
                                    condition_on_previous_text=False, vad_filter=False)
-            out[j["key"]] = {"top": info.language, "p": round(float(probs.get(j["lg"], 0.0)), 4),
+            out[j["key"]] = {"top": top, "p": round(float(probs.get(j["lg"], 0.0)), 4),
                              "text": " ".join(s.text.strip() for s in segs), "dauer": round(len(a) / 16000, 2)}
         except Exception as e:
             out[j["key"]] = {"fehler": f"{type(e).__name__}: {e}"[:200]}

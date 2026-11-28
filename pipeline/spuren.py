@@ -99,6 +99,22 @@ def summe(ziel, *teile):
     return ziel
 
 
+def modal_stuecke(liste, mindest=20):
+    """Liste -> hoechstens so viele etwa gleich grosse Stuecke, wie die Modal-Grenze Plaetze hat (eine Welle statt
+    vieler; 28.11.2026: 520 mit 60er/40er-Stuecken = 6-9 Wellen, je Welle Kaltstart + Modell-Laden). Reihenfolge bleibt."""
+    liste = list(liste)
+    if not liste:
+        return []
+    k = max(1, min(int(grenzen.wert("modal", "gleichzeitig", 10) or 10), -(-len(liste) // max(1, mindest))))
+    g, rest = divmod(len(liste), k)
+    out, i = [], 0
+    for n in range(k):
+        j = i + g + (1 if n < rest else 0)
+        out.append(liste[i:j])
+        i = j
+    return out
+
+
 def modal_map(fn, eingaben, kwargs=None):
     """Ersatz fuer fn.map(eingaben, kwargs=...) unter der Modal-Grenze (config.GRENZEN modal, ueber alle
     Stages/Werke): Wellen von hoechstens so vielen Aufrufen, wie gerade Plaetze frei sind. Reihenfolge bleibt."""
