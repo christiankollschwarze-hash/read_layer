@@ -67,6 +67,9 @@ REGLER_STD = {"erzaehler": {}, "figuren": {}, "statisten": [], "design_prompt": 
               "min_anteil": getattr(config, "CASTING_MIN_ANTEIL", 2.0),
               "max_text": getattr(config, "CASTING_MAX_ZEICHEN", 400_000),
               "modell": None, "reihe_erbe": True, "geschichten": None, "grundhaltung": {}}
+# Herkunft der Stimmen, die 410 fuer Klon/VC (Chatterbox, Fish) zur Wahl anbietet (CK 28.11.2026: Gemini nicht
+# mehr anbieten; Qwen ersetzt Gemini als Quelle der Klon-Referenzen). Bestehende Besetzungen bleiben unberuehrt.
+VC_QUELLEN = tuple(getattr(config, "CASTING_VC_QUELLEN", ("qwen",)))
 LANG_NAME = {"en": "English", "de": "German", "fr": "French", "es": "Spanish", "it": "Italian"}
 
 
@@ -171,10 +174,15 @@ def nutzbar(name, lg, engine, reg=None, std=None):
     if st == "abgelehnt":
         return False, {}, f"{name} im Archiv abgelehnt"
     if engine == "gemini":
+        if vr.ist_qwen(reg.get(name)):         # Qwen-Stimmen haben keine Gemini-ID (id qwen_* ist nur Archiv-Kennung)
+            return False, {}, f"{name} ist eine Qwen-Stimme (nur Klon/VC: Chatterbox, Fish)"
         vid = (reg.get(name) or {}).get("id") or legacy_tor.gemini_voice(name)
         if not vid:
             return False, {}, f"{name} ohne Gemini-ID"
         return True, {"gemini_id": vid, "modell": config.MODELS.get("tts", "")}, ""
+    if engine in ("chatterbox", "fish") and name != CB_STANDARD and vr.quelle(reg.get(name)) not in VC_QUELLEN:
+        # Rechtlich (CK 28.11.2026): Gemini-Ausgaben (Design wie Bestand) nicht als Referenz fremder Modelle nutzen
+        return False, {}, f"{name}: Herkunft {vr.QUELLE_TEXT.get(vr.quelle(reg.get(name)) if name in reg else 'gemini_standard')} "                           f"nicht fuer Klon/VC freigegeben (nur {', '.join(VC_QUELLEN)})"
     if engine == "fish":                       # Fish-Motor: Klon-Clip der Sprache (Fish-Modell + VC-Ziel)
         ref = legacy_tor.ref_clip(name, lg) if name != CB_STANDARD else None
         if not ref:

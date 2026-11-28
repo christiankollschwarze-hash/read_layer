@@ -77,11 +77,13 @@ def gemini_voice(name):
 
 
 def ref_clip(name, lang):
-    """Referenz fuer Chatterbox-Klon: klon_<lang>.wav (Nordwind), sonst hoerprobe.wav, sonst muster_<lang>.wav."""
+    """Referenz fuer Chatterbox-Klon/VC: klon_<lang>.wav (Nordwind), sonst muster_<lang>.wav – immer in DERSELBEN
+    Sprache. Kein Rueckgriff auf hoerprobe.wav oder die andere Sprache (CK 28.11.2026: eine englische Referenz
+    faerbt die deutsche Aussprache). Fehlt die Sprache -> None (Stimme fuer diese Sprache nicht nutzbar)."""
     o = _ordner(name)
     if not o:
         return None
-    for f in (f"klon_{lang}.wav", "hoerprobe.wav", f"muster_{lang}.wav"):
+    for f in (f"klon_{lang}.wav", f"muster_{lang}.wav"):
         if os.path.exists(os.path.join(o, f)):
             return os.path.join(o, f)
     return None

@@ -2709,15 +2709,18 @@ def _m410_daten(book_id):
     def kurz(name):
         if name in reg:
             s = reg[name]
-            return {"art": "archiv", "status": s.get("status"), "kurz": s.get("kurz") or "", "rufname": s.get("rufname"),
+            return {"art": "archiv", "quelle": vr.quelle(s), "status": s.get("status"), "kurz": s.get("kurz") or "",
+                    "rufname": s.get("rufname"), "casting": s.get("casting"),
                     "rolle_typ": s.get("rolle_typ"), "geschlecht": (s.get("merkmale") or {}).get("geschlecht"),
                     "grundton_hz": s.get("grundton_hz"), "merkmale": vr.normalisieren(s.get("merkmale"))}
         if name in std:
-            return {"art": "gemini_standard", "status": "standard", "kurz": std[name].get("charakter") or "",
+            return {"art": "gemini_standard", "quelle": "gemini_standard", "status": "standard",
+                    "kurz": std[name].get("charakter") or "",
                     "geschlecht": std[name].get("geschlecht"), "grundton_hz": std[name].get("grundton_hz"),
                     "merkmale": vr.normalisieren({"geschlecht": std[name].get("geschlecht")})}
         if name == P.CB_STANDARD:
-            return {"art": "chatterbox_standard", "status": "standard", "kurz": "Chatterbox ohne Referenz"}
+            return {"art": "chatterbox_standard", "quelle": "chatterbox", "status": "standard",
+                    "kurz": "Chatterbox ohne Referenz"}
         return {"art": "unbekannt", "status": None, "kurz": ""}
 
     pool_cache = {}
@@ -2727,18 +2730,23 @@ def _m410_daten(book_id):
         if k not in pool_cache:
             namen = [n for n, s in reg.items() if s.get("status") != "abgelehnt"]
             namen += list(std) if engine == "gemini" else [P.CB_STANDARD]
-            pool_cache[k] = [n for n in namen if P.nutzbar(n, lg, engine, reg, std)[0]]
+            pool_cache[k] = {}
+            for n in namen:
+                ok, info, _g = P.nutzbar(n, lg, engine, reg, std)
+                if ok:
+                    pool_cache[k][n] = info.get("referenz")      # Chatterbox/Fish: Referenz-Clip DIESER Sprache
         return pool_cache[k]
 
     def kandidaten(lg, engine, merk, rolle, belegt, erz_name):
         out = []
         erz_f0 = (kurz(erz_name).get("grundton_hz") if erz_name else None)
-        for n in pool(lg, engine):
+        for n, ref in pool(lg, engine).items():
             k = kurz(n)
             x = {"name": n, "passung": vr.passung(merk, k["merkmale"]) if merk and k.get("merkmale") else None,
                  "grundton_hz": k.get("grundton_hz"), "geschlecht": k.get("geschlecht"), "kurz": k.get("kurz"),
-                 "rufname": k.get("rufname"), "art": k["art"], "status": k.get("status"),
-                 "rolle_typ": k.get("rolle_typ"), "belegt": belegt.get(n), "probe": _m410_probe(n, lg)}
+                 "rufname": k.get("rufname"), "art": k["art"], "status": k.get("status"), "quelle": k.get("quelle"),
+                 "casting": k.get("casting"), "referenz": ref,
+                 "rolle_typ": k.get("rolle_typ"), "belegt": belegt.get(n), "probe": ref or _m410_probe(n, lg)}
             if rolle == "figur" and erz_name:
                 if x["grundton_hz"] and erz_f0:
                     x["f0_abstand"] = round(abs(x["grundton_hz"] - erz_f0) / max(x["grundton_hz"], erz_f0), 3)
@@ -2808,7 +2816,8 @@ def _m410_daten(book_id):
                 z["stimme_info"] = kurz(e["stimme"]) if e.get("stimme") else None
                 if z["stimme_info"]:
                     z["stimme_info"].pop("merkmale", None)
-                z["probe"] = _m410_probe(e.get("stimme"), lg)
+                ref = e.get("referenz") if engine in ("chatterbox", "fish") else None   # VC: genau der Referenz-Clip
+                z["probe"] = ref if ref and os.path.isfile(os.path.join(BASE, ref)) else _m410_probe(e.get("stimme"), lg)
                 z["merkmale"] = merk
                 z["steckbrief"] = {k: (je_sb.get(e.get("figur")) or {}).get(k) for k in
                                    ("stimm_beschreibung_en", "auffaelligkeiten", "unterscheiden_von")} \

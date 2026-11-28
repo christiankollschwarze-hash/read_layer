@@ -91,6 +91,21 @@ def verfuegbar(reg: dict, rolle_typ: str = None) -> list:
     return out
 
 
+QUELLE_TEXT = {"qwen": "Qwen", "gemini_design": "Gemini · Design", "gemini_standard": "Gemini · Bestand",
+               "chatterbox": "Chatterbox"}
+
+
+def ist_qwen(s: dict) -> bool:
+    """Archiv-Eintrag aus Qwen3-TTS (VoiceDesign/Base-Klon, Matrix 26.11.2026): id qwen_* bzw. Werkzeug Qwen."""
+    s = s or {}
+    return str(s.get("id") or "").startswith("qwen_") or "qwen" in str(s.get("werkzeug") or "").lower()
+
+
+def quelle(s: dict) -> str:
+    """Herkunft einer Archiv-Stimme: qwen | gemini_design (selbst designt ueber Gemini Voice Design)."""
+    return "qwen" if ist_qwen(s) else "gemini_design"
+
+
 def belegte_plaetze(reg: dict) -> int:
     return sum(1 for s in reg.values() if s.get("status") != "geloescht")
 

@@ -51,6 +51,9 @@ class T410(unittest.TestCase):
         r = self.r = self.tmp.name
         self.d = os.path.join(r, "a", "books", "w")
         os.makedirs(os.path.join(self.d, "work"))
+        # Besetzungslogik unabhaengig von der Herkunftssperre pruefen (Fixture-Stimmen haben Gemini-IDs);
+        # die Sperre selbst (nur Qwen fuer Klon/VC) prueft test_vc_nur_qwen.
+        self.alt_vc, P.VC_QUELLEN = P.VC_QUELLEN, ("qwen", "gemini_design", "gemini_standard")
         self.alt = (config.book_dir, config.work_dir, config.RUN_MODE, config.BASE_DIR,
                     getattr(config, "LORA_ADAPTER", None), getattr(config, "TTS_LORA", None),
                     vr.REGISTER, vr.STIMMEN_DIR, legacy_tor.ARCHIV, api_layer.call_model,
@@ -97,6 +100,7 @@ class T410(unittest.TestCase):
          vr.REGISTER, vr.STIMMEN_DIR, legacy_tor.ARCHIV, api_layer.call_model,
          trennung.erzaehler_profil, trennung.stimm_profil) = self.alt
         config.LORA_ADAPTER, config.TTS_LORA = la, tl
+        P.VC_QUELLEN = self.alt_vc
         self.tmp.cleanup()
 
     def werk(self, produkte=None, extra=None, gates=("400",)):
@@ -127,6 +131,49 @@ class T410(unittest.TestCase):
           {"sprache": "en", "inhalt": "hoerspiel", "stufe": "premium", "kanaele": ["taella"]}]
 
     # ------------------------------------------------------------------
+    def _qwen(self, name, sprachen=("de", "en")):
+        arch = vr.STIMMEN_DIR
+        os.makedirs(os.path.join(arch, name))
+        for lg in sprachen:
+            open(os.path.join(arch, name, f"klon_{lg}.wav"), "w").close()
+        open(os.path.join(arch, name, "hoerprobe.wav"), "w").close()
+        reg = vr.laden()
+        reg[name] = {"id": f"qwen_{name}", "status": "kandidat", "casting": "hoertest", "herkunft": "design",
+                     "werkzeug": "Qwen3-TTS VoiceDesign 1.7B", "rolle_typ": "beides", "grundton_hz": 120,
+                     "merkmale": {"geschlecht": "m", "tonlage": "mittel"}}
+        vr.speichern(reg)
+
+    def test_vc_nur_qwen(self):
+        """CK 28.11.2026: Klon/VC (Chatterbox, Fish) nur mit Qwen-Stimmen, Referenz in derselben Sprache."""
+        P.VC_QUELLEN = ("qwen",)
+        self._qwen("q_m")
+        self._qwen("q_nur_en", sprachen=("en",))
+        reg = vr.laden()
+        self.assertEqual(vr.quelle(reg["q_m"]), "qwen")
+        self.assertEqual(vr.quelle(reg["herr_a"]), "gemini_design")
+        for eng in ("chatterbox", "fish"):
+            self.assertFalse(P.nutzbar("herr_a", "de", eng)[0], eng)          # Gemini-Design gesperrt
+            self.assertFalse(P.nutzbar("Charon", "de", eng)[0], eng)          # Gemini-Bestand gesperrt
+        for lg in ("de", "en"):
+            ok, info, _g = P.nutzbar("q_m", lg, "chatterbox")
+            self.assertTrue(ok)
+            self.assertEqual(info["referenz"], f"stimmen_archiv/q_m/klon_{lg}.wav")
+        self.assertTrue(P.nutzbar(P.CB_STANDARD, "de", "chatterbox")[0])
+        ok, _i, grund = P.nutzbar("q_m", "de", "gemini")                    # Qwen-ID ist keine Gemini-ID
+        self.assertFalse(ok)
+        self.assertIn("Qwen", grund)
+        self.assertTrue(P.nutzbar("herr_a", "de", "gemini")[0])              # Premium (Gemini) unveraendert
+
+    def test_referenz_sprachrein(self):
+        """Keine Referenz aus der anderen Sprache oder hoerprobe.wav (faerbt die Aussprache)."""
+        P.VC_QUELLEN = ("qwen",)
+        self._qwen("q_nur_en", sprachen=("en",))
+        self.assertIsNone(legacy_tor.ref_clip("q_nur_en", "de"))
+        self.assertTrue(legacy_tor.ref_clip("q_nur_en", "en").endswith("klon_en.wav"))
+        ok, _i, grund = P.nutzbar("q_nur_en", "de", "chatterbox")
+        self.assertFalse(ok)
+        self.assertIn("de", grund)
+
     def test_hoerbuch_basic_auto(self):
         g = self.lauf()
         self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())

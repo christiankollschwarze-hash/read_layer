@@ -1976,6 +1976,9 @@ MON["410"]={
       knapp:["mensch","knapp – Korrektur"],doppelt:["mensch","Stimme doppelt"]},
   leer(){return {erzaehler:{},figur:{},statist:new Set(),statist_weg:new Set(),design_prompt:{},regler:{},reihe_erbe:null,korrektur:{},grundhaltung:{},neu_sb:false,neu:false};},
   probe(p){return p?`<audio controls preload="none" src="/datei?p=${encodeURIComponent(p)}" style="width:190px;height:30px"></audio>`:'<span class="klein">keine Probe</span>';},
+  QT:{qwen:"Qwen",gemini_design:"Gemini · Design",gemini_standard:"Gemini · Bestand",chatterbox:"Chatterbox"},
+  quelle(k){const q=k&&k.quelle;return q?`<span class="z${q=="qwen"?" frei":""}" title="Herkunft der Stimme">${esc(this.QT[q]||q)}</span>`:"";},
+  vc(G){return G.engine=="chatterbox"||G.engine=="fish";},
   merk(m){if(!m)return "–";return [m.geschlecht,m.alter,m.tonlage,...(m.klangfarbe||[]),m.tempo,...(m.temperament||[]),m.sicherheit,m.akzent].filter(x=>x&&x!="neutral"&&x!="mittel").map(esc).join(" · ")||"–";},
   html(d){
     if(!this.E)this.E=this.leer();
@@ -2032,7 +2035,7 @@ MON["410"]={
       return `<tr class="${neu||stat||kk!=null?"sel":""}">
        <td><b>${fig?esc(z.figur):"Erzähler"}</b>${!fig&&z.figur&&z.figur!="Erzaehler"?` <span class="klein">(Ich: ${esc(z.figur)})</span>`:""}${fig&&z.name_lg&&z.name_lg!=z.figur?`<br><span class="klein">${esc(z.name_lg)}</span>`:""}
         ${fig?`<br><span class="klein">${esc(z.gewicht||"")} · ${z.anteil??"?"} %${z.kurz?" · "+esc(z.kurz):""}</span>`:""}${fig&&G.geschichten?`<br><span class="klein">Geschichten: ${z.geschichten?z.geschichten.map(i=>esc((G.geschichten[i]||{}).name||i)).join(", "):"nicht gefunden (gilt überall)"}</span>`:""}<br><span class="klein">${this.merk(z.merkmale)}</span></td>
-       <td>${z.stimme?`<b>${esc(z.stimme)}</b>${si.rufname?` <span class="klein">„${esc(si.rufname)}“</span>`:""}<br><span class="klein">${esc(si.kurz||"")}</span><br><span class="klein">${esc(z.quelle||"")} · ${esc(si.status||si.art||"")}${z.gemini_id&&z.gemini_id!=z.stimme?" · "+esc(z.gemini_id):""}</span>`:'<span class="err">unbesetzt</span>'}
+       <td>${z.stimme?`<b>${esc(z.stimme)}</b>${si.rufname?` <span class="klein">„${esc(si.rufname)}“</span>`:""} ${this.quelle(si)}<br><span class="klein">${esc(si.kurz||"")}</span><br><span class="klein">${esc(z.quelle||"")} · ${esc(si.status||si.art||"")}${z.gemini_id&&z.gemini_id!=z.stimme?" · "+esc(z.gemini_id):""}</span>`:'<span class="err">unbesetzt</span>'}
         ${z.vorgabe?`<br><span class="klein">Vorgabe ${esc(z.vorgabe)} <a href="javascript:MON['410'].vorgabeWeg(${i})" title="Vorgabe entfernen">✕</a></span>`:""}
         ${neu?`<br><span class="geaendert">→ ${neu=="@neu"?"neu entwerfen":neu=="-"?"Vorgabe entfernen":esc(neu)}</span>`:""}${z.grund?`<br><span class="err klein">${esc(z.grund)}</span>`:""}</td>
        <td>${this.probe(z.probe)}</td>
@@ -2087,18 +2090,18 @@ MON["410"]={
     const prompt=E.design_prompt[z.figur]??z.design_prompt_werk??(z.steckbrief||{}).stimm_beschreibung_en??z.design_prompt??"";
     const dp=d.kosten.design_stueck;
     return `<div style="padding:6px 0 10px 12px;border-left:3px solid var(--s-mensch)">
-     <div class="akt"><b>Archiv · ${esc(G.engine)}</b> <label class="klein"><input type="checkbox" ${this.gleich?"checked":""} onchange="MON['410'].gleich=this.checked;MON['410'].neuZeichnen()"> nur passendes Geschlecht</label>
+     <div class="akt"><b>Archiv · ${esc(G.engine)}</b>${this.vc(G)?` <span class="klein">Referenz für VC: nur Qwen-Stimmen, Klon-Clip in ${esc(G.lg)} (eigene Aufnahme je Sprache, kein Rückgriff auf die andere Sprache)</span>`:""} <label class="klein"><input type="checkbox" ${this.gleich?"checked":""} onchange="MON['410'].gleich=this.checked;MON['410'].neuZeichnen()"> nur passendes Geschlecht</label>
       <label class="klein"><input type="checkbox" ${this.alle?"checked":""} onchange="MON['410'].alle=this.checked;MON['410'].neuZeichnen()"> alle ${n} zeigen</label>
       <span class="klein">sortiert nach Passung zum Steckbrief (Schwelle ${schw}); belegte Stimmen unten</span></div>
      <table class="kapt"><tr><th>Stimme</th><th>Beschreibung</th><th>Hörprobe</th><th>Passung</th><th>Grundton</th>${fig?"<th>zum Erzähler</th>":""}<th></th></tr>
-     ${l.map(k=>{const j=z.kandidaten.indexOf(k);return `<tr${k.name==z.stimme?' class="sel"':""}><td><b>${esc(k.name)}</b>${k.rufname?` <span class="klein">„${esc(k.rufname)}“</span>`:""}<br><span class="klein">${esc(k.art=="archiv"?k.status:k.art)}${k.rolle_typ?" · "+esc(k.rolle_typ):""}</span></td>
-       <td class="klein">${esc(k.kurz||"")}${k.geschlecht?" · "+esc(k.geschlecht):""}</td><td>${this.probe(k.probe)}</td>
+     ${l.map(k=>{const j=z.kandidaten.indexOf(k);return `<tr${k.name==z.stimme?' class="sel"':""}><td><b>${esc(k.name)}</b>${k.rufname?` <span class="klein">„${esc(k.rufname)}“</span>`:""} ${this.quelle(k)}<br><span class="klein">${esc(k.art=="archiv"?k.status:k.art)}${k.rolle_typ?" · "+esc(k.rolle_typ):""}${k.casting=="hoertest"?" · per Hörtest":""}</span></td>
+       <td class="klein">${esc(k.kurz||"")}${k.geschlecht?" · "+esc(k.geschlecht):""}</td><td>${this.probe(k.probe)}${k.referenz?`<br><span class="klein" title="${esc(k.referenz)}">Referenz ${esc(k.referenz.split("/").pop())}</span>`:""}</td>
        <td>${k.passung??"–"}${k.passung!=null&&k.passung<schw?' <span class="klein">(unter Schwelle)</span>':""}</td><td>${k.grundton_hz?Math.round(k.grundton_hz)+" Hz":"–"}</td>
        ${fig?`<td class="klein">${k.f0_abstand!=null?"F0 "+Math.round(100*k.f0_abstand)+" %":""}${k.d_status?` · <span class="z ${k.d_status=="ok"?"frei":k.d_status=="unbekannt"?"":"mensch"}">${esc(k.d_status)}</span>`:""}${k.D!=null?" D "+(+k.D).toFixed(2):""}</td>`:""}
        <td>${k.name==z.stimme?'<span class="klein">jetzt</span>':k.belegt?`<span class="klein">belegt: ${esc(k.belegt)}</span>`:`<button onclick="MON['410'].waehle('${key}',${j})">wählen</button>`}</td></tr>`;}).join("")}</table>
-     <div class="akt" style="margin-top:8px"><b>Neu entwerfen</b> (Gemini Voice Design, ${dp==null?"Stückpreis nicht hinterlegt":"~"+dp.toFixed(2)+" $"} + Muster ~${d.kosten.design_muster.toFixed(2)} $; danach Hörprobe und Freigabe)</div>
+     ${this.vc(G)?`<div class="klein" style="margin-top:8px">Neue VC-Stimmen entstehen über Qwen (Stimmdesign, tools/qwen_stimmen.py) – kein Gemini Voice Design.</div></div>`:`<div class="akt" style="margin-top:8px"><b>Neu entwerfen</b> (Gemini Voice Design, ${dp==null?"Stückpreis nicht hinterlegt":"~"+dp.toFixed(2)+" $"} + Muster ~${d.kosten.design_muster.toFixed(2)} $; danach Hörprobe und Freigabe)</div>
      <textarea id="dp410" style="width:100%;min-height:70px" placeholder="Design-Prompt (englisch, 2–3 Sätze: Alter, Geschlecht, Tonlage, Klangfarbe, Tempo, Temperament)">${esc(prompt)}</textarea>
-     <div class="akt"><button onclick="MON['410'].entwerfen('${key}')">neu entwerfen vormerken</button> <span class="klein">Kinderstimmen blockt Gemini – Kinderfiguren werden von einer erwachsenen Stimme mit leichter Stimme gesprochen.</span></div></div>`;
+     <div class="akt"><button onclick="MON['410'].entwerfen('${key}')">neu entwerfen vormerken</button> <span class="klein">Kinderstimmen blockt Gemini – Kinderfiguren werden von einer erwachsenen Stimme mit leichter Stimme gesprochen.</span></div></div>`}`;
   },
   danach(){this.zf();},
   neuZeichnen(){$("inhalt").innerHTML=this.html(M.daten);this.danach();},

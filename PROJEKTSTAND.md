@@ -1,5 +1,29 @@
 # PROJEKTSTAND — Read Layer
 
+## 410 Casting: Qwen-Stimmen als VC-Referenz, Gemini für Klon/VC gesperrt (28.11.2026, CK)
+BEFUND: Die 59 Qwen-Stimmen (Matrix 26.11., gpu_qwen/matrix_v1, Auswahl „stimmen_archiv/auswahl QWEN.json“) stehen im
+  Register (id qwen_*, casting "hoertest", klon_de.wav + klon_en.wav je Ordner). 410 führte sie schon als Kandidaten, der
+  Monitor zeigte aber nur die 25 mit der besten Passung (Qwen: nur Geschlecht/Tonlage/Alter -> hinten) und keine Herkunft.
+  Chatterbox bezieht die Referenz über legacy_tor.ref_clip -> casting.json "referenz" -> s502 paket_bauen.
+  Fehler: ref_clip fiel auf hoerprobe.wav zurück (andere Sprache möglich); id qwen_* galt in nutzbar() als Gemini-ID.
+REGELN CK: (1) VC-Referenz immer in derselben Sprache (englische Referenz färbt die deutsche Aussprache).
+  (2) Gemini (Design wie Bestand) nicht mehr für Klon/VC anbieten – rechtliche Restriktion bei Nutzung mit fremden Modellen.
+UMSETZUNG: legacy_tor.ref_clip nur klon_<lg>.wav / muster_<lg>.wav (kein hoerprobe.wav). voice_registry.quelle()/ist_qwen()
+  (qwen | gemini_design; Bestand = gemini_standard). s410.VC_QUELLEN = config.CASTING_VC_QUELLEN oder ("qwen",):
+  nutzbar() für chatterbox/fish nur diese Herkunft (sonst Stopp „nicht für Klon/VC freigegeben“); Qwen für Gemini-Motor
+  nicht nutzbar. werk_api 410: Kandidaten mit quelle, casting, referenz (Hörprobe = genau der VC-Clip der Sprache).
+  monitor.html 410: Herkunfts-Marke (Qwen / Gemini · Design / Gemini · Bestand), „per Hörtest“, Referenzdatei, Hinweis
+  zur Sprache; bei Chatterbox/Fish kein Gemini-Voice-Design-Block. Premium (Gemini-Motor) unverändert.
+FOLGE: Bestehende Chatterbox-/Fish-Castings mit Gemini-Stimme stoppen beim nächsten 410-Lauf (War of the Worlds: herr_b,
+  Monte Cristo: Fish). Qwen-Stimmen sind casting "hoertest" -> keine automatische Besetzung, Wahl per Hand im Monitor.
+  OFFEN: Ein bereits freigegebenes casting.json (War of the Worlds, Freigabe 28.11. 13:34) nutzt in 500 weiter die
+  gespeicherte Referenz herr_b – 410 neu prüfen und umbesetzen. fish_motor.ref_clip (500) prüft die Herkunft nicht selbst.
+TESTS: test_s410 18 (neu test_vc_nur_qwen, test_referenz_sprachrein; Fixture erlaubt Gemini nur für die alte
+  Besetzungslogik), test_fish 71, test_cockpit_werk 12, test_s500 35, test_eu_modus grün. Cockpit 8767: Monitor 410 War of
+  the Worlds zeigt 33 Qwen-Stimmen (m) mit Hörprobe klon_de.wav; Probe --erzaehler=de=m_mittel_01 -> Gate AUTO,
+  ohne Umbesetzung -> STOPP (herr_b Gemini). Sicherung: archive/2026-11-28_qwen_casting_410/.
+NÄCHSTER BLOCK (CK): Qwen-Design direkt in 410 (Figur -> Prompt -> Modal -> Hörprobe de/en -> Archiv).
+
 ## Gemeldete Modellversion bei Mistral im Datenfluss-Protokoll (28.11.2026, CK)
 BEFUND: "deepseek-flash" ist ein DeepSeek-Alias (sprang von allein auf V4.1). Bei DeepSeek direkt nicht nötig (CK);
 für Verlagswerke über Mistral soll die tatsächlich genutzte Version nachweisbar sein.
