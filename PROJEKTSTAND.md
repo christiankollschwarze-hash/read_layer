@@ -5,6 +5,9 @@
 - Ursache: `s500.wav_info` las bei jedem Monitor-Aufruf alle WAVs (WotW: 5454) und wertete jedes Sample in reinem Python aus (max/min/sum) – `_m500_daten` brauchte ~70 s, die Seite blieb so lange auf 430 stehen.
 - Fix: Auswertung per numpy (Rückfall `array` ohne numpy), Ergebnis je Datei zwischengespeichert (`_WAV_CACHE`, Schlüssel mtime_ns + Größe). Monitor 500 WotW: 6 s, danach 2 s. Alt/neu an 300 WAVs verglichen: 0 Abweichungen.
 - Tests je Datei grün: test_s500 35, test_s510 33, test_s520 20, test_s640 16, test_cockpit_werk 12. Sicherung `archive/2026-11-28_monitor500_tempo/`.
+- Danach Lauf 500 WotW: de 180/180 Blöcke ok, en brach auf Modal ab – `CUDA out of memory` im MMS_FA-Ausrichter (SGLang-Server belegt ~79 GB der H100, FA fehlten 466 MB); ein FA-Fehler beendete den ganzen Modal-Lauf (Exit 1).
+- Fix: `fa_mms.Aligner` bei OOM Cache leeren + 2. Versuch, sonst dieser Block auf der CPU (frisches CPU-Modell, Zähler `oom_cpu`, Bericht `FA_CPU`); `fish_modal` fängt FA-Fehler je Block ab (Block ohne .json bleibt offen, Resume im nächsten Lauf). Simulierter OOM: CPU-Rückfall liefert dieselben Wortzeiten. Tests grün: test_s530 14, test_s510 33, test_s520 20, test_s500 35, test_fish (mit Paket-Shim).
+- Offen: SGLang-Speicheranteil (Docstring nennt 0,70, Aufruf setzt ihn nicht) – erst prüfen, welche Option `sgl-omni serve` annimmt.
 
 ## 120 Modernisierung: Regler Original · Sanft · Medium · Progressiv (28.11.2026, Anlass CK: War of the Worlds zu antiquiert)
 - Ist-Zustand vorher: 115 legte nur `fassung: modernisiert | original` fest. 120 kannte `--staerke sanft|mittel` nur als

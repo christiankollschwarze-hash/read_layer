@@ -54,6 +54,35 @@ class Aligner:
             wav = self.torchaudio.functional.resample(wav, sr, self.sr)
         return wav
 
+    def _emission(self, model, wav, dev):
+        with self.torch.inference_mode():
+            emission, _ = model(wav.to(dev))
+        return emission
+
+    def _rechnen(self, wav, text):
+        """-> (emission, spans). GPU-Speicher voll (28.11.2026: Fish-Modal, SGLang belegt ~79 GB der H100):
+        Cache leeren und noch einmal, sonst dieser Schnipsel auf der CPU statt Abbruch des ganzen Laufs."""
+        try:
+            emission = self._emission(self.model, wav, self.dev)
+        except self.torch.cuda.OutOfMemoryError:
+            self.torch.cuda.empty_cache()
+            try:
+                emission = self._emission(self.model, wav, self.dev)
+            except self.torch.cuda.OutOfMemoryError:
+                self.torch.cuda.empty_cache()
+                if getattr(self, "_cpu_model", None) is None:
+                    from torchaudio.pipelines import MMS_FA as bundle
+                    print("[FA] GPU-Speicher voll -> Rueckfall CPU", flush=True)
+                    self._cpu_model = bundle.get_model()       # frisch auf der CPU (Kopie wuerde erst GPU belegen)
+                self.oom_cpu = getattr(self, "oom_cpu", 0) + 1
+                emission = self._emission(self._cpu_model, wav, "cpu")
+        with self.torch.inference_mode():
+            # MMS_FA-Aligner liefert direkt die Liste der Wort-Spans (kein Tupel)
+            spans = self.aligner(emission[0], self.tokenizer(text))
+        if isinstance(spans, tuple):
+            spans = spans[0]
+        return emission, spans
+
     def ausrichten(self, pfad, woerter):
         """woerter = Liste von Lautwoertern (str). Gibt [(t0,t1)] je Wort zurueck,
         None fuer Woerter, die das Modell nicht darstellen kann."""
@@ -63,13 +92,8 @@ class Aligner:
             return [None] * len(woerter)
 
         text = [woerter[i] for i in brauchbar]
-        wav = self._laden(pfad).to(self.dev)
-        with self.torch.inference_mode():
-            emission, _ = self.model(wav)
-            # MMS_FA-Aligner liefert direkt die Liste der Wort-Spans (kein Tupel)
-            spans = self.aligner(emission[0], self.tokenizer(text))
-            if isinstance(spans, tuple):
-                spans = spans[0]
+        wav = self._laden(pfad)
+        emission, spans = self._rechnen(wav, text)
 
         # Zeitachse: Emissionsraster -> Sekunden
         faktor = wav.shape[1] / emission.shape[1]

@@ -348,7 +348,11 @@ def vertonen(paket_zip: bytes) -> str:
             p = f"/vol/out/{j['key']}.wav"
             _schreiben(p, x)
             lw = [w["l"] for w in j["woerter"]]
-            zeiten = al.ausrichten(p, lw) if lw else []
+            try:                                   # 28.11.2026: ein FA-Fehler (CUDA OOM) bricht nicht den ganzen Lauf ab
+                zeiten = al.ausrichten(p, lw) if lw else []
+            except Exception as e:                 # ohne .json gilt der Block als offen -> naechster Lauf (Resume)
+                fehler.append(f"FA {j['key']}: {type(e).__name__}: {str(e)[:160]}")
+                continue
             woerter = [{"w": w["w"], "a": round(z[0], 3), "b": round(z[1], 3)}
                        for w, z in zip(j["woerter"], zeiten) if z]
             info = {"bytes": len(j["text"].encode("utf-8")), "sek": round(len(x) / SR, 2), "tts_s": round(dt, 1),
@@ -371,6 +375,8 @@ def vertonen(paket_zip: bytes) -> str:
                 f"PEGEL {NACH} Sprache {SPRACH_RMS_DB} dBFS", f"WALL {time.time() - t_start:.1f} s"] + fehler[:20]
     if torch.cuda.is_available():
         bericht.append(f"VRAM_MAX {torch.cuda.max_memory_allocated() / 1e9:.1f} GB (nur FA-Prozess)")
+    if getattr(al, "oom_cpu", 0):
+        bericht.append(f"FA_CPU {al.oom_cpu} Bloecke (GPU-Speicher voll, Rueckfall CPU)")
     return "\n".join(bericht)
 
 
