@@ -161,6 +161,8 @@ def _post(pfad, versuche=6, **kw):
     import requests
     from pipeline import eu_modus
     eu_modus.sperre("Fish-Cloud-API (fish.audio)", ersatz="Fish ueber Modal (EU-Region)")
+    from pipeline import datenfluss
+    datenfluss.vermerken("fish", f"{API}{pfad}", "tts" if "tts" in pfad else pfad.strip("/"), "fish-cloud")
     letzte = None
     for v in range(versuche):
         with _SEM:

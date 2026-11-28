@@ -149,6 +149,9 @@ class GCS(Ziel):
 
     def __init__(self, bucket=None, client=None):
         super().__init__()
+        from pipeline import datenfluss, eu_modus
+        eu_modus.sperre("Google Cloud Storage (USA)", ersatz="Auslieferung lokal (--ziel lokal)")
+        datenfluss.vermerken("gcs", "storage.googleapis.com", "auslieferung", bucket or getattr(config, "GCS_BUCKET", ""))
         if client is None:
             try:
                 from google.cloud import storage

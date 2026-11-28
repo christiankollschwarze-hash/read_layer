@@ -131,5 +131,88 @@ class T(unittest.TestCase):
             config.FISH_MODAL_FREI = alt
 
 
+    # ---- Datenfluss-Protokoll (28.11.2026)
+    def df(self):
+        from pipeline import datenfluss
+        return datenfluss.zeilen("w")
+
+    def test_datenfluss_vermerkt_jede_uebergabe(self):
+        from pipeline import datenfluss
+        api_layer.call_model("translator", "x" * 50, modell="deepseek-flash")
+        z = self.df()[-1]
+        self.assertEqual((z["anbieter"], z["region"], z["eu"], z["stage"], z["zweck"], z["zeichen"]),
+                         ("deepseek", "CN", False, "310", "translator", 50))
+        self.book({"modus": "eu"})
+        api_layer.call_model("translator", "x", modell="deepseek-flash")
+        z = self.df()[-1]
+        self.assertEqual((z["anbieter"], z["region"], z["eu"], z["endpunkt"]), ("mistral", "EU", True, "api.eu.mistral.ai"))
+        s = datenfluss.zusammenfassen("w")
+        self.assertFalse(s["nur_eu"])                                     # DeepSeek direkt war dabei
+        self.assertEqual({g["region"] for g in s["gruppen"]}, {"CN", "EU"})
+
+    def test_datenfluss_auch_bei_fehler(self):
+        def kaputt(url, anbieter=None, **kw):
+            raise ConnectionError("weg")
+        api_layer._post_robust = kaputt
+        with self.assertRaises(ConnectionError):
+            api_layer.call_model("translator", "x", modell="deepseek-flash")
+        self.assertEqual(self.df()[-1]["anbieter"], "deepseek")           # vor dem Senden vermerkt
+
+    def test_modal_eu_pruefung_und_vermerk(self):
+        from pipeline import spuren
+        alt = config.MODAL_REGION
+        try:
+            config.MODAL_REGION = "us"
+            with spuren.modal_platz("test"):                              # Standard-Werk: erlaubt, vermerkt US
+                pass
+            self.assertEqual((self.df()[-1]["anbieter"], self.df()[-1]["region"]), ("modal", "US"))
+            self.book({"modus": "eu"})
+            with self.assertRaises(EU.EUModusSperre):
+                spuren.modal_platz("test")                                # EU-Werk, Modal nicht EU -> Stopp
+            config.MODAL_REGION = "eu"
+            with spuren.modal_platz("test"):
+                pass
+            self.assertEqual(self.df()[-1]["region"], "EU")
+            self.assertEqual(list(spuren.modal_map(lambda x: x, [], None)), [])
+        finally:
+            config.MODAL_REGION = alt
+
+    def test_gcs_gesperrt_und_ohne_werk_protokoll(self):
+        from pipeline import datenfluss, s710_cloud_export as X
+        self.book({"modus": "eu"})
+        with self.assertRaises(EU.EUModusSperre):
+            X.GCS("b", client=object())
+        usage_log.set_context(None, None)
+        alt = config.BASE_DIR
+        try:
+            config.BASE_DIR = self.dir
+            datenfluss.TEST_OHNE_WERK_SCHREIBEN = True
+            datenfluss.vermerken("gemini", "https://x", "test", werk=None)
+            with open(os.path.join(self.dir, "daten", "datenfluss_ohne_werk.jsonl"), encoding="utf-8") as f:
+                self.assertIn('"gemini"', f.read())
+        finally:
+            config.BASE_DIR = alt
+            datenfluss.TEST_OHNE_WERK_SCHREIBEN = False
+
+    def test_modus_setzen_095(self):
+        from pipeline import s095_produktwahl as P, status as S
+        reg = os.path.join(self.dir, "rollen.json")
+        with open(reg, "w", encoding="utf-8") as f:
+            json.dump({"standard": "CK", "nutzer": {"CK": {"rolle": "admin"}}, "mandanten": {}}, f)
+        os.environ["READLAYER_ROLLEN"] = reg
+        try:
+            self.book({"quellsprache": "en", "mandant": "somnio", "quelle": "gutenberg",
+                       "rechte": {"art": "gemeinfrei", "bearbeitung": True}})
+            self.assertTrue(P.modus_setzen("w", "eu", "CK"))
+            with open(os.path.join(self.dir, "book.json"), encoding="utf-8") as f:
+                self.assertEqual(json.load(f)["modus"], "eu")
+            self.assertFalse(P.modus_setzen("w", "eu", "CK"))             # unveraendert
+            self.assertEqual(S.laden("w")["protokoll"][-1]["aktion"], "modus")
+            with self.assertRaises(ValueError):
+                P.modus_setzen("w", "us", "CK")
+        finally:
+            os.environ.pop("READLAYER_ROLLEN", None)
+
+
 if __name__ == "__main__":
     unittest.main()

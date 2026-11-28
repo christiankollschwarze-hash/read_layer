@@ -156,10 +156,13 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
     if model.startswith("mistral/"):
         model = model.split("/", 1)[1]
 
+    from pipeline import datenfluss                     # Datenfluss-Protokoll (28.11.2026): jede Uebergabe vermerken
+
     # --- DeepSeek ---
     if model.startswith("deepseek") and not ueber_mistral:
         if not config.DEEPSEEK_API_KEY:
             raise EnvironmentError("DEEPSEEK_API_KEY fehlt (live-Modus).")
+        datenfluss.vermerken("deepseek", "https://api.deepseek.com", task, model, len(prompt))
         resp = _post_robust(
             "https://api.deepseek.com/v1/chat/completions", anbieter="deepseek",
             headers={
@@ -199,6 +202,7 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
     if model.startswith("or/"):
         if not getattr(config, "OPENROUTER_API_KEY", ""):
             raise EnvironmentError("OPENROUTER_API_KEY fehlt (.env).")
+        datenfluss.vermerken("openrouter", "https://openrouter.ai", task, model, len(prompt))
         resp = _post_robust(
             "https://openrouter.ai/api/v1/chat/completions",
             headers={"Authorization": f"Bearer {config.OPENROUTER_API_KEY}",
@@ -226,6 +230,8 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
     if ueber_mistral:
         if not getattr(config, "MISTRAL_API_KEY", ""):
             raise EnvironmentError("MISTRAL_API_KEY fehlt (.env).")
+        datenfluss.vermerken("mistral", eu_modus.MISTRAL_EU_URL if eu else "https://api.mistral.ai", task, model,
+                             len(prompt))
         resp = _post_robust(
             eu_modus.MISTRAL_EU_URL if eu else "https://api.mistral.ai/v1/chat/completions", anbieter="mistral",
             headers={"Authorization": f"Bearer {config.MISTRAL_API_KEY}", "Content-Type": "application/json"},
@@ -252,6 +258,7 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
         if not config.GEMINI_API_KEY:
             raise EnvironmentError("GEMINI_API_KEY fehlt (live-Modus).")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        datenfluss.vermerken("gemini", url, task, model, len(prompt))
         resp = _post_robust(
             url,
             headers={

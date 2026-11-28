@@ -121,6 +121,8 @@ def _gemini_call(text: str, style: str, voice: str, mime: str, lang: str = None)
     eu_modus.sperre("Gemini-TTS (Google)", ersatz="im Monitor 500 Vertonung mit Fish waehlen (laeuft auf Modal)")
     if not config.GEMINI_API_KEY:
         raise EnvironmentError("GEMINI_API_KEY fehlt (live-Modus).")
+    from pipeline import datenfluss
+    datenfluss.vermerken("gemini", INTERACTIONS_URL, "tts", config.MODELS.get("tts"), len(text or ""))
     payload = _gemini_payload(text, style, voice, mime, lang)
     last = None
     from pipeline import grenzen
@@ -202,9 +204,12 @@ def _normalize_wav(data: bytes) -> bytes:
 
 def _fal_call(text: str, style: str, voice: str) -> bytes:
     import requests
+    from pipeline import datenfluss, eu_modus
+    eu_modus.sperre("Gemini-TTS ueber fal.ai (USA)", ersatz="Vertonung mit Fish waehlen (laeuft auf Modal)")
     key = getattr(config, "FAL_KEY", "")
     if not key:
         raise EnvironmentError("FAL_KEY fehlt (.env).")
+    datenfluss.vermerken("fal", FAL_URL, "tts", "fal-gemini-tts", len(text or ""))
     payload = {"prompt": text, "voice": voice or config.TTS_VOICE}
     if style and style.strip():
         payload["style_instructions"] = style.strip()
@@ -236,6 +241,9 @@ _cloud_client = None
 
 def _cloud_call(text: str, style: str, voice: str, lang_code: str, fmt: str) -> bytes:
     global _cloud_client
+    from pipeline import datenfluss, eu_modus
+    eu_modus.sperre("Google Cloud Text-to-Speech (USA)", ersatz="Vertonung mit Fish waehlen (laeuft auf Modal)")
+    datenfluss.vermerken("gemini", "https://texttospeech.googleapis.com", "tts", config.MODELS.get("tts"), len(text or ""))
     from google.cloud import texttospeech
     if _cloud_client is None:
         if not os.getenv("GOOGLE_APPLICATION_CREDENTIALS"):

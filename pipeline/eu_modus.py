@@ -90,6 +90,13 @@ def text_modell(model, werk=None):
                         f"(Werk {werk or aktuelles_werk()}; book.json 'modus' oder config.EU_MODUS)")
 
 
+def modal_pruefen(werk=None, b=None):
+    """Modal ist ein US-Unternehmen; EU-Werk nur, wenn die Modal-Region als EU eingestellt ist (config.MODAL_REGION)."""
+    if aktiv(werk, b) and str(getattr(_cfg(), "MODAL_REGION", "") or "").lower() != "eu":
+        raise EUModusSperre("EU-Modus: Modal laeuft laut config.MODAL_REGION nicht in der EU – im Modal-Konto die "
+                            "EU-Region einstellen und config.MODAL_REGION = \"eu\" setzen (sonst gehen Werkdaten in die USA)")
+
+
 def sperre(dienst, werk=None, b=None, ersatz=""):
     """Wirft EUModusSperre, wenn der EU-Modus aktiv ist (für Gemini-TTS/-Bild, Fish-Cloud …)."""
     if aktiv(werk, b):

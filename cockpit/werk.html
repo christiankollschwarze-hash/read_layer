@@ -47,6 +47,7 @@ div.akt input[type=text]{min-width:220px}
   <div class="box"><h2>Lauf</h2><div id="laufknoepfe" class="akt"></div><div id="laufinfo" class="klein"></div><pre id="log">–</pre></div>
   <div class="box"><h2>Protokoll</h2><div id="protokoll"></div></div>
   <div class="box"><h2>Archiv</h2><div id="archiv" class="akt"></div></div>
+  <div class="box"><h2>Datenfluss</h2><div id="datenfluss"><button onclick="datenflussZeigen()">Bericht anzeigen</button> <span class="klein">wohin Werkdaten übermittelt wurden (Anbieter, Land, Zweck)</span></div></div>
  </section>
 </main>
 <script>
@@ -105,6 +106,19 @@ async function archivWieder(){
   if(!r.ok){alert(r.fehler);return;}
   await werkeLaden();laden();
 }
+// ---------- Datenfluss-Bericht (28.11.2026, pipeline/datenfluss.py)
+async function datenflussZeigen(){
+  const r=await api(`/api/werk/${encodeURIComponent(W.book_id)}/datenfluss`),el=$("datenfluss");
+  const zt=t=>esc((t||"").slice(0,16).replace("T"," "));
+  el.innerHTML=`<div>${r.gruppen.length?(r.nur_eu?'<span class="z frei">Alle Übermittlungen in der EU</span>':'<span class="z mensch">Übermittlungen auch außerhalb der EU</span>'):"Noch keine Übermittlungen."}
+     ${W.modus&&W.modus.aktiv?' · EU-Modus aktiv':""}</div>
+    ${r.gruppen.length?`<table style="margin-top:6px"><tr><th>Anbieter</th><th>Firmensitz</th><th>Verarbeitung</th><th>Zweck</th><th>Stages</th><th>Aufrufe</th><th>Zeitraum</th></tr>
+    ${r.gruppen.map(g=>`<tr><td>${esc(g.anbieter)}${g.abgeleitet?' <span class="klein" title="vor Beginn des Protokolls, aus dem Kostenprotokoll abgeleitet">*</span>':""}</td><td>${esc(g.sitz)}</td>
+      <td>${g.region=="EU"?'<span class="z frei">EU</span>':esc(g.region)}</td><td class="klein">${esc(g.zwecke.join(", "))}</td><td class="klein">${esc(g.stages.join(", "))}</td>
+      <td>${g.aufrufe.toLocaleString("de-DE")}</td><td class="klein">${zt(g.von)} – ${zt(g.bis)}</td></tr>`).join("")}</table>`:""}
+    <div class="klein">Protokoll seit ${zt(r.seit)||"–"} (${r.zeilen} Einträge)${r.abgeleitet?` · * ${r.abgeleitet} frühere Aufrufe aus dem Kostenprotokoll abgeleitet`:""} ·
+     <a href="/api/werk/${encodeURIComponent(W.book_id)}/datenfluss" target="_blank">als Datei öffnen</a></div>`;
+}
 async function laden(){
   const id=$("werk").value.trim();if(!id)return;location.hash=encodeURIComponent(id);
   const d=await api(`/api/werk/${encodeURIComponent(id)}?wer=${encodeURIComponent($("wer").value)}`);
@@ -121,7 +135,7 @@ function zeichnen(){
   $("alleL").style.display=d.rolle=="admin"?"":"none";$("alle").checked=alleZeigen();
   const prod=(b.produkte||[]).map(p=>`${p.sprache}:${p.inhalt}${p.stufe?":"+p.stufe:""}:${(p.kanaele||[]).join(",")}`).join(" · ");
   const n=d.naechster;
-  $("kopf").innerHTML=`<h2>${esc(d.book_id)}</h2>
+  $("kopf").innerHTML=`<h2>${esc(d.book_id)}${d.modus&&d.modus.aktiv?' <span class="z frei" title="Verarbeitung nur in der EU (Monitor 095)">EU-Modus</span>':""}</h2>
    <div>Bestellung: ${esc(prod)||"–"} <span class="klein">(${esc(b.quellsprache)}→${esc((b.zielsprachen||[]).join(","))}, Mandant ${esc(b.mandant)})</span></div>
    ${d.bestellung_fehler.length?`<div class="err">${d.bestellung_fehler.map(esc).join("<br>")}</div>`:""}
    <div>Kosten (Ist): <b>${usd(d.kosten_gesamt)||"0"}</b> · Status aktualisiert ${esc(d.aktualisiert||"–")}${d.status_vorhanden?"":" <span class='err'>(status.json fehlt)</span>"}</div>

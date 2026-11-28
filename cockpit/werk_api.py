@@ -295,7 +295,7 @@ def werk(book_id, wer=None):
             "protokoll": list(reversed(d.get("protokoll") or []))[:80],
             "ampel": _ampel_aus(d, os.path.dirname(status.pfad(book_id)), LAEUFE.state(book_id, zeilen=0)),
             "run_mode": config.RUN_MODE, "wer": wer, "rolle": s080_mandant.rolle(wer), "rechte": rechte, "lauf": LAEUFE.state(book_id),
-            "archiv": archiv}
+            "archiv": archiv, "modus": _modus_kurz(book_id)}
 
 
 # ------------------------------------------------------------------ Entscheidungen (wie status-CLI)
@@ -2440,7 +2440,35 @@ def _m095_daten(book_id):
             "matrix": [{"inhalt": i, "stufe": s, "kanaele": list(k)} for (i, s), k in bestellung.MATRIX.items()],
             "produkte": b.produkte, "jetzt": jetzt, "eignung": eig,
             "namen": {s["stage"]: s["name"] for s in w["stages"]},
-            "laeuft": [s["stage"] for s in w["stages"] if s["bestellt"]]}
+            "laeuft": [s["stage"] for s in w["stages"] if s["bestellt"]],
+            "modus": _modus_daten(book_id, b)}
+
+
+def _modus_daten(book_id, b=None):
+    """EU-Modus je Werk (28.11.2026): Stand, Wirkung, Voraussetzungen, Datenfluss-Kurzbericht."""
+    from pipeline import datenfluss, eu_modus
+    b = b or bestellung.lesen(book_id)
+    roh = b.roh or {}
+    modal_eu = str(getattr(config, "MODAL_REGION", "") or "").lower() == "eu"
+    df = datenfluss.zusammenfassen(book_id)
+    return {"wert": roh.get("modus") or "standard", "aktiv": eu_modus.aktiv(book_id, b=b),
+            "global": bool(getattr(config, "EU_MODUS", False)), "modal_region": getattr(config, "MODAL_REGION", None),
+            "modal_eu": modal_eu, "empfohlen": b.mandant_art == "verlag",
+            "datenfluss": {"nur_eu": df["nur_eu"], "anbieter": sorted({f"{g['anbieter']} ({g['region']})" for g in df["gruppen"]}),
+                           "aufrufe": sum(g["aufrufe"] for g in df["gruppen"])}}
+
+
+def datenfluss_bericht(book_id):
+    from pipeline import datenfluss
+    return {"book_id": book_id, **datenfluss.zusammenfassen(book_id), "modus": _modus_daten(book_id)}
+
+
+def _modus_kurz(book_id):
+    try:
+        from pipeline import eu_modus
+        return {"aktiv": eu_modus.aktiv(book_id)}
+    except Exception:
+        return {"aktiv": False}
 
 
 def _m095_teil(book_id, q):
@@ -2450,6 +2478,12 @@ def _m095_teil(book_id, q):
 
 def _m095_argv(book_id, e, wer):
     a = [PY, "-m", "pipeline.s095_produktwahl", book_id, "--wer", wer]
+    if e.get("modus") is not None:                       # EU-Modus je Werk (28.11.2026)
+        if e["modus"] not in ("eu", "standard"):
+            raise ValueError("Modus: eu oder standard")
+        a.append(f"--modus={e['modus']}")
+        if not e.get("default") and e.get("produkte") is None:
+            return a
     if e.get("default"):
         return a + ["--default"]
     pr = e.get("produkte")

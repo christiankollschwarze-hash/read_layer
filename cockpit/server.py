@@ -159,6 +159,8 @@ class H(BaseHTTPRequestHandler):
                     return self._send(200, WERK.ampel(t[0]))
                 if len(t) == 2 and t[1] == "lauf":
                     return self._send(200, WERK.LAEUFE.state(t[0]))
+                if len(t) == 2 and t[1] == "datenfluss":
+                    return self._send(200, WERK.datenfluss_bericht(t[0]))
                 if len(t) == 2 and t[1] == "rohtext":
                     return self._send(200, WERK.rohtext(t[0]), MIME[".txt"])
                 if len(t) == 3 and t[1] == "ergebnis":

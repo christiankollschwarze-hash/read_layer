@@ -190,6 +190,8 @@ def _api(prompt, model, api_key):
     import requests
     from pipeline import eu_modus
     eu_modus.sperre("Gemini-Bild (Google)", ersatz="Cover-Bild hochladen (Monitor 610)")
+    from pipeline import datenfluss
+    datenfluss.vermerken("gemini", IMG_ENDPOINT.format(model=model), "cover", model, len(prompt or ""))
     payload = {"contents": [{"parts": [{"text": prompt}]}],
                "generationConfig": {"responseModalities": ["TEXT", "IMAGE"],
                                     "imageConfig": {"aspectRatio": COVER_ASPECT, "imageSize": COVER_SIZE}}}

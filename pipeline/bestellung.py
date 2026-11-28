@@ -305,7 +305,8 @@ def lesen(werk):
 
 
 # ------------------------------------------------------------ Schreiben
-FELDER = ("quellsprache", "produkte", "fassung", "mandant", "besitzer", "rechte", "quelle", "wunsch")
+FELDER = ("quellsprache", "produkte", "fassung", "mandant", "besitzer", "rechte", "quelle", "wunsch",
+          "modus")   # modus: "eu" | "standard" (EU-Modus je Werk, pipeline/eu_modus.py, 28.11.2026)
 
 
 def schreiben(werk, **felder):

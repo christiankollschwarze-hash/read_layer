@@ -134,9 +134,28 @@ def veraltet(werk):
     return bool(h) and h != bestell_hash(bestellung.lesen(werk))
 
 
-def run(werk, wer=None, produkte=None, default=False):
+def modus_setzen(werk, modus, wer):
+    """EU-Modus je Werk (28.11.2026): book.json "modus" eu|standard + Protokoll. Nicht in den Gate-Metriken
+    (ein Wechsel macht bereits Erzeugtes nicht veraltet; das Datenfluss-Protokoll zeigt, was wohin ging)."""
+    if modus not in ("eu", "standard"):
+        raise ValueError(f"Modus {modus!r}: eu oder standard")
+    s080_mandant.darf(werk, "bestellen", wer)
+    alt = (bestellung.lesen(werk).roh or {}).get("modus") or "standard"
+    if alt == modus:
+        return False
+    bestellung.schreiben(werk, modus=modus)
+    from pipeline import status
+    with status.aendern(werk) as d:
+        status._protokoll(d, wer=wer, aktion="modus", stage=STAGE, von=alt, nach=modus)
+    print(f"[095] Modus {alt} -> {modus}")
+    return True
+
+
+def run(werk, wer=None, produkte=None, default=False, modus=None):
     """Gate 095. Rueckgabe auto | mensch | stopp."""
     wer = s080_mandant.nutzer(wer)
+    if modus is not None:
+        modus_setzen(werk, modus, wer)
     b = bestellung.lesen(werk)
     g = gate.Gate(werk, STAGE, ruecksprung="095", wer=wer)
     if produkte is not None or default:
@@ -202,9 +221,10 @@ def main(argv=None):
     ap.add_argument("--produkt", action="append",
                     help="SPRACHE:INHALT[:STUFE]:KANAL[,KANAL][:+ZUSATZ], mehrfach; ersetzt die Bestellung")
     ap.add_argument("--default", action="store_true", help="Bestellung aus Wunsch (090) neu ableiten")
+    ap.add_argument("--modus", choices=("eu", "standard"), help="EU-Modus (ohne US-/China-Anbieter) je Werk")
     a = ap.parse_args(argv)
     prod = [produkt_parsen(t) for t in a.produkt] if a.produkt else None
-    return gate.EXIT[run(a.werk, a.wer, prod, a.default)]
+    return gate.EXIT[run(a.werk, a.wer, prod, a.default, a.modus)]
 
 
 if __name__ == "__main__":

@@ -16,7 +16,28 @@ TEST: tests/test_eu_modus.py 6 grün (Routing direkt/EU/global/Werk-Ausnahme, mi
   EU_MODUS -> api.eu.mistral.ai, deepseek-v4-1-flash-1017, Übersetzung korrekt; Gemini gesperrt.
 PREIS gegenüber DeepSeek direkt: Listenpreis gleich (0,30/1,20 $), aber ohne Nachtrabatt (DeepSeek nachts/Wochenende −50 %)
   und ggf. +10 % EU-Endpunkt -> je nach Uhrzeit gleich bis ~2,2x; absolut ~0,03–0,035 $ je 10.000 Wörter Übersetzung.
-ENTSCHEIDUNG CK 28.11.: nur je Werk (config.EU_MODUS bleibt False). OFFEN: Anzeige/Wahl im Cockpit (095/Werkansicht); Vertonung im EU-Modus nur Fish.
+ENTSCHEIDUNG CK 28.11.: nur je Werk (config.EU_MODUS bleibt False). Hintergrund CK: PD-Werke (SOMNIO) sind ohnehin
+  öffentlich; Verlage haben ein höheres Sicherheitsbedürfnis -> EU-Verarbeitung + lückenloser Nachweis, wohin Daten gehen.
+NACHTRAG Cockpit + Datenfluss-Protokoll (28.11.):
+- pipeline/datenfluss.py: jede Übergabe VOR dem Senden (auch bei Fehler) -> work/datenfluss.jsonl {zeit, stage, zweck,
+  anbieter, sitz, endpunkt, region, eu, modell, zeichen}; ohne Werk -> daten/datenfluss_ohne_werk.jsonl (Unit-Tests mit
+  Attrappen schreiben dort nicht). Angeschlossen: api_layer (DeepSeek/Mistral/OpenRouter/Gemini-Text), tts_client (Gemini-API,
+  fal.ai-Überlauf, Google Cloud TTS – alle drei im EU-Modus gesperrt), s610 Cover, voice_registry, fish_motor (Cloud),
+  spuren.modal_map/modal_platz (alle Modal-Jobs), s710 GCS-Auslieferung (EU gesperrt; lokal = kein Ausgang).
+  zusammenfassen(): je Anbieter/Region Aufrufe, Zwecke, Stages, Zeitraum, „nur EU“; Zeit vor dem Protokoll aus
+  kosten.jsonl abgeleitet (mit * markiert).
+- Modal: config.MODAL_REGION ("us"); EU-Werk stoppt vor jedem Modal-Job, solange nicht "eu" (eu_modus.modal_pruefen) –
+  CK stellt im Modal-Konto um und setzt dann MODAL_REGION = "eu".
+- 095: book.json "modus" (bestellung.FELDER), s095 --modus eu|standard (Recht „bestellen“, Protokoll aktion=modus, NICHT in
+  Gate-Metriken -> Wechsel macht nichts veraltet). Monitor 095: Box „Datenschutz · Verarbeitung“ (Standard | EU-Modus,
+  Wirkung/Kosten in Laiensprache, „für Verlagswerke empfohlen“, Warnung Modal-Region, bisheriger Datenfluss).
+  Werkansicht: Kennzeichen „EU-Modus“, Box „Datenfluss“ mit Bericht + „als Datei öffnen“ (GET /api/werk/<id>/datenfluss).
+TEST: test_eu_modus 11 grün (+ Datenfluss je Übergabe, auch bei Fehler, Modal-Prüfung/Vermerk, GCS-Sperre, ohne-Werk,
+  Modus 095); test_grenzen/s710/s610/s500/s340/s520/s540/s095/bestellung/s310/s120/s115/cockpit_werk/kunde/mock grün,
+  test_fish 65/65. Browser 8767: 095-Box (WotW, nicht gespeichert), Datenfluss-Bericht Baskerville (10.726 abgeleitete Aufrufe).
+EINORDNUNG „EU-sauber“: Mistral EU-Endpunkt = EU-Firma + EU-Verarbeitung (auch DeepSeek-Modell: nur Gewichte, keine Daten nach
+  China). Modal EU-Region = EU-Verarbeitung, aber US-Firma (US-Zugriffsrecht/CLOUD Act) und laut Drittquelle Standard-
+  Routing über us-east -> mit Modal klären; strenger: EU-GPU-Anbieter. OFFEN: Vertonung im EU-Modus nur Fish.
 
 ## Benchmark Übersetzung Mistral Large 4 vs. DeepSeek – 28.11.2026 (Auftrag CK: Übersetzung auf Large 4; UMSTELLUNG OFFEN)
 Werkzeug tools/bench_uebersetzung.py (gleiches Kapitel/Prompt/Stückelung 20 Sätze, schreibt nicht in work/), Bericht

@@ -104,6 +104,7 @@ def modal_map(fn, eingaben, kwargs=None):
     Stages/Werke): Wellen von hoechstens so vielen Aufrufen, wie gerade Plaetze frei sind. Reihenfolge bleibt."""
     eingaben = list(eingaben)
     i = 0
+    _modal_vermerk(getattr(fn, "__name__", None) or str(getattr(fn, "tag", "") or "modal_map"), len(eingaben))
     while i < len(eingaben):
         with grenzen.plaetze("modal", len(eingaben) - i) as m:
             welle = eingaben[i:i + m]
@@ -112,6 +113,14 @@ def modal_map(fn, eingaben, kwargs=None):
         i += m
 
 
-def modal_platz():
-    """Ein Modal-Job (modal run / .remote) unter der Modal-Grenze."""
+def _modal_vermerk(zweck, anzahl=1):
+    """EU-Pruefung + Datenfluss-Vermerk vor jedem Modal-Job (28.11.2026)."""
+    from pipeline import datenfluss, eu_modus
+    eu_modus.modal_pruefen()
+    datenfluss.vermerken("modal", "modal.com", zweck, f"{anzahl} Aufrufe" if anzahl != 1 else None)
+
+
+def modal_platz(zweck="modal_job"):
+    """Ein Modal-Job (modal run / .remote) unter der Modal-Grenze. Vermerkt den Datenfluss (Modal-Region)."""
+    _modal_vermerk(zweck)
     return grenzen.platz("modal")

@@ -482,6 +482,9 @@ MISTRAL_API_KEY = (os.environ.get("MISTRAL_API_KEY") or "").strip()   # EU-Varia
 # DeepSeek-Aufgaben laufen dann ueber Mistral (api.eu.mistral.ai, deepseek-v4-1-flash-1017), Gemini/OpenRouter/Fish-Cloud gesperrt.
 EU_MODUS = False
 MISTRAL_EU_AUFSCHLAG = 1.1     # Regionaler Endpunkt: Aufschlag laut Drittquellen (Aug. 2026), mit Mistral-Rechnung pruefen
+# Modal-Region laut Modal-Konto (Datenfluss-Protokoll + EU-Modus): "us" | "eu". NUR auf "eu" setzen, wenn die Modal-Jobs
+# wirklich in der EU laufen (CK stellt im Modal-Konto um, +15 %); EU-Werke stoppen sonst vor jedem Modal-Job.
+MODAL_REGION = "us"
 OPENROUTER_API_KEY = (os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPEN_ROUTER_API_KEY") or os.environ.get("open_router") or "").strip()   # Modelltests: MODELS-Eintrag "or/<anbieter>/<modell>"
 FAL_KEY          = (os.environ.get("FAL_KEY") or os.environ.get("FAL.AI_API_KEY") or "").strip()
 GCS_BUCKET       = os.environ.get("GCS_BUCKET", "readlayer-taella-content").strip()

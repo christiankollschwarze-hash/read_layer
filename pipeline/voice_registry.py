@@ -365,6 +365,9 @@ def neu_designen(name: str, figur: dict, ensemble: list, muster: dict, werk: str
     }
     from pipeline import eu_modus
     eu_modus.sperre("Gemini-Stimmdesign (Google)", ersatz="Stimmen aus dem Fish-Archiv verwenden")
+    from pipeline import datenfluss
+    datenfluss.vermerken("gemini", "https://generativelanguage.googleapis.com/v1beta/voices", "stimmdesign",
+                         voice.get("model"))
     r = requests.post("https://generativelanguage.googleapis.com/v1beta/voices",
                       headers={"x-goog-api-key": config.GEMINI_API_KEY, "Content-Type": "application/json"},
                       json={"store": True, "voice": voice}, timeout=180)

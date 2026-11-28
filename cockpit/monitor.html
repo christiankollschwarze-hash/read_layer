@@ -1712,6 +1712,7 @@ MON["095"]={
       <span>Urteil</span><span><span class="z ${farbe}">${esc(ei.urteil)}</span></span>
       ${intern?`<span>Gründe</span><span class="klein">${ei.gruende.map(esc).join("<br>")}</span>`:""}</div>
       ${intern?`<div class="klein">Messung am Rohtext (wörtliche Rede, wiederkehrende Sprecher, Bühnenform), 0 $. Empfehlung, keine Sperre: Hörspiel trotz „ungeeignet“ geht, wird dann im Popup eigens bestätigt.</div>`:""}</div>
+    ${this.modusBox(d)}
     <div class="box"><h2>Formate</h2>
      <div id="tab095">${this.tabelle(d)}</div>
      <div id="vs095" class="klein" style="margin-top:8px"></div></div>
@@ -1721,6 +1722,21 @@ MON["095"]={
       ${intern?`<button onclick="MON['095'].ableiten()">Default aus Wunsch (090) ableiten</button>`:""}</div>
      <div class="klein">„Speichern / Freigeben“ zeigt zuerst die geschätzten Kosten zur Bestätigung.${intern?" Fertige Stages bleiben frei; neu bestellte kommen als offen dazu, abbestellte entfallen.":""}</div></div>`;
   },
+  // EU-Modus je Werk (28.11.2026): Verarbeitung nur in der EU, Datenfluss-Nachweis
+  modusBox(d){const m=d.modus;if(!m)return "";const w=this.MW||m.wert,df=m.datenfluss;
+    const karte=(v,t,x)=>`<label class="wahl ${w==v?"an":""}"><input type="radio" name="mo095" value="${v}" ${w==v?"checked":""} onchange="MON['095'].MW=this.value;MON['095'].neuZeichnen()">
+      <b>${t}</b>${m.wert==v?' <span class="z">aktuell</span>':""}${v=="eu"&&m.empfohlen?' <span class="z frei">für Verlagswerke empfohlen</span>':""}<div class="klein">${x}</div></label>`;
+    return `<div class="box"><h2>Datenschutz · Verarbeitung</h2>
+      ${karte("standard","Standard","Günstigste Anbieter: Texte über DeepSeek (China), Stimmen und Cover auch über Google (USA), Rechenjobs bei Modal (USA).")}
+      ${karte("eu","EU-Modus","Alle Daten bleiben in der EU: Texte über Mistral (Frankreich, EU-Rechenzentrum – dasselbe Sprachmodell), Rechenjobs bei Modal in der EU-Region. Keine Google-Stimmen (Vertonung mit Fish), Cover hochladen statt erzeugen. Kosten: Text je nach Uhrzeit gleich bis etwa doppelt (wenige Cent), Rechenjobs ca. +15 %.")}
+      ${w=="eu"&&!m.modal_eu?'<div class="err klein">Achtung: Die Modal-Region ist noch nicht auf EU umgestellt – Audio-Stages halten im EU-Modus an, bis sie umgestellt ist.</div>':""}
+      ${m.global?'<div class="klein">Hinweis: Der EU-Modus ist zentral für alle Werke eingeschaltet; „Standard“ nimmt dieses Werk aus.</div>':""}
+      <div class="klein" style="margin-top:6px">Bisher übermittelt: ${df.aufrufe?`${df.aufrufe.toLocaleString("de-DE")} Aufrufe an ${df.anbieter.map(esc).join(", ")}${df.nur_eu?' <span class="z frei">nur EU</span>':""}`:"noch nichts"} · <a href="/werk#${encodeURIComponent(M.book_id)}" title="Datenfluss-Bericht in der Werkansicht">Datenfluss-Bericht</a></div>
+      ${w!=m.wert?`<div class="akt"><button class="haupt" onclick="MON['095'].modusSpeichern()">Modus übernehmen: ${w=="eu"?"EU-Modus":"Standard"}</button> <button onclick="MON['095'].MW=null;MON['095'].neuZeichnen()">abbrechen</button></div>`:""}
+    </div>`;},
+  modusSpeichern(){const w=this.MW;if(!w)return;
+    if(w=="eu"&&!confirm("EU-Modus einschalten?\n\nAb dem nächsten Lauf gehen keine Werkdaten mehr an Anbieter außerhalb der EU. Bereits Übermitteltes bleibt im Datenfluss-Bericht dokumentiert."))return;
+    speichern({modus:w}).then(ok=>{if(ok)this.MW=null;});},
   danach(){this.vorschau();},
   entscheidungText(){return "Die Bestellung wartet auf deine Bestätigung. Formate unten prüfen und mit „Speichern / Freigeben“ bestätigen – dort siehst du vorher die geschätzten Kosten.";},
   freigeben(){this.popup();},
