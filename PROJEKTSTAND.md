@@ -1,5 +1,11 @@
 # PROJEKTSTAND — Read Layer
 
+## Monitor 500 öffnete nicht (28.11.2026, CK: „komme nicht auf die Stage 500“)
+
+- Ursache: `s500.wav_info` las bei jedem Monitor-Aufruf alle WAVs (WotW: 5454) und wertete jedes Sample in reinem Python aus (max/min/sum) – `_m500_daten` brauchte ~70 s, die Seite blieb so lange auf 430 stehen.
+- Fix: Auswertung per numpy (Rückfall `array` ohne numpy), Ergebnis je Datei zwischengespeichert (`_WAV_CACHE`, Schlüssel mtime_ns + Größe). Monitor 500 WotW: 6 s, danach 2 s. Alt/neu an 300 WAVs verglichen: 0 Abweichungen.
+- Tests je Datei grün: test_s500 35, test_s510 33, test_s520 20, test_s640 16, test_cockpit_werk 12. Sicherung `archive/2026-11-28_monitor500_tempo/`.
+
 ## 120 Modernisierung: Regler Original · Sanft · Medium · Progressiv (28.11.2026, Anlass CK: War of the Worlds zu antiquiert)
 - Ist-Zustand vorher: 115 legte nur `fassung: modernisiert | original` fest. 120 kannte `--staerke sanft|mittel` nur als
   einmaligen CLI-Regler (Standard sanft, nirgends gespeichert; ein Lauf ohne --staerke hätte eine mittel-Fassung wieder

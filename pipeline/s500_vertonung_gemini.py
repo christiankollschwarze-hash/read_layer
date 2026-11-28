@@ -317,8 +317,26 @@ def _kosten_protokoll(werk, eintrag):
 
 
 # ============================================================ WAV-Pruefung (lokal, ohne torch)
+_WAV_CACHE = {}     # Pfad -> ((mtime_ns, groesse), info); Monitor 500 liest sonst bei jedem Aufruf alle WAVs (28.11.2026)
+
+
 def wav_info(p):
-    """-> {dauer, leer, clip} (clip = Anteil Vollaussteuerung)."""
+    """-> {dauer, leer, clip} (clip = Anteil Vollaussteuerung). Zwischengespeichert je Datei (mtime, Groesse);
+    Auswertung per numpy (reines Python brauchte bei ~5500 WAVs ~70 s im Monitor 500)."""
+    try:
+        st = os.stat(p)
+        sig = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return {"dauer": 0.0, "leer": True, "clip": 0.0}
+    hit = _WAV_CACHE.get(p)
+    if hit and hit[0] == sig:
+        return dict(hit[1])
+    inf = _wav_info_lesen(p)
+    _WAV_CACHE[p] = (sig, inf)
+    return dict(inf)
+
+
+def _wav_info_lesen(p):
     try:
         with wave.open(p, "rb") as w:
             n, sr, sw = w.getnframes(), w.getframerate(), w.getsampwidth()
@@ -326,13 +344,20 @@ def wav_info(p):
     except Exception:
         return {"dauer": 0.0, "leer": True, "clip": 0.0}
     dauer = n / float(sr or 1)
+    raw = raw[:len(raw) // 2 * 2]
     if sw != 2 or not raw:
         return {"dauer": round(dauer, 3), "leer": dauer < 0.1, "clip": 0.0}
-    a = array.array("h", raw)
-    if sys.byteorder == "big":
-        a.byteswap()
-    spitze = max(max(a), -min(a))
-    clip = sum(1 for x in a if x >= 32700 or x <= -32700) / len(a) if spitze >= 32700 else 0.0
+    try:
+        import numpy as np
+        a = np.frombuffer(raw, dtype="<i2")
+        spitze = max(int(a.max()), -int(a.min()))
+        clip = (int(np.count_nonzero((a >= 32700) | (a <= -32700))) / len(a)) if spitze >= 32700 else 0.0
+    except ImportError:
+        a = array.array("h", raw)
+        if sys.byteorder == "big":
+            a.byteswap()
+        spitze = max(max(a), -min(a))
+        clip = sum(1 for x in a if x >= 32700 or x <= -32700) / len(a) if spitze >= 32700 else 0.0
     return {"dauer": round(dauer, 3), "leer": dauer < 0.1 or spitze < 100, "clip": round(clip, 5)}
 
 
