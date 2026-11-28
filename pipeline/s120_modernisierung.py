@@ -65,7 +65,7 @@ from pipeline.manifest import hash_obj, json_atomar
 STAGE = "120"
 HR = "——HR——"
 PROMPT_V = 2
-PROMPT_V_STUFE = {"progressiv": 3}   # 28.11.2026 geschaerft nach Probe WotW Kap. 1 (v2 zu zahm)
+PROMPT_V_STUFE = {"progressiv": 4}   # 28.11.2026: v3 geschaerft, v4 ohne werkspezifische Beispiele (CK)
 STUECK = 3500
 TEMPERATUR = 0.3
 LAENGE = (0.85, 1.20)
@@ -96,10 +96,9 @@ SYS = {
         "You are rewriting a public-domain English novel for readers of today who find Victorian prose hard going. "
         "For each numbered segment, REWRITE it in the plain, fluent English of a good contemporary novel. The test "
         "for every phrase: would a skilled author writing today put it this way? If not, rewrite it. Concretely: "
-        "replace every dated or bookish word and idiom (e.g. 'wrought' -> 'caused', 'warred' -> 'waged war', "
-        "'to and fro' -> 'back and forth', 'apostles of mercy' -> 'champions of mercy', 'remoter' -> 'farther', "
-        "'ere' -> 'before', 'perceived' -> 'saw', 'I fancied' -> 'I thought', 'it was not until ... that' -> "
-        "'only when ...'); untangle inverted or nested word order ('so vain is man' -> 'man is so vain'); split "
+        "replace every dated or bookish word and idiom (e.g. 'ere' -> 'before', 'whilst' -> 'while', 'perceived' "
+        "-> 'saw', 'I fancied' -> 'I thought', 'it was not until ... that' -> 'only when ...'); untangle inverted or "
+        "nested word order ('never had I seen' -> 'I had never seen'); split "
         "sentences longer than about 35 words into two or three; drop stiff formal connectors ('nor', 'yet', "
         "'whereupon', 'hence') where today's prose would not use them; use modern punctuation and contractions in "
         "dialogue. A segment that comes back nearly unchanged is a failure unless it already reads like modern prose. "

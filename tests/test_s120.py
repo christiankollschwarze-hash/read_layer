@@ -430,7 +430,7 @@ class T(unittest.TestCase):
             ps = {st: M._sys({"staerke": st, "sprache": lg}) for st in ("sanft", "mittel", "progressiv")}
             self.assertEqual(len(set(ps.values())), 3, lg)
         self.assertIn("contemporary novel", M._sys({"staerke": "progressiv"}))
-        self.assertEqual(M._param("progressiv", None, None, None)["prompt_v"], 3)
+        self.assertEqual(M._param("progressiv", None, None, None)["prompt_v"], 4)
         self.assertEqual(M._param("sanft", None, None, None)["prompt_v"], M.PROMPT_V)
         self.assertIn("Redewendung", M._sys({"staerke": "progressiv", "sprache": "de"}))
         self.assertIn("Sprechweise", M._sys({"staerke": "progressiv", "sprache": "de"}))

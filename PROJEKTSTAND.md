@@ -40,6 +40,14 @@
   Leser von X“, flash T 0,3, nur Scratchpad, ~0,01 $): behalten 1950 99 % · 1980 97 % · 2000 97 % · 2025 91 %. Schwächer als
   Progressiv v3 (89 %) und nicht stetig (1980 teils moderner als 2000); „apostles of mercy“, „so vain is man“ bleiben in allen
   Jahrgängen. Das Modell hält Wells' Prosa für „noch natürlich“. Nicht übernommen.
+- Progressiv v4 (CK: Beispiele dürfen nicht werkspezifisch sein): WotW-Beispielpaare (wrought, warred, apostles of mercy,
+  so vain is man, remoter, to and fro) aus dem Prompt entfernt, nur allgemeine (ere, whilst, perceived, I fancied,
+  it was not until, never had I seen). PROMPT_V_STUFE progressiv 4. Probe Kap. 1: deepseek-flash T 0,3 86 % behalten
+  (0,0022 $), gemini-3.8-flash (CK: „Schick's an Gemini“) 58 % behalten, Länge 0,94 (0,0285 $ je Kapitel, ganzes Werk
+  ~0,75 $ statt ~0,06 $; Gemini zählt Denk-Token, out 2700–4300 je Anfrage). Gemini modernisiert deutlich und flüssig,
+  aber mit Eingriffen: „its inferior races“ -> „peoples we considered inferior“ (wertet um), Zitat „as flaming gases
+  rushed out of a gun“ -> „like flaming gases rushing …“, „opposition“ -> „drew closest to Earth“. work/120_probe.json
+  enthält progressiv = Gemini (Monitor-Vergleich). Modellwahl für Progressiv offen (CK).
   work/120_probe.json enthält sanft/mittel v2 + progressiv v3 (flash, T 0,3). Tests test_s120 33, test_s115 15, test_cockpit_werk 12 grün.
 
 ## 430 Fish-Regie auch für reine Hörbücher – Erzähler-Prosodie (28.11.2026, CK: „Ja, bauen“)
