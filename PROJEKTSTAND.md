@@ -33,8 +33,13 @@
   Progressiv-Prompt v3 (en/de/fr, eigener Grundtext statt _BASIS: „würde ein heutiger Autor das so schreiben?“, Beispielpaare,
   lange Sätze teilen, fast unverändertes Segment = Fehler, Länge ±1/5; Inhalt, Perspektive, Stimmung, Figurenstimme bleiben).
   Versionsstand je Stufe: PROMPT_V_STUFE {"progressiv": 3} (sanft/mittel bleiben prompt_v 2 -> keine Altwerke veraltet).
-  Ergebnis v3: deepseek-flash T 0,3 89 % behalten · T 0,7 86 % · deepseek-v4-pro T 0,3 82 %, aber mit Sinnfehlern
-  („beyond, or even at, our earthly level“, Zitat „as flaming gases rushed out of a gun“). Kosten der Proben gesamt ~0,02 $.
+  Ergebnis v3: deepseek-flash T 0,3 89 % behalten · T 0,7 86 % · deepseek-v4-pro T 0,3 82 %, aber mit Sinnfehler
+  („beyond, or even at, our earthly level“; das Zitat „as flaming gases rushed out of a gun“ steht so im Original, kein Fehler).
+  Kosten der Proben gesamt ~0,02 $.
+- Versuch Jahrgangs-Prompt (CK: „Wie würde das jemand 1950, 1980, 2000, 2025 sagen“; „derselbe Autor schreibt im Jahr X für
+  Leser von X“, flash T 0,3, nur Scratchpad, ~0,01 $): behalten 1950 99 % · 1980 97 % · 2000 97 % · 2025 91 %. Schwächer als
+  Progressiv v3 (89 %) und nicht stetig (1980 teils moderner als 2000); „apostles of mercy“, „so vain is man“ bleiben in allen
+  Jahrgängen. Das Modell hält Wells' Prosa für „noch natürlich“. Nicht übernommen.
   work/120_probe.json enthält sanft/mittel v2 + progressiv v3 (flash, T 0,3). Tests test_s120 33, test_s115 15, test_cockpit_werk 12 grün.
 
 ## 430 Fish-Regie auch für reine Hörbücher – Erzähler-Prosodie (28.11.2026, CK: „Ja, bauen“)
