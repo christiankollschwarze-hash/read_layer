@@ -12,6 +12,15 @@ BEFUND: Large 4 (API-Name mistral-large-4 = -4-0 = -latest) denkt immer; reasoni
   HTTP 400). Denk-Token werden als Output (2,10 $/Mio.) bezahlt: ~87 % der Ausgabe. Mit low ~11x DeepSeek, 16x langsamer;
   Standard bricht ab (max_tokens). Qualität im Stichprobenvergleich ähnlich (keine klare Verbesserung). Preise Large 4
   (0,70/0,07/2,10 $) in config.PREISE eingetragen. MODELS unverändert (deepseek-flash). Entscheidung CK offen.
+NACHTRAG (Fund CK): Mistral betreibt DeepSeek V4.1 Flash 1017 (offene Gewichte) selbst – API-Name deepseek-v4-1-flash-1017
+  (am 26.11. noch „invalid model“), Preis wie DeepSeek direkt (0,30/0,007/1,20 $, in config.PREISE). Denkt standardmäßig
+  NICHT (0 Denk-Token; reasoning_effort none ok; Parameter „thinking“ wird abgelehnt). Benchmark c002 (Bericht
+  ..._c002_20261128_1004.md): DeepSeek direkt 0,0058 $ / 6 s; über Mistral 150/150, 0,0067 $ / 8 s (0,029 $ je 10.000 W.);
+  Large 3 0,0084 $ / 21 s. Ausgabe direkt vs. Mistral: 85/150 Sätze wortgleich, Ähnlichkeit 0,95 (Large 3 zu DS: 0,81) ->
+  dasselbe Modell, Unterschiede = Stichprobenrauschen (Temperatur 0,3). => EU-Modus ohne Qualitätsverlust möglich: alle
+  DeepSeek-Aufgaben (Übersetzung, Regie, Profil, Tagger …) über Mistral, GPU-Jobs Modal EU (+15 %, CK). Offen: Routing in
+  api_layer (deepseek-v4-1-flash-1017 ginge sonst an DeepSeek direkt), Mistral-Ratenlimit (Konto 15 Anfragen/min ->
+  höhere Stufe), EU-Endpunkt prüfen, Schalter je Werk.
 
 ## Befund 200 „kann erst laufen, wenn … Eingangsvertrag in 120“ (War of the Worlds) – BEHOBEN 28.11.2026 (CK)
 URSACHE: 190 (Eingangsvertrag, läuft in der Kette mit 120) war nie gelaufen: 120 wurde per Entscheidung freigegeben, dann

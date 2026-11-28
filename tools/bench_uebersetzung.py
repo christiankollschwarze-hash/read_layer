@@ -4,6 +4,7 @@ Gegenueberstellung (Markdown) nach Claude outputs/bench_uebersetzung/. Schreibt 
 
 Aufruf: py -3.11 tools/bench_uebersetzung.py [MODELL[:effort] ...] [--buch PFAD] [--kapitel c002] [--stueck 20]
   Standard: deepseek-flash  mistral-large-4:low   (effort nur fuer Mistral-Denkmodelle: low|medium|high)
+  "mistral/<id>" = Fremdmodell ueber die Mistral-API, z. B. mistral/deepseek-v4-1-flash-1017
 """
 import argparse
 import json
@@ -41,8 +42,9 @@ def system(prof):
 def aufruf(modell, effort, prompt, n_zeilen):
     t0 = time.time()
     mx = 300 * n_zeilen + 4000
-    if modell.startswith("mistral-"):
-        body = {"model": modell, "messages": [{"role": "user", "content": prompt}], "temperature": 0.3, "max_tokens": mx}
+    ueber_mistral = modell.startswith(("mistral-", "mistral/"))   # "mistral/<id>": Fremdmodell bei Mistral (EU)
+    if ueber_mistral:
+        body = {"model": modell.split("/", 1)[-1], "messages": [{"role": "user", "content": prompt}], "temperature": 0.3, "max_tokens": mx}
         if effort:
             body["reasoning_effort"] = effort
         url, key = "https://api.mistral.ai/v1/chat/completions", config.MISTRAL_API_KEY
@@ -69,7 +71,7 @@ def aufruf(modell, effort, prompt, n_zeilen):
 
 
 def kosten(modell, t):
-    p = config.PREISE.get(modell) or {}
+    p = config.PREISE.get(modell) or config.PREISE.get(modell.split("/", 1)[-1]) or {}
     return ((t["in"] - t["cache"]) * p.get("in", 0) + t["cache"] * p.get("cache", p.get("in", 0))
             + t["out"] * p.get("out", 0)) / 1e6
 
@@ -84,7 +86,7 @@ def lauf(modell, effort, c, prof, ids, stueck):
         aus = {int(m.group(1)): m.group(2).strip() for m in re.finditer(r"^\[(\d+)\]\s*(.+)$", txt, re.M)}
         return {k: aus.get(j) for j, k in enumerate(g, 1)}, t
     t0 = time.time()
-    with ThreadPoolExecutor(PARALLEL["mistral" if modell.startswith("mistral-") else "deepseek"]) as ex:
+    with ThreadPoolExecutor(PARALLEL["mistral" if modell.startswith(("mistral-", "mistral/")) else "deepseek"]) as ex:
         erg = list(ex.map(job, gruppen))
     de, sum_t = {}, {"in": 0, "cache": 0, "out": 0, "denk": 0}
     enden = []

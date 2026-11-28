@@ -344,6 +344,7 @@ PREISE = {
     "mistral-large-4":       {"in": 0.70, "cache": 0.07, "out": 2.10},   # Mistral Large 4, Preis CK 28.11.2026 (Denk-Token = Output)
     "mistral-large-4-0":     {"in": 0.70, "cache": 0.07, "out": 2.10},
     "mistral-large-latest":  {"in": 0.70, "cache": 0.07, "out": 2.10},
+    "deepseek-v4-1-flash-1017": {"in": 0.30, "cache": 0.007, "out": 1.20},  # DeepSeek V4.1 Flash bei Mistral (EU), Preis 28.11.2026
     "deepseek-v4-flash":     {"in": 0.30, "cache": 0.006, "out": 1.20},
     "deepseek-flash":        {"in": 0.30, "cache": 0.006, "out": 1.20},
     "gemini-2.5-pro":        {"in": 1.25, "out": 10.00,
