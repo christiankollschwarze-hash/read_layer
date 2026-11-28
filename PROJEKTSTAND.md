@@ -8,7 +8,7 @@ IST VORHER: Monitor 120 = Kapitel-Gate-Tabelle, Fremdsprache-Box, Abkuerzungs-Bo
 ENTSCHEIDUNG: Bearbeitet wird raw_modernized.txt (Annahme CK-Freigabe 28.11.), aber NICHT direkt in die Datei, sondern
   kapitelweise ueber den bestehenden Handtext-Weg von 120 (Absaetze -> chapter-N.json „manuell“ -> raw_modernized.txt).
   Grund: eine direkte Dateiaenderung wuerde beim naechsten 120-Lauf verworfen bzw. 120 blockieren. raw.txt bleibt.
-  NACHFRAGE CK: Falls der bereinigte Ausgangstext VOR der Modernisierung gemeint war, bitte melden (dann chapter-N.original.json).
+  CK bestaetigt 28.11.: modernisierter Text (raw_modernized.txt) ist richtig.
 NEU:
 - monitor.html: Box „Text-Editor · ganzes Werk“ (Kapitelauswahl, ◀ ▶, Textfeld, Grund Pflicht, „Text speichern“,
   „Änderungen verwerfen“). Absaetze durch Leerzeile; Absatzzahl muss gleich bleiben (sonst Laien-Hinweis). Nur geaenderte
