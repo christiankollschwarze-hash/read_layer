@@ -1,5 +1,18 @@
 # PROJEKTSTAND — Read Layer
 
+## Benchmark Übersetzung Mistral Large 4 vs. DeepSeek – 28.11.2026 (Auftrag CK: Übersetzung auf Large 4; UMSTELLUNG OFFEN)
+Werkzeug tools/bench_uebersetzung.py (gleiches Kapitel/Prompt/Stückelung 20 Sätze, schreibt nicht in work/), Bericht
+  Claude outputs/bench_uebersetzung/the-hound-of-the-baskervilles_c002_20261128_0955.md. Baskerville c002, 150 Sätze, 2.262 W.
+  | Modell | Sätze | Output-Token (Denken) | Kosten | je 10.000 Wörter | Dauer |
+  | deepseek-flash (Produktion) | 150/150 | 4.425 (0) | 0,0058 $ | 0,026 $ | 8 s |
+  | mistral-large-2512 (Large 3) | 150/150 | 4.071 (0) | 0,0084 $ | 0,037 $ | 18 s |
+  | mistral-large-4, reasoning low | 150/150 | 29.371 (25.479) | 0,0634 $ | 0,280 $ | 130 s |
+  | mistral-large-4, Standard | 20/150 | 76.321 (75.962) | 0,1636 $ | – | 278 s, 7/8 Anfragen abgeschnitten |
+BEFUND: Large 4 (API-Name mistral-large-4 = -4-0 = -latest) denkt immer; reasoning_effort nur low|medium|high („none“ ->
+  HTTP 400). Denk-Token werden als Output (2,10 $/Mio.) bezahlt: ~87 % der Ausgabe. Mit low ~11x DeepSeek, 16x langsamer;
+  Standard bricht ab (max_tokens). Qualität im Stichprobenvergleich ähnlich (keine klare Verbesserung). Preise Large 4
+  (0,70/0,07/2,10 $) in config.PREISE eingetragen. MODELS unverändert (deepseek-flash). Entscheidung CK offen.
+
 ## Befund 200 „kann erst laufen, wenn … Eingangsvertrag in 120“ (War of the Worlds) – BEHOBEN 28.11.2026 (CK)
 URSACHE: 190 (Eingangsvertrag, läuft in der Kette mit 120) war nie gelaufen: 120 wurde per Entscheidung freigegeben, dann
   195 einzeln gestartet. Monitor 200 schickte nach 120, 120 meldete „fertig“ -> Sackgasse. Dazu: CK hatte 21 Kapiteltitel
