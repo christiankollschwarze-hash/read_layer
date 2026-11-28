@@ -1,6 +1,8 @@
 """Fish-Motor (AP Fish-Regie, 25.11.2026): gemeinsame Bausteine fuer 400/410/430/500/510 und Cockpit.
 
-  motor(roh, lg)                 'gemini' | 'fish' aus book.json audio_motor (Text oder {lg: motor}); Standard gemini
+  motor(roh, lg)                 'gemini' | 'fish' aus book.json audio_motor (Text oder {lg: motor}); Standard
+                                 config.AUDIO_MOTOR_STANDARD (seit 28.11.2026 fish)
+  engine(roh, lg, stufe)         'fish' (Motor fish, JEDE Stufe) | sonst klassisch s410.ENGINE[stufe]
   grundhaltung(figur, steckbrief) deterministische Grundhaltung 'voicing <Name EN>: ...' (EN, <= 120 Zeichen)
   fish_id(stimme, lg, anlegen)   privates Fish-Stimmmodell aus stimmen_archiv/<stimme>/klon_<lg>.wav (Register
                                  stimmen_archiv/_fish/fish_ids.json; uebernimmt tools/fish_test/stimmen_fish.json)
@@ -39,13 +41,30 @@ class ModellRueckfall(RuntimeError):
 
 
 # ============================================================ Motor-Schalter
+def standard():
+    m = str(getattr(config, "AUDIO_MOTOR_STANDARD", "gemini") or "gemini").strip().lower()
+    return m if m in MOTOREN else "gemini"
+
+
 def motor(roh, lg):
-    """book.json audio_motor: 'fish' | 'gemini' | {lg: motor}. Unbekannt/fehlt -> gemini."""
+    """book.json audio_motor: 'fish' | 'gemini' | {lg: motor}. Fehlt -> config.AUDIO_MOTOR_STANDARD (fish);
+    unbekannter Wert -> gemini (klassisch)."""
     m = (roh or {}).get("audio_motor")
     if isinstance(m, dict):
         m = m.get(lg) or m.get("*")
-    m = str(m or "gemini").strip().lower()
+    if m in (None, ""):
+        return standard()
+    m = str(m).strip().lower()
     return m if m in MOTOREN else "gemini"
+
+
+def engine(roh, lg, stufe):
+    """Engine einer bestellten Audio-Stufe: Motor fish -> 'fish' fuer JEDE Stufe (basic, premium, drama; CK 28.11.2026),
+    sonst klassisch s410.ENGINE (basic -> chatterbox, premium/drama -> gemini). Unbekannte Stufe -> None."""
+    from pipeline import s410_casting as s410
+    if stufe not in s410.ENGINE:
+        return None
+    return "fish" if motor(roh, lg) == "fish" else s410.ENGINE[stufe]
 
 
 def fish_sprachen(roh, sprachen):

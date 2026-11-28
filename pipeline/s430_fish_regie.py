@@ -72,10 +72,10 @@ def laden(werk):
 
 
 def ziele(b):
-    """{lg: stufe} je bestelltem Hoerspiel mit Motor Fish (nur Gemini-Stufen premium/drama)."""
+    """{lg: stufe} je bestelltem Hoerspiel mit Motor Fish (jede Stufe, seit 28.11.2026 auch basic)."""
     out = {}
     for lg, st in s420._ziele(b).items():
-        if s410.ENGINE.get(st) == "gemini" and fish_motor.motor(b.roh, lg) == "fish":
+        if fish_motor.engine(b.roh, lg, st) == "fish":
             out[lg] = st
     return out
 

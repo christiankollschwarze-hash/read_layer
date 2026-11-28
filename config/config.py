@@ -329,6 +329,10 @@ STUECKPREISE = {
 # Fish Audio (AP Fish-Regie 25.11.2026): bis Modal-Hosting ueber die API (.env FISH_AUDIO_API)
 FISH_API = "https://api.fish.audio"
 FISH_MODELL = "drama-3"
+# Standard-Motor fuer Audio, wenn book.json kein audio_motor nennt (CK 28.11.2026: Fish als Default fuer ALLE Stufen;
+# Fish auf Modal mit eigenen Gewichten ist bei grossen Laeufen nicht langsamer als Chatterbox, Prosodie-Anweisungen
+# kommen nur bei Fish an). "gemini" = klassisch (basic -> Chatterbox, premium/drama -> Gemini).
+AUDIO_MOTOR_STANDARD = "fish"
 FISH_USD_JE_MIO_BYTES = 15.0
 # AP Fish-Modal 25.11.2026: Weiche fish_weg api|modal|auto (book.json, Standard auto), Self-Hosting gpu_fish/fish_modal.py
 FISH_REGIE_PARALLEL = 5          # 430: Kapitel gleichzeitig bei DeepSeek (Momente)

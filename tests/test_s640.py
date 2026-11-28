@@ -37,6 +37,8 @@ def wav(p, sek, amp=0.1, seed=1):
 
 class T640(unittest.TestCase):
     def setUp(self):
+        # klassische Motoren (Chatterbox/Gemini) pruefen; Fish-Default (seit 28.11.2026) prueft test_fish
+        self._motor_alt, config.AUDIO_MOTOR_STANDARD = getattr(config, "AUDIO_MOTOR_STANDARD", None), "gemini"
         self.tmp = tempfile.TemporaryDirectory()
         self.r = self.tmp.name
         self.alt = (config.book_dir, config.work_dir, config.RUN_MODE, config.author_of, P.synth_gemini,
@@ -57,6 +59,7 @@ class T640(unittest.TestCase):
         self.werk("w")
 
     def tearDown(self):
+        config.AUDIO_MOTOR_STANDARD = self._motor_alt
         (config.book_dir, config.work_dir, config.RUN_MODE, config.author_of, P.synth_gemini, P.synth_chatterbox,
          P.fa_zeiten, P.sprache_pruefen, P.werkzeuge, s410.nutzbar) = self.alt
         self.tmp.cleanup()

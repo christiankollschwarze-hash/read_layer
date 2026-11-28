@@ -47,6 +47,8 @@ def sb(genre="abenteuer", erz_m=None, figuren=True):
 
 class T410(unittest.TestCase):
     def setUp(self):
+        # klassische Motoren (Chatterbox/Gemini) pruefen; Fish-Default (seit 28.11.2026) prueft test_fish
+        self._motor_alt, config.AUDIO_MOTOR_STANDARD = getattr(config, "AUDIO_MOTOR_STANDARD", None), "gemini"
         self.tmp = tempfile.TemporaryDirectory()
         r = self.r = self.tmp.name
         self.d = os.path.join(r, "a", "books", "w")
@@ -96,6 +98,7 @@ class T410(unittest.TestCase):
         self.werk()
 
     def tearDown(self):
+        config.AUDIO_MOTOR_STANDARD = self._motor_alt
         (config.book_dir, config.work_dir, config.RUN_MODE, config.BASE_DIR, la, tl,
          vr.REGISTER, vr.STIMMEN_DIR, legacy_tor.ARCHIV, api_layer.call_model,
          trennung.erzaehler_profil, trennung.stimm_profil) = self.alt

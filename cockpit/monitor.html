@@ -2333,7 +2333,7 @@ MON["430"]={
     if(!this.E)this.E=this.leer();
     const E=this.E,L=Object.keys(d.sprachen),ki=(M.stage.kosten||{}).usd,rg=k=>E.regler[k]??d.regler[k];
     if(!this.lg||!L.includes(this.lg))this.lg=L[0];
-    if(!L.length)return `<div class="box"><h2>1 Anzeigen</h2><div class="klein err">Kein Hörspiel mit Motor Fish bestellt (book.json audio_motor = fish, Stufe premium/drama) – 430 entfällt.</div></div>`;
+    if(!L.length)return `<div class="box"><h2>1 Anzeigen</h2><div class="klein err">Kein Hörspiel mit Motor Fish bestellt (Motor Fish ist Standard; book.json audio_motor = gemini schaltet ihn ab) – 430 entfällt.</div></div>`;
     const sp=d.sprachen[this.lg];
     if(!this.kap||!sp.kapitel.some(k=>k.kap==this.kap))this.kap=(sp.kapitel[0]||{}).kap;
     const wr=d.werk_regler;

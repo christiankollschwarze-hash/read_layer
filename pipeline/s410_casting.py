@@ -683,9 +683,7 @@ def plan_bauen(ctx, ziele):
     ctx.sprachen = sorted(ziele)
     for lg in sorted(ziele):
         for st, inhalte in sorted(ziele[lg].items()):
-            engine = ENGINE[st]
-            if engine == "gemini" and fish_motor.motor(ctx.roh, lg) == "fish":     # AP Fish-Regie 25.11.2026
-                engine = "fish"
+            engine = fish_motor.engine(ctx.roh, lg, st)    # Fish fuer jede Stufe (Default seit 28.11.2026)
             bs = {"stufe": st, "engine": engine, "inhalte": inhalte}
             if engine == "chatterbox":
                 a, ok, grund = adapter(ctx.roh, lg)

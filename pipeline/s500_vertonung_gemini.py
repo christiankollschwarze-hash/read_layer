@@ -778,8 +778,7 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
 
     # ---- Motor Fish (AP Fish-Regie 25.11.2026): eigene Engine s503 (Block-Vertonung mit Wort-Zeitmarken)
     from pipeline import fish_motor
-    fish_lg = [lg for lg in sorted(stufen) if fish_motor.motor(b.roh, lg) == "fish"
-               and any(ENGINE.get(s_) == "gemini" for s_ in stufen[lg])]
+    fish_lg = [lg for lg in sorted(stufen) if any(fish_motor.engine(b.roh, lg, s_) == "fish" for s_ in stufen[lg])]
     if fish_lg:
         rest = [lg for lg in sorted(stufen) if lg not in fish_lg]
         if rest and not (nur_lang and nur_lang in fish_lg):

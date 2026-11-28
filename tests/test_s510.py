@@ -47,6 +47,8 @@ def wav(p, sek=1.0, amp=3000):
 
 class T510(unittest.TestCase):
     def setUp(self):
+        # klassische Motoren (Chatterbox/Gemini) pruefen; Fish-Default (seit 28.11.2026) prueft test_fish
+        self._motor_alt, config.AUDIO_MOTOR_STANDARD = getattr(config, "AUDIO_MOTOR_STANDARD", None), "gemini"
         self._klein = getattr(config, "KOSTEN_KLEINBETRAG_USD", None)
         config.KOSTEN_KLEINBETRAG_USD = 0.0          # Test-Kosten sind Kleinstbetraege
         self.tmp = tempfile.TemporaryDirectory()
@@ -69,6 +71,7 @@ class T510(unittest.TestCase):
         self.werk()
 
     def tearDown(self):
+        config.AUDIO_MOTOR_STANDARD = self._motor_alt
         if self._klein is None:
             config.__dict__.pop("KOSTEN_KLEINBETRAG_USD", None)
         else:

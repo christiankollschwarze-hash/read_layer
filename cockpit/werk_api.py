@@ -2680,7 +2680,7 @@ def _m410_probe(name, lg):
 
 
 def _m410_daten(book_id):
-    from pipeline import s410_casting as P, voice_registry as vr, trennung as T, qwen_design as _QD
+    from pipeline import s410_casting as P, voice_registry as vr, trennung as T, qwen_design as _QD, fish_motor as _FM
     b = bestellung.lesen(book_id)
     roh = b.roh or {}
     rg = P._regler(roh)
@@ -2783,7 +2783,7 @@ def _m410_daten(book_id):
     for lg in sorted(ziele):
         for st in sorted(ziele[lg]):
             bs = ((rollen or {}).get(lg) or {}).get(st)
-            engine = (bs or {}).get("engine") or P.ENGINE[st]
+            engine = (bs or {}).get("engine") or _FM.engine(roh, lg, st) or P.ENGINE[st]
             gr = {"lg": lg, "stufe": st, "engine": engine, "inhalte": ziele[lg][st], "vorhanden": bool(bs),
                   "adapter": (bs or {}).get("adapter"), "adapter_ok": (bs or {}).get("adapter_ok", True),
                   "adapter_grund": (bs or {}).get("adapter_grund"), "zeilen": [], "statisten": [],

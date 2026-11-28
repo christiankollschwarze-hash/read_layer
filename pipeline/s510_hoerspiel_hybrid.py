@@ -447,8 +447,7 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
 
     # ---- Motor Fish (AP Fish-Regie 25.11.2026): VC-Gleis s511 (Fish-Erzaehleraufnahme -> Chatterbox-VC)
     from pipeline import fish_motor
-    fish_lg = {lg: st for lg, st in ziele.items() if s410.ENGINE.get(st) == "gemini"
-               and fish_motor.motor(b.roh, lg) == "fish"}
+    fish_lg = {lg: st for lg, st in ziele.items() if fish_motor.engine(b.roh, lg, st) == "fish"}
     if fish_lg:
         rest = sorted(set(ziele) - set(fish_lg))
         if rest and not (nur_lang and nur_lang in fish_lg):

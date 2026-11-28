@@ -11,12 +11,33 @@ from tests.test_s410 import T410
 
 
 class TFishMotor(unittest.TestCase):
+    def setUp(self):
+        self._motor_alt = getattr(config, "AUDIO_MOTOR_STANDARD", None)
+
+    def tearDown(self):
+        config.AUDIO_MOTOR_STANDARD = self._motor_alt
+
     def test_motor(self):
+        config.AUDIO_MOTOR_STANDARD = "gemini"                      # klassischer Standard (bis 28.11.2026)
         self.assertEqual(F.motor({}, "de"), "gemini")
         self.assertEqual(F.motor({"audio_motor": "fish"}, "en"), "fish")
         self.assertEqual(F.motor({"audio_motor": {"de": "fish"}}, "en"), "gemini")
         self.assertEqual(F.motor({"audio_motor": {"de": "fish"}}, "de"), "fish")
         self.assertEqual(F.motor({"audio_motor": "quatsch"}, "de"), "gemini")
+
+    def test_fish_default_jede_stufe(self):
+        """CK 28.11.2026: Fish ist Standard und gilt fuer JEDE Stufe; audio_motor gemini = klassisch."""
+        config.AUDIO_MOTOR_STANDARD = "fish"
+        self.assertEqual(F.motor({}, "de"), "fish")
+        self.assertEqual(F.motor({"audio_motor": {"de": "gemini"}}, "en"), "fish")    # fehlende Sprache -> Standard
+        self.assertEqual(F.motor({"audio_motor": "gemini"}, "de"), "gemini")
+        self.assertEqual([F.engine({}, "de", st) for st in ("basic", "premium", "drama")], ["fish"] * 3)
+        self.assertEqual([F.engine({"audio_motor": "gemini"}, "de", st) for st in ("basic", "premium")],
+                         ["chatterbox", "gemini"])
+        self.assertIsNone(F.engine({}, "de", "quatsch"))
+        self.assertEqual(config.AUDIO_MOTOR_STANDARD, "fish")
+        config.AUDIO_MOTOR_STANDARD = "quatsch"                     # ungueltiger Standard -> klassisch
+        self.assertEqual(F.motor({}, "de"), "gemini")
 
     def test_grundhaltung(self):
         sb = {"name": "March Hare", "name_de": "Märzhase",
@@ -71,6 +92,17 @@ class T430Overlay(unittest.TestCase):
 
 
 class T410Fish(T410):
+    def test_basic_ohne_angabe_wird_fish(self):
+        """Fish-Default: Hoerbuch basic ohne audio_motor -> Engine fish (Erzaehler aus klon_<lg>.wav)."""
+        config.AUDIO_MOTOR_STANDARD = "fish"
+        self.lauf()
+        bs = P.laden("w")["rollen"]["de"]["basic"]
+        self.assertEqual(bs["engine"], "fish")
+        self.assertTrue(bs["erzaehler"]["referenz"].endswith("/klon_de.wav"))
+        self.werk(extra={"audio_motor": "gemini"})                    # klassisch bleibt waehlbar
+        self.lauf(neu=True, grund="CK")
+        self.assertEqual(P.laden("w")["rollen"]["de"]["basic"]["engine"], "chatterbox")
+
     def test_fish_casting(self):
         self.werk(produkte=self.HS, extra={"audio_motor": "fish"})
         g = self.lauf()

@@ -1,5 +1,26 @@
 # PROJEKTSTAND — Read Layer
 
+## Fish ist Standard-Motor für alle Stufen (28.11.2026, CK: „Ja, bitte FISH als Default“)
+GRUND CK: Chatterbox kennt keine echten Prosodie-Anweisungen („liest wie eine Steuererklärung“); Fish auf Modal mit
+  eigenen Gewichten ist bei großen Läufen nicht langsamer; kleine Nachbesserungen laufen über die Fish-API (kein
+  Modal-Kaltstart). Erzähler: Fish klont die Qwen-Stimme direkt aus klon_<lg>.wav (fish_motor.fish_id per API,
+  s503.modal_stapel als Referenz) – kein VC nötig. Figuren im Hörspiel: Chatterbox VC (Fish Voice Changer war
+  schlechter, CK). Premium als eigene Stufe abschaffen: separat zu entscheiden.
+UMSETZUNG: config.AUDIO_MOTOR_STANDARD = "fish" (book.json audio_motor gemini = klassisch: basic Chatterbox,
+  premium/drama Gemini). fish_motor.motor() fällt ohne Angabe auf den Standard; neu fish_motor.engine(roh, lg, stufe)
+  ersetzt die Kopplung „nur Gemini-Stufen“ in 410 plan_bauen, 430 ziele, 500 Fish-Weiche, 510 VC-Weiche, kette (430),
+  Cockpit 410. 095-Kostenmodell rechnet schon mit der Fish-Linie (unverändert). 400 Stilzeile unverändert (Fish -> keine).
+FOLGE (beim nächsten 410-Lauf): War of the Worlds, Kunst des Krieges (basic) und Happy Prince (de premium, en basic)
+  wechseln auf Fish; Monte Cristo bleibt Fish, ihre Gemini-Designstimme ist für Fish/VC gesperrt (Qwen-Sperre) -> umbesetzen.
+OFFEN: 430 erzeugt Prosodie-Anweisungen nur für Hörspiel; reines Hörbuch auf Fish = Blöcke ohne Anweisungen (s503).
+  Qwen->Fish-Klon nur aus Code belegt, noch nicht live mit einer Qwen-Stimme (Fish-Probe in 410, wenige Cent).
+TESTS: test_fish 73 (neu Default je Stufe, basic ohne Angabe -> fish), test_s410 18, test_s500 35, test_s510 33,
+  test_s400 18, test_s640 16 (klassische Tests mit Standard gemini), test_qwen_design 6, test_kette 21,
+  test_cockpit_werk 12, test_eu_modus 13 grün; Gesamtlauf aller 53 Dateien: nur test_s195 (Umlaut „RÃ¼ckkehr“) und
+  test_s650 (epub-Pfad 02_c001.mp3) rot – beide auch mit altem Standard, nicht durch diese Änderung.
+  Cockpit 8767: Monitore 400/410/430/500 laden; 430 War of the Worlds zeigt Motor fish de/en.
+  Sicherung: archive/2026-11-28_fish_default/.
+
 ## 500 Chatterbox: Kosten zum Preis der tatsächlich zugeteilten GPU (28.11.2026, CK: „Ja, korrigieren“)
 BEFUND War of the Worlds DE (3509 Sätze, 342 min Audio, 28 Kapitel, Stapel 8, LoRA mix_v1, Stimme m_mittel_08 Qwen):
   Log 86,8 GPU-min ~1,16 $ (alles zum L4-Preis), Modal-Rechnung 1,95 $ = A10G 1,67 + L4 0,14 + CPU 0,07 + RAM 0,07.

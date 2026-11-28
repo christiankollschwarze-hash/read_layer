@@ -131,9 +131,8 @@ def bedarf(b, roh=None):
         s |= {"400", "410", "500", "520"}
     if hoerspiel:
         s |= {"420", "510", "540"}
-        from pipeline import fish_motor           # 430: Hoerspiel (premium/drama) mit Motor Fish
-        if any(p.get("stufe") in ("premium", "drama") and fish_motor.motor(roh, p["sprache"]) == "fish"
-               for p in hoerspiel):
+        from pipeline import fish_motor           # 430: Hoerspiel mit Motor Fish (jede Stufe, seit 28.11.2026)
+        if any(fish_motor.engine(roh, p["sprache"], p.get("stufe")) == "fish" for p in hoerspiel):
             s.add("430")
     if any(p["inhalt"] in AUDIO for p in taella):
         s.add("530")

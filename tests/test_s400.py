@@ -64,6 +64,8 @@ class TSprech(unittest.TestCase):
 
 class T400(unittest.TestCase):
     def setUp(self):
+        # klassische Motoren (Chatterbox/Gemini) pruefen; Fish-Default (seit 28.11.2026) prueft test_fish
+        self._motor_alt, config.AUDIO_MOTOR_STANDARD = getattr(config, "AUDIO_MOTOR_STANDARD", None), "gemini"
         self.tmp = tempfile.TemporaryDirectory()
         r = self.tmp.name
         self.d = os.path.join(r, "a", "books", "w")
@@ -79,6 +81,7 @@ class T400(unittest.TestCase):
         self.werk()
 
     def tearDown(self):
+        config.AUDIO_MOTOR_STANDARD = self._motor_alt
         (config.book_dir, config.work_dir, config.RUN_MODE, config.BASE_DIR, config.TTS_BACKEND) = self.alt
         self.tmp.cleanup()
 
