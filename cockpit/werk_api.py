@@ -21,7 +21,7 @@ if BASE not in sys.path:
     sys.path.insert(0, BASE)
 
 from config import config                                            # noqa: E402
-from pipeline import bestellung, kette, status, s080_mandant, usage_log  # noqa: E402
+from pipeline import bestellung, kette, status, s080_mandant, usage_log, werk_archiv  # noqa: E402
 import run as RUN                                                    # noqa: E402
 
 PY = sys.executable
@@ -158,12 +158,47 @@ def _manifeste(book_id, s):
 
 
 # ------------------------------------------------------------------ Lesen
-def werke():
-    """Book-IDs aus daten/index.json (fuer Titelwechsel)."""
+def werke(archiv=False):
+    """Book-IDs aus daten/index.json (fuer Titelwechsel). Archivierte nur mit archiv=True."""
     try:
-        return sorted(config._load_index().get("books", {}))
+        idx = config._load_index()
     except Exception:
         return []
+    arch = idx.get("archiviert") or {}
+    return sorted(b for b in idx.get("books", {}) if archiv or b not in arch)
+
+
+# ------------------------------------------------------------------ Werk archivieren (28.11.2026, pipeline.werk_archiv)
+def _job_laeuft(book_id):
+    j = LAEUFE.state(book_id, zeilen=0)
+    return [f"Cockpit-Lauf laeuft: {j['art']}"] if j and j["laeuft"] else []
+
+
+def archiv_stand(book_id, wer=None):
+    try:
+        return werk_archiv.pruefen(book_id, wer, _job_laeuft(book_id))
+    except Exception as e:
+        return {"ok": False, "gruende": [str(e)], "archiviert": None}
+
+
+def archivieren(book_id, wer, grund, bestaetigt=False):
+    try:
+        r = werk_archiv.archivieren(book_id, grund, wer, bool(bestaetigt), _job_laeuft(book_id))
+        _LISTE["daten"] = None
+        return r
+    except werk_archiv.Bestaetigung as e:
+        return {"ok": False, "bestaetigen": True, "fehler": str(e)}
+    except (werk_archiv.Stopp, ValueError, PermissionError, RuntimeError, OSError, TimeoutError) as e:
+        return {"ok": False, "fehler": str(e)}
+
+
+def wiederherstellen(book_id, wer, grund):
+    try:
+        r = werk_archiv.wiederherstellen(book_id, grund, wer)
+        _LISTE["daten"] = None
+        return r
+    except (werk_archiv.Stopp, ValueError, PermissionError, RuntimeError, OSError, TimeoutError) as e:
+        return {"ok": False, "fehler": str(e)}
 
 
 def nutzer_liste():
@@ -251,12 +286,16 @@ def werk(book_id, wer=None):
         except Exception as ex:
             ok, grund = False, str(ex)
         rechte[a] = {"ok": ok, "grund": grund}
+    archiv = archiv_stand(book_id, wer)
+    if archiv.get("archiviert"):
+        rechte = {a: {"ok": False, "grund": "Werk ist archiviert – erst wiederherstellen"} for a in rechte}
     return {"book_id": book_id, "aktualisiert": d.get("aktualisiert"), "status_vorhanden": os.path.exists(status.pfad(book_id)),
             "bestellung": b.als_dict() if b is not None else None, "bestellung_fehler": bfehler,
             "kosten_gesamt": kosten.get("gesamt"), "stages": stages, "naechster": naechster,
             "protokoll": list(reversed(d.get("protokoll") or []))[:80],
             "ampel": _ampel_aus(d, os.path.dirname(status.pfad(book_id)), LAEUFE.state(book_id, zeilen=0)),
-            "run_mode": config.RUN_MODE, "wer": wer, "rolle": s080_mandant.rolle(wer), "rechte": rechte, "lauf": LAEUFE.state(book_id)}
+            "run_mode": config.RUN_MODE, "wer": wer, "rolle": s080_mandant.rolle(wer), "rechte": rechte, "lauf": LAEUFE.state(book_id),
+            "archiv": archiv}
 
 
 # ------------------------------------------------------------------ Entscheidungen (wie status-CLI)
@@ -268,6 +307,8 @@ def aktion(book_id, art, stage, wer, grund, scope=None, nach=None):
         wer = s080_mandant.nutzer(wer)
         if art not in ("entscheiden", "zuruecksetzen", "override"):
             raise ValueError(f"Aktion {art!r} unbekannt")
+        if config.archiv_eintrag(book_id):
+            raise PermissionError(f"{book_id} ist archiviert – erst wiederherstellen")
         rolle = s080_mandant.darf(book_id, art, wer)
         scope = scope or None
         teile = []
@@ -415,6 +456,8 @@ LAEUFE = Laeufe()
 
 
 def _recht(book_id, akt, wer):
+    if config.archiv_eintrag(book_id):
+        raise PermissionError(f"{book_id} ist archiviert – erst wiederherstellen")
     ok, grund = s080_mandant.pruefen(book_id, akt, s080_mandant.nutzer(wer))
     if not ok:
         raise PermissionError(f"080: {grund}")
@@ -570,20 +613,32 @@ def ampel_alle():
 _LISTE = {"t": 0, "daten": None}
 
 
-def werke_liste():
-    """Alle Werke aus daten/index.json mit Autor + Titel (book.json/author.json) und Ampelfarbe. Cache 30 s."""
-    import json as _j
+def werke_liste(archiv=False):
+    """Alle Werke aus daten/index.json mit Autor + Titel (book.json/author.json) und Ampelfarbe. Cache 30 s.
+    Archivierte Werke nur mit archiv=True (dann mit Feld archiviert)."""
     import time as _t
-    if _LISTE["daten"] is not None and _t.time() - _LISTE["t"] < 30:
-        return _LISTE["daten"]
+    if _LISTE["daten"] is None or _t.time() - _LISTE["t"] >= 30:
+        _LISTE.update(daten=_werke_liste_bauen(), t=_t.time())
+    return [w for w in _LISTE["daten"] if archiv or not w.get("archiviert")]
+
+
+def _werke_liste_bauen():
+    import json as _j
     try:
-        books = config._load_index().get("books", {})
+        idx = config._load_index()
     except Exception:
-        books = {}
+        idx = {}
+    books, arch = idx.get("books", {}), idx.get("archiviert") or {}
     autoren, out = {}, []
     for bid, a in sorted(books.items()):
-        ordner = (os.path.join(BASE, "users", a[5:], "works", bid) if a.startswith("user:")
-                  else os.path.join(BASE, "authors", a, "books", bid))
+        ae = arch.get(bid)
+        if ae and ae.get("ordner"):
+            ordner = os.path.join(BASE, *ae["ordner"].split("/"))
+            adir = os.path.join(ordner, "_autor", a) if ae.get("autor_ordner_mit") else os.path.join(BASE, "authors", a)
+        else:
+            ordner = (os.path.join(BASE, "users", a[5:], "works", bid) if a.startswith("user:")
+                      else os.path.join(BASE, "authors", a, "books", bid))
+            adir = os.path.join(BASE, "authors", a)
         try:
             with open(os.path.join(ordner, "book.json"), encoding="utf-8") as f:
                 bj = _j.load(f)
@@ -593,7 +648,7 @@ def werke_liste():
         if not autor and a and not a.startswith("user:"):
             if a not in autoren:
                 try:
-                    with open(os.path.join(BASE, "authors", a, "author.json"), encoding="utf-8") as f:
+                    with open(os.path.join(adir, "author.json"), encoding="utf-8") as f:
                         autoren[a] = _j.load(f).get("name_display") or a
                 except (OSError, ValueError):
                     autoren[a] = a
@@ -606,9 +661,11 @@ def werke_liste():
                     farbe = _ampel_aus(_j.load(f), os.path.dirname(sp), LAEUFE.state(bid, zeilen=0))["farbe"]
             except (OSError, ValueError):
                 pass
-        out.append({"book_id": bid, "autor": autor or "", "titel": bj.get("titel_original") or bid,
-                    "privat": a.startswith("user:"), "ampel": farbe})
-    _LISTE.update(t=_t.time(), daten=out)
+        w = {"book_id": bid, "autor": autor or "", "titel": bj.get("titel_original") or bid,
+             "privat": a.startswith("user:"), "ampel": farbe}
+        if ae:
+            w["archiviert"] = {k: ae.get(k) for k in ("datum", "wer", "grund")}
+        out.append(w)
     return out
 
 

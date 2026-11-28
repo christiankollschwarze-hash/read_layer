@@ -17,7 +17,14 @@ main{max-width:880px;margin:32px auto;padding:0 20px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const api=(p,o)=>fetch(p,o).then(r=>r.json());
-let wer=sessionStorage.getItem("wer"), liste=[], tab="bestand", sprachen=["en","de"];
+let wer=sessionStorage.getItem("wer"), liste=[], tab="bestand", sprachen=["en","de"], archivF=false;
+try{archivF=sessionStorage.getItem("archivF")=="1";}catch(e){}
+function archivUmschalten(){archivF=$("archivF").checked;try{sessionStorage.setItem("archivF",archivF?"1":"");}catch(e){}zeigeTab("bestand");}
+async function wiederherstellen(id,ev){
+  ev.stopPropagation();const grund=(prompt(`Werk ${id} wiederherstellen – Grund (Pflicht):`)||"").trim();if(!grund)return;
+  const r=await fetch(`/api/werk/${encodeURIComponent(id)}/wiederherstellen`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({grund,wer})}).then(r=>r.json());
+  if(!r.ok){alert(r.fehler);return;}zeigeTab("bestand");
+}
 function schritt(n){$("s1").className=n==1?"akt":"";$("s2").className=n==2?"akt":"";
   $("wer").innerHTML=wer?`angemeldet: <b>${esc(wer)}</b> · <a href="#" onclick="abmelden()">abmelden</a>`:"";}
 
@@ -45,8 +52,9 @@ async function zeigeTab(t){
   tab=t;["bestand","epub","txt"].forEach(x=>$("t_"+x).className=x==t?"akt":"");
   if(t=="bestand"){
     $("tab").innerHTML=`<input type="search" id="suche" placeholder="Autor oder Titel suchen" style="width:60%" oninput="tabelle()"> <span class="klein" id="anz"></span>
+     <label class="klein" style="margin-left:12px"><input type="checkbox" id="archivF" onchange="archivUmschalten()" ${archivF?"checked":""}> Archiv anzeigen</label>
      <div class="liste"><table><thead><tr><th></th><th>Autor</th><th>Titel</th></tr></thead><tbody id="tb"><tr><td colspan=3>lädt …</td></tr></tbody></table></div>`;
-    liste=await api("/api/werkliste");tabelle();$("suche").focus();
+    liste=await api("/api/werkliste"+(archivF?"?archiv=1":""));tabelle();$("suche").focus();
   }else{
     const txt=t=="txt";
     $("tab").innerHTML=(txt?`<div class="formular">
@@ -70,7 +78,7 @@ function tabelle(){
   $("anz").textContent=`${f.length} von ${liste.length}`;
   const bl={handlung:1,stockt:1,fehler:1};
   $("tb").innerHTML=f.map(w=>`<tr class="zeile" onclick="waehle('${esc(w.book_id)}')"><td><span class="dot ${w.ampel||""} ${bl[w.ampel]?"blink":""}"></span></td>
-    <td>${esc(w.autor)}</td><td>${esc(w.titel)}${w.privat?` <span class="klein">(privat)</span>`:""}</td></tr>`).join("");
+    <td>${esc(w.autor)}</td><td>${esc(w.titel)}${w.privat?` <span class="klein">(privat)</span>`:""}${w.archiviert?` <span class="flag err" title="${esc(w.archiviert.grund)}">archiviert ${esc((w.archiviert.datum||"").slice(0,10))}</span> <button class="klein" onclick="wiederherstellen('${esc(w.book_id)}',event)">Wiederherstellen</button>`:""}</td></tr>`).join("");
 }
 function waehle(id){location.href="/werk#"+encodeURIComponent(id);}
 async function hochladen(file,art){

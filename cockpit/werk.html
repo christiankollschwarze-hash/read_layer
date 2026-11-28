@@ -30,6 +30,7 @@ div.akt input[type=text]{min-width:220px}
  <datalist id="werke"></datalist>
  <button onclick="laden()">Laden</button>
  Nutzer <select id="wer" onchange="laden()"></select>
+ <label title="Archivierte Werke in der Auswahl zeigen"><input type="checkbox" id="archivF"> Archiv anzeigen</label>
  <label><input type="checkbox" id="weg"> entfallene zeigen</label>
  <label id="alleL" style="display:none" title="Nur Admin: mitlaufende Stages zur Fehlersuche einblenden (auch per URL /werk?alle)"><input type="checkbox" id="alle"> mitlaufende zeigen</label>
  <span id="info" class="klein"></span>
@@ -45,6 +46,7 @@ div.akt input[type=text]{min-width:220px}
  <section>
   <div class="box"><h2>Lauf</h2><div id="laufknoepfe" class="akt"></div><div id="laufinfo" class="klein"></div><pre id="log">–</pre></div>
   <div class="box"><h2>Protokoll</h2><div id="protokoll"></div></div>
+  <div class="box"><h2>Archiv</h2><div id="archiv" class="akt"></div></div>
  </section>
 </main>
 <script>
@@ -58,9 +60,50 @@ async function api(p,body){const r=await fetch(p,body?{method:"POST",headers:{"C
 async function start(){
   const n=await api("/api/nutzer");
   $("wer").innerHTML=n.nutzer.map(u=>`<option value="${esc(u.id)}" ${u.id==(sessionStorage.getItem("wer")||n.standard)?"selected":""}>${esc(u.id)} (${esc(u.rolle)})</option>`).join("");
-  const w=await api("/api/werke");$("werke").innerHTML=w.map(x=>`<option value="${esc(x)}">`).join("");
+  try{$("archivF").checked=sessionStorage.getItem("archivF")=="1";}catch(e){}
+  $("archivF").onchange=()=>{try{sessionStorage.setItem("archivF",$("archivF").checked?"1":"");}catch(e){}werkeLaden();};
+  await werkeLaden();
   const h=decodeURIComponent(location.hash.slice(1));if(h){$("werk").value=h;laden();}
   $("weg").onchange=zeichnen;$("alle").onchange=()=>{try{sessionStorage.setItem("alleStages",$("alle").checked?"1":"");}catch(e){}zeichnen();};$("werk").onkeydown=e=>{if(e.key=="Enter")laden();};
+}
+async function werkeLaden(){
+  const w=await api("/api/werke"+($("archivF").checked?"?archiv=1":""));$("werke").innerHTML=w.map(x=>`<option value="${esc(x)}">`).join("");
+}
+// ---------- Werk archivieren / wiederherstellen (28.11.2026, pipeline/werk_archiv.py)
+function archivZeigen(){
+  const a=W.archiv||{},e=a.archiviert;
+  if(e){$("archiv").innerHTML=`<div class="err"><b>Archiviert</b> ${esc((e.datum||"").slice(0,16).replace("T"," "))} von ${esc(e.wer)} (${esc(e.rolle||"")}) – ${esc(e.grund)}</div>
+    <div class="klein">Ordner ${esc(e.ordner)} · vorher ${esc(e.herkunft)}${e.autor_ordner_mit?" · Autor-Ordner mit archiviert":""}${e.katalog_offen?' · <span class="err">Katalogeintrag war beim Archivieren noch freigeschaltet (manuell in Monitor 710 zurückziehen)</span>':""}</div>
+    <input type="text" id="a_grund" placeholder="Grund (Pflicht)"> <button onclick="archivWieder()">Wiederherstellen</button>`;return;}
+  const gr=(a.gruende||[]).filter(g=>g),sperre=!a.ok;
+  $("archiv").innerHTML=`<div class="klein">Nimmt das Werk aus Werk-Katalog, Startseite und Titelwechsel; der Ordner wird nach archive/werke/ verschoben (nicht gelöscht), Wiederherstellen jederzeit.</div>
+   ${a.ausgeliefert?`<div class="err">Werk ist ausgeliefert (710 abgeschlossen) – zweite Bestätigung nötig.</div>`:""}
+   ${(a.hinweise||[]).map(h=>`<div class="err">${esc(h)}</div>`).join("")}
+   ${gr.length?`<div class="err">${gr.map(esc).join("<br>")}</div>`:""}
+   <input type="text" id="a_grund" placeholder="Grund (Pflicht)" ${sperre?"disabled":""}> <button onclick="archivLos()" ${sperre?"disabled":""}>Werk archivieren</button>`;
+}
+async function archivLos(){
+  const a=W.archiv||{},grund=$("a_grund").value.trim();
+  if(!grund){alert("Grund ist Pflicht");$("a_grund").focus();return;}
+  if(!confirm(`Werk ${W.book_id} archivieren?\n\nGrund: ${grund}\nDer Werkordner wird nach archive/werke/ verschoben; das Werk verschwindet aus den Auswahllisten (Filter „Archiv anzeigen“ zeigt es wieder).`))return;
+  let bestaetigt=false;
+  if(a.ausgeliefert){
+    if(!confirm(`ZWEITE BESTÄTIGUNG: ${W.book_id} ist bereits ausgeliefert (710 abgeschlossen).`+
+      (a.katalog_offen?`\n\nDer Katalogeintrag ist noch freigeschaltet und wird NICHT automatisch zurückgenommen – das ist manuell in Monitor 710 („Zurückziehen“) nötig.`:"")+`\n\nTrotzdem archivieren?`))return;
+    bestaetigt=true;
+  }
+  const r=await api(`/api/werk/${encodeURIComponent(W.book_id)}/archivieren`,{grund,bestaetigt,wer:$("wer").value});
+  if(!r.ok){alert(r.fehler);return;}
+  alert(`Archiviert: ${r.eintrag.ordner}`+(r.hinweise&&r.hinweise.length?"\n\n"+r.hinweise.join("\n"):""));
+  await werkeLaden();laden();
+}
+async function archivWieder(){
+  const grund=$("a_grund").value.trim();
+  if(!grund){alert("Grund ist Pflicht");$("a_grund").focus();return;}
+  if(!confirm(`Werk ${W.book_id} wiederherstellen (Ordner zurück nach ${W.archiv.archiviert.herkunft})?`))return;
+  const r=await api(`/api/werk/${encodeURIComponent(W.book_id)}/wiederherstellen`,{grund,wer:$("wer").value});
+  if(!r.ok){alert(r.fehler);return;}
+  await werkeLaden();laden();
 }
 async function laden(){
   const id=$("werk").value.trim();if(!id)return;location.hash=encodeURIComponent(id);
@@ -86,7 +129,7 @@ function zeichnen(){
    <div class="klein">Nutzer ${esc(d.wer)} (${esc(d.rolle)}) · darf: ${Object.entries(d.rechte).filter(([k,v])=>v.ok).map(([k])=>k).join(", ")||"nichts"}</div>`;
   $("stages").innerHTML=d.stages.filter(s=>(s.bestellt||$("weg").checked||!["entfaellt"].includes(s.zustand))&&(!s.mitlaufend_in||alleZeigen())).map(stageHtml).join("");
   $("protokoll").innerHTML="<table>"+d.protokoll.map(p=>`<tr><td class="klein">${esc((p.wann||"").slice(5,16).replace("T"," "))}</td><td>${esc(p.wer)}</td><td>${esc(p.aktion)} ${esc(p.stage||"")}${p.scope?"/"+esc(p.scope):""}</td><td>${p.von?esc(p.von)+"→"+esc(p.nach):""}</td><td class="klein">${esc(p.grund||"")}</td></tr>`).join("")+"</table>";
-  laufKnoepfe();
+  laufKnoepfe();archivZeigen();
 }
 function stageHtml(s){
   const nt=Object.keys(s.teile).length;

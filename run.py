@@ -490,6 +490,10 @@ def main(argv=None):
     ap.add_argument("--wer")
     ap.add_argument("--line", help=argparse.SUPPRESS)        # abgeschafft, nur Hinweis
     a = ap.parse_args(argv)
+    if config.archiv_eintrag(a.book_id):            # Werk-Archiv (28.11.2026): archivierte Werke laufen nicht
+        print(f"[STOPP] {a.book_id} ist archiviert – erst wiederherstellen: "
+              f"python -m pipeline.werk_archiv wiederherstellen {a.book_id} --grund TEXT")
+        sys.exit(2)
     if a.live:
         config.RUN_MODE = "live"
     if a.plan:

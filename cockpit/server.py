@@ -144,11 +144,11 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/hilfe":
                 return self._send(200, WERK.hilfe())
             if u.path == "/api/werkliste":
-                return self._send(200, WERK.werke_liste())
+                return self._send(200, WERK.werke_liste(q.get("archiv", [""])[0] == "1"))
             if u.path == "/api/upload":
                 return self._send(200, WERK.upload_stand())
             if u.path == "/api/werke":
-                return self._send(200, WERK.werke())
+                return self._send(200, WERK.werke(q.get("archiv", [""])[0] == "1"))
             if u.path == "/api/nutzer":
                 return self._send(200, WERK.nutzer_liste())
             if u.path == "/api/ampel":
@@ -254,6 +254,11 @@ class H(BaseHTTPRequestHandler):
                     if was == "regler":
                         return self._send(200, WERK.regler(w, data.get("stage"), data.get("werte"), data.get("wer"),
                                                            bool(data.get("nur_vorschau"))))
+                    if was == "archivieren":
+                        return self._send(200, WERK.archivieren(w, data.get("wer"), data.get("grund"),
+                                                                bool(data.get("bestaetigt"))))
+                    if was == "wiederherstellen":
+                        return self._send(200, WERK.wiederherstellen(w, data.get("wer"), data.get("grund")))
                     if was == "stop":
                         return self._send(200, {"ok": WERK.LAEUFE.stop(w)})
             return self._send(404, {"fehler": "unbekannt (altes Cockpit eingemottet)"})

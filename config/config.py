@@ -104,13 +104,32 @@ def book_dir(book_id: str) -> str:
     Private Uploads (Index 'user:<uid>') liegen unter users/<uid>/works/<book_id>/ (17.10.2026).
     Sprachweiche (22.10.2026): wer den Werkordner aufloest, bekommt die Sprachrichtung des Werks
     (book.json "originalsprache") in SOURCE_LANGUAGE/TARGET_LANGUAGES gesetzt."""
-    a = author_of(book_id)
-    if a.startswith("user:"):
-        pfad = os.path.join(USERS_DIR, a[5:], "works", book_id)
+    idx = _load_index()
+    a = idx.get("books", {}).get(book_id)
+    if not a:
+        a = author_of(book_id)                      # wirft KeyError mit Hinweis
+    arch = (idx.get("archiviert") or {}).get(book_id)
+    if arch and arch.get("ordner"):                 # archiviert (28.11.2026): Ordner liegt unter archive/werke/
+        pfad = os.path.join(BASE_DIR, *arch["ordner"].split("/"))
     else:
-        pfad = os.path.join(author_dir(a), "books", book_id)
+        pfad = original_book_dir(book_id, a)
     _werk_sprachen_setzen(book_id, pfad)
     return pfad
+
+# Werk-Archiv (28.11.2026, pipeline/werk_archiv.py): index.json "archiviert": {<book_id>: {datum, wer, grund, ordner, ...}}.
+# books[<book_id>] bleibt stehen; book_dir() zeigt fuer archivierte Werke auf den Archivordner.
+ARCHIV_WERKE_DIR = os.path.join(BASE_DIR, "archive", "werke")
+
+def archiv_eintrag(book_id: str):
+    """Archiv-Eintrag des Werks (dict) oder None."""
+    return (_load_index().get("archiviert") or {}).get(book_id)
+
+def original_book_dir(book_id: str, a: str = None) -> str:
+    """Regulaerer Werkordner (ohne Archiv-Umleitung): authors/<a>/books/<id> bzw. users/<uid>/works/<id>."""
+    a = a or author_of(book_id)
+    if a.startswith("user:"):
+        return os.path.join(USERS_DIR, a[5:], "works", book_id)
+    return os.path.join(author_dir(a), "books", book_id)
 
 
 # ---- Slug-Bildung -------------------------------------------------------
