@@ -1,5 +1,22 @@
 # PROJEKTSTAND — Read Layer
 
+## 500 Chatterbox: Kosten zum Preis der tatsächlich zugeteilten GPU (28.11.2026, CK: „Ja, korrigieren“)
+BEFUND War of the Worlds DE (3509 Sätze, 342 min Audio, 28 Kapitel, Stapel 8, LoRA mix_v1, Stimme m_mittel_08 Qwen):
+  Log 86,8 GPU-min ~1,16 $ (alles zum L4-Preis), Modal-Rechnung 1,95 $ = A10G 1,67 + L4 0,14 + CPU 0,07 + RAM 0,07.
+  tts_modal_opt fordert gpu=["L4","A10G","T4"] an, Modal teilte meist A10G zu; der Preis war fest MODAL_L4_USD_H.
+  Wandzeit 14:00:08–14:15:47 (~16 min), ~8 GPUs gleichzeitig (Plateau 0,14 $/min A10G; vermutl. Starter-Grenze),
+  Ende bestimmt durch c024 (497 Sätze, 8,4 GPU-min). Download 3509 WAVs/565 MB in 73 s. Freigabe 2,16 $ passte;
+  Laufzeitprognose 500 (~201,5 min) lag ~13x zu hoch (offen, nicht geändert).
+FAUSTWERTE Chatterbox Basic: ~0,26 $ je 50.000 Zeichen, ~0,34 $ je Audiostunde, abgerechnete GPU ~0,30 x Audiodauer.
+UMSETZUNG: Kapitel-Container meldet torch.cuda.get_device_name -> _gpu_typ (A10G/L4/T4/L40S/H100/A100);
+  main summiert GPU-s je Typ, usage_log.gpu_kosten(je_typ, aufschlag) mit config.MODAL_<GPU>_USD_H und neu
+  config.MODAL_AUFSCHLAG_CHATTERBOX = 1,25 (kalibriert an obiger Rechnung: 88,3 min ~90 % A10G -> ~1,97 $);
+  kosten.jsonl je GPU-Typ eine Zeile (modell modal-<typ>, gpu_typ, aufschlag); log_gpu(aufschlag=1.0) rückwärtskompatibel.
+  Ausgabe MESSUNG nennt GPU-Minuten je Typ. Alte kosten.jsonl-Zeilen bleiben unverändert (zu niedrig).
+OFFEN: gleiches Muster (gpu-Liste, fester Preis) in fa/schnitt/fertig/pruef/sprache/overlay/vc_modal.
+TESTS: test_usage_log 8 (neu Preis je Typ + Aufschlag, Gerätename -> Typ), test_s500 35, test_eu_modus 13,
+  test_cockpit_werk 12 grün. Nicht live gelaufen (nächster 500-Lauf zeigt es). Sicherung: archive/2026-11-28_gpu_preis_500/.
+
 ## 410 Casting: Qwen-Stimmen als VC-Referenz, Gemini für Klon/VC gesperrt (28.11.2026, CK)
 BEFUND: Die 59 Qwen-Stimmen (Matrix 26.11., gpu_qwen/matrix_v1, Auswahl „stimmen_archiv/auswahl QWEN.json“) stehen im
   Register (id qwen_*, casting "hoertest", klon_de.wav + klon_en.wav je Ordner). 410 führte sie schon als Kandidaten, der

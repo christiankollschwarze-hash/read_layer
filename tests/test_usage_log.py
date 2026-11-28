@@ -61,6 +61,26 @@ class T(unittest.TestCase):
         self.assertEqual((r[0]["stage"], r[0]["teil"], r[0]["gpu_s"]), ("340", "345", 3600))
         self.assertEqual((r[1]["stage"], r[1]["stueck"], r[1]["usd"]), ("410", 1, None))
 
+    def test_gpu_preis_je_zugeteiltem_typ(self):
+        """28.11.2026: Modal teilt statt L4 meist A10G zu -> Preis je Typ + Aufschlag (Chatterbox 500)."""
+        k = U.gpu_kosten({"A10G": 3600, "L4": 1800}, aufschlag=1.25)
+        self.assertAlmostEqual(k, (config.MODAL_A10G_USD_H + config.MODAL_L4_USD_H / 2) * 1.25)
+        self.assertAlmostEqual(U.gpu_kosten({"unbekannt": 3600}), config.MODAL_L4_USD_H)    # Rueckfall L4
+        usd = U.log_gpu("w", "500", 3600, gpu="A10G", aufschlag=1.25, extra={"gpu_typ": "A10G"})
+        self.assertAlmostEqual(usd, config.MODAL_A10G_USD_H * 1.25)
+        r = self.rows()[0]
+        self.assertEqual((r["modell"], r["aufschlag"], r["gpu_typ"]), ("modal-a10g", 1.25, "A10G"))
+        U.log_gpu("w", "345", 60, gpu="T4")                                 # ohne Aufschlag: Zeile wie bisher
+        self.assertNotIn("aufschlag", self.rows()[1])
+
+    def test_gpu_typ_aus_geraetename(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "gpu_tts"))
+        import tts_modal_opt as T
+        self.assertEqual([T._gpu_typ(n) for n in ("NVIDIA A10", "NVIDIA A10G", "NVIDIA L4", "Tesla T4",
+                                                  "NVIDIA L40S", "NVIDIA H100 80GB HBM3", "")],
+                         ["A10G", "A10G", "L4", "T4", "L40S", "H100", "unbekannt"])
+        self.assertGreater(config.MODAL_AUFSCHLAG_CHATTERBOX, 1.0)
+
     def test_kontext_temporaer(self):
         U.set_context("w", "500")
         with U.kontext("w", "410", teil="voice_design"):

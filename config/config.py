@@ -288,8 +288,12 @@ LORA_ADAPTER = {"mix_v1": {"version": "1", "freigegeben": True, "datei": "gpu_lo
 # DeepSeek: Spitzenpreise (Nebenzeit rechnet usage_log automatisch zum halben Preis), Stand 10.10.2026.
 # Gemini: Developer-API-Preisliste laut CK, Stand 10.10.2026. "ab" = Preiswechsel zum Datum,
 # "gross" = Aufschlag ab Schwelle Eingabe-Token je Aufruf. Fehlt ein Modell, werden nur Token gezaehlt.
-MODAL_L4_USD_H = 0.80   # Modal L4 inkl. CPU/RAM-Anteil, $/h (Messung 16.10.) -> kosten.jsonl (Smoke #7, 24.10.2026)
-MODAL_A10G_USD_H = 1.10  # Modal A10G (Listenpreis ~1,10 $/h, Schaetzung; Fish-VC 510)
+MODAL_L4_USD_H = 0.80   # Modal L4, reiner GPU-Listenpreis $/h (CPU/RAM extra, s. MODAL_AUFSCHLAG_CHATTERBOX)
+MODAL_A10G_USD_H = 1.10  # Modal A10G, GPU-Listenpreis $/h (Modal-Rechnung 28.11.: 1,67 $ ~ 91 min)
+# Modal-Rechnung / im Kapitel gemessene GPU-Zeit (zum Preis der zugeteilten GPU) fuer Chatterbox 500:
+# Container-Start, Leerlauf bis Abschalten, CPU, RAM. Kalibriert War of the Worlds DE 28.11.2026:
+# Modal 1,95 $ (A10G 1,67, L4 0,14, CPU 0,07, RAM 0,07) zu 86,8 + 1,5 min gemessen (~90 % A10G) -> 1,25.
+MODAL_AUFSCHLAG_CHATTERBOX = 1.25
 MODAL_T4_USD_H = 0.59   # Modal T4 (Pruefaligner 345, bisher PREIS_T4_S 0.000164 $/s)
 # Stueckpreise USD je Aufruf (usage_log.log_stueck). None = Preis unbekannt, nur Anzahl gezaehlt.
 # Kostenangebot 095 (Selbstkosten-Schaetzung, USD je 100.000 Zeichen Werktext). Text: Mediane aus kosten.jsonl

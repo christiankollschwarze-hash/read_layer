@@ -1,4 +1,4 @@
-"""READ LAYER — Single-Speaker-Vertonung, Chatterbox MULTILINGUAL auf Modal (L4), OPTIMIERT (17.10.2026).
+"""READ LAYER — Single-Speaker-Vertonung, Chatterbox MULTILINGUAL auf Modal (L4/A10G/T4), OPTIMIERT (17.10.2026).
 Fuer private Uploads (TAELLA) und Kostenmessung je 50.000 Zeichen.
 
 Optimierungen gegenueber tts_modal.py (alle per Schalter, fuer A/B-Messung):
@@ -22,7 +22,17 @@ _REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
 REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 HIER = Path(__file__).resolve().parent
 LESER = HIER.parent
-L4_USD_H = 0.80          # Modal L4 inkl. CPU/RAM-Anteil ~0.80-0.90 $/h (Messung 16.10.)
+
+
+def _gpu_typ(name):
+    """torch.cuda.get_device_name -> Modal-Typ (A10G, L4, T4, L40S, H100, A100) fuer den Preis je GPU.
+    Modal teilt bei gpu=["L4", "A10G", "T4"] die naechste freie zu (28.11.2026: meist A10G)."""
+    n = str(name or "").upper()
+    for typ, merkmal in (("L40S", "L40S"), ("A10G", "A10"), ("L4", "L4"), ("T4", "T4"), ("H100", "H100"),
+                         ("A100", "A100")):
+        if merkmal in n:
+            return typ
+    return "unbekannt"
 
 
 def _hf_token():
@@ -116,7 +126,8 @@ def kapitel(paket: str, kap: str, parallel: int = 1, fp16: bool = False, variant
     for j in jobs:
         q.put(j)
     sperre = threading.Lock()
-    stat = {"audio_s": 0.0, "neu": 0, "fehler": [], "fp16_fallback": 0, "zeichen": 0}
+    stat = {"audio_s": 0.0, "neu": 0, "fehler": [], "fp16_fallback": 0, "zeichen": 0,
+            "gpu": _gpu_typ(torch.cuda.get_device_name(0) if torch.cuda.is_available() else "")}
 
     def gen(m, s):
         kw = {"language_id": lang}
@@ -357,7 +368,7 @@ def main(paket: str, kapitel_nur: str = "", parallel: int = 1, fp16: bool = Fals
     for st in kapitel.starmap([(paket, k, parallel, fp16, variante, batch, s3batch) for k in kaps]):
         ergebnisse.append(st)
         print(f"  {st['kap']}: {st['neu']}/{st['saetze']} | Audio {st['audio_s']/60:.1f} min | "
-              f"GPU {st['gpu_s']/60:.1f} min (Laden {st['laden_s']:.0f}s) | RTF {st['rtf']}"
+              f"GPU {st['gpu_s']/60:.1f} min {st.get('gpu', '?')} (Laden {st['laden_s']:.0f}s) | RTF {st['rtf']}"
               + (f" | FEHLER {len(st['fehler'])}" if st['fehler'] else "")
               + (f" | fp16->fp32 {st['fp16_fallback']}" if st['fp16_fallback'] else "")
               + (f" | T3 {st.get('t3_s')}s S3Gen {st.get('s3gen_s')}s" if st.get('batch') else "")
@@ -367,11 +378,17 @@ def main(paket: str, kapitel_nur: str = "", parallel: int = 1, fp16: bool = Fals
     gpu_s = sum(e["gpu_s"] for e in ergebnisse)
     audio_s = sum(e["audio_s"] for e in ergebnisse)
     zeichen = sum(e["zeichen"] for e in ergebnisse)
-    usd = gpu_s / 3600 * getattr(config, "MODAL_L4_USD_H", L4_USD_H)
+    je_typ = {}                                   # GPU-Sekunden je tatsaechlich zugeteiltem GPU-Typ
+    for e in ergebnisse:
+        je_typ[e.get("gpu") or "unbekannt"] = je_typ.get(e.get("gpu") or "unbekannt", 0.0) + e["gpu_s"]
+    aufschlag = float(getattr(config, "MODAL_AUFSCHLAG_CHATTERBOX", 1.0))
+    from pipeline import usage_log
+    usd = usage_log.gpu_kosten(je_typ, aufschlag)
     messung = {
         "variante": variante, "paket": paket, "kapitel": len(kaps), "wandzeit_s": round(time.time() - t0),
         "gpu_s": round(gpu_s), "audio_s": round(audio_s), "zeichen": zeichen,
         "gpu_h_je_audio_h": round(gpu_s / max(audio_s, 1), 3),
+        "gpu_s_je_typ": {k: round(v) for k, v in je_typ.items()}, "aufschlag": aufschlag,
         "usd_geschaetzt": round(usd, 3),
         "usd_je_50k_zeichen": round(usd / max(zeichen, 1) * 50000, 3),
         "fehler": sum(len(e["fehler"]) for e in ergebnisse),
@@ -381,11 +398,14 @@ def main(paket: str, kapitel_nur: str = "", parallel: int = 1, fp16: bool = Fals
     }
     json.dump(messung, open(HIER / paket / f"messung_{variante}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"MESSUNG {variante}: GPU {gpu_s/60:.1f} min fuer {audio_s/60:.1f} min Audio "
-          f"(x{messung['gpu_h_je_audio_h']}) | ~{usd:.2f} $ | {messung['usd_je_50k_zeichen']:.3f} $ je 50.000 Zeichen")
-    if daten.get("werk"):   # 24.10.2026 (Smoke #7): Modal-Kosten ins Werk (kosten.jsonl)
-        from pipeline import usage_log
-        usage_log.log_gpu(daten["werk"], daten.get("stage") or "500", gpu_s, extra={"paket": paket, "variante": variante,
-                                                              "sprache": daten.get("lang")})
+          f"(x{messung['gpu_h_je_audio_h']}) | GPU {', '.join(f'{k} {v/60:.1f} min' for k, v in sorted(je_typ.items()))} "
+          f"| ~{usd:.2f} $ inkl. Aufschlag x{aufschlag:g} | {messung['usd_je_50k_zeichen']:.3f} $ je 50.000 Zeichen")
+    if daten.get("werk"):   # 24.10.2026 (Smoke #7): Modal-Kosten ins Werk (kosten.jsonl), je GPU-Typ eine Zeile
+        for typ, sek in sorted(je_typ.items()):
+            usage_log.log_gpu(daten["werk"], daten.get("stage") or "500", sek,
+                              gpu=typ if usage_log.gpu_preis(typ) else "L4", aufschlag=aufschlag,
+                              extra={"paket": paket, "variante": variante, "sprache": daten.get("lang"),
+                                     "gpu_typ": typ})
     if not herunterladen:
         return
     _holen(paket, variante, kapitel_nur, daten)

@@ -240,15 +240,33 @@ def log(model, provider, usage, extra=None):
         pass   # Zaehlen darf nie einen Lauf abbrechen
 
 
-def log_gpu(book_id, stage, gpu_s, gpu="L4", extra=None):
-    """Modal-Lauf: GPU-Sekunden x Preis (config.MODAL_<GPU>_USD_H). Gibt USD zurueck (oder None)."""
+def gpu_preis(gpu):
+    """Modal-Listenpreis $/h einer GPU (config.MODAL_<GPU>_USD_H) oder None."""
+    return getattr(_config(), f"MODAL_{str(gpu or '').upper()}_USD_H", None)
+
+
+def gpu_kosten(gpu_s_je_typ, aufschlag=1.0, ersatz="L4"):
+    """{GPU-Typ: Sekunden} -> USD zum Preis des jeweils ZUGETEILTEN Typs (Modal weicht bei gpu=[L4, A10G, T4] aus,
+    28.11.2026: War of the Worlds lief zu 90 % auf A10G) x Aufschlag (Container-Start, Leerlauf, CPU, RAM).
+    Unbekannter Typ -> Preis von ersatz."""
+    usd = 0.0
+    for typ, sek in (gpu_s_je_typ or {}).items():
+        preis = gpu_preis(typ) or gpu_preis(ersatz) or 0.0
+        usd += sek / 3600 * preis
+    return usd * aufschlag
+
+
+def log_gpu(book_id, stage, gpu_s, gpu="L4", extra=None, aufschlag=1.0):
+    """Modal-Lauf: GPU-Sekunden x Preis (config.MODAL_<GPU>_USD_H) x aufschlag. Gibt USD zurueck (oder None)."""
     try:
         book, st, zus = _kontext(book_id, stage)
-        preis = getattr(_config(), f"MODAL_{gpu.upper()}_USD_H", None)
-        usd = round(gpu_s / 3600 * preis, 6) if preis else None
+        preis = gpu_preis(gpu)
+        usd = round(gpu_s / 3600 * preis * aufschlag, 6) if preis else None
         row = {"zeit": _jetzt().isoformat(timespec="seconds"), "stage": st, **zus,
                "modell": f"modal-{gpu.lower()}", "quelle": "modal", "in": 0, "cache": 0, "out": 0,
                "gpu_s": round(gpu_s, 1), "usd": usd}
+        if aufschlag != 1.0:
+            row["aufschlag"] = aufschlag
         if extra:
             row.update(extra)
         _schreiben(book, row)
