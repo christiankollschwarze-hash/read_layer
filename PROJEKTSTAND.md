@@ -1,5 +1,41 @@
 # PROJEKTSTAND — Read Layer
 
+## AP 115 Prüfung mit LLM-Probe + 120 Vergleichsansicht – ERLEDIGT 28.11.2026 (CK; Sicherung archive/2026-11-28_115_vergleich/)
+IST VORHER: Monitor 115 = Feldliste (Fassung, Default, Mandant, Quellsprache, Recht, Umfang, Kosten), Radio-Wahl, Textprobe
+  aus raw.txt (3 Absaetze Mitte) – keine Pruefung, keine Empfehlung. Monitor 120: Kapitel-Gate, Fremdsprache, Abkuerzungen,
+  „Gegenueberstellung“ (Original | modernisiert je Absatz, Klick = Textfeld) und getrennter „Text-Editor“ (Textarea je Kapitel).
+  Daten: work/modernized/chapter-N.json und chapter-N.original.json absatzgleich (gleiche Absatzzahl).
+ENTSCHEIDUNG CK: Pruefung mit LLM-Probe (statt nur Zaehlung).
+NEU 115:
+- pipeline/s115_pruefung.py: (1) Zaehlung 0 $: altertuemliche Formen je 1000 Woerter (Merkmallisten en/de/fr: thou/hath,
+  to-day, shew/connexion, -'d ohne I'd/you'd …, th-/ey-Schreibung, -niß, avoit/étoit …, langes s/Ligaturen ohne
+  Gross/Klein-Faltung), mittlere Satzlaenge, Todesjahr; Vorschlag modernisieren (>= 1,0) | original (< 0,25, Saetze < 32,
+  nicht vor 1850) | unsicher; < 1500 Woerter -> unsicher. Belegstellen = je Drittel der Absatz mit den meisten Funden.
+  Eichung Bestand (257 Werke): en 99 modernisieren / 123 unsicher / 32 original (Wuthering Heights, Udolpho -> mod.;
+  Dubliners -> orig.; Sherlock Holmes, Pride and Prejudice -> unsicher = LLM entscheidet).
+  (2) LLM-Probe (Task fassungspruefer = Modell modernizer/deepseek-flash): 3 Belegstellen a 700 Zeichen -> JSON
+  {empfehlung, sicherheit, begruendung (deutsch), beispiele alt->neu}; Kosten Stage 115 (Smoke: 0,0001 $). Wiederverwendet
+  solange raw.txt-Hash gleich; Fehler/Mock -> Empfehlung aus Zaehlung, nie Abbruch. Ergebnis work/115_pruefung.json.
+- s115_fassung: --pruefen neu|aus. Pruefung NICHT in Gate-Metriken (Signatur bleibt -> 120 ff. nicht veraltet durch die
+  Pruefung). Empfehlung weicht von noch nicht entschiedener Default-Fassung ab -> Mensch („Pruefung empfiehlt X …“).
+- Monitor 115: „1 Pruefung · 2 Empfehlung“ (Empfehlung gross, Quelle/Sicherheit/Modell, Begruendung, Beispiele, Zaehlung
+  mit Merkmal-Chips, Textproben mit markierten Funden, „Pruefung starten/neu“) und „3 Entscheidung“ (zwei Karten Rohfassung
+  behalten / Modernisieren mit Kosten+Vermerk, „empfohlen“/„aktuell“; Sperren nur wenn zutreffend).
+NEU 120:
+- Box „2 Vergleich · Text bearbeiten“ ersetzt Gegenueberstellung + Text-Editor: Woerter Rohtext -> modernisiert (Werk +
+  Kapitel, Delta %), Kapitelauswahl ◀ ▶, je Absatz editierbarer modernisierter Text (contenteditable, Enter/Einfuegen ohne
+  neue Absaetze) mit gelb markierten Aenderungen; Maus auf Markierung -> Pop-up mit Rohtext-Stelle (+ ganzer Absatz bis
+  600 Zeichen), Maus auf Absatznummer -> ganzer Rohtext-Absatz. Speichern wie bisher ueber 120 (editor {grund, texte}).
+  Kapiteltabelle: Spalten „Woerter roh“ / „neu“. werk_api._m120_segmente (difflib auf Woertern; Loeschungen haengen am
+  Nachbarwort; nur durch Leerraum getrennte Aenderungen = eine Passage).
+TEST: test_s115 13 gruen (neu: zaehlung, empfehlung_weicht_ab_mensch, llm_gewinnt_und_cache, llm_fehler, llm_probe_antwort;
+  LLM im Test ersetzt), test_s120 23 gruen (neu: vergleich_segmente), test_cockpit_werk, test_werk_archiv, test_kunde gruen.
+  Browser (8767): Monte Cristo 1 Kap. 3: 132 Absaetze, 251 Markierungen, 3.919 -> 4.156 Woerter (+6 %), Werk +5,4 %; Pop-up
+  per Maus (moeurs -> mœurs), Bearbeiten -> „1 Absatz geaendert“, Speicher-Aufruf 3:34 + Grund geprueft (nicht ausgefuehrt).
+  Smoke 115 live: Empfehlung „Rohfassung behalten“, Sicherheit 95 %, deutsche Begruendung.
+HINWEIS: Smoke-Werk: 115-Neulauf hat den 115-Stand geaendert (alte Metrik herkunft default_user -> book.json, haette jeder
+  Neulauf getan) -> 120 dort „veraltet“; 120 neu laufen lassen (Fassung original, 0 $). Cockpit 8765 neu starten.
+
 ## AP Werk archivieren – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_archivieren/)
 IST VORHER: daten/index.json = {"books": {<id>: <autor_slug> | "user:<uid>"}, "authors": {<slug>: <Q-ID>}} (Werte
   Strings, kein Objekt je Werk). werk_api.werke_liste() (Cache 30 s; Startseite, Kunden-Cockpit) und werke()

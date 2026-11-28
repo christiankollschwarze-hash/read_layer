@@ -219,6 +219,20 @@ class T(unittest.TestCase):
         self.assertEqual(self.kap(1)["manuell"], [1])
         self.assertTrue(self.kap(1)["paragraphs"][1].startswith("Margaret walked"))
 
+    def test_vergleich_segmente(self):
+        from cockpit import werk_api as W
+        faelle = [("He shew'd me the connexion to-day, and very kindly.", "He showed me the connection today, and kindly."),
+                  ("Thou art here.", "You are here."), ("a b c", "a b c d"), ("old word here", "here"),
+                  ("Same text.", "Same text."), ("  Leerraum  am Rand ", "Leerraum am Rand")]
+        for alt, neu in faelle:
+            sg = W._m120_segmente(alt, neu)
+            self.assertEqual("".join(x[0] for x in sg), neu)          # zusammengesetzt = modernisierter Text
+        sg = W._m120_segmente(faelle[0][0], faelle[0][1])
+        self.assertIn(["showed", "shew'd"], sg)
+        self.assertIn(["kindly.", "very kindly."], sg)                  # Loeschung haengt am Nachbarwort
+        self.assertIn(["connection today,", "connexion to-day,"], sg)   # nur Leerraum dazwischen -> eine Passage
+        self.assertTrue(all(x[1] is None for x in W._m120_segmente("Same text.", "Same text.")))
+
     def test_text_editor(self):
         """Monitor 120 Text-Editor (28.11.2026): Absatz-Datei + Grund -> manuell, Sicherung, Protokoll, Signatur."""
         from cockpit import werk_api as W

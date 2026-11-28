@@ -7,10 +7,15 @@ Gate:         modernisiert ohne Bearbeitungsrecht (rechte.bearbeitung) -> Stopp,
               Kein Modernisierungs-Prompt fuer die Quellsprache -> original erzwungen (Hinweis).
               Somnio/Gutenberg -> auto; User + modernisiert (Opt-in) -> Mensch mit Kostenangebot;
               Verlag -> immer Mensch.
-Kosten:       0 $ (kein LLM).
+Pruefung:     (28.11.2026, pipeline/s115_pruefung.py) Zaehlung altertuemlicher Formen + LLM-Probe (3 Belegstellen)
+              -> Empfehlung modernisieren | original, gespeichert in work/115_pruefung.json (NICHT in den
+              Gate-Metriken: ein Neulauf ohne Aenderung macht 120 ff. nicht veraltet). Weicht die Empfehlung
+              von einer noch nicht entschiedenen Default-Fassung ab -> Mensch (Bearbeitende entscheiden).
+Kosten:       LLM-Probe im Cent-Bereich (Stage 115, usage_log); wiederverwendet, solange raw.txt gleich bleibt.
 Regler:       --modernisieren ja|nein   (Opt-in/-out; braucht 080 `bestellen`)
+              --pruefen neu|aus          (LLM-Probe neu anfordern | ohne LLM-Probe)
 Aufruf:
-  python -m pipeline.s115_fassung <werk> [--modernisieren ja|nein] [--wer CK]
+  python -m pipeline.s115_fassung <werk> [--modernisieren ja|nein] [--pruefen neu|aus] [--wer CK]
 Exit: 0 auto, 2 Stopp, 3 Mensch.
 """
 import argparse
@@ -18,11 +23,12 @@ import os
 import sys
 
 from config import config
-from pipeline import bestellung, gate, s080_mandant, s095_produktwahl
+from pipeline import bestellung, gate, s080_mandant, s095_produktwahl, s115_pruefung
 
 STAGE = "115"
 MODERN_SPRACHEN = ("en", "de", "fr")    # Sprachen mit Modernisierungs-Prompt in 120 (de 22.11., fr 25.11.2026)
 VERMERK = {"modernisiert": "Sanft modernisierte Fassung", "original": None}
+EMPFEHLUNG_FASSUNG = {"modernisieren": "modernisiert", "original": "original"}
 
 
 def default(b):
@@ -39,8 +45,9 @@ def _modernisiert_vorhanden(werk):
     return os.path.exists(os.path.join(o, "raw_modernized.txt"))
 
 
-def run(werk, wer=None, modernisieren=None):
-    """Gate 115. modernisieren: True/False (Regler) oder None. Rueckgabe auto | mensch | stopp."""
+def run(werk, wer=None, modernisieren=None, pruefen=None):
+    """Gate 115. modernisieren: True/False (Regler) oder None; pruefen: None | "neu" | "aus".
+    Rueckgabe auto | mensch | stopp."""
     wer = s080_mandant.nutzer(wer)
     b = bestellung.lesen(werk)
     g = gate.Gate(werk, STAGE, ruecksprung="115", wer=wer)
@@ -82,10 +89,24 @@ def run(werk, wer=None, modernisieren=None):
         g.metrik("zeichen", z)
         g.metrik("angebot_usd", ang)
 
+    pr = None
+    if b.quellsprache in MODERN_SPRACHEN:
+        try:
+            pr = s115_pruefung.pruefen(werk, b, probe=pruefen != "aus", neu=pruefen == "neu")
+        except Exception as ex:                       # Pruefung ist Beratung, nie Abbruchgrund
+            print(f"[115] Pruefung nicht moeglich: {type(ex).__name__}: {ex}")
+    emp = EMPFEHLUNG_FASSUNG.get((pr or {}).get("empfehlung"))
+    if pr and (pr.get("llm") or {}).get("fehler"):
+        print(f"[115] {pr['llm']['fehler']}")
+
     mensch, grund = False, None
+    if emp and emp != fassung and herkunft.startswith("default"):
+        mensch = True
+        q = "LLM-Probe" if pr.get("quelle") == "llm" else "Zaehlung"
+        grund = f"Pruefung ({q}) empfiehlt {emp}, Default ist {fassung}: Fassung entscheiden"
     if b.mandant_art == "verlag":
         mensch, grund = True, f"Verlag {b.mandant}: Fassung {fassung} laut Auftrag bestaetigen"
-    elif b.mandant_art == "user" and fassung == "modernisiert":
+    elif b.mandant_art == "user" and fassung == "modernisiert" and not mensch:
         mensch = True
         grund = (f"User-Opt-in Modernisierung: Kostenangebot ~{ang:.2f} $ freigeben" if ang is not None
                  else "User-Opt-in Modernisierung freigeben (Zeichenzahl unbekannt)")
@@ -102,9 +123,10 @@ def main(argv=None):
     ap.add_argument("werk")
     ap.add_argument("--wer")
     ap.add_argument("--modernisieren", choices=("ja", "nein"))
+    ap.add_argument("--pruefen", choices=("neu", "aus"), help="LLM-Probe neu anfordern | ohne LLM-Probe")
     a = ap.parse_args(argv)
     m = None if a.modernisieren is None else a.modernisieren == "ja"
-    return gate.EXIT[run(a.werk, a.wer, m)]
+    return gate.EXIT[run(a.werk, a.wer, m, a.pruefen)]
 
 
 if __name__ == "__main__":

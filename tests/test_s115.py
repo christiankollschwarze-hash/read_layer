@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
 from pipeline import status as S
 from pipeline import s115_fassung as F
+from pipeline import s115_pruefung as P
 
 REG = {"standard": "CK", "nutzer": {"CK": {"rolle": "admin"}}, "mandanten": {}}
 
@@ -21,11 +22,18 @@ class T(unittest.TestCase):
         with open(os.path.join(self.dir, "raw.txt"), "w") as f:
             f.write("x" * 200000)
         reg = os.path.join(r, "rollen.json")
-        json.dump(REG, open(reg, "w"))
+        with open(reg, "w") as f:
+            json.dump(REG, f)
         os.environ["READLAYER_ROLLEN"] = reg
         os.environ.pop("READLAYER_NUTZER", None)
+        self.alt_llm, self.llm_aufrufe, self.llm_antwort = P.llm_probe, [], {"empfehlung": None, "modus": "live"}
+        def probe(werk, lg, belege):                       # nie echte LLM-Aufrufe im Test
+            self.llm_aufrufe.append(len(belege))
+            return dict(self.llm_antwort)
+        P.llm_probe = probe
 
     def tearDown(self):
+        P.llm_probe = self.alt_llm
         config.book_dir, config.work_dir = self.alt
         os.environ.pop("READLAYER_ROLLEN", None)
         self.tmp.cleanup()
@@ -101,11 +109,83 @@ class T(unittest.TestCase):
         self.assertIsNone(d["fassung"])
         self.assertFalse(d["bearbeitung"])
         self.assertEqual(d["angebot_usd"], 0.14)
-        self.assertEqual(len(d["probe"]), 1)
+        self.assertEqual(d["pruefung"], {})                     # noch nicht gelaufen
         a = W._m115_argv("w", {"fassung": "original"}, "CK")
         self.assertEqual(a[-2:], ["--modernisieren", "nein"])
+        a = W._m115_argv("w", {"pruefen": "neu"}, "CK")
+        self.assertEqual(a[-2:], ["--pruefen", "neu"])
         with self.assertRaises(ValueError):
             W._m115_argv("w", {}, "CK")
+
+    # ---- Pruefung (28.11.2026)
+    ALT = ("Thou hast heard it said, and to-day I shew thee that he hath gone hither, ere the night. " * 3 + "\n\n") * 300
+    NEU = ("The house was quiet and the evening light fell across the hall where the mirror hung. " * 3 + "\n\n") * 300
+
+    def raw(self, t):
+        with open(os.path.join(self.dir, "raw.txt"), "w", encoding="utf-8") as f:
+            f.write(t)
+
+    def test_zaehlung(self):
+        z = P.zaehlen(self.ALT, "en")
+        self.assertEqual(z["vorschlag"], "modernisieren")
+        self.assertEqual(len(z["belege"]), 3)
+        self.assertTrue(any(f["merkmal"].startswith("Anrede") for f in z["funde"]))
+        self.assertEqual(P.zaehlen(self.NEU, "en")["vorschlag"], "original")
+        self.assertEqual(P.zaehlen("thou " * 50, "en")["vorschlag"], "unsicher")     # zu wenig Text
+        self.assertEqual(P.zaehlen("Die Thür war zu, und er gieng bey Nacht. " * 400, "de")["vorschlag"], "modernisieren")
+        self.assertEqual(P.zaehlen("Les gens avoient peur, il étoit tard. " * 400, "fr")["vorschlag"], "modernisieren")
+        self.assertEqual(P.zaehlen("This is a simple modern sentence with plain words. " * 400 + "s" * 50, "en")["rate"], 0)
+
+    def test_empfehlung_weicht_ab_mensch(self):
+        self.book()
+        self.raw(self.NEU)
+        self.assertEqual(self.lauf(), "mensch")                 # Zaehlung: original, Default modernisiert
+        gr = " ".join(S.laden("w")["stages"]["115"]["gate"]["gruende"])
+        self.assertIn("empfiehlt original", gr)
+        self.assertEqual(self.lauf(modernisieren=True), "auto")  # Mensch entscheidet -> auto
+        self.assertEqual(self.lauf(), "auto")                   # danach book.json, keine erneute Rueckfrage
+
+    def test_llm_gewinnt_und_cache(self):
+        self.book()
+        self.raw(self.NEU)
+        self.llm_antwort = {"empfehlung": "modernisieren", "sicherheit": 80, "begruendung": "x", "beispiele": [], "modus": "live"}
+        self.assertEqual(self.lauf(), "auto")
+        e = P.lesen("w")
+        self.assertEqual((e["empfehlung"], e["quelle"]), ("modernisieren", "llm"))
+        self.assertNotIn("empfehlung", self.met())               # nicht in den Gate-Metriken (Signatur)
+        self.lauf()
+        self.assertEqual(len(self.llm_aufrufe), 1)                 # wiederverwendet
+        self.lauf(pruefen="neu")
+        self.assertEqual(len(self.llm_aufrufe), 2)
+        self.raw(self.NEU + "Neuer Absatz mit genug Text, damit er als Absatz zaehlt, und noch ein wenig mehr dazu.\n\n")
+        self.lauf()
+        self.assertEqual(len(self.llm_aufrufe), 3)                 # raw.txt geaendert
+        self.lauf(pruefen="aus")
+        self.assertEqual(len(self.llm_aufrufe), 3)
+
+    def test_llm_fehler_bricht_nicht_ab(self):
+        self.book()
+        self.raw(self.ALT)
+        self.llm_antwort = {"fehler": "LLM-Probe fehlgeschlagen: Timeout"}
+        self.assertEqual(self.lauf(), "auto")
+        self.assertEqual(P.lesen("w")["quelle"], "zaehlung")
+        self.lauf()
+        self.assertEqual(len(self.llm_aufrufe), 2)                 # Fehler wird nicht wiederverwendet
+
+    def test_llm_probe_antwort(self):
+        from pipeline import api_layer
+        alt, alt_mode = api_layer.call_model, config.RUN_MODE
+        try:
+            config.RUN_MODE = "live"
+            api_layer.call_model = lambda *a, **k: '```json\n{"empfehlung": "original", "sicherheit": 140, "begruendung": "gut lesbar", "beispiele": [{"alt": "shew", "neu": "show"}]}\n```'
+            r = self.alt_llm("w", "en", [{"text": "abc"}])
+            self.assertEqual((r["empfehlung"], r["sicherheit"], r["beispiele"][0]["neu"]), ("original", 100, "show"))
+            api_layer.call_model = lambda *a, **k: "Kauderwelsch"
+            self.assertIn("fehler", self.alt_llm("w", "en", [{"text": "abc"}]))
+            config.RUN_MODE = "mock"
+            self.assertEqual(self.alt_llm("w", "en", [{"text": "abc"}])["modus"], "mock")
+        finally:
+            api_layer.call_model, config.RUN_MODE = alt, alt_mode
 
 
 if __name__ == "__main__":

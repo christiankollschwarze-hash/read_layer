@@ -1023,25 +1023,13 @@ MONITOR_SPEICHERN["110"] = _m110_argv
 
 # ---- 115 Fassungsweiche
 def _m115_daten(book_id):
-    from pipeline import s115_fassung as S, s095_produktwahl as P
+    """Monitor 115 (28.11.2026 verschlankt): Pruefung -> Empfehlung -> Entscheidung."""
+    from pipeline import s115_fassung as S, s115_pruefung as PR, s095_produktwahl as P
     b = bestellung.lesen(book_id)
-    ordner = bestellung.werkordner(book_id)
     df, dh = S.default(b)
     z = P.zeichen(book_id)
     satz = getattr(config, "ANGEBOT_USD_100K", {}).get("modernisierung", 0)
-    probe = []
-    raw = os.path.join(ordner, "raw.txt")
-    if os.path.exists(raw):
-        with open(raw, encoding="utf-8", errors="replace", newline="") as f:
-            t = f.read().replace("\r\r\n", "\n").replace("\r\n", "\n").replace("\r", "\n")
-        abs_ = [a.strip() for a in t.split("\n\n") if len(a.strip()) > 200]
-        if abs_:
-            i = len(abs_) // 3
-            probe = [" ".join(a.split()) for a in abs_[i:i + 3]]
-        else:   # Absatzgrenzen nicht erkennbar (Leerzeile nach jeder Zeile): 3 Bloecke zu 8 Zeilen
-            zl = [x.strip() for x in t.split("\n") if x.strip()]
-            i = len(zl) // 3
-            probe = [" ".join(zl[i + k * 8:i + k * 8 + 8]) for k in range(3) if zl[i + k * 8:]]
+    pr = PR.lesen(book_id)
     return {"fassung": b.fassung if "fassung" not in b.abgeleitet else None,
             "default": df, "default_herkunft": dh,
             "mandant": b.mandant, "mandant_art": b.mandant_art, "quelle": b.roh.get("quelle"),
@@ -1049,15 +1037,24 @@ def _m115_daten(book_id):
             "bearbeitung": b.rechte.get("bearbeitung"), "zeichen": z,
             "angebot_usd": round(satz * z / 100000, 2) if z else None,
             "vermerk": S.VERMERK, "modernisiert_vorhanden": S._modernisiert_vorhanden(book_id),
-            "probe": probe}
+            "pruefung": pr, "empfehlung_fassung": S.EMPFEHLUNG_FASSUNG.get(pr.get("empfehlung")),
+            "schwellen": {"hoch": PR.RATE_HOCH, "niedrig": PR.RATE_NIEDRIG, "satz": PR.SATZ_LANG}}
 
 
 def _m115_argv(book_id, e, wer):
-    f = e.get("fassung")
-    if f not in ("modernisiert", "original"):
+    f, p = e.get("fassung"), e.get("pruefen")
+    if f is None and p is None:
         raise ValueError("Fassung: modernisiert oder original wählen")
-    return [PY, "-m", "pipeline.s115_fassung", book_id, "--wer", wer,
-            "--modernisieren", "ja" if f == "modernisiert" else "nein"]
+    if f is not None and f not in ("modernisiert", "original"):
+        raise ValueError("Fassung: modernisiert oder original wählen")
+    if p is not None and p not in ("neu", "aus"):
+        raise ValueError("Prüfung: neu oder aus")
+    argv = [PY, "-m", "pipeline.s115_fassung", book_id, "--wer", wer]
+    if f:
+        argv += ["--modernisieren", "ja" if f == "modernisiert" else "nein"]
+    if p:
+        argv += ["--pruefen", p]
+    return argv
 
 
 MONITOR_DATEN["115"] = _m115_daten
@@ -1087,7 +1084,7 @@ def _m120_daten(book_id):
     fassung = b.fassung or "original"
     if fassung == "modernisiert" and b.quellsprache not in F.MODERN_SPRACHEN:
         fassung = "original"
-    liste, param, z_ges = [], None, 0
+    liste, param, z_ges, w_roh, w_neu = [], None, 0, 0, 0
     for k, (t, po) in enumerate(kap, 1):
         n = _m120_neu(S, book_id, k) or {}
         pn = n.get("paragraphs") or []
@@ -1098,13 +1095,17 @@ def _m120_daten(book_id):
             if a != S.HR and len(a) >= S.AUSREISSER_MIN_ZEICHEN and not S.AUSREISSER[0] <= len(c) / len(a) <= S.AUSREISSER[1]:
                 aus += 1
         param = param or n.get("param")
-        liste.append({"k": k, "titel": t, "absaetze": len(po), "woerter": S._woerter(po),
+        wo, wn = S._woerter(po), (S._woerter(pn) if pn else None)
+        w_roh += wo
+        w_neu += wn if wn is not None else wo
+        liste.append({"k": k, "titel": t, "absaetze": len(po), "woerter": wo, "woerter_neu": wn,
                       "vorhanden": bool(pn), "aktuell": n.get("quelle_hash") == S.hash_obj({"t": t, "p": po}),
                       "fassung": n.get("fassung"), "laenge": round(zn / zo, 2) if pn and zo else None,
                       "ausreisser": aus, "fehlend": len(n.get("fehlend") or []), "manuell": len(n.get("manuell") or [])})
     standard = S._param(None, None, None, None)
     return {"fassung": fassung, "fassung_aus_115": "fassung" not in b.abgeleitet, "fehler": fehler,
             "herkunft": herkunft, "referenz": ref, "kapitel": liste,
+            "woerter": {"roh": w_roh, "neu": w_neu, "fertig": all(x["vorhanden"] for x in liste) if liste else False},
             "bestaetigt": S.kapitel_bestaetigt(book_id, kap) if kap else False,
             "titel_treffer": round(S.titel_treffer(kap, ref), 3) if ref else None,
             "param": param if isinstance(param, dict) and "staerke" in param else None,
@@ -1163,10 +1164,68 @@ def _m120_teil(book_id, q):
         c = pn[i] if i < len(pn) else None
         q_ = round(len(c) / len(a), 2) if c is not None and a and a != S.HR else None
         paare.append({"n": i + 1, "original": a, "neu": c, "q": q_, "hr": a == S.HR,
+                      "seg": _m120_segmente(a, c) if c is not None and c != a and a != S.HR else None,
                       "ausreisser": bool(q_ is not None and len(a) >= S.AUSREISSER_MIN_ZEICHEN
                                          and not S.AUSREISSER[0] <= q_ <= S.AUSREISSER[1]),
                       "gleich": c == a, "fehlend": i in fehl, "manuell": i in man})
-    return {"k": k, "titel": t, "paare": paare, "fassung": n.get("fassung")}
+    return {"k": k, "titel": t, "paare": paare, "fassung": n.get("fassung"),
+            "woerter": {"roh": S._woerter(po), "neu": S._woerter(pn) if pn else None}}
+
+
+_TOKEN = re.compile(r"\s+|[^\s]+")
+
+
+def _m120_segmente(alt, neu):
+    """Wortgenauer Vergleich Rohtext -> modernisiert: [[text_neu, text_alt|None], ...] (None = unveraendert).
+    Loeschungen haengen am Nachbarwort (Markierung bleibt sichtbar); nur durch Leerraum getrennte Aenderungen
+    werden zu einer Passage zusammengefasst."""
+    import difflib
+    ta, tb = _TOKEN.findall(alt), _TOKEN.findall(neu)
+    ops = [[tag, ta[i1:i2], tb[j1:j2]] for tag, i1, i2, j1, j2 in
+           difflib.SequenceMatcher(None, ta, tb, autojunk=False).get_opcodes()]
+    for i, o in enumerate(ops):                                 # reine Loeschung -> an Nachbarwort haengen
+        if o[0] != "delete":
+            continue
+        nach = ops[i + 1] if i + 1 < len(ops) and ops[i + 1][0] == "equal" else None
+        vor = ops[i - 1] if i > 0 and ops[i - 1][0] == "equal" else None
+        if nach and any(x.strip() for x in nach[1]):
+            k = next(j for j, x in enumerate(nach[1]) if x.strip()) + 1
+            o[1], o[2], nach[1], nach[2] = o[1] + nach[1][:k], nach[2][:k], nach[1][k:], nach[2][k:]
+        elif vor and any(x.strip() for x in vor[1]):
+            k = max(j for j, x in enumerate(vor[1]) if x.strip())
+            o[1], o[2], vor[1], vor[2] = vor[1][k:] + o[1], vor[2][k:], vor[1][:k], vor[2][:k]
+        o[0] = "replace"
+    zus = []
+    for o in ops:
+        if not o[1] and not o[2]:
+            continue
+        if o[0] == "equal" and zus and zus[-1][0] != "equal" and not "".join(o[1]).strip() and o is not ops[-1]:
+            zus[-1][1] += o[1]                                  # Leerraum zwischen zwei Aenderungen
+            zus[-1][2] += o[2]
+            continue
+        if zus and zus[-1][0] != "equal" and o[0] != "equal":
+            zus[-1][1] += o[1]
+            zus[-1][2] += o[2]
+            continue
+        if zus and zus[-1][0] == "equal" and o[0] == "equal":
+            zus[-1][1] += o[1]
+            zus[-1][2] += o[2]
+            continue
+        zus.append([o[0], list(o[1]), list(o[2])])
+    out = []
+    for i, (tag, a, b) in enumerate(zus):
+        if tag == "equal":
+            out.append(["".join(b), None])
+            continue
+        tb_, ta_ = "".join(b), "".join(a)
+        vor = len(tb_) - len(tb_.lstrip())                      # Leerraum am Rand nicht markieren
+        nach = len(tb_) - len(tb_.rstrip())
+        if vor:
+            out.append([tb_[:vor], None])
+        out.append([tb_.strip() if tb_.strip() else tb_, ta_.strip()])
+        if nach and tb_.strip():
+            out.append([tb_[len(tb_) - nach:], None])
+    return out
 
 
 def _m120_argv(book_id, e, wer):
