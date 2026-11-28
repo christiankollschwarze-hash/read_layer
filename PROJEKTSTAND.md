@@ -28,6 +28,14 @@
   raw_modernized.txt; ein Neu-Modernisieren mit --force überschreibt raw_modernized.txt).
 - Offen: Vermerk „Sanft modernisierte Fassung“ (600/615, VERMERKE) passt bei Medium/Progressiv nicht mehr -> je Stufe anpassen.
   Sicherung: archive/2026-11-28_modernisierung_stufen/.
+- Nachtrag (CK: „Probe starten“, „schärfen“): Probe WotW Kap. 1, 20 Absätze, Anteil unverändert stehender Originalwörter:
+  sanft 98 %, mittel 97 %, progressiv v2 kaum mehr (Wendungen wie „apostles of mercy“, „warred“, „so vain is man“ blieben).
+  Progressiv-Prompt v3 (en/de/fr, eigener Grundtext statt _BASIS: „würde ein heutiger Autor das so schreiben?“, Beispielpaare,
+  lange Sätze teilen, fast unverändertes Segment = Fehler, Länge ±1/5; Inhalt, Perspektive, Stimmung, Figurenstimme bleiben).
+  Versionsstand je Stufe: PROMPT_V_STUFE {"progressiv": 3} (sanft/mittel bleiben prompt_v 2 -> keine Altwerke veraltet).
+  Ergebnis v3: deepseek-flash T 0,3 89 % behalten · T 0,7 86 % · deepseek-v4-pro T 0,3 82 %, aber mit Sinnfehlern
+  („beyond, or even at, our earthly level“, Zitat „as flaming gases rushed out of a gun“). Kosten der Proben gesamt ~0,02 $.
+  work/120_probe.json enthält sanft/mittel v2 + progressiv v3 (flash, T 0,3). Tests test_s120 33, test_s115 15, test_cockpit_werk 12 grün.
 
 ## 430 Fish-Regie auch für reine Hörbücher – Erzähler-Prosodie (28.11.2026, CK: „Ja, bauen“)
 GRUND: Mit Fish als Standard lief ein Hörbuch ohne Anweisungen (s503 „Hoerbuch-Bloecke ohne Anweisungen“); die

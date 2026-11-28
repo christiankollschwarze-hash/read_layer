@@ -65,6 +65,7 @@ from pipeline.manifest import hash_obj, json_atomar
 STAGE = "120"
 HR = "——HR——"
 PROMPT_V = 2
+PROMPT_V_STUFE = {"progressiv": 3}   # 28.11.2026 geschaerft nach Probe WotW Kap. 1 (v2 zu zahm)
 STUECK = 3500
 TEMPERATUR = 0.3
 LAENGE = (0.85, 1.20)
@@ -91,13 +92,22 @@ SYS = {
         "rewrite long, convoluted sentences into clear modern sentences; replace archaic or obscure "
         "vocabulary, idioms and forms of address with natural modern English; modernize punctuation.")),
     # Progressiv (28.11.2026, CK nach Durchsicht War of the Worlds: Wendungen blieben zu antiquiert)
-    "progressiv": _BASIS.format(art="thoroughly modernize", was=(
-        "render the text in fluent present-day English, the way a contemporary author would write it: replace "
-        "EVERY archaic, dated or stilted word, idiom, turn of phrase, form of address and formal construction "
-        "(e.g. 'ere', 'perceived' for 'saw', 'I fancied', 'upon my word', 'it was not until ... that') with its "
-        "natural present-day equivalent; restructure sentences freely into contemporary word order and rhythm; "
-        "modernize punctuation. Each character keeps a recognizable way of speaking (register, class, "
-        "temperament), but in today's language. Do not change events, facts or the sequence of the story.")),
+    "progressiv": (
+        "You are rewriting a public-domain English novel for readers of today who find Victorian prose hard going. "
+        "For each numbered segment, REWRITE it in the plain, fluent English of a good contemporary novel. The test "
+        "for every phrase: would a skilled author writing today put it this way? If not, rewrite it. Concretely: "
+        "replace every dated or bookish word and idiom (e.g. 'wrought' -> 'caused', 'warred' -> 'waged war', "
+        "'to and fro' -> 'back and forth', 'apostles of mercy' -> 'champions of mercy', 'remoter' -> 'farther', "
+        "'ere' -> 'before', 'perceived' -> 'saw', 'I fancied' -> 'I thought', 'it was not until ... that' -> "
+        "'only when ...'); untangle inverted or nested word order ('so vain is man' -> 'man is so vain'); split "
+        "sentences longer than about 35 words into two or three; drop stiff formal connectors ('nor', 'yet', "
+        "'whereupon', 'hence') where today's prose would not use them; use modern punctuation and contractions in "
+        "dialogue. A segment that comes back nearly unchanged is a failure unless it already reads like modern prose. "
+        "KEEP: every event, fact, image and argument; the first-person narrator and the point of view; the mood "
+        "(dread, irony, wonder); each character's recognizable way of speaking, in today's words; ALL proper names. "
+        "Leave passages in other languages exactly as they are. Do not summarize, omit or add content; the length may "
+        "change by up to a fifth. Return each result on its own line, prefixed with the SAME number in the form [n], "
+        "in the same order. Output ONLY the numbered lines."),
 }
 
 # Deutsch (22.11.2026, AP Art of War Navarra): Quelltexte in alter Rechtschreibung (ca. 1880-1920)
@@ -130,13 +140,21 @@ SYS_SPRACHE = {
             "reformule les phrases longues et enchevêtrées en phrases claires d'aujourd'hui ; remplace les mots, "
             "tournures et formules de politesse vieillis par un français naturel d'aujourd'hui ; modernise la "
             "ponctuation.")),
-        "progressiv": _BASIS_FR.format(art="modernises en profondeur", was=(
-            "transpose le texte dans un français fluide d'aujourd'hui, tel qu'un auteur contemporain l'écrirait : "
-            "remplace TOUS les mots, tournures, locutions, formules de politesse et constructions vieillis ou "
-            "guindés par leur équivalent naturel actuel ; restructure librement les phrases selon l'ordre et le "
-            "rythme d'aujourd'hui ; modernise la ponctuation. Chaque personnage garde une manière de parler "
-            "reconnaissable (registre, milieu, tempérament), mais dans la langue d'aujourd'hui. Ne change ni les "
-            "événements, ni les faits, ni l'ordre du récit.")),
+        "progressiv": (
+            "Tu réécris un roman français du domaine public pour des lecteurs d'aujourd'hui que la prose ancienne "
+            "rebute. RÉÉCRIS chaque segment numéroté dans le français clair et fluide d'un bon roman contemporain. Pour "
+            "chaque tournure : un bon auteur d'aujourd'hui l'écrirait-il ainsi ? Sinon, reformule. Concrètement : "
+            "remplace chaque mot ou locution vieilli ou livresque par son équivalent actuel ; défais les inversions et "
+            "les phrases enchevêtrées ; coupe les phrases de plus d'environ 35 mots en deux ou trois ; supprime les "
+            "liaisons guindées (« or », « partant », « nonobstant ») là où la prose actuelle ne les emploie pas ; "
+            "ponctuation moderne. Garde le passé simple et l'imparfait de la narration ainsi que le vouvoiement des "
+            "dialogues. Un segment rendu presque inchangé est un échec, sauf s'il se lit déjà comme de la prose "
+            "actuelle. GARDE : chaque événement, fait, image et argument ; la voix et le point de vue du récit ; "
+            "l'atmosphère ; la manière de parler reconnaissable de chaque personnage, avec les mots d'aujourd'hui ; "
+            "TOUS les noms propres dans leur graphie. Laisse les passages en d'autres langues tels quels. Les vers "
+            "restent des vers. Ne résume pas, n'omets rien, n'ajoute rien ; la longueur peut varier d'un cinquième au "
+            "plus. Rends chaque résultat sur sa propre ligne, précédé du MÊME numéro sous la forme [n], dans le même "
+            "ordre. Ne rends QUE les lignes numérotées."),
     },
     "de": {
         "sanft": _BASIS_DE.format(art="modernisierst behutsam", was=(
@@ -146,13 +164,21 @@ SYS_SPRACHE = {
             _RECHTSCHREIBUNG_DE + "formuliere lange, verschachtelte Sätze in klare heutige Sätze um; ersetze "
             "veraltete Wörter, Wendungen und Anreden durch natürliches heutiges Deutsch; modernisiere die "
             "Zeichensetzung.")),
-        "progressiv": _BASIS_DE.format(art="modernisierst gründlich", was=(
-            _RECHTSCHREIBUNG_DE + "übertrage den Text in flüssiges heutiges Deutsch, wie ein zeitgenössischer "
-            "Autor ihn schreiben würde: ersetze ALLE veralteten, altertümlich oder gestelzt klingenden Wörter, "
-            "Redewendungen, Floskeln, Anreden und Fügungen (z. B. „alsbald“, „gewahr werden“, „vermochte“, "
-            "„desselben“) durch ihre heute natürlichen Entsprechungen; baue die Sätze frei in heutigen Satzbau "
-            "und Satzrhythmus um; modernisiere die Zeichensetzung. Jede Figur behält ihre erkennbare Sprechweise "
-            "(Ton, Stand, Temperament), aber in heutiger Sprache. Handlung, Fakten und Reihenfolge nicht ändern.")),
+        "progressiv": (
+            "Du schreibst einen gemeinfreien deutschen Roman für heutige Leser um, denen die alte Prosa schwerfällt. "
+            "Schreibe jedes nummerierte Segment NEU im klaren, flüssigen Deutsch eines guten Gegenwartsromans. Prüfe "
+            "jede Wendung: Würde ein guter Autor sie heute so schreiben? Wenn nicht, formuliere sie um. Konkret: "
+            + _RECHTSCHREIBUNG_DE + "ersetze jedes veraltete oder papierne Wort und jede alte Redewendung (z. B. "
+            "„alsbald“ -> „bald“, „gewahr werden“ -> „bemerken“, „vermochte“ -> „konnte“, „desselben“ -> „davon“, "
+            "„allein“ (= aber) -> „aber“, „sintemal“ -> „weil“); löse Umstellungen und Schachtelsätze auf; teile Sätze "
+            "über etwa 30 Wörter in zwei oder drei; streiche steife Verbindungswörter (z. B. „indessen“, „sodann“, "
+            "„mithin“), wo heutige Prosa sie nicht nutzt; heutige Zeichensetzung. Ein fast unverändertes Segment ist "
+            "ein Fehler, außer es liest sich schon wie heutige Prosa. BEWAHRE: jedes Ereignis, jede Tatsache, jedes Bild "
+            "und Argument; Erzählperspektive und Erzählstimme; die Stimmung; die erkennbare Sprechweise jeder Figur, in "
+            "heutigen Worten; ALLE Eigennamen in ihrer Schreibung. Fremdsprachige Passagen unverändert lassen. Verse "
+            "bleiben Verse. Nichts zusammenfassen, weglassen oder hinzufügen; die Länge darf sich um bis zu ein Fünftel "
+            "ändern. Gib jedes Ergebnis in einer eigenen Zeile aus, mit DERSELBEN Nummer in der Form [n] davor, in "
+            "derselben Reihenfolge. Gib NUR die nummerierten Zeilen aus."),
     },
 }
 
@@ -752,9 +778,10 @@ def probe_lauf(werk, b, kap, k, stufen=None, modell=None, temperatur=None, stuec
 def _param(staerke, modell, temperatur, stueck):
     if "modernizer" not in config.MODELS:
         config.MODELS["modernizer"] = config.MODELS.get("translator", "deepseek-flash")
-    return {"staerke": staerke or "sanft", "modell": modell or config.MODELS["modernizer"],
+    st = staerke or "sanft"
+    return {"staerke": st, "modell": modell or config.MODELS["modernizer"],
             "temperatur": TEMPERATUR if temperatur is None else temperatur,
-            "stueck": stueck or STUECK, "prompt_v": PROMPT_V}
+            "stueck": stueck or STUECK, "prompt_v": PROMPT_V_STUFE.get(st, PROMPT_V)}
 
 
 ALT_PARAM = {"altbestand": True}
