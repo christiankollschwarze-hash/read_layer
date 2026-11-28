@@ -219,6 +219,72 @@ class T(unittest.TestCase):
         self.assertEqual(self.kap(1)["manuell"], [1])
         self.assertTrue(self.kap(1)["paragraphs"][1].startswith("Margaret walked"))
 
+    def test_text_editor(self):
+        """Monitor 120 Text-Editor (28.11.2026): Absatz-Datei + Grund -> manuell, Sicherung, Protokoll, Signatur."""
+        from cockpit import werk_api as W
+        self.werk()
+        self.lauf()
+        sig = S.laden("w")["stages"]["120"]["signatur"]
+        with self.assertRaises(ValueError):                     # Grund ist Pflicht
+            W._m120_argv("w", {"editor": {"texte": {"1:2": "x"}}}, "CK")
+        with self.assertRaises(ValueError):                     # leerer Absatz
+            W._m120_argv("w", {"editor": {"grund": "g", "texte": {"1:2": " "}}}, "CK")
+        neu = "Margaret walked to Dunmore and London in the spring, as she had told him. " * 3
+        a = W._m120_argv("w", {"editor": {"grund": "Tippfehler", "texte": {"1:2": neu + "\n"}}}, "CK")
+        pf = next(x for x in a if x.startswith("--absatz-datei=")).split("=", 1)[1]
+        self.assertEqual(json.load(open(pf, encoding="utf-8")), {"1:2": neu.strip()})
+        self.assertIn("--grund=Tippfehler", a)
+        with contextlib.redirect_stdout(io.StringIO()):
+            M.main(["w", "--wer", "CK"] + a[6:])
+        self.assertEqual(self.kap(1)["manuell"], [1])
+        rm = open(os.path.join(self.dir, "raw_modernized.txt"), encoding="utf-8").read()
+        self.assertIn(neu.strip(), rm)
+        sd = os.path.join(self.dir, "work", "sicherung")
+        self.assertEqual(len([f for f in os.listdir(sd) if f.startswith("120_raw_modernized_")]), 1)
+        d = S.laden("w")
+        p = [x for x in d["protokoll"] if x.get("aktion") == "text"]
+        self.assertEqual((p[-1]["wer"], p[-1]["grund"], p[-1]["stage"]), ("CK", "Tippfehler", "120"))
+        st = d["stages"]["120"]
+        self.assertIn("text_manuell_hash", st["metriken"])
+        self.assertNotEqual(st["signatur"], sig)                # Folgestages ab 190 veraltet
+        sig2 = st["signatur"]
+        self.lauf()                                             # Neulauf ohne Aenderung: Text + Signatur bleiben
+        self.assertEqual(open(os.path.join(self.dir, "raw_modernized.txt"), encoding="utf-8").read(), rm)
+        self.assertEqual(S.laden("w")["stages"]["120"]["signatur"], sig2)
+
+    def test_text_editor_ohne_120_vermerk(self):
+        """raw_modernized.txt von 150 geschrieben (kein quelle_hash), Inhalt == Kapitelstand -> Editor speichert."""
+        self.werk()
+        self.lauf()
+        os.remove(os.path.join(self.dir, "work", "120_kapitel.json"))
+        self.lauf(kapitel_ok=True)                               # Vermerk wird uebernommen, nicht 'fremd'
+        neu = "Margaret walked to Dunmore and London in the spring, as she had told him. " * 3
+        self.lauf(absatz_text=["1:2=" + neu.strip()], grund="Test")
+        with open(os.path.join(self.dir, "raw_modernized.txt"), encoding="utf-8") as f:
+            self.assertIn(neu.strip(), f.read())
+        os.remove(os.path.join(self.dir, "work", "120_kapitel.json"))
+        with open(os.path.join(self.dir, "raw_modernized.txt"), "a", encoding="utf-8") as f:
+            f.write("ROSALIND.\n")                               # wirklich fremd geaendert -> bleibt geschuetzt
+        self.assertEqual(self.lauf(kapitel_ok=True), "mensch")
+
+    def test_text_editor_fremd_schon_eingesetzt(self):
+        """Editor speichert den Endtext: Uebertragung steht schon im Absatz -> nicht 'nicht einsetzbar'."""
+        z = {"id": "z1", "entscheidung": "uebertragen", "uebertragung": ["Know thyself."], "kapitel": 1,
+             "stellen": [{"absatz": 0, "text": "Gnothi seauton."}]}
+        neu, fehlt = M.fremd_mod.anwenden([("K", ["He said: Know thyself. Then he left."])], {"zitate": [z]})
+        self.assertEqual((fehlt, neu[0][1][0]), ([], "He said: Know thyself. Then he left."))
+        _n, fehlt = M.fremd_mod.anwenden([("K", ["He said nothing."])], {"zitate": [z]})
+        self.assertEqual(fehlt, ["z1"])
+
+    def test_text_editor_original_bleibt(self):
+        self.werk(fassung="original")
+        self.lauf()
+        self.lauf(absatz_text=["1:2=Handtext im Original."], grund="Korrektur")
+        self.assertEqual(self.kap(1)["paragraphs"][1], "Handtext im Original.")
+        self.lauf()
+        self.assertEqual(self.kap(1)["paragraphs"][1], "Handtext im Original.")
+        self.assertEqual(self.kap(1)["manuell"], [1])
+
     def test_fremd_geaenderte_quelle_bleibt(self):
         self.werk()
         self.lauf()

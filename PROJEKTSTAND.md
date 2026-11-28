@@ -1,5 +1,40 @@
 # PROJEKTSTAND — Read Layer
 
+## AP Text-Editor in Stage 120 – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_120editor/)
+IST VORHER: Monitor 120 = Kapitel-Gate-Tabelle, Fremdsprache-Box, Abkuerzungs-Box, Gegenueberstellung je Kapitel
+  (Original | modernisiert; Absatz anklicken -> Handtext = --absatz-text K:N, „neu“ = --absatz), Regler, „Übernehmen und
+  120 neu prüfen“. Kein Editor ueber den ganzen Text. raw_modernized.txt wird bei JEDEM 120-Lauf aus
+  work/modernized/chapter-N.json neu geschrieben (Schutz: fremd geaendert -> mensch, nur --force ueberschreibt).
+ENTSCHEIDUNG: Bearbeitet wird raw_modernized.txt (Annahme CK-Freigabe 28.11.), aber NICHT direkt in die Datei, sondern
+  kapitelweise ueber den bestehenden Handtext-Weg von 120 (Absaetze -> chapter-N.json „manuell“ -> raw_modernized.txt).
+  Grund: eine direkte Dateiaenderung wuerde beim naechsten 120-Lauf verworfen bzw. 120 blockieren. raw.txt bleibt.
+  NACHFRAGE CK: Falls der bereinigte Ausgangstext VOR der Modernisierung gemeint war, bitte melden (dann chapter-N.original.json).
+NEU:
+- monitor.html: Box „Text-Editor · ganzes Werk“ (Kapitelauswahl, ◀ ▶, Textfeld, Grund Pflicht, „Text speichern“,
+  „Änderungen verwerfen“). Absaetze durch Leerzeile; Absatzzahl muss gleich bleiben (sonst Laien-Hinweis). Nur geaenderte
+  Absaetze gehen an 120. Meldung „Text gespeichert (n Absätze) …“. Gegenueberstellung: Link „ganzes Kapitel im Text-Editor“;
+  ungespeicherte Handtexte desselben Kapitels dort werden beim Editor-Speichern nach Rueckfrage verworfen (kein Doppeln).
+  Ungespeichert + Stage-/Werkwechsel -> Rueckfrage; Seite schliessen -> Browser-Warnung (gilt auch fuer den 100-Editor).
+  Rolle verlag: gleiche Maske ohne internen Hinweis (Dateinamen/Kette).
+- werk_api._m120_argv: Eingabe editor {grund, texte {K:N: TEXT}} -> work/_editor/120_absaetze.json + --absatz-datei + --grund.
+- s120_modernisierung: --absatz-datei (JSON, wie --absatz-text), --grund; quelle_schreiben mit Grund: alte Datei nach
+  work/sicherung/120_raw_modernized_<zeit>.txt, neue atomar, Protokoll aktion=text (wer/wann/Grund/Sicherung).
+  Metrik text_manuell_hash (nur wenn Handtexte da) -> Signatur 120 aendert sich -> 190 ff. veraltet (vorher blieb ein
+  Handtext ohne Kettenwirkung, wenn sich keine andere Metrik aenderte). quelle_uebernehmen: raw_modernized.txt ohne
+  120-Vermerk (ePub-Weg, von 150 geschrieben), Inhalt == Kapitelstand -> als 120-Stand vermerken (sonst blockierte die
+  erste Editor-Aenderung als „ausserhalb von 120 geaendert“ – im Smoke-Test so aufgetreten). Fassung original: Handtexte
+  bleiben beim Neulauf erhalten (vorher still verloren).
+- s120_fremd.anwenden: steht die Uebertragung schon im Absatz (Editor speichert Endtext), kein „nicht einsetzbar“.
+TEST: test_s120 22 gruen (neu: text_editor, ohne_120_vermerk, fremd_schon_eingesetzt, original_bleibt). test_s120_fremd
+  4 Fehler, test_s120_abk 1 Fehler – beide identisch auch OHNE die Aenderungen (lingua fehlt / Gedankenstrich-Zeichensatz).
+  Hinweis: site-packages hat ein Paket „tests“ -> Module, die „from tests import …“ nutzen, nur mit Pfad-Umweg startbar.
+  Browser Smoke u-smoketest-the-mirror-sisters (Port 8767): Absatz geloescht -> Ablehnung, ohne Grund -> Hinweis,
+  Speichern -> raw_modernized.txt geaendert, Sicherung + Protokoll, 120 frei, neu veraltet 190 + 700 (nur durch 120),
+  Wechsel mit ungespeicherter Aenderung -> Rueckfrage. Smoke-Werk danach auf Vor-Test-Stand zurueckgesetzt
+  (Testergebnisse in archive/2026-11-28_120editor/smoke_testlauf/).
+OFFEN: (1) Kapitel 1: Titelblock-Absaetze stehen im Editor, raw_modernized.txt laesst sie weiter weg (Hinweis intern).
+  (2) „Kapitel neu“/--force verwirft Handtexte (wie bisher bei Absatz-Ersetzen). (3) Cockpit-Server 8765 neu starten.
+
 ## AP Mitlaufende Stages ausblenden – ERLEDIGT 28.11.2026 (Startprompt CK; Sicherung archive/2026-11-28_mitlaufend/)
 IST VORHER: Leiste/Werkansicht zeigten alle bestellten Stages; Nachbarn aus kette.NACHBAR (080/090->095, 300->310,
   320->330) als kleine Chips bzw. graue Zeilen „läuft mit“, Befunde als Zeile im Gate-Kopf; nur 095 blendete 080/090

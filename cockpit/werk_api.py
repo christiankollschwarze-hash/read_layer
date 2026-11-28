@@ -1114,6 +1114,7 @@ def _m120_teil(book_id, q):
 
 def _m120_argv(book_id, e, wer):
     import re as _re
+    import json
     argv = [PY, "-m", "pipeline.s120_modernisierung", book_id, "--wer", wer]
     if e.get("kapitel_ok"):
         argv.append("--kapitel-ok")
@@ -1139,6 +1140,29 @@ def _m120_argv(book_id, e, wer):
         if not txt:
             raise ValueError(f"Absatz {s}: Text leer")
         argv.append(f"--absatz-text={s}={txt}")
+    ed = e.get("editor")
+    if ed is not None:                                  # Text-Editor (28.11.2026): geaenderte Absaetze als Datei
+        grund = " ".join((ed.get("grund") or "").split())
+        if not grund:
+            raise ValueError("Grund ist Pflicht (Text geändert)")
+        texte = {}
+        for s, txt in (ed.get("texte") or {}).items():
+            if not _re.fullmatch(r"\d+:\d+", s):
+                raise ValueError(f"Absatz {s!r}: Form K:N")
+            txt = " ".join((txt or "").split())
+            if not txt:
+                raise ValueError(f"Absatz {s}: Text leer (Absätze nicht löschen)")
+            texte[s] = txt
+        if not texte:
+            raise ValueError("Text unverändert – nichts zu speichern")
+        pd_ = os.path.join(config.work_dir(book_id), "_editor")    # nicht work/120_* (kein Stage-Ergebnis)
+        os.makedirs(pd_, exist_ok=True)
+        pf = os.path.join(pd_, "120_absaetze.json")
+        with open(pf, "w", encoding="utf-8") as f:
+            json.dump(texte, f, ensure_ascii=False, indent=1)
+        argv += [f"--absatz-datei={pf}", f"--grund={grund}"]
+    elif (e.get("grund") or "").strip() and e.get("absatz_text"):
+        argv.append(f"--grund={' '.join(e['grund'].split())}")
     if e.get("force"):
         argv.append("--force")
     from pipeline import s120_fremd as F

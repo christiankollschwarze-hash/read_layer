@@ -120,9 +120,16 @@ async function start(){
   const n=await api("/api/nutzer");
   $("wer").innerHTML=n.nutzer.map(u=>`<option value="${esc(u.id)}" ${u.id==(sessionStorage.getItem("wer")||n.standard)?"selected":""}>${esc(u.id)} (${esc(u.rolle)})</option>`).join("");
   try{HILFE=await (await fetch("/api/hilfe")).json();}catch(e){HILFE={};}
-  window.onhashchange=()=>{ED=null;laden();};
+  let hashAlt=location.hash;
+  window.onhashchange=()=>{const u=ungesichert();
+    if(u&&!confirm(u+"\n\nTrotzdem wechseln und Änderungen verwerfen?")){history.replaceState(null,"",hashAlt);return;}
+    hashAlt=location.hash;ED=null;if(MON["120"])MON["120"].TE={k:null,n:[],orig:"",text:"",grund:"",meldung:""};laden();};
+  window.addEventListener("beforeunload",e=>{if(ungesichert()){e.preventDefault();e.returnValue="";}});
   laden();ampelPoll();
 }
+// Ungespeicherte Editor-Aenderungen (100 Rohtext, 120 Text-Editor) nicht still verwerfen (28.11.2026)
+function ungesichert(){if(ED&&edGeaendert)return "Der Rohtext im Editor ist geändert und noch nicht gespeichert.";
+  if(M&&M.stage&&M.stage.stage=="120"&&MON["120"]&&MON["120"].teGeaendert())return `Text-Editor: Kapitel ${MON["120"].TE.k} ist geändert und noch nicht gespeichert.`;return "";}
 async function laden(){
   const z=ziel();if(!z.id){$("gate").innerHTML="Aufruf: /monitor#&lt;book-id&gt;/&lt;stage&gt;";return;}
   if(!z.stage){const w=await api(`/api/werk/${encodeURIComponent(z.id)}`);const n=w.naechster||{};location.hash=`${z.id}/${n.monitor||n.stage||"100"}`;return;}
@@ -373,7 +380,7 @@ async function speichern(eingabe,stage){
   const body={...eingabe,wer:$("wer").value},st=stage||M.stage.stage;
   const v=await api(`/api/werk/${B()}/monitor/${st}`,{...body,nur_vorschau:true});
   if(!v.ok){alert(v.fehler);return;}
-  if(!confirm("Übernehmen und "+(stage&&monZiel(st)!=st?"die Prüfung neu laufen lassen":st+" neu prüfen")+"?\n\n"+v.cmd.replace(/--rohtext-aus=\S+/,"--rohtext-aus=<Editor>")))return;
+  if(!confirm("Übernehmen und "+(stage&&monZiel(st)!=st?"die Prüfung neu laufen lassen":st+" neu prüfen")+"?\n\n"+v.cmd.replace(/--rohtext-aus=\S+/,"--rohtext-aus=<Editor>").replace(/--absatz-datei=\S+/,"--absatz-datei=<Text-Editor>")))return;
   const r=await api(`/api/werk/${B()}/monitor/${st}`,body);
   if(!r.ok)alert(r.fehler);else{ED=null;laufZeigen(r.lauf);return true;}
 }
@@ -655,6 +662,7 @@ MON["120"]={
     ${this.fremdBox(d)}
     ${this.abkBox(d)}
     <div class="box" id="paarbox"><h2>2 Bearbeiten · Gegenüberstellung</h2><div class="klein">Kapitel in der Liste anklicken.</div></div>
+    ${this.teBox(d)}
     ${mod?`<div class="box"><h2>Regler</h2><div class="akt">
       Stärke <select id="st120">${d.staerken.map(x=>`<option ${x==par.staerke?"selected":""}>${x}</option>`).join("")}</select>
       Temperatur <input type="number" id="te120" step="0.05" min="0" max="1.5" value="${esc(par.temperatur)}" style="width:80px">
@@ -667,7 +675,48 @@ MON["120"]={
      <div class="klein">Speichern läuft über Stage 120 (Regler); das Gate wird dabei neu geprüft. Manuelle Absätze gelten als geprüft.</div>
     </div>`;
   },
-  danach(d){this.zf();if(this.K)this.zeige(this.K);},
+  danach(d){this.zf();if(this.K)this.zeige(this.K);if(this.TE.k){if(this.TE.text!==this.TE.orig)this.teFeld();else this.teKap(this.TE.k,true);}},
+  // ---- Text-Editor ganzes Werk (28.11.2026): kapitelweise, speichert geaenderte Absaetze ueber Stage 120 (manuell)
+  TE:{k:null,n:[],orig:"",text:"",grund:"",meldung:""},
+  teGeaendert(){return !!this.TE.k&&this.TE.text!==this.TE.orig;},
+  teBox(d){const TE=this.TE,intern=M.rolle!="verlag";
+    return `<div class="box" id="tebox"><h2>Text-Editor · ganzes Werk</h2>
+     <div class="akt">Kapitel <select id="tek120" onchange="MON['120'].teKap(+this.value)"><option value="">– wählen –</option>${d.kapitel.map(k=>`<option value="${k.k}" ${TE.k==k.k?"selected":""}>${k.k} · ${esc(k.titel)||"ohne Titel"}</option>`).join("")}</select>
+      <button onclick="MON['120'].teKap((MON['120'].TE.k||1)-1)" title="vorheriges Kapitel">◀</button> <button onclick="MON['120'].teKap((MON['120'].TE.k||0)+1)" title="nächstes Kapitel">▶</button>
+      <span id="test120" class="klein"></span></div>
+     <div id="tefeld"></div>
+     <div class="klein">Absätze sind durch eine Leerzeile getrennt – bitte keine hinzufügen oder löschen.${intern?" Bearbeitet wird der Text, mit dem die Kette weiterarbeitet (raw_modernized.txt); der Rohtext (raw.txt) bleibt unverändert. Gespeicherte Absätze zählen als manuell (wie „Text rechts anklicken“ in der Gegenüberstellung), die alte Fassung wird gesichert, 120 prüft neu, und die Folgestufen ab 190 werden veraltet. Kapitel 1: ein Titelblock am Anfang wird in raw_modernized.txt weiterhin weggelassen.":""}</div></div>`;},
+  async teKap(k,still){const d=M.daten,TE=this.TE;
+    if(!k||k<1||k>d.kapitel.length){const s=$("tek120");if(s)s.value=TE.k||"";return;}
+    if(!still&&k!=TE.k&&this.teGeaendert()&&!confirm(`Kapitel ${TE.k}: Änderungen sind noch nicht gespeichert. Verwerfen?`)){$("tek120").value=TE.k;return;}
+    const t=await api(`/api/werk/${B()}/monitor/120/teil?k=${k}`);
+    if(t.fehler){$("tefeld").innerHTML=`<div class="err">${esc(t.fehler)}</div>`;return;}
+    const ps=t.paare.filter(p=>!p.hr);
+    if(ps.some(p=>p.neu==null)){Object.assign(TE,{k,n:[],orig:"",text:""});$("tek120").value=k;$("tefeld").innerHTML='<div class="klein">Dieses Kapitel ist noch nicht fertig bearbeitet – erst 120 laufen lassen.</div>';return;}
+    const txt=ps.map(p=>p.neu).join("\n\n");
+    Object.assign(TE,{k,n:ps.map(p=>p.n),orig:txt,text:txt,grund:still?TE.grund:"",meldung:still?TE.meldung:""});
+    $("tek120").value=k;this.teFeld();},
+  teFeld(){const TE=this.TE,el=$("tefeld");if(!el)return;
+    el.innerHTML=`<textarea id="tetx120" spellcheck="true" style="width:100%;min-height:55vh;font:inherit;line-height:1.5" oninput="MON['120'].TE.text=this.value;MON['120'].TE.meldung='';MON['120'].teStatus()">${esc(TE.text)}</textarea>
+     <div class="akt">Grund <input id="tegr120" size="50" placeholder="z. B. Tippfehler, Name vereinheitlicht" value="${esc(TE.grund)}" oninput="MON['120'].TE.grund=this.value">
+      <button class="haupt" onclick="MON['120'].teSpeichern()">Text speichern</button>
+      <button onclick="MON['120'].teVerwerfen()">Änderungen verwerfen</button></div>`;
+    this.teStatus();},
+  teStatus(){const el=$("test120");if(!el)return;const TE=this.TE;
+    el.innerHTML=TE.meldung?`<span class="z frei">${esc(TE.meldung)}</span>`:this.teGeaendert()?'<span class="geaendert">geändert – noch nicht gespeichert</span>':TE.k?`${TE.n.length} Absätze · unverändert`:"";},
+  teVerwerfen(){if(this.teGeaendert()&&!confirm("Änderungen in diesem Kapitel verwerfen?"))return;this.TE.text=this.TE.orig;this.teFeld();},
+  teTeile(t){return t.split(/\n[ \t]*\n+/).map(x=>x.trim()).filter(Boolean);},
+  teSpeichern(){const TE=this.TE,E=this.E,k=TE.k;if(!k)return;
+    const neu=this.teTeile(TE.text),alt=this.teTeile(TE.orig),norm=x=>x.split(/\s+/).join(" ");
+    if(neu.length!=TE.n.length){alert(`Kapitel ${k} hat ${TE.n.length} Absätze, im Editor stehen jetzt ${neu.length}.\n\nAbsätze werden durch eine Leerzeile getrennt. Bitte keine Absätze hinzufügen, löschen oder zusammenlegen – nur den Text darin ändern.`);return;}
+    const texte={};neu.forEach((x,i)=>{if(norm(x)!==norm(alt[i]))texte[k+":"+TE.n[i]]=x;});
+    if(!Object.keys(texte).length){alert("Nichts geändert.");return;}
+    if(!(TE.grund||"").trim()){alert("Bitte einen Grund angeben (wird im Protokoll vermerkt).");$("tegr120").focus();return;}
+    const offen=Object.keys(E.texte).filter(x=>x.startsWith(k+":")&&E.texte[x]!==E.orig[x]);
+    if(offen.length){if(!confirm(`In der Gegenüberstellung sind ${offen.length} ungespeicherte Absätze aus Kapitel ${k}. Sie werden verworfen – der Editor-Text gilt. Weiter?`))return;
+      for(const x of offen){delete E.texte[x];delete E.orig[x];}}
+    speichern({editor:{grund:TE.grund.trim(),texte}}).then(ok=>{if(!ok)return;
+      Object.assign(TE,{orig:TE.text,grund:"",meldung:`Text gespeichert (${Object.keys(texte).length} Absätze) – 120 prüft neu, danach laufen die Folgestufen neu.`});this.teFeld();});},
   kap(k,an){an?this.E.kapitel.add(k):this.E.kapitel.delete(k);this.zf();},
   zf(){const e=this.E,t=[];if(e.kapitel.size)t.push(e.kapitel.size+" Kapitel neu");if(e.absatz.size)t.push(e.absatz.size+" Absätze neu");
     const m=Object.keys(e.texte).length;if(m)t.push(m+" Absätze manuell");
@@ -693,7 +742,7 @@ MON["120"]={
       return `<div class="neu" title="klicken zum Bearbeiten" onclick="MON['120'].bearb('${key}',${p.n-1})">${esc(p.neu)}</div>`;};
     const mark=p=>[p.q!=null?`<span class="z ${p.ausreisser?"mensch":"frei"}">${p.q}</span>`:"",p.fehlend?'<span class="z stopp">Lücke</span>':"",
       p.manuell?'<span class="z frei">manuell</span>':"",p.gleich&&!p.hr&&p.neu!=null?'<span class="klein">= Original</span>':""].filter(Boolean).join("<br>");
-    $("paarbox").innerHTML=`<h2>2 Bearbeiten · Kapitel ${k}: ${esc(t.titel)}</h2>
+    $("paarbox").innerHTML=`<h2>2 Bearbeiten · Kapitel ${k}: ${esc(t.titel)} <a class="klein" href="javascript:MON['120'].teKap(${k});$('tebox').scrollIntoView()">ganzes Kapitel im Text-Editor</a></h2>
      <div class="akt"><label><input type="checkbox" ${this.nurAuff?"checked":""} onchange="MON['120'].nurAuff=this.checked;MON['120'].paare()"> nur auffällige Absätze</label>
       <span class="klein">${liste.length} von ${t.paare.length} Absätzen${mod?" · Text rechts anklicken zum Bearbeiten":""}</span></div>
      <div class="liste120"><div class="paar kopf" style="position:sticky;top:0;background:var(--paper)"><span>#</span><span>Original</span><span>${mod?"Modernisiert":""}</span><span></span></div>

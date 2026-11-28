@@ -290,6 +290,8 @@ def anwenden(kapitel, d):
         for s, t in zip(z["stellen"], ueb):
             p = paras[s["absatz"]]
             i = p.find(s["text"])
+            if i < 0 and t and t in p:                   # Uebertragung steht schon im Absatz (Handtext/Text-Editor)
+                continue
             if i < 0:
                 fehlt.append(z["id"])
                 break

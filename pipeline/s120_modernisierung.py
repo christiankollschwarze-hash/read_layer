@@ -20,6 +20,7 @@ Fremdsprache: (22.11.2026, jede Fassung) pipeline/s120_fremd.py - fremdsprachige
 Kosten:       DeepSeek (config.MODELS modernizer, sonst translator), Log Stage 120.
 Regler:       --staerke sanft|mittel, --modell, --temperatur, --stueck ZEICHEN, --kapitel N (neu, mehrfach),
               --absatz K:N (Absatz neu, mehrfach), --absatz-text K:N=TEXT (manuell), --kapitel-ok, --force,
+              --absatz-datei PFAD (JSON {"K:N": TEXT}, Text-Editor Monitor 120), --grund TEXT (Protokoll),
               --fremd ID=uebertragen|behalten|kein|offen, --fremd-text ID=SATZ1 || SATZ2, --fremd-annehmen ID|alle,
               --fremd-neu ID, --fremd-schwelle P, --fremd-min N, --fremd-vorgabe einzeln|alle_uebertragen|alle_behalten
 Abkuerzungen: (22.11.2026, Teil A2, nur fassung modernisiert) pipeline/s120_abk.py - nach dem Fremdsprache-Schritt
@@ -27,6 +28,10 @@ Abkuerzungen: (22.11.2026, Teil A2, nur fassung modernisiert) pipeline/s120_abk.
               --abk ID=WORT (leer = bleibt stehen, offen = zuruecksetzen), --abk-werk LG:ABK=WORT (book.json abk_sprech),
               --abk-lesetext an|aus (book.json abk_lesetext). Offene Befunde -> Mensch.
 Aufruf:       python -m pipeline.s120_modernisierung <werk> [Regler] [--wer CK]
+Text-Editor:  (28.11.2026) Monitor 120 bearbeitet den Werktext kapitelweise; geaenderte Absaetze kommen als
+              --absatz-datei (wie --absatz-text, manuell) mit --grund. Aenderung von raw_modernized.txt: alte Datei nach
+              work/sicherung/120_raw_modernized_<zeit>.txt, neue atomar, Protokoll (wer/wann/Grund). Manuelle Absaetze
+              -> Metrik text_manuell_hash (Signatur aendert sich -> Folgestages ab 190 veraltet).
 Exit: 0 auto, 2 Stopp, 3 Mensch.
 """
 import argparse
@@ -531,9 +536,27 @@ def altbestand_abweichung(d, kap):
     return {"alt": len(alt), "neu": len(kap), "passend": passend}
 
 
-def quelle_schreiben(g, werk, d, force):
+def quelle_uebernehmen(werk, d):
+    """raw_modernized.txt ohne 120-Vermerk (z. B. von 150 geschrieben), Inhalt == Kapitelstand -> als 120-Stand
+    vermerken (sonst gaelte die erste Handaenderung im Text-Editor als 'ausserhalb von 120 geaendert')."""
+    pfad = os.path.join(config.book_dir(werk), "raw_modernized.txt")
+    kp = os.path.join(config.work_dir(werk), "120_kapitel.json")
+    rec = _lesen(kp) if os.path.exists(kp) else {}
+    if rec.get("quelle_hash") or not os.path.exists(pfad) or not os.path.isdir(d) or not any(re.fullmatch(r"chapter-\d+\.json", f) for f in os.listdir(d)):
+        return False
+    with open(pfad, encoding="utf-8") as f:
+        ist = f.read()
+    if ist != _write_marked_source(werk, d, nur_text=True):
+        return False
+    rec["quelle_hash"] = hash_obj(ist)
+    json_atomar(kp, rec, indent=2)
+    return True
+
+
+def quelle_schreiben(g, werk, d, force, grund=None, wer=None):
     """raw_modernized.txt aus den Kapiteln schreiben. Fremd geaendert (Hash != zuletzt von 120 geschrieben,
-    Inhalt != neu) -> nicht ueberschreiben (False), ausser --force."""
+    Inhalt != neu) -> nicht ueberschreiben (False), ausser --force. Mit grund (Text-Editor/Absatz von Hand):
+    alte Datei sichern, Protokoll wer/wann/Grund."""
     pfad = os.path.join(config.book_dir(werk), "raw_modernized.txt")
     neu = _write_marked_source(werk, d, nur_text=True)
     kp = os.path.join(config.work_dir(werk), "120_kapitel.json")
@@ -548,9 +571,22 @@ def quelle_schreiben(g, werk, d, force):
             g.pruefe("quelle_fremd", False, bei_fehler="mensch", ruecksprung="120",
                      text="raw_modernized.txt ausserhalb von 120 geaendert -> nicht ueberschrieben")
             return False
+    sich = None
+    if grund and os.path.exists(pfad):
+        import shutil
+        sdir = os.path.join(config.work_dir(werk), "sicherung")
+        os.makedirs(sdir, exist_ok=True)
+        sich = os.path.join(sdir, f"120_raw_modernized_{datetime.datetime.now():%Y%m%d_%H%M%S}.txt")
+        shutil.copy2(pfad, sich)
     _write_marked_source(werk, d)
     rec["quelle_hash"] = hash_obj(neu)
     json_atomar(kp, rec, indent=2)
+    if grund:
+        from pipeline import status
+        rel = os.path.relpath(sich, config.book_dir(werk)).replace("\\", "/") if sich else None
+        with status.aendern(werk) as st:
+            status._protokoll(st, wer=wer, aktion="text", stage=STAGE, grund=grund, sicherung=rel, zeichen=len(neu))
+        print(f"[120] Text gespeichert (raw_modernized.txt; alte Fassung: {rel or '-'})")
     return True
 
 
@@ -654,7 +690,7 @@ def abk_schritt(g, werk, b, kap, wer, abk, fassung):
 
 
 def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None, kapitel=None,
-        absatz=None, absatz_text=None, kapitel_ok=False, force=False, fremd=None, abk=None):
+        absatz=None, absatz_text=None, kapitel_ok=False, force=False, fremd=None, abk=None, grund=None):
     """Gate 120. Rueckgabe auto | mensch | stopp.
     fremd = {entscheidung [ID=E], text [ID=T], annehmen [ID|alle], neu [ID], regler {schwelle, min_woerter, vorgabe}}"""
     wer = s080_mandant.nutzer(wer)
@@ -697,6 +733,7 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
 
     d = mod_dir(werk)
     os.makedirs(d, exist_ok=True)
+    quelle_uebernehmen(werk, d)                         # vor dem Neuschreiben der Kapitel
     param = _param(staerke, modell, temperatur, stueck)
     if (b.quellsprache or "en") != "en":           # nur Nicht-en: Sprache in param (en-Hash bleibt gleich)
         param["sprache"] = b.quellsprache
@@ -745,6 +782,9 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         manuell = list(alt.get("manuell") or []) if gleich else []
         if fassung == "original":
             out, fehlend = list(paras), []
+            for i in manuell:                            # Handtext (Text-Editor) bleibt beim Neulauf erhalten
+                if 0 <= i < len(out) and i < len(alt.get("paragraphs") or []):
+                    out[i] = alt["paragraphs"][i]
         elif gleich and not force and k not in neu_kap:
             nur = sorted(set(alt.get("fehlend") or []) | set(ziele.get(k, [])))
             if nur:
@@ -798,13 +838,17 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         m = re.fullmatch(r"chapter-(\d+)(\.original)?\.json", f)
         if m and int(m.group(1)) > len(kap):
             os.remove(os.path.join(d, f))
-    if not quelle_schreiben(g, werk, d, force):
+    grund = (grund or "").strip() or None
+    if not quelle_schreiben(g, werk, d, force, grund if absatz_text else None, wer):
         e = g.entscheide(mensch_immer=True, mensch_grund=(
             "raw_modernized.txt wurde ausserhalb von 120 geaendert (z. B. tools/drama_vorbereiten) -> "
             "behalten (120 nicht neu) oder mit --force ueberschreiben"))
         print(g.bericht())
         return e
 
+    if any(daten.get("manuell") for _pc, daten, _a in schreib):   # Handtext -> Signatur folgt dem Text
+        with open(os.path.join(config.book_dir(werk), "raw_modernized.txt"), encoding="utf-8") as f:
+            g.metrik("text_manuell_hash", hash_obj(f.read()))
     g.metrik("kapitel_bearbeitet", aufrufe)
     g.metrik("altbestand_uebernommen", uebernommen)
     n_mock = sum(1 for _t, ps in kap_aus for p in ps if mock.ist_text(p))
@@ -828,6 +872,8 @@ def main(argv=None):
     ap.add_argument("--kapitel", type=int, action="append", help="Kapitel N sauber neu erzeugen (mehrfach)")
     ap.add_argument("--absatz", action="append", help="K:N Absatz neu erzeugen (mehrfach)")
     ap.add_argument("--absatz-text", action="append", help="K:N=TEXT Absatz manuell ersetzen")
+    ap.add_argument("--absatz-datei", help='JSON {"K:N": TEXT} (Text-Editor Monitor 120)')
+    ap.add_argument("--grund", help="Grund (Protokoll, Pflicht beim Text-Editor)")
     ap.add_argument("--kapitel-ok", action="store_true", help="erkannte Kapitelstruktur bestaetigen")
     ap.add_argument("--force", action="store_true", help="alle Kapitel neu")
     ap.add_argument("--fremd", action="append", metavar="ID=E", help="uebertragen|behalten|kein|offen")
@@ -841,6 +887,9 @@ def main(argv=None):
     ap.add_argument("--abk-werk", action="append", metavar="LG:ABK=WORT", help="Werktabelle book.json abk_sprech")
     ap.add_argument("--abk-lesetext", choices=("an", "aus"), help="Abkuerzungen im Lesetext ausschreiben")
     a = ap.parse_args(argv)
+    if a.absatz_datei:
+        with open(a.absatz_datei, encoding="utf-8") as f:
+            a.absatz_text = (a.absatz_text or []) + [f"{k}={v}" for k, v in json.load(f).items()]
     fremd = {"entscheidung": a.fremd, "text": a.fremd_text, "annehmen": a.fremd_annehmen, "neu": a.fremd_neu,
              "regler": {"schwelle": a.fremd_schwelle, "min_woerter": a.fremd_min, "vorgabe": a.fremd_vorgabe}}
     if not any(fremd["regler"].values()):
@@ -849,7 +898,7 @@ def main(argv=None):
         e = run(a.werk, a.wer, a.staerke, a.modell, a.temperatur, a.stueck, a.kapitel, a.absatz,
                 a.absatz_text, a.kapitel_ok, a.force, fremd,
                 {"entscheidung": a.abk, "werk": a.abk_werk,
-                 "lesetext": None if a.abk_lesetext is None else a.abk_lesetext == "an"})
+                 "lesetext": None if a.abk_lesetext is None else a.abk_lesetext == "an"}, a.grund)
     except ValueError as x:
         print(f"[120] Fehler: {x}")
         return 1
