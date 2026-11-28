@@ -11,6 +11,10 @@ Moment:       Interpreter-Schema mit festem Vokabular (LLM DeepSeek, kein Freite
               vortrag = <whisper>…</whisper> / <soft>…</soft>, Regler tempo >= 7 "brisk" / <= 3 "unhurried".
               Anweisungen immer Englisch (werden nicht gesprochen). LLM-Ergebnis je Kapitel × Sprache im Checkpoint
               (work/ckpt/430), Wiederholung ohne Kosten bei gleichem Eingang.
+Hoerbuch:     (CK 28.11.2026) auch reine Hoerbuecher mit Motor Fish: Erzaehler-Moment je Satz (gleiches Vokabular,
+              eigener Prompt), Anweisung "[<Moment>]" nur bei WECHSEL des Moments (am Blockanfang nur, wenn nicht
+              ruhig/neutral) – Fish behaelt den Ton bis zur naechsten Anweisung; Werk-Regler emotion/tempo wirken wie
+              bei Figuren, betonung/vortrag als Markup im Erzaehlertext. Kein 420 noetig (nur Erzaehler).
 Bloecke:      ~2.000–2.500 Zeichen an Absatzgrenzen (Kapitelgrenze immer), ein Sprecher (Erzaehlerstimme) je Block.
 Eingang:      work/400_regie.json (Sprechtext, Ansagen; Gate 400 frei), work/420_sprecher.json (Segmente; Gate 420 frei),
               work/casting.json freigegeben (engine fish, fish_grundhaltung; Gate 410 frei), book.json audio_regler.
@@ -43,6 +47,7 @@ from pipeline import s420_sprecher as s420
 STAGE = "430"
 SCHEMA = 1
 PROMPT_V = 1
+PROMPT_ERZ_V = 1
 ERZ = s420.ERZ
 REGLER_STD = {"block_min": 2000, "block_max": 2500, "anweisung_max": 200, "modell": None, "overlay_plus": 1}
 STIMMUNG = {"ruhig": "calm", "gespannt": "tense", "heiter": "cheerful", "duester": "gloomy", "dramatisch": "dramatic"}
@@ -72,12 +77,22 @@ def laden(werk):
 
 
 def ziele(b):
-    """{lg: stufe} je bestelltem Hoerspiel mit Motor Fish (jede Stufe, seit 28.11.2026 auch basic)."""
+    """{lg: stufe} je Sprache mit Motor Fish: Hoerspiel (Vorrang) und – seit 28.11.2026 – reines Hoerbuch."""
     out = {}
-    for lg, st in s420._ziele(b).items():
+    hs = s420._ziele(b)
+    for lg, st in hs.items():
         if fish_motor.engine(b.roh, lg, st) == "fish":
             out[lg] = st
+    for p in b.produkte_fuer(inhalt="hoerbuch"):
+        lg, st = p["sprache"], p.get("stufe")
+        if lg not in out and lg not in hs and fish_motor.engine(b.roh, lg, st) == "fish":
+            out[lg] = st
     return out
+
+
+def art(b, lg):
+    """'hoerspiel' (Figuren per Anweisung) | 'hoerbuch' (nur Erzaehler)."""
+    return "hoerspiel" if lg in s420._ziele(b) else "hoerbuch"
 
 
 # ============================================================ Regler
@@ -337,6 +352,69 @@ def momente_kapitel(beitraege, lg, modell=None):
     return out
 
 
+def _prompt_erz(items, lg):
+    zeilen = "\n".join(json.dumps(x, ensure_ascii=False) for x in items)
+    return f"""You are the director of an audiobook read by ONE narrator. For each sentence below choose the delivery
+from a FIXED vocabulary (no free text), so that the reading follows the story: suspense, humour, gloom, drama.
+- "s" (mood): one of "ruhig" (calm), "gespannt" (tense), "heiter" (cheerful), "duester" (gloomy), "dramatisch" (dramatic)
+- "i" (intensity): 1 (slight), 2 (normal), 3 (strong)
+- "n" (nonverbal, only if the text clearly implies it for the narrator): "—", "seufzen" (sigh), "staunen" (gasp)
+- "b" (optional): ONE word of the sentence that carries contrastive stress, copied exactly; "" if none (use rarely)
+- "v" (delivery): "normal", "leise" (soft, e.g. intimate or ominous passages), "fluestern" (only if the text demands it)
+Plain narration is "ruhig"/2; change the mood where the story changes, and keep it for consecutive sentences of the
+same passage (no jumping from sentence to sentence). Quoted speech is read by the narrator, too.
+Language of the sentences: {lg}.
+
+Return ONLY JSON: {{"<id>": {{"s": "...", "i": 2, "n": "—", "b": "", "v": "normal"}}}}
+
+SENTENCES:
+{zeilen}"""
+
+
+def momente_erzaehler(beitraege, lg, modell=None):
+    """Hoerbuch: Erzaehlerbeitraege eines Kapitels -> {id: moment|None}."""
+    items = [{"id": bt["id"], "text": bt["text"]} for bt in beitraege if bt["typ"] != "ansage"]
+    if mock.aktiv() or config.RUN_MODE == "mock":
+        return {x["id"]: {"stimmung": "ruhig", "intensitaet": 2, "nonverbal": "—", "vortrag": "normal",
+                          "betonung": None} for x in items}
+    out = {}
+    for i in range(0, len(items), LLM_TEIL):
+        teil = items[i:i + LLM_TEIL]
+        try:
+            a = _llm(_prompt_erz(teil, lg), modell)
+        except Exception as e:
+            print(f"[430] LLM-Fehler Erzaehler ({type(e).__name__}: {e}) – Teil ohne Moment", flush=True)
+            a = {}
+        for x in teil:
+            out[x["id"]] = moment_norm(a.get(x["id"]))
+    return out
+
+
+def neutral(m):
+    return not m or (m["stimmung"] == "ruhig" and m["intensitaet"] == 2 and m["nonverbal"] == "—"
+                     and m["vortrag"] == "normal")
+
+
+def erzaehler_anweisungen(beitraege, momente, wr):
+    """Hoerbuch: Anweisung nur bei Wechsel des Moments je Block (Fish haelt den Ton bis zur naechsten Anweisung);
+    am Blockanfang nur, wenn nicht neutral. Nonverbal gilt je Satz. Setzt bt['moment'|'anweisung'|'text_fish']."""
+    vorher, block = None, object()
+    for bt in beitraege:
+        m = momente.get(bt["id"])
+        bt["moment"] = m
+        bt["text_fish"] = text_markieren(bt["text"], m, wr)
+        if bt["block"] != block:
+            block, vorher = bt["block"], None
+        ton = moment_text(m, wr) if m else ""
+        nv = NONVERBAL.get((m or {}).get("nonverbal") or "—", "")
+        if vorher is None and neutral(m):
+            vorher = ton
+            bt["anweisung"] = nv
+            continue
+        bt["anweisung"] = ((f"[{ton}]" if ton and ton != vorher else "") + (" " + nv if nv else "")).strip()
+        vorher = ton if ton else vorher
+
+
 # ============================================================ Korrekturen
 def korrekturen(werk):
     return _json(korr_pfad(werk), {}) or {}
@@ -360,6 +438,67 @@ def anweisung_setzen(werk, lg, bid, text, wer="CK"):
 
 
 # ============================================================ Lauf
+def _hoerbuch(werk, g, data, lg, st, rg, wr, ck, kap_neu, neu, trocken, korr, ausgabe, je_sprache):
+    """Reines Hoerbuch (nur Erzaehler): Moment je Satz (Checkpoint je Kapitel), Anweisung bei Wechsel. -> LLM-Aufrufe."""
+    bts, _bef = beitraege_bauen(data, lg)
+    soll = [t for t, e in (data.get("content") or {}).items() if isinstance(e, dict)
+            and e.get("type", "s") not in config.NO_AUDIO_TYPES
+            and str(((data.get("production") or {}).get("sprechtext") or {}).get(t, {}).get(lg) or e.get(lg) or "").strip()]
+    fehlt = [t for t in soll if t not in {x["tid"] for x in bts}]
+    g.pruefe(f"abdeckung_{lg}", not fehlt, wert=len(fehlt), bei_fehler="stopp", ruecksprung="400",
+             text=f"{lg}: Audio-Knoten ohne Beitrag {len(fehlt)}" + (f" {fehlt[:4]}" if fehlt else ""))
+    usage_log.set_context(werk, STAGE, sprache=lg)
+    kaps = list(dict.fromkeys(x["tid"][:4] for x in bts if x["typ"] != "ansage"))
+    momente, offen, offen_trocken, n_llm = {}, [], 0, 0
+    for kap in kaps:
+        kb = [x for x in bts if x["tid"].startswith(kap) and x["typ"] != "ansage"]
+        h = manifest.hash_obj({"v": PROMPT_ERZ_V, "art": "erz", "m": rg["modell"],
+                               "b": [(x["id"], x["text"]) for x in kb]})
+        alt = None if (neu or kap in kap_neu) else ck.lesen(f"erz_{kap}", lg, h)
+        if alt is None:
+            if trocken:
+                offen_trocken += 1
+            else:
+                offen.append((kap, h, kb))
+            continue
+        momente.update(alt)
+    if offen:
+        import concurrent.futures as cf
+
+        def _kap(k):
+            usage_log.set_context(werk, STAGE, sprache=lg)
+            return k, momente_erzaehler(k[2], lg, rg["modell"])
+        n_par = max(1, int(getattr(config, "FISH_REGIE_PARALLEL", 5)))
+        print(f"[430] {lg}: Erzaehler-Momente fuer {len(offen)} Kapitel ({n_par} parallel)", flush=True)
+        with cf.ThreadPoolExecutor(n_par) as ex:
+            for (kap, h, _), alt in ex.map(_kap, offen):
+                ck.schreiben(f"erz_{kap}", lg, h, alt)
+                momente.update(alt)
+                n_llm += 1
+    bl = bloecke_bilden(bts, int(rg["block_min"]), int(rg["block_max"]))
+    erzaehler_anweisungen(bts, momente, wr)
+    man, n_man, lang = korr.get(lg) or {}, 0, []
+    for bt in bts:
+        mk = man.get(bt["id"])
+        if mk and mk.get("h") == manifest.hash_text(bt["text"]):
+            bt["anweisung"], bt["manuell"] = mk["anweisung"], True
+            n_man += 1
+        if len(bt["anweisung"]) > int(rg["anweisung_max"]):
+            lang.append(bt["id"])
+    ungueltig = sum(1 for bt in bts if bt["typ"] != "ansage" and bt["id"] in momente and momente[bt["id"]] is None)
+    g.pruefe(f"anweisung_{lg}", not lang, wert=len(lang), bei_fehler="mensch", ruecksprung="430",
+             text=f"{lg}: Anweisung <= {rg['anweisung_max']} Zeichen" + (f" – zu lang: {lang[:4]}" if lang else ""))
+    g.hinweis(f"moment_{lg}", not ungueltig, wert=ungueltig,
+              text=f"{lg}: Moment ungueltig/fehlt (ohne Moment) {ungueltig}")
+    if offen_trocken:
+        g.hinweis(f"trocken_{lg}", False, text=f"{lg}: {offen_trocken} Kapitel ohne Moment-Checkpoint (Probe ohne LLM)")
+    je_sprache[lg] = {"art": "hoerbuch", "beitraege": len(bts), "mit_anweisung": sum(1 for x in bts if x["anweisung"]),
+                      "bloecke": len(bl), "manuell": n_man, "zeichen": sum(x["zeichen"] for x in bl),
+                      "moment_ungueltig": ungueltig}
+    ausgabe["sprachen"][lg] = {"stufe": st, "art": "hoerbuch", "beitraege": bts, "bloecke": bl}
+    return n_llm
+
+
 def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, trocken=False):
     wer = wer or "pipeline"
     g = gate.Gate(werk, STAGE, ruecksprung="430", wer=wer)
@@ -381,9 +520,12 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
     g.metrik("werk_regler", wr)
     ip = config.work_path(werk, "400_regie")
     ok = g.pflicht("eingang", os.path.exists(ip), ruecksprung="400", text="400_regie.json vorhanden")
-    ok = g.pflicht("fish", bool(zl), ruecksprung="095", text="Hoerspiel mit Motor Fish bestellt (book.json audio_motor)") and ok
+    ok = g.pflicht("fish", bool(zl), ruecksprung="095",
+                   text="Hoerbuch/Hoerspiel mit Motor Fish bestellt (book.json audio_motor)") and ok
+    arten = {lg: art(b, lg) for lg in zl}
+    g.metrik("arten", arten)
     ok = g.pflicht("regler", _regler_gueltig(rg), wert=rg, text="Regler im Bereich") and ok
-    for v in ("400", "410", "420"):
+    for v in ("400", "410") + (("420",) if "hoerspiel" in arten.values() else ()):
         z = status.zustand(werk, v)
         if trocken:
             g.hinweis(f"gate_{v}", z in status.FREI, text=f"Gate {v}: {z}")
@@ -411,6 +553,9 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
         bs = (((c or {}).get("rollen") or {}).get(lg) or {}).get(st) or {}
         if not g.pflicht(f"engine_{lg}", bs.get("engine") == "fish", wert=bs.get("engine"), ruecksprung="410",
                          text=f"{lg}: Casting rollen[{lg}][{st}] mit Engine fish ({bs.get('engine')})"):
+            continue
+        if arten[lg] == "hoerbuch":
+            n_llm += _hoerbuch(werk, g, data, lg, st, rg, wr, ck, kap_neu, neu, trocken, korr, ausgabe, je_sprache)
             continue
         cast = {e["figur"]: e for e in bs.get("ensemble") or [] if e.get("figur") and e.get("stimme")}
         cast["_statisten"] = {s_.get("figur") for s_ in bs.get("statisten") or []}
@@ -501,7 +646,7 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
         je_sprache[lg] = {"beitraege": len(bts), "figurenbeitraege": n_fig, "bloecke": len(bl), "manuell": n_man,
                           "zeichen": sum(x["zeichen"] for x in bl), "unbekannt": sum(bef["unbekannt"].values()),
                           "statisten": bef["statist"], "veraltet": len(bef["veraltet"]), "moment_ungueltig": ungueltig}
-        ausgabe["sprachen"][lg] = {"stufe": st, "beitraege": bts, "bloecke": bl}
+        ausgabe["sprachen"][lg] = {"stufe": st, "art": "hoerspiel", "beitraege": bts, "bloecke": bl}
     g.metrik("je_sprache", je_sprache)
     g.metrik("llm_aufrufe", n_llm)
     g.mock(0)

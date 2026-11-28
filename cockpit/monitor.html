@@ -2333,17 +2333,18 @@ MON["430"]={
     if(!this.E)this.E=this.leer();
     const E=this.E,L=Object.keys(d.sprachen),ki=(M.stage.kosten||{}).usd,rg=k=>E.regler[k]??d.regler[k];
     if(!this.lg||!L.includes(this.lg))this.lg=L[0];
-    if(!L.length)return `<div class="box"><h2>1 Anzeigen</h2><div class="klein err">Kein Hörspiel mit Motor Fish bestellt (Motor Fish ist Standard; book.json audio_motor = gemini schaltet ihn ab) – 430 entfällt.</div></div>`;
+    if(!L.length)return `<div class="box"><h2>1 Anzeigen</h2><div class="klein err">Kein Hörbuch/Hörspiel mit Motor Fish bestellt (Motor Fish ist Standard; book.json audio_motor = gemini schaltet ihn ab) – 430 entfällt.</div></div>`;
     const sp=d.sprachen[this.lg];
     if(!this.kap||!sp.kapitel.some(k=>k.kap==this.kap))this.kap=(sp.kapitel[0]||{}).kap;
     const wr=d.werk_regler;
     let h=`<div class="box"><h2>1 Anzeigen</h2>
      ${!d.vorhanden?'<div class="klein err">Noch keine Fish-Regie – 430 laufen lassen (DeepSeek, Cent-Betrag).</div>':""}
      <div class="feld">
-      <span>Werk</span><span>${L.map(lg=>`<button class="${lg==this.lg?"haupt":""}" onclick="MON['430'].wechsel('${lg}')">${esc(lg)} · ${d.sprachen[lg].kapitel.reduce((a,k)=>a+k.figuren,0)} Figurenbeiträge</button>`).join(" ")}${d.datum?" · Stand "+esc(d.datum.slice(0,16).replace("T"," ")):""}</span>
+      <span>Werk</span><span>${L.map(lg=>`<button class="${lg==this.lg?"haupt":""}" onclick="MON['430'].wechsel('${lg}')">${esc(lg)} · ${d.sprachen[lg].art=="hoerbuch"?"Hörbuch · "+(d.sprachen[lg].mit_anweisung||0)+" Erzähler-Anweisungen":d.sprachen[lg].kapitel.reduce((a,k)=>a+k.figuren,0)+" Figurenbeiträge"}</button>`).join(" ")}${d.datum?" · Stand "+esc(d.datum.slice(0,16).replace("T"," ")):""}</span>
       <span>Vertonung</span><span>${sp.bloecke} Blöcke · ${(sp.zeichen||0).toLocaleString("de-DE")} Zeichen · Fish-API ~${(+sp.usd_500).toFixed(2)} $ (Stage 500)</span>
       <span>Kosten</span><span>Ist ${ki!=null?ki.toFixed(4)+" $":"–"} · Anweisung ändern 0 $ · Beitrag anhören je ~0,001 $</span>
       <span>Werk-Regler (400)</span><span class="klein">Betonung ${wr.betonung} · Emotion ${wr.emotion} · Tempo ${wr.tempo} – skalieren die Verstärker-Tabelle (Emotion ≤ 3 eine Stufe leiser, ≥ 7 eine stärker; Tempo ≥ 7 „brisk“, ≤ 3 „unhurried“; Betonung ≥ 4 erlaubt &lt;emphasis&gt;) → <a href="#${esc(M.book_id)}/400">400</a></span>
+      ${sp.art=="hoerbuch"?`<span>Erzähler</span><span class="klein">Hörbuch: Moment je Satz (Stimmung, Intensität, Vortrag), Anweisung nur bei Wechsel – Fish hält den Ton bis zur nächsten. Werk-Regler wirken wie bei Figuren.</span>`:""}
       <span>Figuren</span><span class="klein">${Object.entries(sp.figuren).map(([f,n])=>`<a href="javascript:MON['430'].ff='${esc(f)}';MON['430'].neuZeichnen()">${esc(f)}</a> ${n}`).join(" · ")} · Grundhaltung → <a href="#${esc(M.book_id)}/410">410</a></span>
      </div></div>`;
     const T=this.T[this.lg+"/"+this.kap];

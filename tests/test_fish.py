@@ -135,6 +135,81 @@ class T410Fish(T410):
         self.assertNotIn("fish_grundhaltung", bs["ensemble"][0])
 
 
+class T430Hoerbuch(T410):
+    """CK 28.11.2026: Fish-Regie auch fuer reine Hoerbuecher – Erzaehler-Moment je Satz, Anweisung nur bei Wechsel."""
+
+    def test_anweisung_nur_bei_wechsel_je_block(self):
+        from pipeline import s430_fish_regie as R
+        wr = {"betonung": 5, "emotion": 5, "tempo": 5}
+        ruhig = {"stimmung": "ruhig", "intensitaet": 2, "nonverbal": "—", "vortrag": "normal", "betonung": None}
+        tense = dict(ruhig, stimmung="gespannt", intensitaet=3)
+        bts = [{"id": f"s{i}", "text": f"Satz {i}.", "block": blk} for i, blk in enumerate((1, 1, 1, 1, 2, 2))]
+        mom = {"s0": ruhig, "s1": tense, "s2": tense, "s3": dict(ruhig, nonverbal="seufzen"), "s4": tense, "s5": None}
+        R.erzaehler_anweisungen(bts, mom, wr)
+        self.assertEqual([b_["anweisung"] for b_ in bts],
+                         ["", "[very tense]", "", "[calm] [sighs]", "[very tense]", ""])   # Block 2: neu ansagen
+        R.erzaehler_anweisungen(bts, mom, dict(wr, tempo=8))
+        self.assertEqual(bts[1]["anweisung"], "[very tense, brisk]")
+
+    def test_hoerbuch_regie_ohne_420(self):
+        from pipeline import bestellung, kette
+        from pipeline import s430_fish_regie as R
+        self.werk(extra={"audio_motor": "fish", "audio_regler": {"betonung": 5, "emotion": 5, "tempo": 5}})
+        b = bestellung.lesen("w")
+        self.assertEqual((R.ziele(b), R.art(b, "de")), ({"de": "basic"}, "hoerbuch"))
+        bed = kette.bedarf(b)
+        self.assertIn("430", bed)
+        self.assertNotIn("420", bed)
+        self.assertEqual(self.lauf().ergebnis["ergebnis"], "auto")       # Hoerbuch: Casting ohne Hoerprobe frei
+        self.assertEqual(P.laden("w")["rollen"]["de"]["basic"]["engine"], "fish")
+        self.antworten = [json.dumps({"c001_00001_h_00": {"s": "ruhig", "i": 2},
+                                      "c001_00002_s_00": {"s": "gespannt", "i": 3, "b": "Fluss"},
+                                      "c001_00003_dl_00": {"s": "gespannt", "i": 3},
+                                      "c001_00004_dl_00": {"s": "ruhig", "i": 2}})]
+        self.n_llm = 0
+        with contextlib.redirect_stdout(io.StringIO()):
+            g = R.run("w", wer="test")
+        self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())
+        d = R.laden("w")["sprachen"]["de"]
+        self.assertEqual(d["art"], "hoerbuch")
+        bt = {x["id"]: x for x in d["beitraege"]}
+        self.assertEqual([bt[k]["anweisung"] for k in ("c001_00001_h_00", "c001_00002_s_00", "c001_00003_dl_00",
+                                                        "c001_00004_dl_00")], ["", "[very tense]", "", "[calm]"])
+        self.assertEqual(bt["c001_00002_s_00"]["text_fish"], "Alice saß am <emphasis>Fluss</emphasis>.")
+        self.assertIn("[very tense] Alice saß am <emphasis>Fluss</emphasis>.", R.block_text(d["beitraege"]))
+        self.assertEqual(self.n_llm, 1)
+        with contextlib.redirect_stdout(io.StringIO()):            # Wiederholung: Checkpoint, kein LLM
+            R.run("w", wer="test")
+        self.assertEqual(self.n_llm, 1)
+        # 500 (Fish): der Block traegt die Erzaehler-Anweisungen aus 430
+        import numpy as np
+        from pipeline import s500_vertonung_gemini as V
+        aufrufe = []
+
+        def tts(text, ref):                                       # wie test_500_fish: Wort 0,3 s + Pause 0,1 s
+            import re as _re
+            aufrufe.append(text)
+            ww, t, y = [], 0.05, []
+            for w in _re.sub(r"<[^>]+>|\[[^\]]*\]", " ", text).split():
+                ww.append({"w": w, "a": round(t, 3), "b": round(t + 0.3, 3)})
+                y += [np.sin(np.arange(int(0.3 * 24000)) / 5) * 0.3, np.zeros(int(0.1 * 24000))]
+                t += 0.4
+            y = np.concatenate([np.zeros(int(0.05 * 24000))] + y).astype("float32")
+            return F.wav_bytes((y * 32767).astype("<i2").tobytes()), ww, {"bytes": len(text.encode())}
+        alt = (F.tts_zeitmarken, F.fish_id, getattr(config, "KOSTEN_KLEINBETRAG_USD", None))
+        F.tts_zeitmarken, F.fish_id = tts, lambda st, lg, anlegen=False: "fid_test"
+        config.KOSTEN_KLEINBETRAG_USD = 0.0
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                g = V.run("w", wer="test", kosten_freigeben=1.0)
+            self.assertNotEqual(g.ergebnis["ergebnis"], "stopp", g.bericht())
+            self.assertEqual(len(aufrufe), 1)
+            self.assertIn("[very tense] Alice saß am <emphasis>Fluss</emphasis>.", aufrufe[0])
+            self.assertIn("[calm]", aufrufe[0])
+        finally:
+            F.tts_zeitmarken, F.fish_id, config.KOSTEN_KLEINBETRAG_USD = alt
+
+
 class T430(T410):
     def vorbereiten(self):
         from pipeline import s430_fish_regie as R

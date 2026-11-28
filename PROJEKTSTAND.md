@@ -1,5 +1,22 @@
 # PROJEKTSTAND — Read Layer
 
+## 430 Fish-Regie auch für reine Hörbücher – Erzähler-Prosodie (28.11.2026, CK: „Ja, bauen“)
+GRUND: Mit Fish als Standard lief ein Hörbuch ohne Anweisungen (s503 „Hoerbuch-Bloecke ohne Anweisungen“); die
+  Werk-Regler 400 (Betonung/Emotion/Tempo) kamen nicht an.
+UMSETZUNG s430: ziele(b) nimmt Hörbuch-Sprachen mit Motor Fish dazu (Hörspiel hat Vorrang), art(b, lg). Für Hörbuch
+  _hoerbuch(): Erzähler-Moment je Satz per DeepSeek (_prompt_erz, gleiches festes Vokabular; PROMPT_ERZ_V, Checkpoint
+  erz_<kap> je Sprache), erzaehler_anweisungen(): Anweisung „[<Moment>]“ nur bei Wechsel, je Block neu (Fish-Aufruf),
+  am Blockanfang nur, wenn nicht neutral; nonverbal je Satz; betonung/vortrag als Markup in text_fish; Werk-Regler
+  emotion/tempo wie bei Figuren. Gate 420 nur bei Hörspiel. Manuelle Anweisungen (430_korrekturen) gelten auch hier.
+  kette.bedarf: 430 für jedes Audio mit Motor Fish (nicht nur Hörspiel). s503 nutzt 430 automatisch (Gate 430
+  Pflicht über s430.ziele). Cockpit 430: Art Hörbuch, Zahl Erzähler-Anweisungen, Erklärzeile.
+TESTS: test_fish 93 (neu T430Hoerbuch: Anweisung nur bei Wechsel je Block + Tempo, Hörbuch-Regie ohne 420 inkl.
+  Checkpoint und Durchstich 500 – Fish-Aufruf enthält „[very tense] … <emphasis>Fluss</emphasis>“ und „[calm]“),
+  test_s410 18, test_s500 35, test_s510 33, test_kette 21, test_cockpit_werk 12 grün. Cockpit 8767: Monitor 430
+  War of the Worlds zeigt de/en Hörbuch. Kein Live-Lauf (LLM/Fish). Sicherung: archive/2026-11-28_430_hoerbuch/.
+OFFEN: Erzähler im Hörspiel bleibt ohne Tag (wie bisher); ob Fish den Ton wirklich bis zur nächsten Anweisung hält,
+  zeigt erst eine Hörprobe (sonst Anweisung je Satz).
+
 ## Fish ist Standard-Motor für alle Stufen (28.11.2026, CK: „Ja, bitte FISH als Default“)
 GRUND CK: Chatterbox kennt keine echten Prosodie-Anweisungen („liest wie eine Steuererklärung“); Fish auf Modal mit
   eigenen Gewichten ist bei großen Läufen nicht langsamer; kleine Nachbesserungen laufen über die Fish-API (kein

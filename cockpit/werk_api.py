@@ -3389,11 +3389,13 @@ def _m430_daten(book_id):
             e["beitraege"] += 1
             e["figuren"] += x["fig"] != "Erzaehler"
             e["manuell"] += bool(x.get("manuell"))
+        art = v.get("art") or P.art(b, lg)
         figs = {}
         for x in bts:
             if x["fig"] != "Erzaehler":
                 figs[x["fig"]] = figs.get(x["fig"], 0) + 1
-        sprachen[lg] = {"stufe": st, "kapitel": list(kap.values()), "figuren": figs,
+        sprachen[lg] = {"stufe": st, "art": art, "kapitel": list(kap.values()), "figuren": figs,
+                        "mit_anweisung": sum(1 for x in bts if x.get("anweisung")),
                         "bloecke": len(v.get("bloecke") or []),
                         "zeichen": sum(x.get("zeichen", 0) for x in v.get("bloecke") or []),
                         "usd_500": round(sum(FM.kosten_usd(P.block_text([y for y in bts if y["block"] == bl["nr"]]))
