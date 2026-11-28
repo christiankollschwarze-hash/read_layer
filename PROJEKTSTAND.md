@@ -22,7 +22,21 @@ TESTS: test_s410 18 (neu test_vc_nur_qwen, test_referenz_sprachrein; Fixture erl
   Besetzungslogik), test_fish 71, test_cockpit_werk 12, test_s500 35, test_eu_modus grün. Cockpit 8767: Monitor 410 War of
   the Worlds zeigt 33 Qwen-Stimmen (m) mit Hörprobe klon_de.wav; Probe --erzaehler=de=m_mittel_01 -> Gate AUTO,
   ohne Umbesetzung -> STOPP (herr_b Gemini). Sicherung: archive/2026-11-28_qwen_casting_410/.
-NÄCHSTER BLOCK (CK): Qwen-Design direkt in 410 (Figur -> Prompt -> Modal -> Hörprobe de/en -> Archiv).
+NACHTRAG Qwen-Design direkt in 410 (CK 28.11.: „Modul, mit dem man einen Charakter direkt in der Stage mit QWEN designen kann“):
+  pipeline/qwen_design.py: entwerfen (EN-Prompt + Studio-Zusatz, Seeds 11/22/33 -> EIN Modal-Lauf gpu_qwen/qwen_modal.py:
+  VoiceDesign spricht Nordwind DE, Base-Klon daraus EN = gleiche Person, eigene Referenz je Sprache; Paket
+  w410_<werk>_<figur>_<hash>; Entwurf work/_probe/qwen/<figur>/entwurf.json mit F0 und ECAPA DE<->EN),
+  uebernehmen (nur mit DE+EN: stimmen_archiv/<g>_<lage>_<nr> wie tools/qwen_stimmen, casting "hoertest", herkunft_410,
+  dann 410 mit --figur bzw. --erzaehler je Klon/VC-Sprache neu geprüft), verwerfen. Rechte (080) VOR Modal-Kosten und
+  Archiv-Eintrag; EU-Modus (modal_pruefen), Datenfluss-Vermerk, GPU-Kosten in usage_log Stage 410.
+  Cockpit: _m410_argv qwen_design {art, figur, prompt|seed}; Monitor 410 im Umbesetzen-Feld (Chatterbox/Fish) Block
+  „Mit Qwen entwerfen“ (~0,10 $ Schätzung, config.QWEN_DESIGN_USD) mit Tabelle Seed | Deutsch | Englisch | Grundton |
+  DE<->EN | „übernehmen + besetzen“.
+  TESTS: test_qwen_design 6 (Jobs je Sprache, Entwurf->Archiv->Erzähler besetzt mit klon_de, Übernahme nur mit beiden
+  Sprachen, EU-Werk ohne EU-Region startet kein Modal, Rechte vor Kosten, Cockpit-argv), test_s410 18, test_fish 71,
+  test_cockpit_werk 12, test_eu_modus 13 grün. Cockpit 8767: Block sichtbar, Vorschau-Befehle entwerfen/uebernehmen
+  korrekt, Tabelle mit Test-Entwurf geprüft (danach entfernt). Kein echter Modal-Lauf (Kosten) – erster Lauf durch CK.
+  Sicherung: archive/2026-11-28_qwen_design_410/.
 
 ## Gemeldete Modellversion bei Mistral im Datenfluss-Protokoll (28.11.2026, CK)
 BEFUND: "deepseek-flash" ist ein DeepSeek-Alias (sprang von allein auf V4.1). Bei DeepSeek direkt nicht nötig (CK);

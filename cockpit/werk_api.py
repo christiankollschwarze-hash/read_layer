@@ -2680,7 +2680,7 @@ def _m410_probe(name, lg):
 
 
 def _m410_daten(book_id):
-    from pipeline import s410_casting as P, voice_registry as vr, trennung as T
+    from pipeline import s410_casting as P, voice_registry as vr, trennung as T, qwen_design as _QD
     b = bestellung.lesen(book_id)
     roh = b.roh or {}
     rg = P._regler(roh)
@@ -2827,6 +2827,8 @@ def _m410_daten(book_id):
                 z["design_prompt_werk"] = (rg.get("design_prompt") or {}).get(e.get("figur") if rolle == "figur" else "Erzaehler")
                 z["kandidaten"] = kandidaten(lg, engine, merk, rolle, andere,
                                              erz.get("stimme") if rolle == "figur" else None)
+                if engine in ("chatterbox", "fish"):         # Qwen-Design je Figur (CK 28.11.2026)
+                    z["qwen"] = _QD.lesen(book_id, _QD.ERZAEHLER if rolle == "erzaehler" else e.get("figur"))
                 if engine == "fish":                         # AP Fish-Regie 25.11.2026
                     z.update({k: e.get(k) for k in ("fish_grundhaltung", "fish_grundhaltung_quelle", "vc_ziel", "fish_id")})
                     z["grundhaltung_vorgabe"] = (rg.get("grundhaltung") or {}).get(e.get("figur")) if rolle == "figur" else None
@@ -2884,7 +2886,9 @@ def _m410_daten(book_id):
             "trennregel": {k: R.get(k) for k in ("D_schwelle", "D_ziel", "version")} if R else {},
             "kosten": {"steckbriefe": round(P.kosten_schaetzen(len(text), rg.get("modell")), 4),
                        "design_stueck": dp, "design_muster": muster},
-            "modell": rg.get("modell") or config.MODELS.get("caster")}
+            "modell": rg.get("modell") or config.MODELS.get("caster"),
+            "qwen_design": {"usd": _QD.SCHAETZUNG_USD, "seeds": _QD.SEEDS, "zusatz": _QD.ZUSATZ,
+                            "sprachen": list(_QD.SPRACHEN), "min": _QD.PROMPT_MIN, "max": _QD.PROMPT_MAX}}
 
 
 def _m410_argv(book_id, e, wer):
@@ -2912,6 +2916,23 @@ def _m410_argv(book_id, e, wer):
         if any(ch in f for ch in "=:"):
             raise ValueError(f"Figur {f!r}: '=' oder ':' im Namen nicht erlaubt")
         return f
+    qd = e.get("qwen_design")                                 # Stimme mit Qwen designen (CK 28.11.2026)
+    if qd:
+        from pipeline import qwen_design as QD
+        art, fig = str(qd.get("art") or ""), str(qd.get("figur") or "").strip()
+        if art not in ("entwerfen", "uebernehmen", "verwerfen"):
+            raise ValueError("Qwen-Design: art entwerfen | uebernehmen | verwerfen")
+        fig = fig if fig == QD.ERZAEHLER else fig_ok(fig)
+        a = [PY, "-m", "pipeline.qwen_design", book_id, art, fig, "--wer", wer]
+        if art == "entwerfen":
+            a.append(f"--prompt={QD.prompt_voll(qd.get('prompt'))}")
+            seeds = [int(x) for x in (qd.get("seeds") or QD.SEEDS)]
+            if not 1 <= len(seeds) <= 6:
+                raise ValueError("Qwen-Design: 1–6 Seeds")
+            a.append(f"--seeds={','.join(map(str, seeds))}")
+        elif art == "uebernehmen":
+            a.append(f"--seed={int(qd.get('seed'))}")
+        return a
     fp = e.get("fish_probe")                                  # Hoerprobe Fish (+ VC) statt 410-Lauf
     if fp:
         lg_p, fig_p = str(fp.get("lg") or ""), fig_ok(fp.get("figur"))

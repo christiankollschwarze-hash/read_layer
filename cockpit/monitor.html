@@ -2099,12 +2099,38 @@ MON["410"]={
        <td>${k.passung??"–"}${k.passung!=null&&k.passung<schw?' <span class="klein">(unter Schwelle)</span>':""}</td><td>${k.grundton_hz?Math.round(k.grundton_hz)+" Hz":"–"}</td>
        ${fig?`<td class="klein">${k.f0_abstand!=null?"F0 "+Math.round(100*k.f0_abstand)+" %":""}${k.d_status?` · <span class="z ${k.d_status=="ok"?"frei":k.d_status=="unbekannt"?"":"mensch"}">${esc(k.d_status)}</span>`:""}${k.D!=null?" D "+(+k.D).toFixed(2):""}</td>`:""}
        <td>${k.name==z.stimme?'<span class="klein">jetzt</span>':k.belegt?`<span class="klein">belegt: ${esc(k.belegt)}</span>`:`<button onclick="MON['410'].waehle('${key}',${j})">wählen</button>`}</td></tr>`;}).join("")}</table>
-     ${this.vc(G)?`<div class="klein" style="margin-top:8px">Neue VC-Stimmen entstehen über Qwen (Stimmdesign, tools/qwen_stimmen.py) – kein Gemini Voice Design.</div></div>`:`<div class="akt" style="margin-top:8px"><b>Neu entwerfen</b> (Gemini Voice Design, ${dp==null?"Stückpreis nicht hinterlegt":"~"+dp.toFixed(2)+" $"} + Muster ~${d.kosten.design_muster.toFixed(2)} $; danach Hörprobe und Freigabe)</div>
+     ${this.vc(G)?this.qwenBox(d,z,key)+`</div>`:`<div class="akt" style="margin-top:8px"><b>Neu entwerfen</b> (Gemini Voice Design, ${dp==null?"Stückpreis nicht hinterlegt":"~"+dp.toFixed(2)+" $"} + Muster ~${d.kosten.design_muster.toFixed(2)} $; danach Hörprobe und Freigabe)</div>
      <textarea id="dp410" style="width:100%;min-height:70px" placeholder="Design-Prompt (englisch, 2–3 Sätze: Alter, Geschlecht, Tonlage, Klangfarbe, Tempo, Temperament)">${esc(prompt)}</textarea>
      <div class="akt"><button onclick="MON['410'].entwerfen('${key}')">neu entwerfen vormerken</button> <span class="klein">Kinderstimmen blockt Gemini – Kinderfiguren werden von einer erwachsenen Stimme mit leichter Stimme gesprochen.</span></div></div>`}`;
   },
   danach(){this.zf();},
   neuZeichnen(){$("inhalt").innerHTML=this.html(M.daten);this.danach();},
+  qfig(z){return z.rolle=="erzaehler"?"Erzaehler":z.figur;},
+  qwenBox(d,z,key){/* Stimme fuer diese Figur mit Qwen designen (CK 28.11.2026): DE per VoiceDesign, EN per Klon aus DE */
+    const Q=d.qwen_design||{},q=z.qwen,fig=this.qfig(z),wer=z.rolle=="erzaehler"?"den Erzähler":esc(fig);
+    const prompt=(this.qp||{})[fig]??(q&&q.prompt)??(z.steckbrief||{}).stimm_beschreibung_en??z.design_prompt_werk??"";
+    const ue=q&&q.uebernommen;
+    return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--linie,#ddd)">
+     <div class="akt"><b>Mit Qwen entwerfen</b> <span class="klein">neue Stimme für ${wer}: ${(Q.seeds||[]).length} Varianten, je eine eigene Aufnahme
+      ${(Q.sprachen||[]).map(esc).join(" + ")} derselben Stimme (Deutsch per Voice Design, Englisch per Klon daraus) · Modal ~${(Q.usd??0).toFixed(2)} $, einige Minuten</span></div>
+     <textarea id="qp410" style="width:100%;min-height:60px" oninput="(MON['410'].qp=MON['410'].qp||{})[${esc(JSON.stringify(fig))}]=this.value"
+      placeholder="Stimmbeschreibung englisch: Alter, Geschlecht, Tonlage, Klangfarbe, Tempo, Temperament">${esc(prompt)}</textarea>
+     <div class="akt"><button onclick="MON['410'].qwen('${key}','entwerfen')">${q?"neu entwerfen":"Entwürfe erzeugen"}</button>
+      <span class="klein">Studio-Zusatz (trocken, keine reale Person) wird automatisch angehängt. Kein Gemini – rechtlich nicht mit fremden Modellen nutzbar.</span></div>
+     ${q?`<div class="klein">Entwurf vom ${esc((q.wann||"").replace("T"," ").slice(0,16))}${q.wer?" ("+esc(q.wer)+")":""}${(q.fehlt||[]).length?` · <span class="err">fehlt: ${q.fehlt.map(esc).join(", ")}</span>`:""}</div>
+      <table class="kapt"><tr><th>Variante</th><th>Deutsch</th><th>Englisch</th><th>Grundton</th><th>DE↔EN</th><th></th></tr>
+      ${q.clips.map(c=>`<tr${ue&&ue.seed==c.seed?' class="sel"':""}><td>Seed ${c.seed}</td><td>${this.probe(c.de)}</td><td>${this.probe(c.en)}</td>
+        <td class="klein">${c.f0_de?Math.round(c.f0_de)+" Hz":"–"}${c.f0_en?" / "+Math.round(c.f0_en)+" Hz":""}</td>
+        <td class="klein ${c.de_en!=null&&c.de_en<0.6?"err":""}" title="Ähnlichkeit derselben Stimme in beiden Sprachen (niedrig = klingt wie zwei Personen)">${c.de_en??"–"}</td>
+        <td>${ue&&ue.seed==c.seed?`<span class="klein">übernommen: <b>${esc(ue.name)}</b></span>`:(c.de&&c.en?`<button onclick="MON['410'].qwen('${key}','uebernehmen',${c.seed})">übernehmen + besetzen</button>`:'<span class="klein err">unvollständig</span>')}</td></tr>`).join("")}</table>
+      <div class="akt"><button onclick="MON['410'].qwen('${key}','verwerfen')">Entwurf verwerfen</button> <span class="klein">„übernehmen“ legt die Stimme im Archiv an (klon_de + klon_en, Herkunft Qwen) und prüft 410 mit ihr für ${wer} neu.</span></div>`:""}
+    </div>`;},
+  qwen(key,art,seed){const z=this.ziel(key),fig=this.qfig(z),e={qwen_design:{art:art,figur:fig}};
+    if(art=="entwerfen"){const t=$("qp410").value.trim(),Q=M.daten.qwen_design||{};
+      if(t.length<(Q.min||20)){alert("Stimmbeschreibung (englisch) mindestens "+(Q.min||20)+" Zeichen");return;}
+      e.qwen_design.prompt=t;}
+    if(art=="uebernehmen")e.qwen_design.seed=seed;
+    speichern(e);},
   wechsel(i){this.g=i;this.offen=null;this.neuZeichnen();},
   auf(k){k=typeof k=="number"?"z"+k:k;this.offen=this.offen===k?null:k;this.neuZeichnen();},
   ziel(key){const G=M.daten.gruppen[this.g];return key[0]=="z"?G.zeilen[+key.slice(1)]:G.statisten[+key.slice(1)];},
