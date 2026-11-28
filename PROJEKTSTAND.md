@@ -1,5 +1,14 @@
 # PROJEKTSTAND — Read Layer
 
+## Gemeldete Modellversion bei Mistral im Datenfluss-Protokoll (28.11.2026, CK)
+BEFUND: "deepseek-flash" ist ein DeepSeek-Alias (sprang von allein auf V4.1). Bei DeepSeek direkt nicht nötig (CK);
+für Verlagswerke über Mistral soll die tatsächlich genutzte Version nachweisbar sein.
+UMSETZUNG: api_layer Mistral-Zweig vermerkt nach der Antwort (datenfluss.vermerken gemeldet=js["model"] ->
+"modell_gemeldet"); bei gescheitertem Aufruf Vermerk mit "fehler" (ein Vermerk je Aufruf). zusammenfassen() liefert je
+Gruppe "versionen"; werk.html Datenfluss-Bericht mit Spalte Modell (gemeldete Version, sonst angefragtes Modell).
+TESTS: test_eu_modus 13/13 (neu test_datenfluss_mistral_gemeldete_version); Bericht im Test-Cockpit 8767 geprüft.
+Sicherung: archive/2026-11-28_modellversion_mistral/.
+
 ## Modal-Region im Code (28.11.2026, CK: „Ja, so machen“)
 BEFUND: CK hatte config.MODAL_REGION = "eu" gesetzt; keine der 25 Modal-Funktionen band eine Region. Modal bindet die Region
   laut Doku je Funktion (region= im Dekorator, Aufschlag 1,15x breite Region), ohne Angabe Routing über us-east (Virginia)

@@ -158,6 +158,31 @@ class T(unittest.TestCase):
             api_layer.call_model("translator", "x", modell="deepseek-flash")
         self.assertEqual(self.df()[-1]["anbieter"], "deepseek")           # vor dem Senden vermerkt
 
+    def test_datenfluss_mistral_gemeldete_version(self):
+        from pipeline import datenfluss
+
+        def post(url, anbieter=None, **kw):
+            self.aufrufe.append((url, kw["json"]))
+            return Antwort({"model": "deepseek-v4-1-flash-1017", "choices": [{"message": {"content": "ok"}}],
+                            "usage": {"prompt_tokens": 10, "completion_tokens": 10}})
+        api_layer._post_robust = post
+        self.book({"modus": "eu"})
+        api_layer.call_model("translator", "x", modell="deepseek-flash")
+        z = self.df()[-1]
+        self.assertEqual((z["modell"], z["modell_gemeldet"]), (EU.EU_MODELL, "deepseek-v4-1-flash-1017"))
+        self.assertEqual(len(self.df()), 1)                               # ein Vermerk je Aufruf
+        g = datenfluss.zusammenfassen("w")["gruppen"][0]
+        self.assertEqual(g["versionen"], ["deepseek-v4-1-flash-1017"])
+
+        def kaputt(url, anbieter=None, **kw):
+            raise ConnectionError("weg")
+        api_layer._post_robust = kaputt
+        with self.assertRaises(ConnectionError):
+            api_layer.call_model("translator", "x", modell="deepseek-flash")
+        z = self.df()[-1]
+        self.assertEqual((z["anbieter"], z["fehler"]), ("mistral", "ConnectionError"))
+        self.assertNotIn("modell_gemeldet", z)
+
     def test_modal_eu_pruefung_und_vermerk(self):
         from pipeline import spuren
         alt = config.MODAL_REGION

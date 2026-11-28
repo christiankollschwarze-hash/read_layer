@@ -112,9 +112,10 @@ async function datenflussZeigen(){
   const zt=t=>esc((t||"").slice(0,16).replace("T"," "));
   el.innerHTML=`<div>${r.gruppen.length?(r.nur_eu?'<span class="z frei">Alle Übermittlungen in der EU</span>':'<span class="z mensch">Übermittlungen auch außerhalb der EU</span>'):"Noch keine Übermittlungen."}
      ${W.modus&&W.modus.aktiv?' · EU-Modus aktiv':""}</div>
-    ${r.gruppen.length?`<table style="margin-top:6px"><tr><th>Anbieter</th><th>Firmensitz</th><th>Verarbeitung</th><th>Zweck</th><th>Stages</th><th>Aufrufe</th><th>Zeitraum</th></tr>
+    ${r.gruppen.length?`<table style="margin-top:6px"><tr><th>Anbieter</th><th>Firmensitz</th><th>Verarbeitung</th><th>Modell</th><th>Zweck</th><th>Stages</th><th>Aufrufe</th><th>Zeitraum</th></tr>
     ${r.gruppen.map(g=>`<tr><td>${esc(g.anbieter)}${g.abgeleitet?' <span class="klein" title="vor Beginn des Protokolls, aus dem Kostenprotokoll abgeleitet">*</span>':""}</td><td>${esc(g.sitz)}</td>
-      <td>${g.region=="EU"?'<span class="z frei">EU</span>':esc(g.region)}</td><td class="klein">${esc(g.zwecke.join(", "))}</td><td class="klein">${esc(g.stages.join(", "))}</td>
+      <td>${g.region=="EU"?'<span class="z frei">EU</span>':esc(g.region)}</td>
+      <td class="klein">${(g.versionen||[]).length?`<span title="vom Anbieter gemeldete Modellversion">${esc(g.versionen.join(", "))}</span>`:esc((g.modelle||[]).join(", "))}</td><td class="klein">${esc(g.zwecke.join(", "))}</td><td class="klein">${esc(g.stages.join(", "))}</td>
       <td>${g.aufrufe.toLocaleString("de-DE")}</td><td class="klein">${zt(g.von)} – ${zt(g.bis)}</td></tr>`).join("")}</table>`:""}
     <div class="klein">Protokoll seit ${zt(r.seit)||"–"} (${r.zeilen} Einträge)${r.abgeleitet?` · * ${r.abgeleitet} frühere Aufrufe aus dem Kostenprotokoll abgeleitet`:""} ·
      <a href="/api/werk/${encodeURIComponent(W.book_id)}/datenfluss" target="_blank">als Datei öffnen</a></div>`;

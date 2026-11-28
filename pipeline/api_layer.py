@@ -230,20 +230,26 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
     if ueber_mistral:
         if not getattr(config, "MISTRAL_API_KEY", ""):
             raise EnvironmentError("MISTRAL_API_KEY fehlt (.env).")
-        datenfluss.vermerken("mistral", eu_modus.MISTRAL_EU_URL if eu else "https://api.mistral.ai", task, model,
-                             len(prompt))
-        resp = _post_robust(
-            eu_modus.MISTRAL_EU_URL if eu else "https://api.mistral.ai/v1/chat/completions", anbieter="mistral",
-            headers={"Authorization": f"Bearer {config.MISTRAL_API_KEY}", "Content-Type": "application/json"},
-            json={
-                "model": model,
-                "messages": [{"role": "user", "content": prompt}],
-                "temperature": kwargs.get("temperature", 0.1),
-                "max_tokens": min(kwargs.get("max_tokens", 8192), getattr(config, "MISTRAL_MAX_OUT", 32000)),
-            },
-        )
-        resp.raise_for_status()
-        js = resp.json()
+        # Datenfluss-Vermerk NACH der Antwort mit der von Mistral gemeldeten Modellversion (28.11.2026, Nachweis
+        # fuer Verlage); scheitert der Aufruf, wird trotzdem vermerkt (Daten koennen angekommen sein).
+        url_m = eu_modus.MISTRAL_EU_URL if eu else "https://api.mistral.ai/v1/chat/completions"
+        try:
+            resp = _post_robust(
+                url_m, anbieter="mistral",
+                headers={"Authorization": f"Bearer {config.MISTRAL_API_KEY}", "Content-Type": "application/json"},
+                json={
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": kwargs.get("temperature", 0.1),
+                    "max_tokens": min(kwargs.get("max_tokens", 8192), getattr(config, "MISTRAL_MAX_OUT", 32000)),
+                },
+            )
+            resp.raise_for_status()
+            js = resp.json()
+        except Exception as e:
+            datenfluss.vermerken("mistral", url_m, task, model, len(prompt), fehler=type(e).__name__)
+            raise
+        datenfluss.vermerken("mistral", url_m, task, model, len(prompt), gemeldet=js.get("model"))
         from pipeline import usage_log
         usage_log.log(model, "mistral", js.get("usage"), {"task": task, **({"region": "eu"} if eu else {})})
         if isinstance(kwargs.get("info"), dict):

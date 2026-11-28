@@ -49,8 +49,10 @@ def region(anbieter, endpunkt=None):
     return ANBIETER.get(anbieter, ("?", "?"))[1]
 
 
-def vermerken(anbieter, endpunkt=None, zweck=None, modell=None, zeichen=None, werk=None, stage=None):
-    """Eine Übergabe vermerken. Fehler beim Schreiben brechen den Lauf nie ab, werden aber gemeldet."""
+def vermerken(anbieter, endpunkt=None, zweck=None, modell=None, zeichen=None, werk=None, stage=None,
+              gemeldet=None, fehler=None):
+    """Eine Übergabe vermerken. Fehler beim Schreiben brechen den Lauf nie ab, werden aber gemeldet.
+    gemeldet: vom Anbieter in der Antwort genannte Modellversion (Mistral); fehler: Aufruf gescheitert."""
     try:
         from pipeline import usage_log
         c = usage_log._aktiv()
@@ -63,6 +65,10 @@ def vermerken(anbieter, endpunkt=None, zweck=None, modell=None, zeichen=None, we
                "region": rg, "eu": rg == "EU" and anbieter in ("mistral", "modal"), "modell": modell}
         if zeichen is not None:
             row["zeichen"] = int(zeichen)
+        if gemeldet:
+            row["modell_gemeldet"] = str(gemeldet)
+        if fehler:
+            row["fehler"] = str(fehler)
         if werk:
             p = os.path.join(_cfg().work_dir(werk), "datenfluss.jsonl")
         else:
@@ -128,9 +134,11 @@ def zusammenfassen(werk):
     for r in alle:
         k = (r.get("anbieter"), r.get("region"), bool(r.get("abgeleitet")))
         g = gr.setdefault(k, {"anbieter": k[0], "sitz": r.get("sitz"), "region": k[1], "abgeleitet": k[2],
-                              "zwecke": set(), "stages": set(), "modelle": set(), "aufrufe": 0, "von": None, "bis": None})
+                              "zwecke": set(), "stages": set(), "modelle": set(), "versionen": set(), "aufrufe": 0,
+                              "von": None, "bis": None})
         g["aufrufe"] += 1
-        for f, w in (("zwecke", r.get("zweck")), ("stages", r.get("stage")), ("modelle", r.get("modell"))):
+        for f, w in (("zwecke", r.get("zweck")), ("stages", r.get("stage")), ("modelle", r.get("modell")),
+                     ("versionen", r.get("modell_gemeldet"))):
             if w:
                 g[f].add(str(w))
         t = str(r.get("zeit") or "")
@@ -138,6 +146,7 @@ def zusammenfassen(werk):
         g["bis"] = max(g["bis"] or t, t)
     out = []
     for g in sorted(gr.values(), key=lambda x: (x["abgeleitet"], x["anbieter"] or "", x["region"] or "")):
-        out.append({**g, "zwecke": sorted(g["zwecke"]), "stages": sorted(g["stages"]), "modelle": sorted(g["modelle"])})
+        out.append({**g, "zwecke": sorted(g["zwecke"]), "stages": sorted(g["stages"]), "modelle": sorted(g["modelle"]),
+                    "versionen": sorted(g["versionen"])})
     nur_eu = bool(out) and all(g["region"] == "EU" for g in out)
     return {"gruppen": out, "nur_eu": nur_eu, "seit": seit, "zeilen": len(z), "abgeleitet": len(alle) - len(z)}
