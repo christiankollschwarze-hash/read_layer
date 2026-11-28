@@ -24,6 +24,11 @@ from pathlib import Path
 
 import modal
 
+import os as _os_region
+# Modal-Region (28.11.2026, config.MODAL_REGION -> READLAYER_MODAL_REGION): "us"/leer = ohne Bindung (wie bisher),
+# sonst region=<Wert> je Funktion (Modal-Aufschlag 1,15x). Datenfluss-Protokoll/EU-Modus: pipeline/datenfluss.py.
+_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
+REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 HIER = Path(__file__).resolve().parent
 LESER = HIER.parent
 GEWICHTE = "/vol/drama-3"
@@ -79,7 +84,7 @@ geheim = [modal.Secret.from_dict({"HF_TOKEN": _hf_token()})]
 
 
 # ============================================================ Gewichte
-@app.function(image=image, volumes={"/vol": vol}, timeout=3 * 3600, secrets=geheim, cpu=4)
+@app.function(image=image, volumes={"/vol": vol}, timeout=3 * 3600, secrets=geheim, cpu=4, **REGION_KW)
 def gewichte() -> str:
     """drama-3 nach /vol/drama-3 (einmalig); fehlt codec.pth -> Codec aus s2-pro (Fallback laut Fish-Doku)."""
     import subprocess
@@ -271,7 +276,7 @@ def ref_kuerzen(ref_audio, ref_text, al, max_s=REF_MAX_S):
     return "/tmp/ref_kurz.wav", " ".join(worte[:i + 1]), cut / SR
 
 
-@app.function(image=image, gpu=GPU, volumes={"/vol": vol}, timeout=12 * 3600, secrets=geheim)
+@app.function(image=image, gpu=GPU, volumes={"/vol": vol}, timeout=12 * 3600, secrets=geheim, **REGION_KW)
 def vertonen(paket_zip: bytes) -> str:
     import concurrent.futures as cf
     import subprocess

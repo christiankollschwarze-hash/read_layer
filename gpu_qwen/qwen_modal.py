@@ -25,6 +25,11 @@ from pathlib import Path
 
 import modal
 
+import os as _os_region
+# Modal-Region (28.11.2026, config.MODAL_REGION -> READLAYER_MODAL_REGION): "us"/leer = ohne Bindung (wie bisher),
+# sonst region=<Wert> je Funktion (Modal-Aufschlag 1,15x). Datenfluss-Protokoll/EU-Modus: pipeline/datenfluss.py.
+_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
+REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 HIER = Path(__file__).resolve().parent
 SR = 24000
 SPRACH_RMS_DB = -16.5          # wie Fish-Modal (gleicher Pegel fuer Referenzen)
@@ -103,7 +108,7 @@ def _modell(name):
 
 
 # ============================================================ Erzeugung
-@app.function(image=image, gpu=GPU, volumes={"/vol": vol}, timeout=6 * 3600)
+@app.function(image=image, gpu=GPU, volumes={"/vol": vol}, timeout=6 * 3600, **REGION_KW)
 def erzeugen(jobs: dict, paket_zip: bytes = b"") -> str:
     import subprocess
     import torch
@@ -215,7 +220,7 @@ def erzeugen(jobs: dict, paket_zip: bytes = b"") -> str:
     return "\n".join(bericht)
 
 
-@app.function(image=ecapa_image, volumes={"/vol": vol}, timeout=3600, cpu=4)
+@app.function(image=ecapa_image, volumes={"/vol": vol}, timeout=3600, cpu=4, **REGION_KW)
 def embeddings(keys: list, paket: str = "_ohne") -> str:
     """ECAPA-TDNN (speechbrain/spkrec-ecapa-voxceleb, wie Stage 540) je Clip -> /vol/out/<paket>/<key>.emb.json (192 Werte)."""
     import soundfile as sf

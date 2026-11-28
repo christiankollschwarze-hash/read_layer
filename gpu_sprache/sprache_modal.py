@@ -6,6 +6,11 @@ Eingang je Job: {key, wav (16 kHz mono WAV-Bytes), lg}. GPU-Liste wie fa_modal.p
 import modal
 
 
+import os as _os_region
+# Modal-Region (28.11.2026, config.MODAL_REGION -> READLAYER_MODAL_REGION): "us"/leer = ohne Bindung (wie bisher),
+# sonst region=<Wert> je Funktion (Modal-Aufschlag 1,15x). Datenfluss-Protokoll/EU-Modus: pipeline/datenfluss.py.
+_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
+REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 def _modell_laden():
     from huggingface_hub import snapshot_download
     snapshot_download("Systran/faster-whisper-large-v3", local_dir="/modell")
@@ -20,7 +25,7 @@ image = (
 )
 
 
-@app.function(image=image, gpu=["L4", "A10G", "T4"], timeout=3600)
+@app.function(image=image, gpu=["L4", "A10G", "T4"], timeout=3600, **REGION_KW)
 def pruefen(chunk: list) -> dict:
     import io
     from faster_whisper import WhisperModel

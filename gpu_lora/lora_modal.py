@@ -28,6 +28,11 @@ import time
 from pathlib import Path
 import modal
 
+import os as _os_region
+# Modal-Region (28.11.2026, config.MODAL_REGION -> READLAYER_MODAL_REGION): "us"/leer = ohne Bindung (wie bisher),
+# sonst region=<Wert> je Funktion (Modal-Aufschlag 1,15x). Datenfluss-Protokoll/EU-Modus: pipeline/datenfluss.py.
+_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
+REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 HIER = Path(__file__).resolve().parent
 LESER = HIER.parent
 SPRECHER = "6507"
@@ -97,7 +102,7 @@ whisper_image = (
 
 
 # ---------------------------------------------------------------- 1 holen
-@app.function(image=cb_image, volumes={"/vol": vol}, timeout=3 * 3600, cpu=2)
+@app.function(image=cb_image, volumes={"/vol": vol}, timeout=3 * 3600, cpu=2, **REGION_KW)
 def holen(lauf: str, aid: str) -> dict:
     import re, urllib.request
     ziel = Path(f"/vol/lora/{lauf}/mp3/{aid}")
@@ -136,7 +141,7 @@ def holen(lauf: str, aid: str) -> dict:
 
 
 # ---------------------------------------------------------------- 1b Referenztext (LibriVox "Online text")
-@app.function(image=cb_image, volumes={"/vol": vol}, timeout=1800, cpu=1)
+@app.function(image=cb_image, volumes={"/vol": vol}, timeout=1800, cpu=1, **REGION_KW)
 def referenz(lauf: str, aid: str, lv_url: str) -> dict:
     """Online-Text der LibriVox-Seite -> /lora/<lauf>/text/<aid>.json {quelle, absaetze}.
     gutenberg.org: Plaintext (.txt.utf-8). projekt-gutenberg.org (neu): alle /chapter/N-Seiten.
@@ -184,7 +189,7 @@ def referenz(lauf: str, aid: str, lv_url: str) -> dict:
 
 
 # ---------------------------------------------------------------- 2 abschrift
-@app.function(image=whisper_image, gpu="L4", volumes={"/vol": vol}, timeout=3 * 3600)
+@app.function(image=whisper_image, gpu="L4", volumes={"/vol": vol}, timeout=3 * 3600, **REGION_KW)
 def abschrift(lauf: str, aid: str, namen: list) -> list:
     from faster_whisper import WhisperModel, BatchedInferencePipeline
     vol.reload()
@@ -232,7 +237,7 @@ def _f0_streuung(a, sr=16000):
     return float((12 * np.log2(f0 / np.median(f0))).std())
 
 
-@app.function(image=cb_image, gpu="L4", volumes={"/vol": vol}, timeout=4 * 3600, secrets=GEHEIM)
+@app.function(image=cb_image, gpu="L4", volumes={"/vol": vol}, timeout=4 * 3600, secrets=GEHEIM, **REGION_KW)
 def schnitt(lauf: str, aid: str) -> dict:
     import re, subprocess, sys
     import numpy as np, torch, soundfile as sf, librosa
@@ -475,7 +480,7 @@ def schnitt(lauf: str, aid: str) -> dict:
 
 
 # ---------------------------------------------------------------- 5 training
-@app.function(image=cb_image, volumes={"/vol": vol}, timeout=1800, cpu=1)
+@app.function(image=cb_image, volumes={"/vol": vol}, timeout=1800, cpu=1, **REGION_KW)
 def uebernehmen(quelle: str, lauf: str, aids: list) -> list:
     """Fertige Schnipsel eines frueheren Laufs uebernehmen (CK 23.10.): daten/<aid>.pt, bericht/<aid>.json.
     Clips NICHT (zehntausende Einzeldateien -> Timeout 23.10.; Training braucht nur die .pt).
@@ -500,7 +505,7 @@ def uebernehmen(quelle: str, lauf: str, aids: list) -> list:
     return fertig
 
 
-@app.function(image=cb_image, gpu="A100", volumes={"/vol": vol}, timeout=8 * 3600, secrets=GEHEIM)
+@app.function(image=cb_image, gpu="A100", volumes={"/vol": vol}, timeout=8 * 3600, secrets=GEHEIM, **REGION_KW)
 def training(lauf: str, epochen: int = 3, lr: float = 2e-4, rang: int = 32, bs: int = 16, eval_alle: int = 250) -> dict:
     import random, math, sys, zlib
     import torch, torch.nn.functional as F
@@ -681,7 +686,7 @@ def training(lauf: str, epochen: int = 3, lr: float = 2e-4, rang: int = 32, bs: 
 
 
 # ---------------------------------------------------------------- 6 bewertung
-@app.function(image=cb_image, gpu="L4", volumes={"/vol": vol}, timeout=3 * 3600, secrets=GEHEIM)
+@app.function(image=cb_image, gpu="L4", volumes={"/vol": vol}, timeout=3 * 3600, secrets=GEHEIM, **REGION_KW)
 def bewertung(lauf: str, variante: str, ckpt: str, stimme: str = "grossmutter_a", kapitel: str = "c001") -> dict:
     """stimme: grossmutter_a (fremde Stimme = Adaptionsleistung) | ramona (Trainingsstimme, Gegenprobe).
     Ramona-Referenz: zurueckgehaltene Validierungs-Saetze (nicht trainiert), zusammen ~10 s."""

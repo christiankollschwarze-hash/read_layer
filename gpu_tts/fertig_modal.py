@@ -18,6 +18,11 @@ import json, os, sys, time
 from pathlib import Path
 import modal
 
+import os as _os_region
+# Modal-Region (28.11.2026, config.MODAL_REGION -> READLAYER_MODAL_REGION): "us"/leer = ohne Bindung (wie bisher),
+# sonst region=<Wert> je Funktion (Modal-Aufschlag 1,15x). Datenfluss-Protokoll/EU-Modus: pipeline/datenfluss.py.
+_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
+REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 HIER = Path(__file__).resolve().parent
 LESER = HIER.parent
 
@@ -39,7 +44,7 @@ image = (
 )
 
 
-@app.function(image=image, gpu=["L4", "A10G", "T4"], volumes={"/vol": vol}, timeout=3 * 3600)
+@app.function(image=image, gpu=["L4", "A10G", "T4"], volumes={"/vol": vol}, timeout=3 * 3600, **REGION_KW)
 def fertig(rel_werk: str, werk: str, lang: str, quelle: str, tempo: str) -> dict:
     import shutil, subprocess, tarfile
     vol.reload()

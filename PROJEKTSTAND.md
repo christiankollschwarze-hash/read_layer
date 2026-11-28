@@ -1,5 +1,19 @@
 # PROJEKTSTAND — Read Layer
 
+## Modal-Region im Code (28.11.2026, CK: „Ja, so machen“)
+BEFUND: CK hatte config.MODAL_REGION = "eu" gesetzt; keine der 25 Modal-Funktionen band eine Region. Modal bindet die Region
+  laut Doku je Funktion (region= im Dekorator, Aufschlag 1,15x breite Region), ohne Angabe Routing über us-east (Virginia)
+  -> Protokoll hätte fälschlich „EU“ vermerkt. Kontoweite Standardregion in der Doku nicht gefunden.
+UMSETZUNG: config.MODAL_REGION zurück auf "us" (= ohne Bindung, wie bisher) und als READLAYER_MODAL_REGION in die Umgebung
+  (config massgeblich, an `modal run`-Unterprozesse vererbt). Alle 25 @app.function/@app.cls in 14 gpu_*-Dateien tragen
+  **REGION_KW (leer bei "us"/leer, sonst {"region": Wert}). Import mit us/eu geprüft (Modal nimmt region an).
+  Test test_alle_modal_funktionen_mit_region (jede neue Modal-Funktion ohne Region fällt auf). test_eu_modus 12 grün,
+  s340/500/510/520/540/640, fish 65 grün.
+VOR „eu“ (CK mit Modal klären): genauer Regionsname für EU, Eingangs-Routing (routing_region, nur beim ersten Deploy setzbar),
+  Speicherort der Volumes readlayer-tts / readlayer-fish; dann MODAL_REGION = "<Name>" und deployte Apps neu bereitstellen
+  (modal deploy …). Region gilt je Bereitstellung, also für ALLE Werke (+15 %); nur Verlagswerke in EU -> zweite
+  Modal-Variante nötig.
+
 ## EU-Modus (ohne US-/China-Anbieter) – EINGEBAUT 28.11.2026 (CK; Standard noch AUS)
 SCHALTER: config.EU_MODUS (alle Werke, Standard False) oder je Werk book.json "modus": "eu" | "standard" (Werk-Wert gewinnt).
 WIRKUNG (pipeline/eu_modus.py): Text-LLM DeepSeek -> deepseek-v4-1-flash-1017 bei Mistral über api.eu.mistral.ai (gleiches

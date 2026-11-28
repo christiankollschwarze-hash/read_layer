@@ -13,6 +13,11 @@ from pathlib import Path
 
 import modal
 
+import os as _os_region
+# Modal-Region (28.11.2026, config.MODAL_REGION -> READLAYER_MODAL_REGION): "us"/leer = ohne Bindung (wie bisher),
+# sonst region=<Wert> je Funktion (Modal-Aufschlag 1,15x). Datenfluss-Protokoll/EU-Modus: pipeline/datenfluss.py.
+_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
+REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 HIER = Path(__file__).resolve().parent
 MAX_GPU = 10
 
@@ -38,7 +43,7 @@ image = (
 
 
 @app.function(image=image, gpu="T4", timeout=3600,
-              secrets=[modal.Secret.from_dict({"HF_TOKEN": hf_token()})])
+              secrets=[modal.Secret.from_dict({"HF_TOKEN": hf_token()})], **REGION_KW)
 def lauf(paket_zip: bytes) -> bytes:
     import shutil
     import subprocess

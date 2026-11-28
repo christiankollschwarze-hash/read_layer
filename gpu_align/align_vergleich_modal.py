@@ -11,6 +11,11 @@ import json, os, re, time
 from pathlib import Path
 import modal
 
+import os as _os_region
+# Modal-Region (28.11.2026, config.MODAL_REGION -> READLAYER_MODAL_REGION): "us"/leer = ohne Bindung (wie bisher),
+# sonst region=<Wert> je Funktion (Modal-Aufschlag 1,15x). Datenfluss-Protokoll/EU-Modus: pipeline/datenfluss.py.
+_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
+REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 app = modal.App("readlayer-aligner-vergleich")
 image = (
     modal.Image.debian_slim(python_version="3.10")
@@ -66,12 +71,12 @@ def _abbilden(paar, links):
     return [[i, sorted(v)] for i, v in sorted(out.items())]
 
 
-@app.function(image=image, gpu="T4", timeout=3600)
+@app.function(image=image, gpu="T4", timeout=3600, **REGION_KW)
 def lauf_gpu(variante, paare):
     return _lauf(variante, paare, "cuda")
 
 
-@app.function(image=image, cpu=4.0, memory=8192, timeout=3600)
+@app.function(image=image, cpu=4.0, memory=8192, timeout=3600, **REGION_KW)
 def lauf_cpu(variante, paare):
     return _lauf(variante, paare, "cpu")
 

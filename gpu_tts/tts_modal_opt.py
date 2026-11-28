@@ -15,6 +15,11 @@ import json, os, sys
 from pathlib import Path
 import modal
 
+import os as _os_region
+# Modal-Region (28.11.2026, config.MODAL_REGION -> READLAYER_MODAL_REGION): "us"/leer = ohne Bindung (wie bisher),
+# sonst region=<Wert> je Funktion (Modal-Aufschlag 1,15x). Datenfluss-Protokoll/EU-Modus: pipeline/datenfluss.py.
+_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()
+REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}
 HIER = Path(__file__).resolve().parent
 LESER = HIER.parent
 L4_USD_H = 0.80          # Modal L4 inkl. CPU/RAM-Anteil ~0.80-0.90 $/h (Messung 16.10.)
@@ -48,7 +53,7 @@ ADAPTER = {"ramona_v1": "lora/ramona_test/ckpt/step_00250.safetensors",
 GEHEIM = [modal.Secret.from_dict({"HF_TOKEN": _hf_token()})]
 
 
-@app.function(image=image, volumes={"/vol": vol}, timeout=1800, secrets=GEHEIM)
+@app.function(image=image, volumes={"/vol": vol}, timeout=1800, secrets=GEHEIM, **REGION_KW)
 def vorladen(lora: str = ""):
     import shutil
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS
@@ -66,7 +71,7 @@ def vorladen(lora: str = ""):
     return info
 
 
-@app.function(image=image, gpu=["L4", "A10G", "T4"], volumes={"/vol": vol}, timeout=4 * 3600, secrets=GEHEIM)
+@app.function(image=image, gpu=["L4", "A10G", "T4"], volumes={"/vol": vol}, timeout=4 * 3600, secrets=GEHEIM, **REGION_KW)
 def kapitel(paket: str, kap: str, parallel: int = 1, fp16: bool = False, variante: str = "", batch: int = 0,
             s3batch: bool = False) -> dict:
     import time, threading, queue
@@ -292,7 +297,7 @@ def kapitel(paket: str, kap: str, parallel: int = 1, fp16: bool = False, variant
     return stat
 
 
-@app.function(image=image, volumes={"/vol": vol}, timeout=600, secrets=GEHEIM)
+@app.function(image=image, volumes={"/vol": vol}, timeout=600, secrets=GEHEIM, **REGION_KW)
 def zeichen_pruefen(sprache: str = "de") -> str:
     """Kennt der Multilingual-Tokenizer unsere Pausen-/Spannungszeichen? (17.10.2026)"""
     import glob

@@ -214,5 +214,31 @@ class T(unittest.TestCase):
             os.environ.pop("READLAYER_ROLLEN", None)
 
 
+    def test_alle_modal_funktionen_mit_region(self):
+        """Jede @app.function/@app.cls in gpu_* traegt **REGION_KW (sonst liefe sie ohne Regionsbindung)."""
+        import glob
+        import re
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        n = 0
+        for p in glob.glob(os.path.join(root, "gpu_*", "*.py")):
+            s = open(p, encoding="utf-8").read()
+            deko = len(re.findall(r"@app\.(?:function|cls)\(", s))
+            if deko:
+                n += deko
+                self.assertEqual(s.count("**REGION_KW"), deko, p)
+                self.assertIn('environ.get("READLAYER_MODAL_REGION")', s, p)
+        self.assertGreaterEqual(n, 25)
+        self.assertEqual(os.environ.get("READLAYER_MODAL_REGION"), config.MODAL_REGION)   # config gibt weiter
+        kopf = 'import os as _os_region\n_REGION = (_os_region.environ.get("READLAYER_MODAL_REGION") or "").strip()\n' \
+               'REGION_KW = {"region": _REGION} if _REGION and _REGION.lower() != "us" else {}\n'
+        for wert, erwartet in (("us", {}), ("", {}), ("eu", {"region": "eu"})):
+            alt = os.environ.get("READLAYER_MODAL_REGION")
+            os.environ["READLAYER_MODAL_REGION"] = wert
+            ns = {}
+            exec(kopf, ns)
+            self.assertEqual(ns["REGION_KW"], erwartet)
+            os.environ["READLAYER_MODAL_REGION"] = alt
+
+
 if __name__ == "__main__":
     unittest.main()
