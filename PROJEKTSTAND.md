@@ -9,7 +9,7 @@ FIX: s120.kapitel_aktuell(): Absätze gleich, nur Titel neu = aktuell -> Text ü
   nur-Kapitel-Prüfung, Monitor). Monitor: Standard-„Nächster Schritt“ startet eine offene mitlaufende Prüfung direkt
   („Prüfung „Eingangsvertrag“ jetzt laufen lassen“, run.py nur 190) statt „→ 120 öffnen“; 120 zeigt offene Mitläufer
   vor „Weiter zu 195“. Test test_titel_umbenennen_ohne_neumodernisierung (test_s120 29 grün).
-OFFEN War of the Worlds: Kapitel-JSON/raw_modernized.txt tragen noch die alten Titel; 120 neu (0 $, Titel) + 190 + 195.
+ERLEDIGT War of the Worlds: run.py --from 120 --to 195 -> 120/190/195 frei, 27 Titel neu in raw_modernized.txt, 0 $ (kein LLM); 200 offen = nächster Schritt.
 
 ## Befund 120 Fremdsprache: englische Sätze als Spanisch – BEHOBEN 28.11.2026 (CK)
 BEFUND: War of the Worlds, 5 „Zitate“ Spanish p 0,667 („A boy came running towards me.“). Ursache: lingua fehlt ->
