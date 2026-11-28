@@ -17,6 +17,8 @@ Regler:       --modernisieren ja|nein   (Opt-in/-out; braucht 080 `bestellen`)
                                          Progressiv"): original = --modernisieren nein; sonst modernisiert + book.json
                                          modernisierung_stufe. Metrik `stufe` nur abseits des Standards (sanft), damit
                                          Altwerke nicht veralten; eine Aenderung macht 120 ff. veraltet.
+              --mod-modell M|standard   (28.11.2026) Text-LLM der Modernisierung je Werk (MOD_MODELLE, book.json
+                                         modernisierung_modell); Gemini im EU-Modus -> Stopp. Metrik nur wenn gesetzt.
               --pruefen neu|aus          (LLM-Probe neu anfordern | ohne LLM-Probe)
 Aufruf:
   python -m pipeline.s115_fassung <werk> [--modernisieren ja|nein] [--stufe S] [--pruefen neu|aus] [--wer CK]
@@ -33,6 +35,7 @@ STAGE = "115"
 MODERN_SPRACHEN = ("en", "de", "fr")    # Sprachen mit Modernisierungs-Prompt in 120 (de 22.11., fr 25.11.2026)
 STUFEN = ("original",) + bestellung.MOD_STUFEN    # Regler-Stufen (Monitor 120)
 STUFE_NAME = {"original": "Original", "sanft": "Sanft", "mittel": "Medium", "progressiv": "Progressiv"}
+MOD_MODELLE = {"deepseek-flash": "DeepSeek V4.1 Flash", "gemini-3.8-flash": "Gemini 3.8 Flash"}
 VERMERK = {"modernisiert": "Sanft modernisierte Fassung", "original": None}
 EMPFEHLUNG_FASSUNG = {"modernisieren": "modernisiert", "original": "original"}
 
@@ -51,7 +54,7 @@ def _modernisiert_vorhanden(werk):
     return os.path.exists(os.path.join(o, "raw_modernized.txt"))
 
 
-def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None):
+def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None, mod_modell=None):
     """Gate 115. modernisieren: True/False (Regler) oder None; pruefen: None | "neu" | "aus";
     stufe: None | original | sanft | mittel | progressiv (setzt modernisieren mit). Rueckgabe auto | mensch | stopp."""
     wer = s080_mandant.nutzer(wer)
@@ -61,6 +64,11 @@ def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None):
         modernisieren = stufe != "original"
     b = bestellung.lesen(werk)
     mod_stufe = stufe if stufe in bestellung.MOD_STUFEN else b.mod_stufe
+    if mod_modell is not None:
+        if mod_modell != "standard" and mod_modell not in MOD_MODELLE:
+            raise ValueError(f"Modell {mod_modell!r}: standard | {' | '.join(MOD_MODELLE)}")
+        s080_mandant.darf(werk, "bestellen", wer)
+    neu_modell = b.mod_modell if mod_modell is None else (None if mod_modell == "standard" else mod_modell)
     g = gate.Gate(werk, STAGE, ruecksprung="115", wer=wer)
     if modernisieren is not None:
         s080_mandant.darf(werk, "bestellen", wer)
@@ -83,6 +91,18 @@ def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None):
     g.metrik("vermerk", VERMERK[fassung])
     if fassung == "modernisiert" and mod_stufe != bestellung.MOD_STUFE_STANDARD:
         g.metrik("stufe", mod_stufe)               # nur abseits des Standards: Altwerke behalten ihre Signatur
+    if fassung == "modernisiert" and neu_modell:
+        g.metrik("mod_modell", neu_modell)        # nur gesetzt: Altwerke behalten ihre Signatur
+        from pipeline import eu_modus
+        eu = eu_modus.aktiv(werk, b)
+        g.pflicht("mod_modell_eu", not (eu and neu_modell.startswith("gemini")), wert=neu_modell, ruecksprung="115",
+                  text=(f"{neu_modell} im EU-Modus gesperrt -> --mod-modell standard" if eu and
+                        neu_modell.startswith("gemini") else f"Modell Modernisierung {neu_modell}"))
+    if fassung == "modernisiert" and neu_modell != b.mod_modell:
+        g.hinweis("modell_wechsel", False, wert=f"{b.mod_modell or 'standard'}->{neu_modell or 'standard'}",
+                  text=f"Modell Modernisierung {b.mod_modell or 'Standard'} -> {neu_modell or 'Standard'}"
+                       + (": modernisierter Text veraltet - 120 neu modernisieren (Kosten), danach 195 ff. neu"
+                          if _modernisiert_vorhanden(werk) else ""))
     if fassung == "modernisiert" and mod_stufe != b.mod_stufe:
         g.hinweis("stufe_wechsel", False, wert=f"{b.mod_stufe}->{mod_stufe}",
                   text=f"Modernisierungsstufe {STUFE_NAME[b.mod_stufe]} -> {STUFE_NAME[mod_stufe]}"
@@ -133,6 +153,8 @@ def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None):
         bestellung.schreiben(werk, fassung=fassung)
     if not g.fehler() and fassung == "modernisiert" and stufe in bestellung.MOD_STUFEN             and b.roh.get("modernisierung_stufe") != stufe:
         bestellung.schreiben(werk, modernisierung_stufe=stufe)
+    if not g.fehler() and mod_modell is not None and neu_modell != b.mod_modell:
+        bestellung.schreiben(werk, modernisierung_modell=neu_modell)
     e = g.entscheide(mensch_immer=mensch, mensch_grund=grund)
     print(g.bericht())
     return e
@@ -144,10 +166,11 @@ def main(argv=None):
     ap.add_argument("--wer")
     ap.add_argument("--modernisieren", choices=("ja", "nein"))
     ap.add_argument("--stufe", choices=STUFEN, help="Modernisierungsstufe (original = --modernisieren nein)")
+    ap.add_argument("--mod-modell", help="Modell der Modernisierung: standard | " + " | ".join(MOD_MODELLE))
     ap.add_argument("--pruefen", choices=("neu", "aus"), help="LLM-Probe neu anfordern | ohne LLM-Probe")
     a = ap.parse_args(argv)
     m = None if a.modernisieren is None else a.modernisieren == "ja"
-    return gate.EXIT[run(a.werk, a.wer, m, a.pruefen, a.stufe)]
+    return gate.EXIT[run(a.werk, a.wer, m, a.pruefen, a.stufe, a.mod_modell)]
 
 
 if __name__ == "__main__":

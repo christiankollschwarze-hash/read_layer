@@ -23,6 +23,7 @@ book.json-Felder (Schema dieser Datei):
     fassung       "modernisiert" | "original"              (aus 115)
     modernisierung_stufe "sanft" | "mittel" | "progressiv"  (aus 115, nur bei fassung modernisiert;
                   fehlt -> sanft = Verhalten bis 28.11.2026; Monitor-Regler Original/Sanft/Medium/Progressiv)
+    modernisierung_modell  Text-LLM fuer 120 (aus 115, z. B. "gemini-3.8-flash"; fehlt -> config.MODELS modernizer)
     mandant       "somnio" | "user:<uid>" | "verlag:<id>"  (aus 080)
     besitzer      uid/Kennung des Besitzers                 (aus 080)
     rechte        {art, bearbeitung, drm_frei, versichert: {wer, wann} | None, hinweis}  (aus 090)
@@ -207,6 +208,7 @@ class Bestellung:
         self.fassung = fa
         st = str(roh.get("modernisierung_stufe") or "").strip().lower()
         self.mod_stufe = st if st in MOD_STUFEN else MOD_STUFE_STANDARD
+        self.mod_modell = (str(roh.get("modernisierung_modell") or "").strip() or None)
 
         m = (roh.get("mandant") or "").strip() or None
         bes = roh.get("besitzer") or None
@@ -312,7 +314,7 @@ def lesen(werk):
 
 # ------------------------------------------------------------ Schreiben
 FELDER = ("quellsprache", "produkte", "fassung", "mandant", "besitzer", "rechte", "quelle", "wunsch",
-          "modus", "modernisierung_stufe")   # modus: "eu" | "standard" (EU-Modus je Werk, pipeline/eu_modus.py, 28.11.2026)
+          "modus", "modernisierung_stufe", "modernisierung_modell")   # modus: "eu" | "standard" (EU-Modus je Werk, pipeline/eu_modus.py, 28.11.2026)
 
 
 def schreiben(werk, **felder):
@@ -337,12 +339,18 @@ def schreiben(werk, **felder):
     if "modernisierung_stufe" in felder and felder["modernisierung_stufe"] not in MOD_STUFEN:
         raise ValueError(f"modernisierung_stufe {felder['modernisierung_stufe']!r} ungueltig "
                          f"({' | '.join(MOD_STUFEN)})")
+    if "modernisierung_modell" in felder and felder["modernisierung_modell"] is not None \
+            and not str(felder["modernisierung_modell"]).strip():
+        raise ValueError("modernisierung_modell leer")
     if "rechte" in felder:
         felder["rechte"] = rechte_norm(felder["rechte"], roh)
     if "quelle" in felder and felder["quelle"] not in QUELLEN:
         raise ValueError(f"quelle {felder['quelle']!r} ungueltig")
     if "wunsch" in felder and not isinstance(felder["wunsch"], dict):
         raise ValueError("wunsch muss ein Objekt sein")
+    for k in [k for k, v in felder.items() if v is None and k == "modernisierung_modell"]:
+        roh.pop(k, None)                               # None = Standardmodell (Feld entfernen)
+        felder.pop(k)
     roh.update(felder)
     json_atomar(_book_json(ordner), roh, indent=2)
     _config_cache_loeschen(roh.get("book_slug") or os.path.basename(ordner))

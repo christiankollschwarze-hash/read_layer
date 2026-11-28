@@ -430,7 +430,7 @@ class T(unittest.TestCase):
             ps = {st: M._sys({"staerke": st, "sprache": lg}) for st in ("sanft", "mittel", "progressiv")}
             self.assertEqual(len(set(ps.values())), 3, lg)
         self.assertIn("contemporary novel", M._sys({"staerke": "progressiv"}))
-        self.assertEqual(M._param("progressiv", None, None, None)["prompt_v"], 4)
+        self.assertEqual(M._param("progressiv", None, None, None)["prompt_v"], 5)
         self.assertEqual(M._param("sanft", None, None, None)["prompt_v"], M.PROMPT_V)
         self.assertIn("Redewendung", M._sys({"staerke": "progressiv", "sprache": "de"}))
         self.assertIn("Sprechweise", M._sys({"staerke": "progressiv", "sprache": "de"}))
@@ -467,6 +467,28 @@ class T(unittest.TestCase):
         self.assertGreater(self.aufrufe, n)
         self.assertEqual(self.kap(2)["param"]["staerke"], "progressiv")
         self.assertEqual(W._m120_daten("w")["stufe"]["veraltet"], 0)
+
+    def test_modell_aus_book_json_und_wechsel(self):
+        self.werk()
+        self.assertEqual(self.lauf(), "auto")
+        n = self.aufrufe
+        self.werk(modernisierung_modell="gemini-3.8-flash")
+        self.assertEqual(M.stufe_veraltet("w", 2, "sanft", "gemini-3.8-flash"), {1: "sanft · deepseek-flash",
+                                                                               2: "sanft · deepseek-flash"})
+        self.assertEqual(M.stufe_veraltet("w", 2, "sanft"), {})      # ohne Modellvergleich wie bisher
+        self.assertEqual(self.lauf(), "mensch")
+        self.assertEqual(self.aufrufe, n)
+        self.assertIn("sanft · gemini-3.8-flash", " ".join(self.gate()["gate"]["gruende"]))
+        from cockpit import werk_api as W
+        d = W._m120_daten("w")
+        self.assertEqual((d["stufe"]["modell"], d["stufe"]["veraltet"]), ("gemini-3.8-flash", 2))
+        self.assertIn("gemini-3.8-flash", d["stufe"]["modelle"])
+        self.assertFalse(d["stufe"]["eu"])
+        self.assertEqual(self.lauf(force=True), "auto")
+        self.assertEqual(self.kap(1)["param"]["modell"], "gemini-3.8-flash")
+        self.assertGreater(M._kosten(100000, "gemini-3.8-flash"), M._kosten(100000))
+        a = W._m120_argv("w", {"probe": 1, "probe_modell": "gemini-3.8-flash"}, "CK")
+        self.assertEqual(a[6:], ["--probe=1", "--modell=gemini-3.8-flash"])
 
     def test_probe_ohne_kapitel_und_gate(self):
         self.werk()

@@ -48,6 +48,19 @@
   aber mit Eingriffen: „its inferior races“ -> „peoples we considered inferior“ (wertet um), Zitat „as flaming gases
   rushed out of a gun“ -> „like flaming gases rushing …“, „opposition“ -> „drew closest to Earth“. work/120_probe.json
   enthält progressiv = Gemini (Monitor-Vergleich). Modellwahl für Progressiv offen (CK).
+- Modell je Werk (CK: „versuche ich mal ein Werk mit Gemini“; Verlage haben das Problem meist nicht): book.json
+  `modernisierung_modell` (fehlt -> config.MODELS modernizer), gesetzt von 115 `--mod-modell deepseek-flash|gemini-3.8-flash|
+  standard` (s115 MOD_MODELLE; standard entfernt das Feld). Gemini im EU-Modus -> 115 Stopp (zusätzlich sperrt api_layer).
+  Metrik `mod_modell` nur wenn gesetzt (Altwerke veralten nicht). 120 nimmt das Werkmodell (auch für --probe); Kapitel mit
+  anderem Modell oder anderer Stufe -> Mensch ohne LLM-Aufruf („Stufe/Modell geaendert (sanft · deepseek-flash -> …)“, --force).
+  Kostenschätzung mit KOSTEN_FAKTOR gemini 13 (Schätzung beruht wie bisher auf ANGEBOT_USD_100K, liegt ~4× über Ist).
+  Monitor 120: Auswahl „Modell“ (Gemini mit Kostenhinweis, im EU-Modus gesperrt), „Stufe und Modell übernehmen“ über 115,
+  Probe läuft mit dem gewählten Modell, Probe-Tabelle nennt das Modell je Stufe.
+  Progressiv-Prompt v5 (en/de/fr): Zitate, Briefe, Inschriften behalten den Wortlaut; Sprache modernisieren, nicht die
+  Ansichten (Haltungen von Autor und Figuren nicht glätten oder kommentieren) – Folge der Gemini-Probe („inferior races“).
+  Tests einzeln grün: test_s115 17, test_s120 34, test_bestellung 7, test_cockpit_werk 12, test_eu_modus 13, test_s150 11,
+  test_s190 13, test_s095 14, test_s600 24, test_s615 23, test_kette 21, test_gate 6, test_s195 11 (PYTHONUTF8),
+  test_s120_abk 10, test_s120_fremd 13. Kein Live-Lauf für ein Werk. Sicherung archive/2026-11-28_modernisierung_stufen/v3_modell/.
   work/120_probe.json enthält sanft/mittel v2 + progressiv v3 (flash, T 0,3). Tests test_s120 33, test_s115 15, test_cockpit_werk 12 grün.
 
 ## 430 Fish-Regie auch für reine Hörbücher – Erzähler-Prosodie (28.11.2026, CK: „Ja, bauen“)

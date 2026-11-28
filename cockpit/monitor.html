@@ -746,10 +746,13 @@ MON["120"]={
         <b>${esc(S.namen[v])}</b>${S.aktuell==v?' <span class="z">aktuell</span>':""}<div class="klein">${esc(this.STUFE_INFO[v]||"")}</div></label>`;};
     const P=S.probe,kOpt=d.kapitel.map(k=>`<option value="${k.k}" ${(P?P.k:(this.TE.k||1))==k.k?"selected":""}>${k.k} · ${esc(k.titel)||"ohne Titel"}</option>`).join("");
     const mods=S.stufen.filter(v=>v!="original");
+    const mOpt=Object.entries(S.modelle).map(([m,n])=>`<option value="${m}" ${S.modell==m?"selected":""} ${S.eu&&m.startsWith("gemini")?"disabled":""}>${esc(n)}${S.kosten_faktor[m]?" (~"+S.kosten_faktor[m]+"× Kosten)":""}${S.eu&&m.startsWith("gemini")?" – im EU-Modus gesperrt":""}</option>`).join("");
     return `<div class="box" id="stufe120"><h2>Modernisierungsstufe</h2>
       <div>${S.stufen.map(knopf).join("")}</div>
       ${S.bearbeitung?"":'<div class="klein err">Modernisieren braucht das Bearbeitungsrecht (Rücksprung <a href="#'+encodeURIComponent(M.book_id)+'/090">090</a>).</div>'}
-      <div class="akt"><button onclick="MON['120'].stufeLos()">Stufe übernehmen</button>
+      <div class="akt">Modell <select id="mm120" onchange="MON['120'].probeKosten()">${mOpt}</select>
+       <span class="klein">${S.modell_gesetzt?"für dieses Werk gewählt":"Standard"}</span></div>
+      <div class="akt"><button onclick="MON['120'].stufeLos()">Stufe und Modell übernehmen</button>
        <span class="klein">wird in 115 gespeichert (book.json). Danach ist der modernisierte Text veraltet: 120 neu modernisieren (Kosten), danach laufen 195 ff. neu.</span></div>
       ${S.veraltet?`<div class="klein err">${S.veraltet} Kapitel stammen noch aus Stufe ${S.veraltet_von.map(x=>esc(S.namen[x]||x)).join(", ")}.</div>`:""}
       <details ${P?"open":""} style="margin-top:8px"><summary>Probe: ein Kapitel in mehreren Stufen vergleichen</summary>
@@ -761,29 +764,36 @@ MON["120"]={
   probeTabelle(P,S){const st=S.stufen.filter(v=>P.stufen[v]),n=P.original.length;
     const zeilen=[];for(let i=0;i<n;i++){if(P.original[i]=="——HR——"||!P.original[i].trim())continue;
       zeilen.push(`<tr><td class="klein">${i+1}</td><td>${esc(P.original[i])}</td>${st.map(v=>`<td>${esc((P.stufen[v].paragraphs||[])[i]||"")}</td>`).join("")}</tr>`);}
-    return `<div class="klein" style="margin-top:6px">Kapitel ${P.k} · ${esc(P.titel||"")} · ${st.map(v=>`${esc(S.namen[v])} ${esc((P.stufen[v].wann||"").slice(0,16).replace("T"," "))}`).join(" · ")}</div>
+    return `<div class="klein" style="margin-top:6px">Kapitel ${P.k} · ${esc(P.titel||"")} · ${st.map(v=>`${esc(S.namen[v])} ${esc(S.modelle[P.stufen[v].modell]||P.stufen[v].modell||"")} ${esc((P.stufen[v].wann||"").slice(0,16).replace("T"," "))}`).join(" · ")}</div>
       <div style="overflow-x:auto"><table class="kapt"><tr><th></th><th>Original</th>${st.map(v=>`<th>${esc(S.namen[v])}</th>`).join("")}</tr>${zeilen.join("")}</table></div>`;},
   stufeWahl(){document.querySelectorAll("#stufe120 label.wahl").forEach(l=>l.classList.toggle("an",l.querySelector("input").checked));},
-  stufeLos(){const S=M.daten.stufe,r=document.querySelector("input[name=stufe120]:checked");
-    if(!r||r.value==S.aktuell){alert("Bitte eine andere Stufe wählen.");return;}
+  stufeLos(){const S=M.daten.stufe,r=document.querySelector("input[name=stufe120]:checked"),mm=($("mm120")||{}).value||S.modell;
+    const neuM=mm!=S.modell;
+    if(!r||(r.value==S.aktuell&&!neuM)){alert("Bitte eine andere Stufe oder ein anderes Modell wählen.");return;}
+    if(r.value==S.aktuell&&neuM){const f=S.kosten_faktor[mm]||1;
+      if(!confirm(`Modell ${S.modelle[mm]||mm} übernehmen? Der vorhandene modernisierte Text ist danach veraltet. 120 muss neu modernisieren (~${(M.daten.kosten_usd/(S.kosten_faktor[S.modell]||1)*f).toLocaleString("de-DE",{minimumFractionDigits:2})} $ im Live-Modus), danach laufen 195 ff. neu.\n\nWeiter?`))return;
+      speichern({mod_modell:mm},"115");return;}
     const vorh=M.daten.kapitel.some(k=>k.vorhanden)&&M.daten.fassung=="modernisiert";
     const t=r.value=="original"?"Original: Der Text bleibt wie die Quelle. 120 prüft danach nur die Kapitel, die Folgestufen ab 195 laufen neu."
       :`Stufe ${S.namen[r.value]}: ${vorh?"Der vorhandene modernisierte Text ist danach veraltet. 120 muss neu modernisieren (~"+M.daten.kosten_usd.toLocaleString("de-DE",{minimumFractionDigits:2})+" $ im Live-Modus), danach laufen 195 ff. neu.":"120 modernisiert danach mit dieser Stufe."}`;
     if(!confirm(t+"\n\nWeiter?"))return;
-    speichern({stufe:r.value},"115");},
+    const e={stufe:r.value};if(neuM&&r.value!="original")e.mod_modell=mm;
+    speichern(e,"115");},
   stufeNeu(){const d=M.daten;
     if(!confirm(`Alle ${d.kapitel.length} Kapitel mit Stufe ${d.stufe.namen[d.stufe.aktuell]} neu modernisieren?\n\n~${d.kosten_usd.toLocaleString("de-DE",{minimumFractionDigits:2})} $ im Live-Modus. Handänderungen am modernisierten Text (Monitor 120 und raw_modernized.txt) werden überschrieben. Danach laufen 195 ff. neu.`))return;
     speichern({force:true});},
   probeWerte(){const k=+($("prk120")||{}).value||1,st=[...document.querySelectorAll(".prs120:checked")].map(x=>x.value);
     const d=M.daten,kk=d.kapitel[k-1],P=d.stufe.probe;
-    const neu=st.filter(v=>!(P&&P.k==k&&P.stufen[v]));
-    const usd=d.woerter.roh?d.kosten_usd*(kk?kk.woerter:0)/d.woerter.roh*neu.length:0;
-    return {k,st,neu,usd};},
+    const S=d.stufe,mm=($("mm120")||{}).value||S.modell;
+    const neu=st.filter(v=>!(P&&P.k==k&&P.stufen[v]&&P.stufen[v].modell==mm));
+    const usd=d.woerter.roh?d.kosten_usd/(S.kosten_faktor[S.modell]||1)*(S.kosten_faktor[mm]||1)*(kk?kk.woerter:0)/d.woerter.roh*neu.length:0;
+    return {k,st,neu,usd,mm};},
   probeKosten(){const el=$("prz120");if(!el)return;const w=this.probeWerte();
     el.textContent=w.neu.length?`~${w.usd.toLocaleString("de-DE",{minimumFractionDigits:3,maximumFractionDigits:3})} $ für ${w.neu.length} Stufe(n)`:"schon vorhanden – nur Anzeige";},
   probeLos(){const w=this.probeWerte();if(!w.st.length){alert("Mindestens eine Stufe wählen.");return;}
     if(w.neu.length&&!confirm(`Probe Kapitel ${w.k}: ${w.neu.length} Stufe(n) neu modernisieren, ~${w.usd.toLocaleString("de-DE",{minimumFractionDigits:3,maximumFractionDigits:3})} $ im Live-Modus. Weiter?`))return;
-    speichern({probe:w.k,probe_stufen:w.st});},
+    const e={probe:w.k,probe_stufen:w.st};if(w.mm!=M.daten.stufe.modell)e.probe_modell=w.mm;
+    speichern(e);},
   // Kasten oben: Lage in Laiensprache + genau ein nächster Schritt
   naechster(d){const st=(this.KE&&this.KE.vorschau)||d.struktur,mod=d.fassung=="modernisiert",z=(M.stage||{}).zustand;
     const fehltK=d.kapitel.filter(k=>!k.vorhanden).length,F=d.fremd&&d.fremd.offen&&Object.values(d.fremd.offen).reduce((a,b)=>a+(+b||0),0),A=d.abk&&d.abk.aktiv?(d.abk.befunde||[]).length:0;

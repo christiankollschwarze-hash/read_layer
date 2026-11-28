@@ -65,7 +65,9 @@ from pipeline.manifest import hash_obj, json_atomar
 STAGE = "120"
 HR = "——HR——"
 PROMPT_V = 2
-PROMPT_V_STUFE = {"progressiv": 4}   # 28.11.2026: v3 geschaerft, v4 ohne werkspezifische Beispiele (CK)
+PROMPT_V_STUFE = {"progressiv": 5}   # 28.11.2026: v3 geschaerft, v4 ohne werkspezifische Beispiele (CK),
+                                     # v5 Zitate woertlich + Haltung des Autors nicht glaetten (Probe Gemini)
+KOSTEN_FAKTOR = {"gemini-3.8-flash": 13}   # Probe WotW Kap. 1: 0,029 $ statt 0,0022 $ (Gemini zaehlt Denk-Token)
 STUECK = 3500
 TEMPERATUR = 0.3
 LAENGE = (0.85, 1.20)
@@ -104,6 +106,9 @@ SYS = {
         "dialogue. A segment that comes back nearly unchanged is a failure unless it already reads like modern prose. "
         "KEEP: every event, fact, image and argument; the first-person narrator and the point of view; the mood "
         "(dread, irony, wonder); each character's recognizable way of speaking, in today's words; ALL proper names. "
+        "Quotations, letters, inscriptions and quoted sayings keep their wording (spelling may be modernized). "
+        "Modernize the language, not the opinions: do not soften, update or comment on the views and attitudes of "
+        "the author or the characters, even where they are outdated or offensive today. "
         "Leave passages in other languages exactly as they are. Do not summarize, omit or add content; the length may "
         "change by up to a fifth. Return each result on its own line, prefixed with the SAME number in the form [n], "
         "in the same order. Output ONLY the numbered lines."),
@@ -150,7 +155,10 @@ SYS_SPRACHE = {
             "dialogues. Un segment rendu presque inchangé est un échec, sauf s'il se lit déjà comme de la prose "
             "actuelle. GARDE : chaque événement, fait, image et argument ; la voix et le point de vue du récit ; "
             "l'atmosphère ; la manière de parler reconnaissable de chaque personnage, avec les mots d'aujourd'hui ; "
-            "TOUS les noms propres dans leur graphie. Laisse les passages en d'autres langues tels quels. Les vers "
+            "TOUS les noms propres dans leur graphie. Les citations, lettres et inscriptions gardent leur libellé "
+            "(seule l'orthographe peut être modernisée). Modernise la langue, pas les opinions : n'atténue, "
+            "n'actualise ni ne commente les vues de l'auteur ou des personnages, même là où elles sont aujourd'hui "
+            "dépassées ou choquantes. Laisse les passages en d'autres langues tels quels. Les vers "
             "restent des vers. Ne résume pas, n'omets rien, n'ajoute rien ; la longueur peut varier d'un cinquième au "
             "plus. Rends chaque résultat sur sa propre ligne, précédé du MÊME numéro sous la forme [n], dans le même "
             "ordre. Ne rends QUE les lignes numérotées."),
@@ -174,7 +182,10 @@ SYS_SPRACHE = {
             "„mithin“), wo heutige Prosa sie nicht nutzt; heutige Zeichensetzung. Ein fast unverändertes Segment ist "
             "ein Fehler, außer es liest sich schon wie heutige Prosa. BEWAHRE: jedes Ereignis, jede Tatsache, jedes Bild "
             "und Argument; Erzählperspektive und Erzählstimme; die Stimmung; die erkennbare Sprechweise jeder Figur, in "
-            "heutigen Worten; ALLE Eigennamen in ihrer Schreibung. Fremdsprachige Passagen unverändert lassen. Verse "
+            "heutigen Worten; ALLE Eigennamen in ihrer Schreibung. Zitate, Briefe und Inschriften behalten ihren "
+            "Wortlaut (nur die Rechtschreibung darf heutig werden). Modernisiere die Sprache, nicht die Ansichten: "
+            "Haltungen und Wertungen von Autor und Figuren nicht abschwächen, aktualisieren oder kommentieren, auch "
+            "wo sie heute veraltet oder anstößig sind. Fremdsprachige Passagen unverändert lassen. Verse "
             "bleiben Verse. Nichts zusammenfassen, weglassen oder hinzufügen; die Länge darf sich um bis zu ein Fünftel "
             "ändern. Gib jedes Ergebnis in einer eigenen Zeile aus, mit DERSELBEN Nummer in der Form [n] davor, in "
             "derselben Reihenfolge. Gib NUR die nummerierten Zeilen aus."),
@@ -715,17 +726,20 @@ def lizenz_pruefen(g, kap_neu):
 
 
 # ------------------------------------------------------------ Stufen (28.11.2026)
-def stufe_veraltet(werk, n_kap, stufe):
-    """{k: alte Stufe} fuer vorhandene Kapitel, die mit einer anderen Stufe modernisiert wurden
-    (Altbestand ohne Stufe zaehlt nicht)."""
+def stufe_veraltet(werk, n_kap, stufe, modell=None):
+    """{k: alte Stufe} fuer vorhandene Kapitel, die mit einer anderen Stufe (oder, wenn modell angegeben, einem
+    anderen Modell: "stufe · modell") modernisiert wurden (Altbestand ohne Stufe zaehlt nicht)."""
     d, out = mod_dir(werk), {}
     for k in range(1, n_kap + 1):
         pc = os.path.join(d, f"chapter-{k}.json")
         if not os.path.exists(pc):
             continue
         pa = _lesen(pc).get("param")
-        if isinstance(pa, dict) and pa.get("staerke") and pa["staerke"] != stufe:
-            out[k] = pa["staerke"]
+        if not (isinstance(pa, dict) and pa.get("staerke")):
+            continue
+        anders_m = bool(modell) and pa.get("modell") not in (None, modell)
+        if pa["staerke"] != stufe or anders_m:
+            out[k] = pa["staerke"] + (f" · {pa.get('modell')}" if anders_m else "")
     return out
 
 
@@ -757,14 +771,14 @@ def probe_lauf(werk, b, kap, k, stufen=None, modell=None, temperatur=None, stuec
     erg = dict(alt.get("stufen") or {})
     z = _zeichen(paras)
     for st in stufen:
-        param = _param(st, modell, temperatur, stueck)
+        param = _param(st, modell or b.mod_modell, temperatur, stueck)
         if (b.quellsprache or "en") != "en":
             param["sprache"] = b.quellsprache
         if (erg.get(st) or {}).get("param") == param:
             print(f"  [120] Probe Kapitel {k} {st}: vorhanden")
             continue
         out, fehlend = modernisieren(paras, param)
-        erg[st] = {"param": param, "paragraphs": out, "fehlend": fehlend, "kosten_usd": round(_kosten(z), 4),
+        erg[st] = {"param": param, "paragraphs": out, "fehlend": fehlend, "kosten_usd": round(_kosten(z, param["modell"]), 4),
                    "wann": datetime.datetime.now().isoformat(timespec="seconds")}
         print(f"  [120] Probe Kapitel {k} {st}: {len(out)} Absaetze" + (f", {len(fehlend)} Luecken" if fehlend else ""))
     json_atomar(probe_datei(werk), {"k": k, "titel": titel, "quelle_hash": qh, "original": paras, "stufen": erg},
@@ -861,8 +875,9 @@ def quelle_schreiben(g, werk, d, force, grund=None, wer=None):
     return True
 
 
-def _kosten(zeichen):
-    return getattr(config, "ANGEBOT_USD_100K", {}).get("modernisierung", 0) * zeichen / 100000
+def _kosten(zeichen, modell=None):
+    return (getattr(config, "ANGEBOT_USD_100K", {}).get("modernisierung", 0) * zeichen / 100000
+            * KOSTEN_FAKTOR.get(modell or "", 1))
 
 
 def _unveraendert(paras, neu):
@@ -1035,14 +1050,14 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
             g.metrik("kapitel_ohne_modernisierung", len(offen_k))
             e = g.entscheide(mensch_immer=True, mensch_grund=(
                 f"Kapitel stimmen ({len(kap)}). Modernisierung starten: {len(offen_k)} Kapitel "
-                f"(~{_kosten(z):.2f} $ fuer das ganze Werk)"))
+                f"(~{_kosten(z, b.mod_modell):.2f} $ fuer das ganze Werk)"))
             print(g.bericht())
             return e
 
     d = mod_dir(werk)
     os.makedirs(d, exist_ok=True)
     quelle_uebernehmen(werk, d)                         # vor dem Neuschreiben der Kapitel
-    param = _param(staerke or b.mod_stufe, modell, temperatur, stueck)
+    param = _param(staerke or b.mod_stufe, modell or b.mod_modell, temperatur, stueck)
     if (b.quellsprache or "en") != "en":           # nur Nicht-en: Sprache in param (en-Hash bleibt gleich)
         param["sprache"] = b.quellsprache
     abw = altbestand_abweichung(d, kap) if fassung == "modernisiert" else None
@@ -1053,22 +1068,23 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
                  text=f"alter modernisierter Text mit anderer Kapitelstruktur ({abw['alt']} -> {abw['neu']} "
                       f"Kapitel, {abw['passend']} uebernehmbar) -> nichts geschrieben")
         e = g.entscheide(mensch_immer=True, mensch_grund=(
-            f"Altbestand weicht ab: Neuaufbau mit --force (~{_kosten(z):.2f} $, Folgestufen ab 190 neu) "
+            f"Altbestand weicht ab: Neuaufbau mit --force (~{_kosten(z, param['modell']):.2f} $, Folgestufen ab 190 neu) "
             "oder Altstand behalten (120 nicht neu laufen lassen)"))
         print(g.bericht())
         return e
-    if fassung == "modernisiert" and not force and not staerke:
-        st_alt = stufe_veraltet(werk, len(kap), param["staerke"])
+    if fassung == "modernisiert" and not force and not staerke and not modell:
+        st_alt = stufe_veraltet(werk, len(kap), param["staerke"], param["modell"])
         if st_alt:
             z = sum(_zeichen(p) for _t, p in kap)
             alt_n = ", ".join(sorted(set(st_alt.values())))
-            g.metrik("stufe_veraltet", {"kapitel": len(st_alt), "alt": alt_n, "neu": param["staerke"]})
-            g.pruefe("stufe", False, wert=f"{alt_n}->{param['staerke']}", bei_fehler="mensch", ruecksprung="120",
-                     text=f"Modernisierungsstufe geaendert ({alt_n} -> {param['staerke']}): {len(st_alt)} Kapitel "
+            neu_n = param["staerke"] + (f" · {param['modell']}" if any(" · " in v for v in st_alt.values()) else "")
+            g.metrik("stufe_veraltet", {"kapitel": len(st_alt), "alt": alt_n, "neu": neu_n})
+            g.pruefe("stufe", False, wert=f"{alt_n}->{neu_n}", bei_fehler="mensch", ruecksprung="120",
+                     text=f"Modernisierungsstufe/Modell geaendert ({alt_n} -> {neu_n}): {len(st_alt)} Kapitel "
                           "veraltet -> nichts geschrieben")
             e = g.entscheide(mensch_immer=True, mensch_grund=(
-                f"Stufe geaendert ({alt_n} -> {param['staerke']}): neu modernisieren mit --force "
-                f"(~{_kosten(z):.2f} $, Handtext in 120 geht verloren; danach 195 ff. neu) oder in 115 die "
+                f"Stufe/Modell geaendert ({alt_n} -> {neu_n}): neu modernisieren mit --force "
+                f"(~{_kosten(z, param['modell']):.2f} $, Handtext in 120 geht verloren; danach 195 ff. neu) oder in 115 die "
                 "alte Stufe zuruecksetzen"))
             print(g.bericht())
             return e

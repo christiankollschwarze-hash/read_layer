@@ -131,6 +131,31 @@ class T(unittest.TestCase):
         self.assertNotIn("modernisierung_stufe", self.bj())
         self.assertEqual(self.bj()["fassung"], "original")
 
+    def test_modell_je_werk(self):                         # 28.11.2026: Gemini fuer die Modernisierung waehlbar
+        self.book(fassung="modernisiert")
+        self.assertEqual(self.lauf(), "auto")
+        self.assertNotIn("mod_modell", self.met())
+        self.assertEqual(self.lauf(stufe="progressiv", mod_modell="gemini-3.8-flash"), "auto")
+        bj = self.bj()
+        self.assertEqual((bj["modernisierung_stufe"], bj["modernisierung_modell"]), ("progressiv", "gemini-3.8-flash"))
+        self.assertEqual(self.met()["mod_modell"], "gemini-3.8-flash")
+        self.assertEqual(self.lauf(), "auto")                       # bleibt ohne Regler erhalten
+        self.assertEqual(self.bj()["modernisierung_modell"], "gemini-3.8-flash")
+        self.assertEqual(self.lauf(mod_modell="standard"), "auto")
+        self.assertNotIn("modernisierung_modell", self.bj())
+        with self.assertRaises(ValueError):
+            self.lauf(mod_modell="gpt-9")
+        from cockpit import werk_api as W
+        a = W._m115_argv("w", {"stufe": "progressiv", "mod_modell": "gemini-3.8-flash"}, "CK")
+        self.assertEqual(a[-4:], ["--stufe", "progressiv", "--mod-modell", "gemini-3.8-flash"])
+        with self.assertRaises(ValueError):
+            W._m115_argv("w", {"mod_modell": "gpt-9"}, "CK")
+
+    def test_modell_gemini_im_eu_modus_stopp(self):
+        self.book(fassung="modernisiert", modus="eu")
+        self.assertEqual(self.lauf(mod_modell="gemini-3.8-flash"), "stopp")
+        self.assertNotIn("modernisierung_modell", self.bj())
+
     def test_monitor_115(self):
         from cockpit import werk_api as W
         self.book(rechte={"art": "lizenz", "bearbeitung": False})
