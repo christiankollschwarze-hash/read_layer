@@ -13,9 +13,13 @@ Pruefung:     (28.11.2026, pipeline/s115_pruefung.py) Zaehlung altertuemlicher F
               von einer noch nicht entschiedenen Default-Fassung ab -> Mensch (Bearbeitende entscheiden).
 Kosten:       LLM-Probe im Cent-Bereich (Stage 115, usage_log); wiederverwendet, solange raw.txt gleich bleibt.
 Regler:       --modernisieren ja|nein   (Opt-in/-out; braucht 080 `bestellen`)
+              --stufe original|sanft|mittel|progressiv  (28.11.2026, Regler Monitor 120 "Original/Sanft/Medium/
+                                         Progressiv"): original = --modernisieren nein; sonst modernisiert + book.json
+                                         modernisierung_stufe. Metrik `stufe` nur abseits des Standards (sanft), damit
+                                         Altwerke nicht veralten; eine Aenderung macht 120 ff. veraltet.
               --pruefen neu|aus          (LLM-Probe neu anfordern | ohne LLM-Probe)
 Aufruf:
-  python -m pipeline.s115_fassung <werk> [--modernisieren ja|nein] [--pruefen neu|aus] [--wer CK]
+  python -m pipeline.s115_fassung <werk> [--modernisieren ja|nein] [--stufe S] [--pruefen neu|aus] [--wer CK]
 Exit: 0 auto, 2 Stopp, 3 Mensch.
 """
 import argparse
@@ -27,6 +31,8 @@ from pipeline import bestellung, gate, s080_mandant, s095_produktwahl, s115_prue
 
 STAGE = "115"
 MODERN_SPRACHEN = ("en", "de", "fr")    # Sprachen mit Modernisierungs-Prompt in 120 (de 22.11., fr 25.11.2026)
+STUFEN = ("original",) + bestellung.MOD_STUFEN    # Regler-Stufen (Monitor 120)
+STUFE_NAME = {"original": "Original", "sanft": "Sanft", "mittel": "Medium", "progressiv": "Progressiv"}
 VERMERK = {"modernisiert": "Sanft modernisierte Fassung", "original": None}
 EMPFEHLUNG_FASSUNG = {"modernisieren": "modernisiert", "original": "original"}
 
@@ -45,11 +51,16 @@ def _modernisiert_vorhanden(werk):
     return os.path.exists(os.path.join(o, "raw_modernized.txt"))
 
 
-def run(werk, wer=None, modernisieren=None, pruefen=None):
-    """Gate 115. modernisieren: True/False (Regler) oder None; pruefen: None | "neu" | "aus".
-    Rueckgabe auto | mensch | stopp."""
+def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None):
+    """Gate 115. modernisieren: True/False (Regler) oder None; pruefen: None | "neu" | "aus";
+    stufe: None | original | sanft | mittel | progressiv (setzt modernisieren mit). Rueckgabe auto | mensch | stopp."""
     wer = s080_mandant.nutzer(wer)
+    if stufe is not None:
+        if stufe not in STUFEN:
+            raise ValueError(f"Stufe {stufe!r}: {' | '.join(STUFEN)}")
+        modernisieren = stufe != "original"
     b = bestellung.lesen(werk)
+    mod_stufe = stufe if stufe in bestellung.MOD_STUFEN else b.mod_stufe
     g = gate.Gate(werk, STAGE, ruecksprung="115", wer=wer)
     if modernisieren is not None:
         s080_mandant.darf(werk, "bestellen", wer)
@@ -70,6 +81,13 @@ def run(werk, wer=None, modernisieren=None, pruefen=None):
                     else f"Quellsprache {b.quellsprache}"))
     g.metrik("fassung", fassung)
     g.metrik("vermerk", VERMERK[fassung])
+    if fassung == "modernisiert" and mod_stufe != bestellung.MOD_STUFE_STANDARD:
+        g.metrik("stufe", mod_stufe)               # nur abseits des Standards: Altwerke behalten ihre Signatur
+    if fassung == "modernisiert" and mod_stufe != b.mod_stufe:
+        g.hinweis("stufe_wechsel", False, wert=f"{b.mod_stufe}->{mod_stufe}",
+                  text=f"Modernisierungsstufe {STUFE_NAME[b.mod_stufe]} -> {STUFE_NAME[mod_stufe]}"
+                       + (": modernisierter Text veraltet - 120 neu modernisieren (Kosten), danach 195 ff. neu"
+                          if _modernisiert_vorhanden(werk) else ""))
 
     if fassung == "modernisiert":
         g.pflicht("bearbeitungsrecht", b.rechte.get("bearbeitung") is True, wert=b.rechte.get("bearbeitung"),
@@ -113,6 +131,8 @@ def run(werk, wer=None, modernisieren=None, pruefen=None):
 
     if not g.fehler() and (b.fassung != fassung or "fassung" in b.abgeleitet):
         bestellung.schreiben(werk, fassung=fassung)
+    if not g.fehler() and fassung == "modernisiert" and stufe in bestellung.MOD_STUFEN             and b.roh.get("modernisierung_stufe") != stufe:
+        bestellung.schreiben(werk, modernisierung_stufe=stufe)
     e = g.entscheide(mensch_immer=mensch, mensch_grund=grund)
     print(g.bericht())
     return e
@@ -123,10 +143,11 @@ def main(argv=None):
     ap.add_argument("werk")
     ap.add_argument("--wer")
     ap.add_argument("--modernisieren", choices=("ja", "nein"))
+    ap.add_argument("--stufe", choices=STUFEN, help="Modernisierungsstufe (original = --modernisieren nein)")
     ap.add_argument("--pruefen", choices=("neu", "aus"), help="LLM-Probe neu anfordern | ohne LLM-Probe")
     a = ap.parse_args(argv)
     m = None if a.modernisieren is None else a.modernisieren == "ja"
-    return gate.EXIT[run(a.werk, a.wer, m, a.pruefen)]
+    return gate.EXIT[run(a.werk, a.wer, m, a.pruefen, a.stufe)]
 
 
 if __name__ == "__main__":

@@ -101,6 +101,36 @@ class T(unittest.TestCase):
         h = " ".join(S.laden("w")["stages"]["115"].get("hinweise") or [])
         self.assertIn("120 neu", h)
 
+    def test_stufe_regler(self):                           # 28.11.2026: Original/Sanft/Medium/Progressiv
+        self.book(fassung="modernisiert")
+        self.assertEqual(self.lauf(), "auto")
+        self.assertNotIn("stufe", self.met())                # Standard sanft: Signatur der Altwerke bleibt
+        self.assertNotIn("modernisierung_stufe", self.bj())
+        open(os.path.join(self.dir, "raw_modernized.txt"), "w").write("x")
+        self.assertEqual(self.lauf(stufe="progressiv"), "auto")
+        self.assertEqual(self.bj()["modernisierung_stufe"], "progressiv")
+        self.assertEqual(self.met()["stufe"], "progressiv")
+        h = " ".join(S.laden("w")["stages"]["115"].get("hinweise") or [])
+        self.assertIn("Sanft -> Progressiv", h)
+        self.assertIn("120 neu modernisieren", h)
+        self.assertEqual(self.lauf(stufe="original"), "auto")
+        self.assertEqual(self.bj()["fassung"], "original")
+        self.assertNotIn("stufe", self.met())
+        self.assertEqual(self.lauf(stufe="mittel"), "auto")
+        self.assertEqual((self.bj()["fassung"], self.bj()["modernisierung_stufe"]), ("modernisiert", "mittel"))
+        with self.assertRaises(ValueError):
+            self.lauf(stufe="stark")
+        from cockpit import werk_api as W
+        self.assertEqual(W._m115_argv("w", {"stufe": "progressiv"}, "CK")[-2:], ["--stufe", "progressiv"])
+        with self.assertRaises(ValueError):
+            W._m115_argv("w", {"stufe": "stark"}, "CK")
+
+    def test_stufe_ohne_bearbeitungsrecht_nichts_geschrieben(self):
+        self.book(fassung="original", rechte={"art": "lizenz", "bearbeitung": False})
+        self.assertEqual(self.lauf(stufe="progressiv"), "stopp")
+        self.assertNotIn("modernisierung_stufe", self.bj())
+        self.assertEqual(self.bj()["fassung"], "original")
+
     def test_monitor_115(self):
         from cockpit import werk_api as W
         self.book(rechte={"art": "lizenz", "bearbeitung": False})

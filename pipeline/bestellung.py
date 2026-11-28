@@ -21,6 +21,8 @@ book.json-Felder (Schema dieser Datei):
                   inhalt text | hoerbuch | hoerspiel; stufe None | basic | premium | drama;
                   kanaele taella | epub | extern; zusatz [] | ["sound_carpet"] (BETA)
     fassung       "modernisiert" | "original"              (aus 115)
+    modernisierung_stufe "sanft" | "mittel" | "progressiv"  (aus 115, nur bei fassung modernisiert;
+                  fehlt -> sanft = Verhalten bis 28.11.2026; Monitor-Regler Original/Sanft/Medium/Progressiv)
     mandant       "somnio" | "user:<uid>" | "verlag:<id>"  (aus 080)
     besitzer      uid/Kennung des Besitzers                 (aus 080)
     rechte        {art, bearbeitung, drm_frei, versichert: {wer, wann} | None, hinweis}  (aus 090)
@@ -47,6 +49,8 @@ KANAELE = ("taella", "epub", "extern")
 ZUSAETZE = ("sound_carpet",)
 BETA = ("sound_carpet",)
 FASSUNGEN = ("modernisiert", "original")
+MOD_STUFEN = ("sanft", "mittel", "progressiv")   # Stufe der Modernisierung (28.11.2026); Original = fassung original
+MOD_STUFE_STANDARD = "sanft"                      # bisheriges Verhalten (120 _param-Default) -> Altwerke unveraendert
 RECHTE_ARTEN = ("gemeinfrei", "eigene", "lizenz", "verlag")
 QUELLEN = ("gutenberg", "user_txt", "user_epub", "verlag_epub", "fremd_audio")   # Eingangsart (090)
 TEXT_EINGANG = ("gutenberg", "user_txt")   # Rohtext raw.txt -> 100/110/120 (user_txt: mitgebrachte TXT, 03.11.2026)
@@ -201,6 +205,8 @@ class Bestellung:
             elif roh.get("gutenberg_id") or roh.get("quelle") == "user_txt":
                 fa = "modernisiert"
         self.fassung = fa
+        st = str(roh.get("modernisierung_stufe") or "").strip().lower()
+        self.mod_stufe = st if st in MOD_STUFEN else MOD_STUFE_STANDARD
 
         m = (roh.get("mandant") or "").strip() or None
         bes = roh.get("besitzer") or None
@@ -291,7 +297,7 @@ class Bestellung:
         return {"quellsprache": self.quellsprache, "zielsprachen": self.zielsprachen,
                 "sprachen": self.sprachen, "audiosprachen": self.audiosprachen(),
                 "produkte": copy.deepcopy(self.produkte), "fassung": self.fassung,
-                "mandant": self.mandant, "besitzer": self.besitzer, "rechte": dict(self.rechte),
+                "mod_stufe": self.mod_stufe, "mandant": self.mandant, "besitzer": self.besitzer, "rechte": dict(self.rechte),
                 "abgeleitet": list(self.abgeleitet), "hinweise": list(self.hinweise)}
 
 
@@ -306,7 +312,7 @@ def lesen(werk):
 
 # ------------------------------------------------------------ Schreiben
 FELDER = ("quellsprache", "produkte", "fassung", "mandant", "besitzer", "rechte", "quelle", "wunsch",
-          "modus")   # modus: "eu" | "standard" (EU-Modus je Werk, pipeline/eu_modus.py, 28.11.2026)
+          "modus", "modernisierung_stufe")   # modus: "eu" | "standard" (EU-Modus je Werk, pipeline/eu_modus.py, 28.11.2026)
 
 
 def schreiben(werk, **felder):
@@ -328,6 +334,9 @@ def schreiben(werk, **felder):
             raise ValueError("ungueltige Produkte: " + "; ".join(f))
     if "fassung" in felder and felder["fassung"] not in FASSUNGEN:
         raise ValueError(f"fassung {felder['fassung']!r} ungueltig")
+    if "modernisierung_stufe" in felder and felder["modernisierung_stufe"] not in MOD_STUFEN:
+        raise ValueError(f"modernisierung_stufe {felder['modernisierung_stufe']!r} ungueltig "
+                         f"({' | '.join(MOD_STUFEN)})")
     if "rechte" in felder:
         felder["rechte"] = rechte_norm(felder["rechte"], roh)
     if "quelle" in felder and felder["quelle"] not in QUELLEN:

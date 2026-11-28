@@ -1042,7 +1042,12 @@ def _m115_daten(book_id):
 
 
 def _m115_argv(book_id, e, wer):
-    f, p = e.get("fassung"), e.get("pruefen")
+    from pipeline import s115_fassung as S
+    f, p, st = e.get("fassung"), e.get("pruefen"), e.get("stufe")
+    if st is not None:                                  # Regler Monitor 120 (28.11.2026): Stufe setzt die Fassung mit
+        if st not in S.STUFEN:
+            raise ValueError("Stufe: " + " | ".join(S.STUFE_NAME[x] for x in S.STUFEN))
+        return [PY, "-m", "pipeline.s115_fassung", book_id, "--wer", wer, "--stufe", st]
     if f is None and p is None:
         raise ValueError("Fassung: modernisiert oder original wählen")
     if f is not None and f not in ("modernisiert", "original"):
@@ -1176,7 +1181,7 @@ def _m120_daten(book_id):
                       "vorhanden": bool(pn), "aktuell": S.kapitel_aktuell(n, t, po),
                       "fassung": n.get("fassung"), "laenge": round(zn / zo, 2) if pn and zo else None,
                       "ausreisser": aus, "fehlend": len(n.get("fehlend") or []), "manuell": len(n.get("manuell") or [])})
-    standard = S._param(None, None, None, None)
+    standard = S._param(b.mod_stufe, None, None, None)
     tk = _m120_text(book_id, b) if not fehler else None
     ref_voll = (tk or {}).get("ref_voll") or ref
     gruppen = (tk or {}).get("gruppen") or []
@@ -1201,9 +1206,25 @@ def _m120_daten(book_id):
             "titel_treffer": round(S.titel_treffer(kap, ref), 3) if ref else None,
             "param": param if isinstance(param, dict) and "staerke" in param else None,
             "standard": standard, "staerken": list(S.SYS), "kosten_usd": round(S._kosten(z_ges), 2),
+            "stufe": _m120_stufe(S, F, book_id, b, fassung, len(kap)),
             "grenzen": {"laenge": S.LAENGE, "ausreisser": S.AUSREISSER, "min_zeichen": S.AUSREISSER_MIN_ZEICHEN},
             "kurz_woerter": S.KURZ_WOERTER, "fremd": _m120_fremd(book_id, b, standard["modell"]),
             "abk": _m120_abk(book_id, b, fassung)}
+
+
+def _m120_stufe(S, F, book_id, b, fassung, n_kap):
+    """Regler Modernisierungsstufe (28.11.2026): aktuelle Stufe, veraltete Kapitel, Probe zum Vergleich."""
+    akt = b.mod_stufe if fassung == "modernisiert" else "original"
+    alt = S.stufe_veraltet(book_id, n_kap, b.mod_stufe) if fassung == "modernisiert" else {}
+    pr = S.probe_lesen(book_id)
+    probe = None
+    if pr.get("stufen"):
+        probe = {"k": pr.get("k"), "titel": pr.get("titel"), "original": pr.get("original") or [],
+                 "stufen": {k: {"paragraphs": v.get("paragraphs") or [], "wann": v.get("wann"),
+                                "kosten_usd": v.get("kosten_usd")} for k, v in pr["stufen"].items()}}
+    return {"aktuell": akt, "stufen": list(F.STUFEN), "namen": F.STUFE_NAME,
+            "prompt": b.quellsprache in F.MODERN_SPRACHEN, "bearbeitung": b.rechte.get("bearbeitung") is True,
+            "veraltet": len(alt), "veraltet_von": sorted(set(alt.values())), "probe": probe}
 
 
 def _m120_abk(book_id, b, fassung):
@@ -1375,6 +1396,14 @@ def _m120_argv(book_id, e, wer):
         argv += [f"--kapitel-datei={pf}", f"--grund={grund}"]
     if e.get("kapitel_auto"):
         argv.append("--kapitel-auto")
+    if e.get("probe") not in (None, ""):               # Stufenvergleich an einem Kapitel (28.11.2026)
+        from pipeline import s120_modernisierung as S_
+        argv.append(f"--probe={int(e['probe'])}")
+        for st in e.get("probe_stufen") or []:
+            if st not in S_.SYS:
+                raise ValueError(f"Probe-Stufe {st!r}")
+            argv.append(f"--probe-stufe={st}")
+        return argv
     if e.get("staerke"):
         argv.append(f"--staerke={e['staerke']}")
     if e.get("temperatur") not in (None, ""):

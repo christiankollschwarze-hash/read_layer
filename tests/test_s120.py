@@ -424,6 +424,70 @@ class T(unittest.TestCase):
         self.assertEqual(self.lauf(force=True), "auto")
         self.assertFalse(open(p).read().endswith("ROSALIND.\n"))
 
+    # ---- Modernisierungsstufe je Werk (28.11.2026): Prompt, Sperre bei Wechsel, Probe, Monitor
+    def test_prompt_je_stufe(self):
+        for lg in ("en", "de", "fr"):
+            ps = {st: M._sys({"staerke": st, "sprache": lg}) for st in ("sanft", "mittel", "progressiv")}
+            self.assertEqual(len(set(ps.values())), 3, lg)
+        self.assertIn("present-day English", M._sys({"staerke": "progressiv"}))
+        self.assertIn("Redewendungen", M._sys({"staerke": "progressiv", "sprache": "de"}))
+        self.assertIn("Sprechweise", M._sys({"staerke": "progressiv", "sprache": "de"}))
+        self.assertEqual(M._sys({"staerke": "sanft"}), M.SYS["sanft"])      # bisheriger Prompt unveraendert
+
+    def test_stufe_aus_book_json_wirkt_auf_prompt(self):
+        prompts = []
+        alt = M._call_model
+        def merk(prompt, modell=None, temperatur=None):
+            prompts.append(prompt)
+            return alt(prompt, modell, temperatur)
+        M._call_model = merk
+        self.werk(modernisierung_stufe="progressiv")
+        self.assertEqual(self.lauf(), "auto")
+        self.assertEqual(self.kap(1)["param"]["staerke"], "progressiv")
+        self.assertTrue(prompts and all(p.startswith(M.SYS["progressiv"]) for p in prompts))
+
+    def test_wechsel_sperrt_ohne_llm_und_force_erzeugt_neu(self):
+        self.werk()
+        self.assertEqual(self.lauf(), "auto")
+        n = self.aufrufe
+        self.werk(modernisierung_stufe="progressiv")
+        self.assertEqual(self.lauf(), "mensch")
+        self.assertEqual(self.aufrufe, n)                                   # kein LLM-Aufruf
+        self.assertEqual(self.kap(1)["param"]["staerke"], "sanft")          # nichts geschrieben
+        g = self.gate()
+        self.assertIn("geaendert (sanft -> progressiv)", " ".join(g["gate"]["gruende"]))
+        from cockpit import werk_api as W
+        d = W._m120_daten("w")
+        self.assertEqual((d["stufe"]["aktuell"], d["stufe"]["veraltet"]), ("progressiv", 2))
+        self.assertEqual(d["stufe"]["veraltet_von"], ["sanft"])
+        self.assertEqual(d["stufe"]["stufen"], ["original", "sanft", "mittel", "progressiv"])
+        self.assertEqual(self.lauf(force=True), "auto")
+        self.assertGreater(self.aufrufe, n)
+        self.assertEqual(self.kap(2)["param"]["staerke"], "progressiv")
+        self.assertEqual(W._m120_daten("w")["stufe"]["veraltet"], 0)
+
+    def test_probe_ohne_kapitel_und_gate(self):
+        self.werk()
+        self.assertEqual(self.lauf(probe=1), "mensch")
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "work", "modernized", "chapter-1.json")))
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "raw_modernized.txt")))
+        self.assertNotIn("120", S.laden("w")["stages"])
+        pr = M.probe_lesen("w")
+        self.assertEqual(pr["k"], 1)
+        self.assertEqual(sorted(pr["stufen"]), ["mittel", "progressiv", "sanft"])
+        self.assertIn("slow along", pr["stufen"]["progressiv"]["paragraphs"][0])
+        n = self.aufrufe
+        self.assertEqual(self.lauf(probe=1, probe_stufen=["progressiv"]), "mensch")
+        self.assertEqual(self.aufrufe, n)                                   # wiederverwendet
+        with self.assertRaises(ValueError):
+            self.lauf(probe=9)
+        from cockpit import werk_api as W
+        d = W._m120_daten("w")
+        self.assertEqual(d["stufe"]["probe"]["k"], 1)
+        a = W._m120_argv("w", {"probe": 2, "probe_stufen": ["sanft", "progressiv"], "force": True}, "CK")
+        self.assertEqual(a[6:], ["--probe=2", "--probe-stufe=sanft", "--probe-stufe=progressiv"])
+        with self.assertRaises(ValueError):
+            W._m120_argv("w", {"probe": 1, "probe_stufen": ["stark"]}, "CK")
 
 
 class Referenz(unittest.TestCase):

@@ -734,11 +734,63 @@ MON["120"]={
   autoWieder(){if(!confirm("Eigene Kapitelgrenzen verwerfen und die automatische Erkennung verwenden?"))return;speichern({kapitel_auto:true});},
   bestaetigen(){speichern({kapitel_ok:true});},
   modStart(){speichern({});},
+  // ---- Regler Modernisierungsstufe (28.11.2026): Original · Sanft · Medium · Progressiv; gespeichert über 115
+  STUFE_INFO:{original:"Text bleibt wie die Quelle, keine Modernisierung.",
+    sanft:"Schreibweisen und unverständliche Wörter, Satzbau nur bei sehr langen Sätzen.",
+    mittel:"Lange Sätze klar umformulieren, veraltete Wörter, Wendungen und Anreden ersetzen.",
+    progressiv:"Durchgehend heutige Sprache: veraltete Redewendungen, Satzbau und Wortwahl übertragen. Handlung, Ton und Figurenstimme bleiben."},
+  stufeBox(d){const S=d.stufe;if(!S)return "";
+    if(!S.prompt)return `<div class="box"><h2>Modernisierungsstufe</h2><div class="klein">Für diese Quellsprache gibt es keinen Modernisierungs-Prompt – nur Original.</div></div>`;
+    const knopf=v=>{const aus=v!="original"&&!S.bearbeitung;
+      return `<label class="wahl ${S.aktuell==v?"an":""}" style="display:inline-block;width:calc(25% - 10px);margin-right:6px;vertical-align:top;${aus?"opacity:.5":""}"><input type="radio" name="stufe120" value="${v}" ${S.aktuell==v?"checked":""} ${aus?"disabled":""} onchange="MON['120'].stufeWahl()">
+        <b>${esc(S.namen[v])}</b>${S.aktuell==v?' <span class="z">aktuell</span>':""}<div class="klein">${esc(this.STUFE_INFO[v]||"")}</div></label>`;};
+    const P=S.probe,kOpt=d.kapitel.map(k=>`<option value="${k.k}" ${(P?P.k:(this.TE.k||1))==k.k?"selected":""}>${k.k} · ${esc(k.titel)||"ohne Titel"}</option>`).join("");
+    const mods=S.stufen.filter(v=>v!="original");
+    return `<div class="box" id="stufe120"><h2>Modernisierungsstufe</h2>
+      <div>${S.stufen.map(knopf).join("")}</div>
+      ${S.bearbeitung?"":'<div class="klein err">Modernisieren braucht das Bearbeitungsrecht (Rücksprung <a href="#'+encodeURIComponent(M.book_id)+'/090">090</a>).</div>'}
+      <div class="akt"><button onclick="MON['120'].stufeLos()">Stufe übernehmen</button>
+       <span class="klein">wird in 115 gespeichert (book.json). Danach ist der modernisierte Text veraltet: 120 neu modernisieren (Kosten), danach laufen 195 ff. neu.</span></div>
+      ${S.veraltet?`<div class="klein err">${S.veraltet} Kapitel stammen noch aus Stufe ${S.veraltet_von.map(x=>esc(S.namen[x]||x)).join(", ")}.</div>`:""}
+      <details ${P?"open":""} style="margin-top:8px"><summary>Probe: ein Kapitel in mehreren Stufen vergleichen</summary>
+       <div class="akt">Kapitel <select id="prk120" onchange="MON['120'].probeKosten()">${kOpt}</select>
+        ${mods.map(v=>`<label class="klein"><input type="checkbox" class="prs120" value="${v}" checked onchange="MON['120'].probeKosten()"> ${esc(S.namen[v])}</label>`).join(" ")}
+        <button onclick="MON['120'].probeLos()">Probe starten</button> <span id="prz120" class="klein"></span></div>
+       <div class="klein">Schreibt nur work/120_probe.json – Kapitel, raw_modernized.txt und Gate bleiben unverändert. Gleiche Stufe mit gleichen Parametern wird wiederverwendet.</div>
+       ${P?this.probeTabelle(P,S):""}</details></div>`;},
+  probeTabelle(P,S){const st=S.stufen.filter(v=>P.stufen[v]),n=P.original.length;
+    const zeilen=[];for(let i=0;i<n;i++){if(P.original[i]=="——HR——"||!P.original[i].trim())continue;
+      zeilen.push(`<tr><td class="klein">${i+1}</td><td>${esc(P.original[i])}</td>${st.map(v=>`<td>${esc((P.stufen[v].paragraphs||[])[i]||"")}</td>`).join("")}</tr>`);}
+    return `<div class="klein" style="margin-top:6px">Kapitel ${P.k} · ${esc(P.titel||"")} · ${st.map(v=>`${esc(S.namen[v])} ${esc((P.stufen[v].wann||"").slice(0,16).replace("T"," "))}`).join(" · ")}</div>
+      <div style="overflow-x:auto"><table class="kapt"><tr><th></th><th>Original</th>${st.map(v=>`<th>${esc(S.namen[v])}</th>`).join("")}</tr>${zeilen.join("")}</table></div>`;},
+  stufeWahl(){document.querySelectorAll("#stufe120 label.wahl").forEach(l=>l.classList.toggle("an",l.querySelector("input").checked));},
+  stufeLos(){const S=M.daten.stufe,r=document.querySelector("input[name=stufe120]:checked");
+    if(!r||r.value==S.aktuell){alert("Bitte eine andere Stufe wählen.");return;}
+    const vorh=M.daten.kapitel.some(k=>k.vorhanden)&&M.daten.fassung=="modernisiert";
+    const t=r.value=="original"?"Original: Der Text bleibt wie die Quelle. 120 prüft danach nur die Kapitel, die Folgestufen ab 195 laufen neu."
+      :`Stufe ${S.namen[r.value]}: ${vorh?"Der vorhandene modernisierte Text ist danach veraltet. 120 muss neu modernisieren (~"+M.daten.kosten_usd.toLocaleString("de-DE",{minimumFractionDigits:2})+" $ im Live-Modus), danach laufen 195 ff. neu.":"120 modernisiert danach mit dieser Stufe."}`;
+    if(!confirm(t+"\n\nWeiter?"))return;
+    speichern({stufe:r.value},"115");},
+  stufeNeu(){const d=M.daten;
+    if(!confirm(`Alle ${d.kapitel.length} Kapitel mit Stufe ${d.stufe.namen[d.stufe.aktuell]} neu modernisieren?\n\n~${d.kosten_usd.toLocaleString("de-DE",{minimumFractionDigits:2})} $ im Live-Modus. Handänderungen am modernisierten Text (Monitor 120 und raw_modernized.txt) werden überschrieben. Danach laufen 195 ff. neu.`))return;
+    speichern({force:true});},
+  probeWerte(){const k=+($("prk120")||{}).value||1,st=[...document.querySelectorAll(".prs120:checked")].map(x=>x.value);
+    const d=M.daten,kk=d.kapitel[k-1],P=d.stufe.probe;
+    const neu=st.filter(v=>!(P&&P.k==k&&P.stufen[v]));
+    const usd=d.woerter.roh?d.kosten_usd*(kk?kk.woerter:0)/d.woerter.roh*neu.length:0;
+    return {k,st,neu,usd};},
+  probeKosten(){const el=$("prz120");if(!el)return;const w=this.probeWerte();
+    el.textContent=w.neu.length?`~${w.usd.toLocaleString("de-DE",{minimumFractionDigits:3,maximumFractionDigits:3})} $ für ${w.neu.length} Stufe(n)`:"schon vorhanden – nur Anzeige";},
+  probeLos(){const w=this.probeWerte();if(!w.st.length){alert("Mindestens eine Stufe wählen.");return;}
+    if(w.neu.length&&!confirm(`Probe Kapitel ${w.k}: ${w.neu.length} Stufe(n) neu modernisieren, ~${w.usd.toLocaleString("de-DE",{minimumFractionDigits:3,maximumFractionDigits:3})} $ im Live-Modus. Weiter?`))return;
+    speichern({probe:w.k,probe_stufen:w.st});},
   // Kasten oben: Lage in Laiensprache + genau ein nächster Schritt
   naechster(d){const st=(this.KE&&this.KE.vorschau)||d.struktur,mod=d.fassung=="modernisiert",z=(M.stage||{}).zustand;
     const fehltK=d.kapitel.filter(k=>!k.vorhanden).length,F=d.fremd&&d.fremd.offen&&Object.values(d.fremd.offen).reduce((a,b)=>a+(+b||0),0),A=d.abk&&d.abk.aktiv?(d.abk.befunde||[]).length:0;
     const k=(t,knopf,lage,warn)=>`<div class="naechst ${warn?"warn":""}"><div>${lage}</div><div class="akt"><span class="klein">Nächster Schritt:</span> ${knopf}</div></div>`;
     if(this.KE&&this.KE.aenderungen)return k("",`<button class="haupt" onclick="$('kebar').scrollIntoView({block:'center'})">Kapitelgrenzen speichern</button>`,`Du hast die Kapitelgrenzen geändert (noch nicht gespeichert).`);
+    const SV=d.stufe&&d.stufe.veraltet;
+    if(mod&&SV&&d.kapitel_gate_ok)return k("",`<button class="haupt" onclick="MON['120'].stufeNeu()">Mit Stufe ${esc(d.stufe.namen[d.stufe.aktuell])} neu modernisieren (~${d.kosten_usd.toLocaleString("de-DE",{minimumFractionDigits:2})} $)</button>`,`Die Modernisierungsstufe wurde auf <b>${esc(d.stufe.namen[d.stufe.aktuell])}</b> geändert. ${SV} Kapitel stammen noch aus Stufe ${d.stufe.veraltet_von.map(x=>esc(d.stufe.namen[x]||x)).join(", ")} und sind veraltet. Danach laufen 195 ff. neu.`,1);
     const va=(M.stage||{}).veraltet||[];
     if(va.length)return k("",`<button class="haupt" onclick="pruefen()">120 neu prüfen</button>`,`Eine Stage davor hat sich geändert (${va.map(v=>esc(v[0])).join(", ")}) – 120 ist veraltet und muss neu geprüft werden.`,1);
     if(!d.kapitel_gate_ok){
@@ -808,12 +860,12 @@ MON["120"]={
   html(d){
     if(d.fehler)return `<div class="box"><span class="err">${esc(d.fehler)}</span></div>`;
     const mod=d.fassung=="modernisiert",par=d.param||d.standard;
-    return `${this.naechster(d)}${this.kapBox(d)}
+    return `${this.naechster(d)}${this.stufeBox(d)}${this.kapBox(d)}
     ${this.fremdBox(d)}
     ${this.abkBox(d)}
     ${this.vgBox(d)}
     ${mod?`<div class="box"><h2>Regler</h2><div class="akt">
-      Stärke <select id="st120">${d.staerken.map(x=>`<option ${x==par.staerke?"selected":""}>${x}</option>`).join("")}</select>
+      Stufe <b>${esc((d.stufe&&d.stufe.namen[par.staerke])||par.staerke)}</b> <span class="klein">(Regler oben)</span>
       Temperatur <input type="number" id="te120" step="0.05" min="0" max="1.5" value="${esc(par.temperatur)}" style="width:80px">
       Zeichen je Anfrage <input type="number" id="sk120" step="500" min="500" value="${esc(par.stueck)}" style="width:90px">
       <span class="klein">Modell ${esc(par.modell)}</span></div>
@@ -824,7 +876,7 @@ MON["120"]={
      <div class="klein">Speichern läuft über Stage 120 (Regler); das Gate wird dabei neu geprüft. Manuelle Absätze gelten als geprüft.</div>
     </div>`;
   },
-  danach(d){this.zf();if(this.TE.k){if(this.teGeaendert())this.vgZeichnen();else this.zeige(this.TE.k,true);}},
+  danach(d){this.zf();this.probeKosten();if(this.TE.k){if(this.teGeaendert())this.vgZeichnen();else this.zeige(this.TE.k,true);}},
   // ---- Vergleich · Text bearbeiten (28.11.2026, ersetzt Gegenüberstellung + Text-Editor):
   // modernisierter Text editierbar, Änderungen gegenüber dem Rohtext markiert, Maus darüber -> Rohtext im Pop-up.
   // Speichern über Stage 120 (editor {grund, texte}) wie zuvor der Text-Editor.
@@ -913,7 +965,6 @@ MON["120"]={
     const d=M.daten,E=this.E,e={};
     if(d.fassung=="modernisiert"){
       const par=d.param||d.standard;
-      if($("st120").value!=par.staerke)e.staerke=$("st120").value;
       if(+$("te120").value!=+par.temperatur)e.temperatur=$("te120").value;
       if(+$("sk120").value!=+par.stueck)e.stueck=$("sk120").value;
       if($("fo120").checked)e.force=true;

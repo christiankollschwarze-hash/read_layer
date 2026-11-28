@@ -1,5 +1,34 @@
 # PROJEKTSTAND — Read Layer
 
+## 120 Modernisierung: Regler Original · Sanft · Medium · Progressiv (28.11.2026, Anlass CK: War of the Worlds zu antiquiert)
+- Ist-Zustand vorher: 115 legte nur `fassung: modernisiert | original` fest. 120 kannte `--staerke sanft|mittel` nur als
+  einmaligen CLI-Regler (Standard sanft, nirgends gespeichert; ein Lauf ohne --staerke hätte eine mittel-Fassung wieder
+  verworfen). War of the Worlds ist mit `sanft` modernisiert (deepseek-flash, prompt_v 2).
+- Neu: book.json `modernisierung_stufe` sanft | mittel | progressiv (bestellung.MOD_STUFEN; fehlt -> sanft = bisheriges
+  Verhalten, Altwerke veralten nicht). Original = fassung original. Einziger Schreiber ist 115 `--stufe original|sanft|mittel|
+  progressiv` (original = --modernisieren nein; Bearbeitungsrecht wie bisher Pflicht). Metrik `stufe` nur abseits von sanft,
+  Hinweis „Modernisierungsstufe X -> Y: modernisierter Text veraltet – 120 neu modernisieren, danach 195 ff. neu“.
+- 120: Prompt je Stufe (en/de/fr). NEU Progressiv: alle veralteten Wörter, Redewendungen, Anreden und Fügungen in heutige
+  Sprache, Satzbau frei in heutigen Rhythmus; Handlung, Fakten, Reihenfolge, Ton und Figurenstimme bleiben. Sanft und mittel
+  sind wörtlich unverändert (Hash/Resume gleich). 120 liest die Stufe aus book.json; liegen Kapitel mit anderer Stufe vor ->
+  Mensch OHNE LLM-Aufruf, nichts geschrieben („Stufe geändert … neu modernisieren mit --force ~X $“). --staerke bleibt einmalige
+  Übersteuerung.
+- Probe: `120 --probe K [--probe-stufe S …]` modernisiert Kapitel K in den Stufen (Standard alle drei) -> work/120_probe.json;
+  Kapitel, raw_modernized.txt und Gate bleiben unverändert; gleiche Parameter werden wiederverwendet.
+- Monitor 120: Kasten „Modernisierungsstufe“ mit vier Karten (speichert über 115, Bestätigung mit Kostenhinweis), Probe mit
+  Kapitelwahl, Stufen-Häkchen, Kostenschätzung (WotW Kap. 1, drei Stufen ~0,03 $) und Vergleichstabelle Original | Stufen.
+  „Nächster Schritt“ bei veralteter Stufe: „Mit Stufe X neu modernisieren (~$)“ (= --force, überschreibt Handtext).
+  Regler-Kasten zeigt die Stufe nur noch an (kein Stärke-Auswahlfeld mehr).
+- Tests einzeln grün: test_s115 15 (+2), test_s120 33 (+4), test_bestellung 7, test_cockpit_werk 12, test_s150 11, test_s190 13,
+  test_s095 14, test_s600 24, test_s615 23, test_kette 21, test_gate 6, test_s120_abk 10, test_s120_fremd 13, test_s195 11.
+  Hinweise: test_s120_abk/test_s120_fremd importieren `from tests import …` und laufen nur mit vorgeschaltetem Modul `tests`
+  (site-packages-Paket „tests“ verdeckt sonst den Ordner); test_s195 braucht PYTHONUTF8=1 (Testdatei öffnet JSON ohne encoding),
+  beides vorbestehend. Monitor im Test-Cockpit geprüft (keine Konsolenfehler).
+- NICHT gelaufen: keine Probe und kein Neulauf für War of the Worlds (Kosten + uncommittete Änderungen von CK in book.json und
+  raw_modernized.txt; ein Neu-Modernisieren mit --force überschreibt raw_modernized.txt).
+- Offen: Vermerk „Sanft modernisierte Fassung“ (600/615, VERMERKE) passt bei Medium/Progressiv nicht mehr -> je Stufe anpassen.
+  Sicherung: archive/2026-11-28_modernisierung_stufen/.
+
 ## 430 Fish-Regie auch für reine Hörbücher – Erzähler-Prosodie (28.11.2026, CK: „Ja, bauen“)
 GRUND: Mit Fish als Standard lief ein Hörbuch ohne Anweisungen (s503 „Hoerbuch-Bloecke ohne Anweisungen“); die
   Werk-Regler 400 (Betonung/Emotion/Tempo) kamen nicht an.

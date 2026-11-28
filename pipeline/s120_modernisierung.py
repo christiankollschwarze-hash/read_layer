@@ -18,7 +18,14 @@ Fremdsprache: (22.11.2026, jede Fassung) pipeline/s120_fremd.py - fremdsprachige
               uebertragen | behalten | kein (work/120_fremd.json); uebertragene ersetzen das Original in chapter-N.json
               (Basis in paragraphs_vor_fremd) und raw_modernized.txt; offene/nicht angenommene -> Mensch.
 Kosten:       DeepSeek (config.MODELS modernizer, sonst translator), Log Stage 120.
-Regler:       --staerke sanft|mittel, --modell, --temperatur, --stueck ZEICHEN, --kapitel N (neu, mehrfach),
+Stufe:        (28.11.2026) Modernisierungsstufe je Werk aus book.json `modernisierung_stufe` (gesetzt von 115 --stufe,
+              Regler Monitor 120 Original/Sanft/Medium/Progressiv; fehlt -> sanft = bisher). Liegen Kapitel mit
+              anderer Stufe vor, haelt 120 ohne LLM-Aufruf an (Mensch: --force = neu modernisieren mit Kosten,
+              danach 195 ff. neu). --staerke bleibt einmalige Uebersteuerung (wird nicht gespeichert).
+Probe:        (28.11.2026) --probe K [--probe-stufe S ...]: Kapitel K in den Stufen (Standard: alle drei)
+              modernisieren -> work/120_probe.json, zum Vergleich im Monitor; schreibt weder Kapitel noch
+              raw_modernized.txt noch das Gate (Kosten ~ Kapitelzeichen x Stufen; gleiche Parameter -> wiederverwendet).
+Regler:       --staerke sanft|mittel|progressiv, --modell, --temperatur, --stueck ZEICHEN, --kapitel N (neu, mehrfach),
               --absatz K:N (Absatz neu, mehrfach), --absatz-text K:N=TEXT (manuell), --kapitel-ok, --force,
               --absatz-datei PFAD (JSON {"K:N": TEXT}, Text-Editor Monitor 120), --grund TEXT (Protokoll),
               --fremd ID=uebertragen|behalten|kein|offen, --fremd-text ID=SATZ1 || SATZ2, --fremd-annehmen ID|alle,
@@ -83,6 +90,14 @@ SYS = {
     "mittel": _BASIS.format(art="modernize", was=(
         "rewrite long, convoluted sentences into clear modern sentences; replace archaic or obscure "
         "vocabulary, idioms and forms of address with natural modern English; modernize punctuation.")),
+    # Progressiv (28.11.2026, CK nach Durchsicht War of the Worlds: Wendungen blieben zu antiquiert)
+    "progressiv": _BASIS.format(art="thoroughly modernize", was=(
+        "render the text in fluent present-day English, the way a contemporary author would write it: replace "
+        "EVERY archaic, dated or stilted word, idiom, turn of phrase, form of address and formal construction "
+        "(e.g. 'ere', 'perceived' for 'saw', 'I fancied', 'upon my word', 'it was not until ... that') with its "
+        "natural present-day equivalent; restructure sentences freely into contemporary word order and rhythm; "
+        "modernize punctuation. Each character keeps a recognizable way of speaking (register, class, "
+        "temperament), but in today's language. Do not change events, facts or the sequence of the story.")),
 }
 
 # Deutsch (22.11.2026, AP Art of War Navarra): Quelltexte in alter Rechtschreibung (ca. 1880-1920)
@@ -115,6 +130,13 @@ SYS_SPRACHE = {
             "reformule les phrases longues et enchevêtrées en phrases claires d'aujourd'hui ; remplace les mots, "
             "tournures et formules de politesse vieillis par un français naturel d'aujourd'hui ; modernise la "
             "ponctuation.")),
+        "progressiv": _BASIS_FR.format(art="modernises en profondeur", was=(
+            "transpose le texte dans un français fluide d'aujourd'hui, tel qu'un auteur contemporain l'écrirait : "
+            "remplace TOUS les mots, tournures, locutions, formules de politesse et constructions vieillis ou "
+            "guindés par leur équivalent naturel actuel ; restructure librement les phrases selon l'ordre et le "
+            "rythme d'aujourd'hui ; modernise la ponctuation. Chaque personnage garde une manière de parler "
+            "reconnaissable (registre, milieu, tempérament), mais dans la langue d'aujourd'hui. Ne change ni les "
+            "événements, ni les faits, ni l'ordre du récit.")),
     },
     "de": {
         "sanft": _BASIS_DE.format(art="modernisierst behutsam", was=(
@@ -124,6 +146,13 @@ SYS_SPRACHE = {
             _RECHTSCHREIBUNG_DE + "formuliere lange, verschachtelte Sätze in klare heutige Sätze um; ersetze "
             "veraltete Wörter, Wendungen und Anreden durch natürliches heutiges Deutsch; modernisiere die "
             "Zeichensetzung.")),
+        "progressiv": _BASIS_DE.format(art="modernisierst gründlich", was=(
+            _RECHTSCHREIBUNG_DE + "übertrage den Text in flüssiges heutiges Deutsch, wie ein zeitgenössischer "
+            "Autor ihn schreiben würde: ersetze ALLE veralteten, altertümlich oder gestelzt klingenden Wörter, "
+            "Redewendungen, Floskeln, Anreden und Fügungen (z. B. „alsbald“, „gewahr werden“, „vermochte“, "
+            "„desselben“) durch ihre heute natürlichen Entsprechungen; baue die Sätze frei in heutigen Satzbau "
+            "und Satzrhythmus um; modernisiere die Zeichensetzung. Jede Figur behält ihre erkennbare Sprechweise "
+            "(Ton, Stand, Temperament), aber in heutiger Sprache. Handlung, Fakten und Reihenfolge nicht ändern.")),
     },
 }
 
@@ -660,6 +689,65 @@ def lizenz_pruefen(g, kap_neu):
               text=f"Lizenzreste in {len(treffer)} Absaetzen" if treffer else "keine Lizenzreste")
 
 
+# ------------------------------------------------------------ Stufen (28.11.2026)
+def stufe_veraltet(werk, n_kap, stufe):
+    """{k: alte Stufe} fuer vorhandene Kapitel, die mit einer anderen Stufe modernisiert wurden
+    (Altbestand ohne Stufe zaehlt nicht)."""
+    d, out = mod_dir(werk), {}
+    for k in range(1, n_kap + 1):
+        pc = os.path.join(d, f"chapter-{k}.json")
+        if not os.path.exists(pc):
+            continue
+        pa = _lesen(pc).get("param")
+        if isinstance(pa, dict) and pa.get("staerke") and pa["staerke"] != stufe:
+            out[k] = pa["staerke"]
+    return out
+
+
+def probe_datei(werk):
+    return os.path.join(config.work_dir(werk), "120_probe.json")
+
+
+def probe_lesen(werk):
+    p = probe_datei(werk)
+    return _lesen(p) if os.path.exists(p) else {}
+
+
+def probe_lauf(werk, b, kap, k, stufen=None, modell=None, temperatur=None, stueck=None):
+    """Kapitel k in mehreren Stufen modernisieren -> work/120_probe.json {k, titel, quelle_hash, original,
+    stufen {stufe: {param, paragraphs, fehlend, wann, kosten_usd}}}. Gleiche Parameter + Quelle -> wiederverwendet."""
+    if not 1 <= k <= len(kap):
+        raise ValueError(f"--probe {k}: Kapitel gibt es nicht (1-{len(kap)})")
+    if (b.quellsprache or "en") not in SYS_SPRACHE:
+        raise ValueError(f"--probe: kein Modernisierungs-Prompt fuer {b.quellsprache}")
+    stufen = list(stufen or SYS)
+    for st in stufen:
+        if st not in SYS:
+            raise ValueError(f"--probe-stufe {st!r}: {' | '.join(SYS)}")
+    titel, paras = kap[k - 1]
+    qh = hash_obj({"t": titel, "p": paras})
+    alt = probe_lesen(werk)
+    if alt.get("k") != k or alt.get("quelle_hash") != qh:
+        alt = {}
+    erg = dict(alt.get("stufen") or {})
+    z = _zeichen(paras)
+    for st in stufen:
+        param = _param(st, modell, temperatur, stueck)
+        if (b.quellsprache or "en") != "en":
+            param["sprache"] = b.quellsprache
+        if (erg.get(st) or {}).get("param") == param:
+            print(f"  [120] Probe Kapitel {k} {st}: vorhanden")
+            continue
+        out, fehlend = modernisieren(paras, param)
+        erg[st] = {"param": param, "paragraphs": out, "fehlend": fehlend, "kosten_usd": round(_kosten(z), 4),
+                   "wann": datetime.datetime.now().isoformat(timespec="seconds")}
+        print(f"  [120] Probe Kapitel {k} {st}: {len(out)} Absaetze" + (f", {len(fehlend)} Luecken" if fehlend else ""))
+    json_atomar(probe_datei(werk), {"k": k, "titel": titel, "quelle_hash": qh, "original": paras, "stufen": erg},
+                indent=1)
+    print(f"[120] Probe Kapitel {k} ({', '.join(stufen)}) -> work/120_probe.json; Gate und Kapitel unveraendert")
+    return erg
+
+
 # ------------------------------------------------------------ Lauf
 def _param(staerke, modell, temperatur, stueck):
     if "modernizer" not in config.MODELS:
@@ -848,12 +936,12 @@ def abk_schritt(g, werk, b, kap, wer, abk, fassung):
 
 def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None, kapitel=None,
         absatz=None, absatz_text=None, kapitel_ok=False, force=False, fremd=None, abk=None, grund=None,
-        kapitel_hand=None, kapitel_auto=False):
+        kapitel_hand=None, kapitel_auto=False, probe=None, probe_stufen=None):
     """Gate 120. Rueckgabe auto | mensch | stopp.
     fremd = {entscheidung [ID=E], text [ID=T], annehmen [ID|alle], neu [ID], regler {schwelle, min_woerter, vorgabe}}"""
     wer = s080_mandant.nutzer(wer)
     regler = any([staerke, modell, temperatur is not None, stueck, kapitel, absatz, absatz_text, kapitel_ok, force,
-                  kapitel_hand, kapitel_auto,
+                  kapitel_hand, kapitel_auto, probe is not None,
                   any((fremd or {}).values()), any(v is not None and v != [] for v in (abk or {}).values())])
     if regler:
         s080_mandant.darf(werk, "bestellen", wer)
@@ -902,6 +990,9 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
                          f"(python -m pipeline.s120_modernisierung {werk} --kapitel-ok)")
         print(g.bericht())
         return e
+    if probe is not None:                               # Stufenvergleich: kein Gate, keine Kapiteldateien
+        probe_lauf(werk, b, kap, probe, probe_stufen, modell, temperatur, stueck)
+        return "mensch"
 
     # Nur Kapitel-Aktion (bestaetigen / Grenzen von Hand / automatisch, 28.11.2026): kein LLM-Lauf nebenbei.
     # Fehlen modernisierte Kapitel, haelt 120 hier an; die Modernisierung startet der Mensch eigens (Kosten).
@@ -925,7 +1016,7 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
     d = mod_dir(werk)
     os.makedirs(d, exist_ok=True)
     quelle_uebernehmen(werk, d)                         # vor dem Neuschreiben der Kapitel
-    param = _param(staerke, modell, temperatur, stueck)
+    param = _param(staerke or b.mod_stufe, modell, temperatur, stueck)
     if (b.quellsprache or "en") != "en":           # nur Nicht-en: Sprache in param (en-Hash bleibt gleich)
         param["sprache"] = b.quellsprache
     abw = altbestand_abweichung(d, kap) if fassung == "modernisiert" else None
@@ -940,6 +1031,21 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
             "oder Altstand behalten (120 nicht neu laufen lassen)"))
         print(g.bericht())
         return e
+    if fassung == "modernisiert" and not force and not staerke:
+        st_alt = stufe_veraltet(werk, len(kap), param["staerke"])
+        if st_alt:
+            z = sum(_zeichen(p) for _t, p in kap)
+            alt_n = ", ".join(sorted(set(st_alt.values())))
+            g.metrik("stufe_veraltet", {"kapitel": len(st_alt), "alt": alt_n, "neu": param["staerke"]})
+            g.pruefe("stufe", False, wert=f"{alt_n}->{param['staerke']}", bei_fehler="mensch", ruecksprung="120",
+                     text=f"Modernisierungsstufe geaendert ({alt_n} -> {param['staerke']}): {len(st_alt)} Kapitel "
+                          "veraltet -> nichts geschrieben")
+            e = g.entscheide(mensch_immer=True, mensch_grund=(
+                f"Stufe geaendert ({alt_n} -> {param['staerke']}): neu modernisieren mit --force "
+                f"(~{_kosten(z):.2f} $, Handtext in 120 geht verloren; danach 195 ff. neu) oder in 115 die "
+                "alte Stufe zuruecksetzen"))
+            print(g.bericht())
+            return e
     g.metrik("param", param if fassung == "modernisiert" else None)
     neu_kap = set(kapitel or [])
     ziele = _absatz_ziele(absatz, len(kap))
@@ -1058,7 +1164,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Stage 120 Modernisierung")
     ap.add_argument("werk")
     ap.add_argument("--wer")
-    ap.add_argument("--staerke", choices=tuple(SYS))
+    ap.add_argument("--staerke", choices=tuple(SYS), help="einmalige Uebersteuerung; Werkstufe setzt 115 --stufe")
+    ap.add_argument("--probe", type=int, metavar="K", help="Kapitel K in mehreren Stufen probeweise modernisieren")
+    ap.add_argument("--probe-stufe", action="append", choices=tuple(SYS), help="Stufen der Probe (mehrfach)")
     ap.add_argument("--modell")
     ap.add_argument("--temperatur", type=float)
     ap.add_argument("--stueck", type=int, help="Zeichen je Anfrage (Standard 3500)")
@@ -1099,7 +1207,7 @@ def main(argv=None):
                 a.absatz_text, a.kapitel_ok, a.force, fremd,
                 {"entscheidung": a.abk, "werk": a.abk_werk,
                  "lesetext": None if a.abk_lesetext is None else a.abk_lesetext == "an"}, a.grund,
-                kh, a.kapitel_auto)
+                kh, a.kapitel_auto, a.probe, a.probe_stufe)
     except ValueError as x:
         print(f"[120] Fehler: {x}")
         return 1
