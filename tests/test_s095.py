@@ -147,5 +147,18 @@ class T(unittest.TestCase):
         self.assertEqual(Wa._m095_argv(W, {"default": True}, "CK")[-1], "--default")
 
 
+class Eignung(unittest.TestCase):
+    def test_strich_dialog_zaehlt_ohne_einschub(self):
+        """Franz. Gedankenstrich-Dialog zaehlt als Rede, Erzaehler-Einschub nicht (28.11.2026)."""
+        from pipeline import hoerspiel_eignung as H
+        rede = "— Et le chargement ? demanda vivement l’armateur.\n\n-- Il est arrivé à bon port, monsieur.\n\n"
+        erz = "Le navire entra lentement dans le port de Marseille.\n\n"
+        w = H.messen(rede + erz)
+        self.assertGreater(w["rede_strich"], 50)
+        self.assertLess(w["rede_strich"], len(rede) - len(" demanda vivement l’armateur."))
+        self.assertGreater(w["rede_anteil"], 0.4)
+        self.assertEqual(H.messen(erz * 3)["rede_anteil"], 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()

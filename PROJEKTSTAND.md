@@ -12,7 +12,11 @@
 - Probe MC-Groesse: Erzaehlerspur 1,53 $ (gemessen 1,53), Wortzeiten 0,23 (0,21), Hoerspiel-Zuschlag 2,78 $
   bei 49 %/19 Figuren (gemessen 2,29 + QWEN). Tests test_s095, test_bestellung, test_kette, test_cockpit_werk,
   test_s300, test_s115 gruen.
-- OFFEN: hoerspiel_eignung erkennt Gedankenstrich-Dialog (franz. „—“) nicht: MC misst 23,4 % statt 49 % ->
+- ERLEDIGT 28.11.: hoerspiel_eignung zaehlt Gedankenstrich-Dialog (Absaetze mit — – ― --, Erzaehler-Einschuebe
+  nach Redeverb abgezogen, franz. Verben ergaenzt). MC 1-1 jetzt 55 % (420-Wahrheit 49 %, vorher 23 %), Urteil
+  bedingt -> geeignet; MC 1 0,25 -> 0,46, MC 1-2 0,26 -> 0,37. 261 Werke verglichen: sonst nur Confidence-Man
+  0,40 -> 0,35 und Connecticut Yankee 0,249 -> 0,251 (bedingt -> geeignet). Test Eignung in test_s095.
+- (alt) OFFEN: hoerspiel_eignung erkennt Gedankenstrich-Dialog (franz. „—“) nicht: MC misst 23,4 % statt 49 % ->
   VC-Schaetzung zu niedrig (MC 2,33 statt 2,78 $), Urteil ggf. zu streng. Ob MC-Figuren neue QWEN-Stimmen waren, ist
   nicht geloggt.
 

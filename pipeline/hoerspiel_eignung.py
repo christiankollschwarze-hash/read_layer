@@ -1,6 +1,7 @@
 """Hoerspiel-Eignung eines Werks (Empfehlung fuer 095 Produktwahl, 13.11.2026).
 Lokal, 0 $, ohne LLM: misst am Rohtext
-  - Anteil woertlicher Rede (Zeichen in Anfuehrungszeichen „…“ “…” "…" «…» »…«),
+  - Anteil woertlicher Rede (Zeichen in Anfuehrungszeichen „…“ “…” "…" «…» »…«, dazu Gedankenstrich-Dialog:
+    Absaetze, die mit — – ― oder -- beginnen, franz./span./ital. Satzform; 28.11.2026),
   - Sprechervielfalt (Namen an Redeverben: "said Tom", "Tom asked", "sagte Anna", …),
   - Buehnenform (Sprecherzeilen "HAMLET." / "Tom:" am Zeilenanfang, ACT/SCENE/AKT/SZENE).
 Liegt schon ein Profil (210) vor, zaehlt dessen Figurenliste als Sprecherzahl mit.
@@ -22,13 +23,17 @@ MAX_ZEICHEN = 2_000_000  # Rechenzeit begrenzen (Stichprobe vom Anfang)
 _REDE = re.compile(r"„[^“”\"]{1,1500}[“”\"]|“[^”]{1,1500}”|\"[^\"]{1,1500}\"|«[^»]{1,1500}»|»[^«]{1,1500}«")
 _VERBEN = (r"said|asked|cried|replied|answered|whispered|shouted|exclaimed|continued|returned|muttered|"
            r"sagte|fragte|rief|antwortete|flüsterte|schrie|erwiderte|meinte|murmelte|"
-           r"dijo|preguntó|respondió|gritó|dit|demanda|répondit|cria|disse|chiese|rispose|gridò")
+           r"dijo|preguntó|respondió|gritó|dit|demanda|répondit|cria|reprit|continua|ajouta|murmura|"
+           r"s’écria|s'écria|interrompit|balbutia|fit|disse|chiese|rispose|gridò")
 _NAME = r"([A-ZÄÖÜÀ-Ý][a-zäöüßà-ÿ]{2,}(?:\s[A-ZÄÖÜ][a-zäöüß]{2,})?)"
 _ART = r"(?:(?:the|der|die|das|el|la|le|il|lo)\s+)?"
 _NACH = re.compile(rf"\b(?:{_VERBEN})\s+{_ART}{_NAME}")
 _VOR = re.compile(rf"{_NAME}\s+(?:{_VERBEN})\b")
 _BUEHNE = re.compile(r"^[ \t]{0,4}([A-ZÄÖÜ][A-ZÄÖÜ .'-]{1,28}[A-ZÄÖÜ])(?:\.|:|[ \t]*$)|^[ \t]{0,4}([A-ZÄÖÜ][a-zäöüß]{2,15}):\s", re.M)
 _AKT = re.compile(r"^\s*(ACT|SCENE|AKT|SZENE|ACTO|ESCENA|ACTE|SCÈNE|ATTO)\s+[IVXLC\d]+", re.M | re.I)
+_STRICH = re.compile(r"^[ \t]*(?:[—―–]|--)")   # Absatz beginnt mit Dialog-Gedankenstrich
+# Erzaehler-Einschub im Strich-Dialog: nach , ? ! … ein Redeverb bis zum naechsten Satzzeichen
+_EINSCHUB = re.compile(rf"(?<=[,?!…;:]) ?(?:{_VERBEN})\b[^.;:!?…—–]*?(?:[,.;:]|$)")
 _KEIN_NAME = {"The", "And", "But", "Then", "She", "He", "They", "It", "This", "That", "Der", "Die", "Das", "Sie", "Er",
               "Und", "Aber", "Dann", "Was", "Wie", "When", "What", "Yes", "Nein", "Well", "Now", "Chapter", "Kapitel"}
 _MARKEN = {"ACT", "SCENE", "AKT", "SZENE", "CHAPTER", "KAPITEL", "BOOK", "BUCH", "CANTO", "GESANG", "VOLUME", "BAND", "PROLOGUE", "EPILOGUE", "CONTENTS", "INTRODUCTION",
@@ -55,11 +60,25 @@ def figuren_aus_profil(ordner):
     return len(ch) if isinstance(ch, (dict, list)) else None
 
 
+def strich_absaetze(text):
+    """-> (Zeichen in Gedankenstrich-Dialogabsaetzen, flach; uebriger Text). Absatz = bis Leerzeile.
+    Eingeschobene Erzaehlerteile (", demanda l'armateur d'un air soulage ;") werden abgezogen."""
+    n, rest = 0, []
+    for a in re.split(r"\n[ \t]*\n", text):
+        if _STRICH.match(a):
+            f = re.sub(r"\s+", " ", a).strip()
+            n += len(f) - sum(len(m.group()) for m in _EINSCHUB.finditer(f))
+        else:
+            rest.append(a)
+    return n, "\n\n".join(rest)
+
+
 def messen(text):
     text = (text or "").replace("\r", "")
+    strich, rest = strich_absaetze(text)
     flach = re.sub(r"\s+", " ", text)            # Gutenberg-Zeilenumbrueche: Rede ueber Zeilen hinweg
     n = max(1, len(flach))
-    rede = sum(len(m.group()) for m in _REDE.finditer(flach))
+    rede = strich + sum(len(m.group()) for m in _REDE.finditer(re.sub(r"\s+", " ", rest)))
     namen = {}
     for rx in (_NACH, _VOR):
         for m in rx.finditer(flach):
@@ -74,7 +93,7 @@ def messen(text):
             buehne[w] = buehne.get(w, 0) + 1
     zeilen = sum(v for v in buehne.values() if v >= 2)
     akte = len(_AKT.findall(text))
-    return {"zeichen": len(text), "rede_anteil": round(rede / n, 3), "sprecher": sprecher[:12],
+    return {"zeichen": len(text), "rede_anteil": round(min(1.0, rede / n), 3), "rede_strich": strich, "sprecher": sprecher[:12],
             "n_sprecher": len(sprecher), "buehne_zeilen": zeilen,
             "buehne_rollen": len([k for k, v in buehne.items() if v >= 3]), "akte": akte}
 
