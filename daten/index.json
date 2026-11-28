@@ -442,6 +442,18 @@
       "autor_ordner_mit": false,
       "ausgeliefert": false,
       "katalog_offen": false
+    },
+    "struwwelpeter-merry-stories-and-funny-pictures": {
+      "datum": "2026-11-28T07:00:13+01:00",
+      "wer": "CK",
+      "rolle": "admin",
+      "grund": "ungeeignet",
+      "ordner": "archive/werke/2026-11-28_struwwelpeter-merry-stories-and-funny-pictures",
+      "herkunft": "authors/hoffmann-h/books/struwwelpeter-merry-stories-and-funny-pictures",
+      "index_wert": "hoffmann-h",
+      "autor_ordner_mit": false,
+      "ausgeliefert": false,
+      "katalog_offen": false
     }
   }
 }
