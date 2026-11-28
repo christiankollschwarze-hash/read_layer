@@ -16,7 +16,7 @@ TEST: tests/test_eu_modus.py 6 grün (Routing direkt/EU/global/Werk-Ausnahme, mi
   EU_MODUS -> api.eu.mistral.ai, deepseek-v4-1-flash-1017, Übersetzung korrekt; Gemini gesperrt.
 PREIS gegenüber DeepSeek direkt: Listenpreis gleich (0,30/1,20 $), aber ohne Nachtrabatt (DeepSeek nachts/Wochenende −50 %)
   und ggf. +10 % EU-Endpunkt -> je nach Uhrzeit gleich bis ~2,2x; absolut ~0,03–0,035 $ je 10.000 Wörter Übersetzung.
-OFFEN: Entscheidung CK EU_MODUS global an; Anzeige/Wahl im Cockpit (095/Werkansicht); Vertonung im EU-Modus nur Fish.
+ENTSCHEIDUNG CK 28.11.: nur je Werk (config.EU_MODUS bleibt False). OFFEN: Anzeige/Wahl im Cockpit (095/Werkansicht); Vertonung im EU-Modus nur Fish.
 
 ## Benchmark Übersetzung Mistral Large 4 vs. DeepSeek – 28.11.2026 (Auftrag CK: Übersetzung auf Large 4; UMSTELLUNG OFFEN)
 Werkzeug tools/bench_uebersetzung.py (gleiches Kapitel/Prompt/Stückelung 20 Sätze, schreibt nicht in work/), Bericht
