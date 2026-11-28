@@ -147,6 +147,23 @@ class T(unittest.TestCase):
         self.assertEqual(Wa._m095_argv(W, {"default": True}, "CK")[-1], "--default")
 
 
+class Abhaengigkeit(unittest.TestCase):
+    def test_vorhandenes_hoerbuch_genuegt(self):
+        """Eine Erzaehlerspur je Sprache: Basic-Hoerbuch traegt das Hoerspiel, keine zweite Premium-Zeile (28.11.2026)."""
+        hb = {"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella", "epub"], "zusatz": []}
+        hs = {"sprache": "de", "inhalt": "hoerspiel", "stufe": "premium", "kanaele": ["taella", "extern"], "zusatz": []}
+        neu, erg = P.abhaengigkeiten([hb, hs])
+        self.assertEqual(erg, [])
+        self.assertEqual(len(neu), 2)
+        neu, erg = P.abhaengigkeiten([hs])
+        self.assertEqual(erg, ["de:hoerbuch:premium:taella"])
+
+    def test_hoerspiel_extern_gueltig(self):
+        from pipeline import bestellung
+        self.assertEqual(bestellung.produkt_fehler(bestellung.produkt_norm(
+            {"sprache": "de", "inhalt": "hoerspiel", "stufe": "premium", "kanaele": ["extern"]})), [])
+
+
 class Eignung(unittest.TestCase):
     def test_strich_dialog_zaehlt_ohne_einschub(self):
         """Franz. Gedankenstrich-Dialog zaehlt als Rede, Erzaehler-Einschub nicht (28.11.2026)."""

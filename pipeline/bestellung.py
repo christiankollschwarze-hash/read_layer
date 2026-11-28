@@ -57,8 +57,8 @@ MATRIX = {
     ("hook", None): ("taella",),
     ("hoerbuch", "basic"): ("taella", "epub", "extern"),
     ("hoerbuch", "premium"): ("taella", "extern"),   # Extern nur Plattformen mit Gemini-Audio (Gate 700/710)
-    ("hoerspiel", "premium"): ("taella",),
-    ("hoerspiel", "drama"): ("taella",),
+    ("hoerspiel", "premium"): ("taella", "extern"),   # extern bestellbar (CK 28.11.2026); Export-Fassung baut
+    ("hoerspiel", "drama"): ("taella", "extern"),     # die Pipeline spaeter (700 stoppt den Scope bis dahin)
 }
 
 

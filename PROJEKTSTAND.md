@@ -1,5 +1,18 @@
 # PROJEKTSTAND — Read Layer
 
+## 095: EPUB3 wieder waehlbar, Hoerspiel (ext.) bestellbar – ERLEDIGT 28.11.2026 (CK; Sicherung archive/2026-11-28_095_kosten/)
+- Ursache EPUB3-Sperre: Hoerspiel-Bestellung ergaenzte eine zweite Hoerbuch-Zeile „premium“; beim Neuladen ueberschrieb
+  sie die Basic-Zeile, premium erlaubt kein epub. Fix: s095.abhaengigkeiten ergaenzt nur noch, wenn die Sprache GAR
+  kein Hoerbuch hat (eine Erzaehlerspur je Sprache); Monitor fuehrt Alt-Bestellungen mit zwei Hoerbuch-Zeilen
+  zusammen (basic gewinnt, Kanaele vereint) und stellt beim Klick auf EPUB3 eine Premium-Spur auf basic um.
+  Pipeline unberuehrt: 500/410 werten Stufen je Sprache aus, premium kommt ueber das Hoerspiel weiter mit.
+- Hoerspiel (ext.): MATRIX hoerspiel premium/drama + Kanal extern; Monitor-Zustand hs.kan (taella/extern), Zeilen
+  „Hoerspiel“ und „Hoerspiel (ext.)“ einzeln schaltbar, Kosten auf hs/hsx. Produktion folgt hinten in der Pipeline:
+  s700 artefakte(extern, hoerspiel) haengt Befund „Hoerspiel-Export (extern) baut die Pipeline noch nicht“ an –
+  Scope bleibt zu, es wird nicht still nur die Erzaehlerspur geliefert. OFFEN: Export-Fassung 650/700/710.
+- Tests test_s095 (14, neu Abhaengigkeit + Matrix), test_bestellung, test_kette, test_cockpit_werk, test_s710,
+  test_s300 gruen; test_s700 nur die 2 bekannten Importfehler. Browsercheck Smoke-Werk ohne Speichern.
+
 ## Kostenmodell 095 nachgemessen – ERLEDIGT 28.11.2026 (CK; Sicherung archive/2026-11-28_095_kosten/)
 - Monte Cristo 1-1 erster Durchlauf getrennt von Nachbesserungen (1,98 $ = ~45 %, nicht eingerechnet):
   500 0,962 $ (davon ~0,23 Kaltstart 206 s) · 510 VC 0,547 $ (2.440 Jobs, 13.612 s Figurenaudio = 45 %) ·

@@ -45,14 +45,15 @@ def produkt_parsen(t):
 
 
 def abhaengigkeiten(produkte):
-    """Hoerspiel braucht die Hoerbuch-Erzaehlerspur gleicher Sprache (510-Overlay). -> (neu, ergaenzt)."""
+    """Hoerspiel braucht die Hoerbuch-Erzaehlerspur gleicher Sprache (510-Overlay). -> (neu, ergaenzt).
+    Eine Erzaehlerspur je Sprache (CK 27.11.2026): jedes bestellte Hoerbuch der Sprache genuegt; nur ohne Hoerbuch
+    wird eines ergaenzt (premium, TAELLA)."""
     neu = [dict(p) for p in produkte]
     erg = []
     for p in produkte:
         if p["inhalt"] != "hoerspiel":
             continue
-        if not any(q["inhalt"] == "hoerbuch" and q["sprache"] == p["sprache"] and q["stufe"] == "premium"
-                   for q in neu):
+        if not any(q["inhalt"] == "hoerbuch" and q["sprache"] == p["sprache"] for q in neu):
             h = bestellung.produkt_norm({"sprache": p["sprache"], "inhalt": "hoerbuch", "stufe": "premium",
                                          "kanaele": ["taella"]})
             neu.append(h)

@@ -488,6 +488,10 @@ def artefakte(pr, p, kanal):
         out += [pr.endfassung(lg, "hoerbuch"), pr.cover(lg, "quadrat")]
         if stufe == "basic":
             out.append(pr.hoerbuch(lg, "extern"))
+        if inh == "hoerspiel":   # bestellbar seit 28.11.2026, Export-Fassung noch nicht gebaut -> Scope bleibt zu
+            a = pr._art("650", f"hoerspiel_extern_{lg}", scope=lg, datei=f"work/650_hoerbuch_{lg}.json")
+            a["befunde"].append("Hoerspiel-Export (extern) baut die Pipeline noch nicht")
+            out.append(pr._gate(a))
     return out
 
 
