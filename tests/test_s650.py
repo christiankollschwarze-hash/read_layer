@@ -109,7 +109,7 @@ class T650(unittest.TestCase):
         self.assertAlmostEqual(a2 - b, 0.4, places=2)                # Pause aus 400
         self.assertLessEqual(max(e for _, e in k1["saetze"].values()), k1["dauer"])
         p = os.path.join(self.r, "w", k1["datei"])
-        self.assertTrue(p.endswith(os.path.join("hoerbuch", "epub", "02_c001.mp3")))
+        self.assertTrue(k1["datei"].endswith("hoerbuch/epub/02_c001.mp3"), k1["datei"])   # gespeichert immer mit "/"
         s = self.probe(p)["streams"][0]
         self.assertEqual((s["sample_rate"], s["channels"]), ("24000", 1))
         e = m["profile"]["epub"]["kapitel"][1]

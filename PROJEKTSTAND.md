@@ -4,7 +4,7 @@
 
 - Ursache: `messen()` liest die ffmpeg-Ausgabe (ebur128) mit `text=True` → Windows-cp1252. Die Kapitel-MP3s tragen jetzt UTF-8-Metadaten (Titel mit „…“); Byte 0x9d nicht dekodierbar → Lesethread stirbt, `stderr` = None → `re.findall` TypeError, 650 STOPP (09:47).
 - Fix: `encoding="utf-8", errors="replace"` an allen ffmpeg/ffprobe-Aufrufen mit `text=True` in s650 (4), s520, lautheit, s710; `messen` zusätzlich `stderr or ""`. `s650.run` ruft beim Start `status.start` (wie 700), sonst blieb der Gesamt-Befund „Fehler: …“ aus run.py im Monitor stehen, obwohl en/de neu entschieden waren.
-- Geprüft: `messen` an allen 57 WotW-Kapiteldateien ohne Fehler; 650 WotW direkt gelaufen (12:55–13:16): en/de MENSCH = Hörprobe Kanal extern anhören und freigeben. Tests je Datei: test_lautheit 10, test_s520 20, test_s710 20 grün; test_s650 7/8 – `test_epub_kapitel_zeitmarken_format_620` scheitert schon vorher (Pfadtrenner Windows, nicht Teil dieses Fixes). Sicherung `archive/2026-11-29_ffmpeg_utf8/`.
+- Geprüft: `messen` an allen 57 WotW-Kapiteldateien ohne Fehler; 650 WotW direkt gelaufen (12:55–13:16): en/de MENSCH = Hörprobe Kanal extern anhören und freigeben. Tests je Datei: test_lautheit 10, test_s520 20, test_s710 20 grün; test_s650 7/8 – `test_epub_kapitel_zeitmarken_format_620` scheitert schon vorher (Pfadtrenner Windows, nicht Teil dieses Fixes). Nachtrag: Test korrigiert – 650 speichert `datei` bewusst mit „/“, der Test verglich mit `os.path.join` („\“ unter Windows); jetzt Vergleich auf das gespeicherte Format, test_s650 8/8 grün. Sicherung `archive/2026-11-29_ffmpeg_utf8/`.
 
 ## 520 Hörliste: Korrekturen starteten nicht (28.11.2026, CK: „Korrekturlauf startet nicht“ / „Das soll einer verstehen“)
 
