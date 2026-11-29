@@ -154,7 +154,7 @@ def lautheit(y):
         q = os.path.join(d, "k.wav")
         s510.schreiben(q, y)
         r = subprocess.run(["ffmpeg", "-nostats", "-hide_banner", "-i", q, "-af", "ebur128=peak=true", "-f", "null", "-"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     t = r.stderr
     i = re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", t)
     p = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", t)

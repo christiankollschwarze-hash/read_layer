@@ -304,7 +304,7 @@ def mp3_ffmpeg(quelle, ziel, bitrate):
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
     tmp = ziel + ".tmp.mp3"
     r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", quelle, "-codec:a", "libmp3lame", "-b:a", bitrate,
-                        "-map_metadata", "-1", tmp], capture_output=True, text=True)
+                        "-map_metadata", "-1", tmp], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0 or not os.path.exists(tmp):
         raise RuntimeError(f"ffmpeg {os.path.basename(quelle)}: {r.stderr.strip()[:200]}")
     os.replace(tmp, ziel)

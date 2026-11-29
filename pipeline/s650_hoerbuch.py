@@ -182,7 +182,7 @@ def kodieren(y, ziel, pw, tags=None, cover=None):
                 cmd += ["-metadata", f"{k}={v}"]
         tmp = ziel + ".tmp.mp3"
         os.makedirs(os.path.dirname(ziel), exist_ok=True)
-        r = subprocess.run(cmd + [tmp], capture_output=True, text=True)
+        r = subprocess.run(cmd + [tmp], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             raise RuntimeError(f"ffmpeg {os.path.basename(ziel)}: {r.stderr[-300:]}")
         os.replace(tmp, ziel)
@@ -191,11 +191,11 @@ def kodieren(y, ziel, pw, tags=None, cover=None):
 def messen(p):
     """Ausgabedatei -> {dauer, rate, bitrate, lufs, peak} (ffprobe + ebur128)."""
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
-                        "stream=sample_rate,bit_rate:format=duration", "-of", "json", p], capture_output=True, text=True)
+                        "stream=sample_rate,bit_rate:format=duration", "-of", "json", p], capture_output=True, text=True, encoding="utf-8", errors="replace")
     d = json.loads(r.stdout or "{}")
     s = (d.get("streams") or [{}])[0]
     e = subprocess.run(["ffmpeg", "-nostats", "-hide_banner", "-i", p, "-map", "0:a", "-af", "ebur128=peak=true",
-                        "-f", "null", "-"], capture_output=True, text=True).stderr
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr or ""
     i = re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", e)
     pk = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", e)
     f = lambda v: -70.0 if (not v or v[-1] == "-inf") else max(-70.0, float(v[-1]))
@@ -223,7 +223,7 @@ def m4b(werk, lg, dateien, ziel, tags, cover, kapitel_titel):
             cmd += ["-i", cover, "-map", "0:a", "-map", "2:v", "-c:v", "mjpeg", "-disposition:v", "attached_pic"]
         cmd += ["-map_metadata", "1", "-map_chapters", "1", "-c:a", "aac", "-b:a", "128k", "-f", "mp4"]
         tmp = ziel + ".tmp"
-        r = subprocess.run(cmd + [tmp], capture_output=True, text=True)
+        r = subprocess.run(cmd + [tmp], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode != 0:
             raise RuntimeError(f"ffmpeg m4b: {r.stderr[-300:]}")
         os.replace(tmp, ziel)
@@ -239,6 +239,8 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
     if freigeben and not trocken:
         return _freigeben(werk, wer, grund)
     b = bestellung.lesen(werk)
+    if not trocken:          # 29.11.2026: neuer Lauf loescht den Gesamt-Befund des Vorlaufs (sonst blieb "Fehler: ..."
+        status.start(werk, STAGE, wer=wer)    # aus run.py stehen, obwohl die Teile en/de neu entschieden wurden; wie 700)
     ents = entscheidungen(werk)
     ansagen_an = ents.get("ansagen", "an") != "aus"
     ausgabe = ents.get("ausgabe", "mp3")

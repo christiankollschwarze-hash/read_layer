@@ -200,7 +200,7 @@ def _ffmpeg_filter(y, filt):
         q, z = os.path.join(d, "q.wav"), os.path.join(d, "z.wav")
         sf.write(q, np.asarray(y, np.float32), SR, subtype="FLOAT")
         r = subprocess.run(["ffmpeg", "-y", "-nostats", "-hide_banner", "-loglevel", "error", "-i", q, "-af", filt,
-                            "-c:a", "pcm_f32le", z], capture_output=True, text=True)
+                            "-c:a", "pcm_f32le", z], capture_output=True, text=True, encoding="utf-8", errors="replace")
         if r.returncode:
             raise RuntimeError(f"ffmpeg {filt}: {r.stderr[-300:]}")
         out, _ = sf.read(z, dtype="float32")
