@@ -383,9 +383,13 @@ def treue(kaptext, knoten, src):
     return m / max(len(a), len(bb)), bsp
 
 
-def nachbearbeiten(n, titel, roh, src, abk):
-    """LLM-Rohergebnis -> satzweise nachtrennen, Header setzen, IDs vergeben (deterministisch, kostenlos)."""
+def nachbearbeiten(n, titel, roh, src, abk, regie=None):
+    """LLM-Rohergebnis -> satzweise nachtrennen, Header setzen, IDs vergeben (deterministisch, kostenlos).
+    regie: umgeschriebene Regiesaetze des Kapitels (work/120_regie.json, nur Dramen) -> type s + rolle regie."""
     content = _satzweise(copy.deepcopy(roh), abk, src)
+    if regie:
+        from pipeline import s120_regie
+        s120_regie.markieren(content, regie, src)
     return _renumber_chapter(n, titel, content)
 
 
@@ -513,6 +517,8 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
         g.entscheide(schreiben=not trocken)
         return g
 
+    from pipeline import s120_regie
+    regie_t = s120_regie.texte_laden(werk)
     ck = manifest.Checkpoint(werk, STAGE)
     alle_neu = kapitel and "alle" in [str(x) for x in kapitel]
     neu = set(range(1, len(kap) + 1)) if alle_neu else {int(x) for x in kapitel or []}
@@ -547,12 +553,12 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
                 return None
             daten, herkunft = {"content": _tag_llm(n, ktitel, ktext, modell), "versuche": 1, "modell": modell_eff}, "neu"
             z["llm"] += 1
-        knoten = nachbearbeiten(n, ktitel, daten["content"], src, abkl)
+        knoten = nachbearbeiten(n, ktitel, daten["content"], src, abkl, regie_t.get(n))
         q, bsp = treue(ktext, knoten, src)
         # Treue verfehlt -> einmal automatisch neu taggen (je Kapitelfassung), danach Mensch
         if q < TREUE_MIN and daten.get("versuche", 1) < 2 and not trocken:
             roh2 = _tag_llm(n, ktitel, ktext, modell)
-            kn2 = nachbearbeiten(n, ktitel, roh2, src, abkl)
+            kn2 = nachbearbeiten(n, ktitel, roh2, src, abkl, regie_t.get(n))
             q2, bsp2 = treue(ktext, kn2, src)
             z["llm"] += 1
             z["wdh"] += 1

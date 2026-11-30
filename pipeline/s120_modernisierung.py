@@ -30,6 +30,9 @@ Regler:       --staerke sanft|mittel|progressiv, --modell, --temperatur, --stuec
               --absatz-datei PFAD (JSON {"K:N": TEXT}, Text-Editor Monitor 120), --grund TEXT (Protokoll),
               --fremd ID=uebertragen|behalten|kein|offen, --fremd-text ID=SATZ1 || SATZ2, --fremd-annehmen ID|alle,
               --fremd-neu ID, --fremd-schwelle P, --fremd-min N, --fremd-vorgabe einzeln|alle_uebertragen|alle_behalten
+Regie:        (30.11.2026, nur Dramen, jede Fassung) pipeline/s120_regie.py - nach den anderen Nachschritten werden
+              Regieanweisungen in [..] zu Erzaehlsaetzen ohne Klammern umgeschrieben, als eigene Absaetze (Typ s +
+              rolle regie ueber 200); work/120_regie.json. Inhalts-Gate vergleicht weiter mit dem Stand VOR diesem Schritt.
 Abkuerzungen: (22.11.2026, Teil A2, nur fassung modernisiert) pipeline/s120_abk.py - nach dem Fremdsprache-Schritt
               Abkuerzungen im Lesetext ausschreiben (Tabelle wie 400, Ziffern bleiben), work/120_abk.json;
               --abk ID=WORT (leer = bleibt stehen, offen = zuruecksetzen), --abk-werk LG:ABK=WORT (book.json abk_sprech),
@@ -1167,6 +1170,8 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         uebernommen += z["uebernommen"]
     kap_aus = fremd_schritt(g, werk, b, kap_neu, wer, fremd, param["modell"])
     kap_aus = abk_schritt(g, werk, b, kap_aus, wer, abk, fassung)
+    from pipeline import s120_regie                     # 30.11.2026: Dramen - Regieanweisungen -> Erzaehlsaetze
+    kap_aus = s120_regie.schritt(g, werk, b, kap_aus, param["modell"] if fassung == "modernisiert" else b.mod_modell)
     for (pc, daten, alt), (_t, ps) in zip(schreib, kap_aus):
         if ps != daten["paragraphs"]:                   # Basis vor Nachschritten (Fremdsprache, Abkuerzungen)
             daten["paragraphs_vor_fremd"] = daten["paragraphs"]

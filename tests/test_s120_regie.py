@@ -1,0 +1,95 @@
+import os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from pipeline import s120_regie as R
+
+
+class G:
+    def __init__(self): self.m, self.p = {}, {}
+    def metrik(self, k, v): self.m[k] = v
+    def pruefe(self, n, ok, **kw): self.p[n] = ok
+    def hinweis(self, n, ok, **kw): self.p[n] = ok
+
+
+class B:
+    def __init__(self, roh=None): self.roh, self.quellsprache = roh or {}, "en"
+
+
+def fake_llm(items, sprache, modell=None):
+    reg = {"Sitting down.": "He sits down.", "Goes out, looking back at Jack.": "He goes out, looking back at Jack.",
+           "Taking it": "Algernon takes it.", "Enter Lane.": "Lane enters."}
+    return {n: reg.get(d, "Someone acts.") for n, _s, _c, d in items}
+
+
+DRAMA = [("Act I", ["ALGERNON.", "Hello there. [Sitting down.]", "LANE.", "[Enter Lane.]", "Yes, sir. [Goes out, looking back at Jack.]",
+                    "ALGERNON [Taking it].", "Thanks.", "[Enter Lane.]"] +
+         [x for i in range(8) for x in ("ALGERNON.", "Line %d." % i, "JACK.", "Reply %d." % i)])]
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        R.pfad = lambda werk: os.path.join(self.d, "120_regie.json")
+        R._llm = fake_llm
+        R.ist_drama = lambda b, kap: True
+
+    def test_zerlegen(self):
+        self.assertEqual(R.zerlegen("[Languidly.] I do not care."), (["Languidly."], "I do not care.", []))
+        self.assertEqual(R.zerlegen("Yes, sir. [Lane goes out.]"), ([], "Yes, sir.", ["Lane goes out."]))
+        self.assertEqual(R.zerlegen("[Enter Lane.]"), (["Enter Lane."], "", []))
+        self.assertEqual(R.zerlegen("(Aside.)"), (["Aside."], "", []))
+        self.assertEqual(R.zerlegen("Plain (speech) here."), ([], "Plain (speech) here.", []))
+        self.assertEqual(R.zerlegen("ALGERNON [Taking it]."), ([], "ALGERNON.", ["Taking it"]))
+
+    def test_schritt(self):
+        g = G()
+        kap = R.schritt(g, "w", B(), DRAMA)
+        ps = kap[0][1]
+        txt = "\n".join(ps)
+        for z in "[]()":
+            self.assertNotIn(z, txt)
+        i = ps.index("Hello there.")
+        self.assertEqual(ps[i + 1], "He sits down.")                       # nach der Replik
+        j = ps.index("Yes, sir.")
+        self.assertEqual(ps[j + 1], "He goes out, looking back at Jack.")
+        k = ps.index("ALGERNON.", j)
+        self.assertEqual(ps[k - 1], "Algernon takes it.")                  # vor dem Sprecherkopf
+        self.assertIn("Lane enters.", ps)
+        self.assertEqual(g.m["regie"]["rueckfall"], 0)
+        self.assertTrue(g.p["regie_klammern"])
+        self.assertEqual(R.texte_laden("w")[1].count("Lane enters."), 2)
+
+    def test_prosa_unveraendert(self):
+        R.ist_drama = lambda b, kap: False
+        kap = [("K", ["Er ging [sagte er] fort."])]
+        self.assertEqual(R.schritt(G(), "w", B(), kap), kap)
+        self.assertFalse(os.path.exists(R.pfad("w")))
+
+    def test_rueckfall(self):
+        R._llm = lambda items, s, m=None: {}
+        g = G()
+        kap = R.schritt(g, "w", B(), [("A", ["X.", "[waves (a bit)]"])])
+        self.assertEqual(kap[0][1][1], "Waves a bit.")                      # Rueckfall ohne Klammern
+        self.assertEqual(g.m["regie"]["rueckfall"], 1)
+
+    def test_cache_und_version(self):
+        n = []
+        def zaehl(items, s, m=None):
+            n.append(len(items)); return fake_llm(items, s, m)
+        R._llm = zaehl
+        R.schritt(G(), "w", B(), DRAMA); R.schritt(G(), "w", B(), DRAMA)
+        self.assertEqual(len(n), 1)                                         # zweiter Lauf aus dem Zwischenspeicher
+        R.REGIE_PROMPT_V += 1
+        try:
+            R.schritt(G(), "w", B(), DRAMA)
+        finally:
+            R.REGIE_PROMPT_V -= 1
+        self.assertEqual(len(n), 2)                                         # neue Prompt-Version -> neu
+
+    def test_markieren(self):
+        c = {"a": {"type": "dl", "en": "He sits down."}, "b": {"type": "dl", "en": "Hello."}, "c": {"type": "s", "en": "He  sits down."}}
+        self.assertEqual(R.markieren(c, ["He sits down."], "en"), 2)
+        self.assertEqual((c["a"]["type"], c["a"]["rolle"], c["b"]["type"]), ("s", "regie", "dl"))
+
+
+if __name__ == "__main__":
+    unittest.main()
