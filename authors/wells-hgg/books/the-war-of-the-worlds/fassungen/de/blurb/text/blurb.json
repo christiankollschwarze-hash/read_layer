@@ -1,0 +1,47 @@
+{
+  "lang": "de",
+  "snippets": [
+    {
+      "id": "koeder_01",
+      "block": "koeder",
+      "index": 1,
+      "text": "Niemand hätte in den letzten Jahren des neunzehnten Jahrhunderts geglaubt, dass diese Welt scharf und genau von Intelligenzen beobachtet wurde, die größer waren als die des Menschen und doch so sterblich wie seine eigene."
+    },
+    {
+      "id": "koeder_02",
+      "block": "koeder",
+      "index": 2,
+      "text": "Niemand hätte geglaubt, dass die Menschen, während sie sich mit ihren mannigfachen Angelegenheiten beschäftigten, gemustert und erforscht wurden, vielleicht fast so genau, wie ein Mensch mit einem Mikroskop die vergänglichen Geschöpfe mustern mag, die in einem Wassertropfen wimmeln und sich vermehren."
+    },
+    {
+      "id": "einordnung_01",
+      "block": "einordnung",
+      "index": 1,
+      "text": "Dieses Werk ist ein Klassiker der Science-Fiction, angesiedelt zwischen dem späten 19. und frühen 20. Jahrhundert in England und auf dem Mars."
+    },
+    {
+      "id": "einordnung_02",
+      "block": "einordnung",
+      "index": 2,
+      "text": "Der Ton ist bedrohlich und reflektierend, mit einer sachlich-erzählenden Stimme, die die Ereignisse ruhig entfaltet."
+    },
+    {
+      "id": "einordnung_03",
+      "block": "einordnung",
+      "index": 3,
+      "text": "Im Kern erkundet die Geschichte, wie die Menschheit eine intelligente Bedrohung von einer sterbenden Welt verkennt, während ein Ich-Erzähler die Flucht seines Bruders vor der Invasion schildert."
+    },
+    {
+      "id": "autor_01",
+      "block": "autor",
+      "index": 1,
+      "text": "H. G. (Herbert George) Wells wurde 1866 geboren und starb 1946."
+    },
+    {
+      "id": "autor_02",
+      "block": "autor",
+      "index": 2,
+      "text": "Zu seinen bemerkenswerten Werken gehören The Outline of History, The Time Machine, The Invisible Man, The Island of Dr Moreau, The War of the Worlds, The First Men in the Moon, The Shape of Things to Come, Marriage und The Soul of a Bishop."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "lang": "en",
+  "snippets": [
+    {
+      "id": "koeder_01",
+      "block": "koeder",
+      "index": 1,
+      "text": "No one would have believed in the last years of the nineteenth century that this world was being watched keenly and closely by intelligences greater than man's and yet as mortal as his own."
+    },
+    {
+      "id": "koeder_02",
+      "block": "koeder",
+      "index": 2,
+      "text": "No one would have believed that as men busied themselves about their various concerns they were scrutinised and studied, perhaps almost as narrowly as a man with a microscope might scrutinise the transient creatures that swarm and multiply in a drop of water."
+    },
+    {
+      "id": "einordnung_01",
+      "block": "einordnung",
+      "index": 1,
+      "text": "This work is a classic of science fiction, set between the late nineteenth and early twentieth century in England and on Mars."
+    },
+    {
+      "id": "einordnung_02",
+      "block": "einordnung",
+      "index": 2,
+      "text": "The tone is menacing and reflective, with a sober narrative voice that unfolds the events calmly."
+    },
+    {
+      "id": "einordnung_03",
+      "block": "einordnung",
+      "index": 3,
+      "text": "At its core, the story explores how humanity misjudges an intelligent threat from a dying world, while one narrator recounts his brother's flight from the invasion."
+    },
+    {
+      "id": "autor_01",
+      "block": "autor",
+      "index": 1,
+      "text": "H. G. (Herbert George) Wells was born in 1866 and died in 1946."
+    },
+    {
+      "id": "autor_02",
+      "block": "autor",
+      "index": 2,
+      "text": "His notable works include The Outline of History, The Time Machine, The Invisible Man, The Island of Dr Moreau, The War of the Worlds, The First Men in the Moon, The Shape of Things to Come, Marriage, and The Soul of a Bishop."
+    }
+  ]
+}
