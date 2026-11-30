@@ -111,7 +111,7 @@ class T550(unittest.TestCase):
     def test_einmischen_und_app_daten(self):
         T.run("w", "t", freigabe=True)
         S.zustand = lambda *a, **k: "frei"
-        tp = T.teppich_fuer("w", "de")
+        tp = T.teppich_fuer("w", "de", spur="hoerspiel")
         self.assertEqual(set(tp), {"c001", "c002"})
         y = np.zeros(24000 * 5, np.float32)
         y2 = T.einmischen(y, tp["c001"], 24000)
@@ -123,7 +123,7 @@ class T550(unittest.TestCase):
         self.assertEqual(T.szene_von(ad["szenen"], "c001_00003_s"), "c001_s01")
         self.assertEqual(T.szene_von(ad["szenen"], "c002_00020_s"), "c002_s02")
         S.zustand = lambda *a, **k: "mensch"
-        self.assertEqual(T.teppich_fuer("w", "de"), {})
+        self.assertEqual(T.teppich_fuer("w", "de", spur="hoerspiel"), {})
         self.assertIsNone(T.app_daten("w", "de"))
 
     def test_hoerspiel_ohne_hoerbuch_teppich(self):

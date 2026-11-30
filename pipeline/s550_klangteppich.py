@@ -452,7 +452,7 @@ def teppich_fuer(werk, lg, b=None, spur=None):
     """{kapitel: {"pfad", "datei_hash", "dauer"}} der Spur (Standard hoerbuch) wenn Teppich bestellt UND Gate 550 frei; sonst {}."""
     b = b or bestellung.lesen(werk)
     sp = teppich_spuren(b).get(lg) or []
-    spur = spur or ("hoerbuch" if "hoerbuch" in sp else (sp[0] if sp else None))
+    spur = spur or "hoerbuch"          # 650 (Hoerbuch) fragt immer die Hoerbuch-Spur; bei Hoerspiel gibt es dort keinen Teppich
     if spur not in sp or status.zustand(werk, "550", scope=lg) != "frei":
         return {}
     mf = ((_json(pfad_manifest(werk, lg), {}) or {}).get("spuren") or {}).get(spur) or {}
