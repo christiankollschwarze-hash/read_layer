@@ -259,6 +259,31 @@ class Pruefer:
         nach = [("400", None), ("500", None)] + ([("510", None)] if spur == "hoerspiel" else [])
         return self._gate(a, nach)
 
+    def teppich(self, lg):
+        """Klangteppich (550, BETA): bei bestelltem Zusatz sound_carpet Szenendatei, Clips, Mix aktuell."""
+        a = self._art("550", f"klangteppich_{lg}", scope=lg, datei="work/550_szenen.json")
+        from pipeline import s550_klangteppich as s550
+        doc = _json(s550.pfad_szenen(self.werk))
+        mf = _json(s550.pfad_manifest(self.werk, lg))
+        if not doc or not doc.get("szenen"):
+            a["befunde"].append("550_szenen.json fehlt")
+        else:
+            fehlt = [s["id"] for s in doc["szenen"] if s.get("an")
+                     and not os.path.exists(os.path.join(s550.clip_dir(self.werk), s["clip"]))]
+            if fehlt:
+                a["befunde"].append(f"Clip fehlt fuer Szenen {', '.join(fehlt[:4])}")
+        if not mf or not mf.get("kapitel"):
+            a["befunde"].append(f"Teppich-Mix {lg} fehlt")
+        else:
+            for kid, e in mf["kapitel"].items():
+                p_ = self._abs(e["datei"])
+                if not os.path.exists(p_) or manifest.hash_datei(p_) != e.get("datei_hash"):
+                    a["befunde"].append(f"Teppich-Mix {kid} fehlt oder veraendert")
+                    break
+        a["hash"] = manifest.hash_obj({"s": [(s["id"], s["clip"], s["an"]) for s in (doc or {}).get("szenen") or []],
+                                       "m": {k: v.get("datei_hash") for k, v in ((mf or {}).get("kapitel") or {}).items()}})
+        return self._gate(a, [("520", None)])
+
     def wortzeiten(self, lg, spur):
         a = self._art("530", f"wortzeiten_{spur}_{lg}")
         from pipeline import s530_wortzeiten as s530
@@ -477,6 +502,8 @@ def artefakte(pr, p, kanal):
             out += [pr.endfassung(lg, "hoerbuch"), pr.wortzeiten(lg, "hoerbuch")]
             if inh == "hoerspiel":
                 out += [pr.endfassung(lg, "hoerspiel"), pr.wortzeiten(lg, "hoerspiel")]
+        if inh in AUDIO and "sound_carpet" in p.get("zusatz", []):
+            out.append(pr.teppich(lg))
         out += [pr.klappentext(lg), pr.cover(lg, "audio" if inh in AUDIO else "text"), pr.teaser(lg)]
     elif kanal == "epub":
         if inh == "text":

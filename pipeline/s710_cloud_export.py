@@ -536,7 +536,7 @@ def paket(D, lg, inhalte, werk_id, bitrate, titel, autor):
                    "pegel_db": rg_["pegel_db"], "ducking_db": rg_["ducking_db"],
                    "crossfade_s": rg_["crossfade_s"], "blende_s": rg_["blende_s"],
                    "szenen": [{"id": z["id"], "kapitel": z["kapitel"], "clip": f"teppich/{lg}/{z['clip'][:-4]}.mp3",
-                               "von_knoten": z["von_knoten"], "bis_knoten": z["bis_knoten"], "ort": z.get("ort", ""),
+                               "gain_db": z["gain_db"], "von_knoten": z["von_knoten"], "bis_knoten": z["bis_knoten"], "ort": z.get("ort", ""),
                                "stimmung": z.get("stimmung", "")} for z in tp["szenen"]]}
 
     # ---- Saetze

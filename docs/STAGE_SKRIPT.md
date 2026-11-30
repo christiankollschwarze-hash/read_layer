@@ -6,7 +6,7 @@ Quelle der Abhängigkeiten: `pipeline/kette.py` (VORGAENGER, Reihenfolge = `pipe
 
 ## Reihenfolge
 
-080 → 090 → 095 → 100 → 110 → 150 → 115 → 120 → 190 → 195 → 200 → 210 → 300 → 310 → 320 → 330 → 340 → 400 → 410 → 420 → 430 → 500 → 510 → 520 → 530 → 540 → 600 → 610 → 615 → 650 → 620 → 630 → 640 → 700 → 710
+080 → 090 → 095 → 100 → 110 → 150 → 115 → 120 → 190 → 195 → 200 → 210 → 300 → 310 → 320 → 330 → 340 → 400 → 410 → 420 → 430 → 500 → 510 → 520 → 530 → 540 → 550 → 600 → 610 → 615 → 650 → 620 → 630 → 640 → 700 → 710
 
 ## Übersicht
 
@@ -37,6 +37,7 @@ Quelle der Abhängigkeiten: `pipeline/kette.py` (VORGAENGER, Reihenfolge = `pipe
 | 510 | Hörspiel-Overlay | Audio | Hörspiel bestellt | 500 · 420 | 520 · 540 |
 | 520 | Audio-Prüfung | Audio | Audio bestellt | 500 · 510 | 530 · 540 · 650 |
 | 530 | Wortzeiten | Audio | TÆLLA-Audio | 520 · 340 | 540 |
+| 550 | Klangteppich (BETA) | Audio | Zusatz sound_carpet bestellt | 520 | 650 · 700 · 710 |
 | 540 | Trennung | Audio | Hörspiel bestellt | 510 · 520 · 530 | 700 |
 | 600 | Klappentext | Vermarktung | immer | 190 · 330 | 610 · 640 |
 | 610 | Cover | Vermarktung | immer | 600 | 615 |

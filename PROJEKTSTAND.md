@@ -1,5 +1,17 @@
 # PROJEKTSTAND — Read Layer
 
+## 550 Klangteppich (BETA, 30.11.2026, CK: Startprompt AP "Klangteppich")
+
+- Abweichungen vom Startprompt: Nummer **550** statt 535 (535 = Wortbrücke, Teil von 530); Audio-Prüfung heißt seit dem Tausch 520, Wortzeiten 530. Tags 200/210 tragen KEINE Akt/Szene/Ort-Felder (nur Typ, Kapitel, Text; Earnest: 3 Kapitel „Scene" = 3 Akte, Ort steht im Text) -> Szenen auch beim Drama per LLM (caster), Kapitel = harte Grenze.
+- Ist-Zustand: Satzdauer aus 520-Endfassung (WAV-Länge), Pausen 400 `pause_after_ms`; 650 baut Kapitel mit `zusammensetzen` (gleiche Zeitbasis, ohne Kopf/Schluss), 710 liest Zeiten aus 530/535.
+- Neu `pipeline/s550_klangteppich.py` (Test: tests/test_s550.py, 10): Szenen -> `work/550_szenen.json` (Szenen sprachunabhängig, Zeiten je Sprache), Clip fal.ai (Endpunkt/Preis in `config.TEPPICH`, Mock ohne API-Aufruf, Key `FAL.AI_API_KEY` nie im Log), Clip-Hash = Prompt+Seed+Endpunkt (520 ändert sich -> nur Zeiten/Mix neu), Mix je Kapitel `fassungen/<lg>/teppich/<spur>/550_teppich_<kap>.wav` (Loop-Crossfade 3 s, Blende 1,5 s, Ducking, Pegel -12 dB / Ducking -8 dB VORLÄUFIG), Gate (Knoten in genau einer Szene, Clip je Szene, Mix-Länge, Clipping; Mensch immer bis Freigabe an ausgabe_hash). Kosten vorab (`--kosten`), Freigabe `--freigabe`. Regler: `--szene ID=an|aus`, `--prompt ID=TEXT`, `--neu-clip ID`, `--pegel`, `--ducking`.
+- Kette: status.STAGES, kette.VORGAENGER (550 <- 520; 650 <- 550), Bedarf nur bei Zusatz sound_carpet; bestellung: Zusatz jetzt für Hörbuch UND Hörspiel. stage_hilfe.json, STAGE_SKRIPT.md.
+- 650: Teppich nur in Profil **extern** eingemischt (Hash enthält Teppich-Hash; ohne Teppich bit-identisch). 710: Manifest-Teil `teppich` (Szenen, Clip-MP3 `teppich/<lg>/<hash>.mp3`, gain_db je Clip) + `szene` je Satz; Sprachspur unberührt. 700: Artefakt `teppich` je Sprache (Szenendatei, Clips, Mix).
+- TAELLA-App (uncommittet, im Ordner taella-app): `src/lib/teppich.js` (zwei Audio-Elemente, Crossfade, Loop), settings `taella_teppich` (Standard aus), loader (szene je Satz, meta.teppich), ListenView-Schalter mit Teppich-Symbol (nur wenn Werk Teppich hat), CSS `.teppich-btn`. Syntax geprüft (esbuild), im Browser NOCH NICHT gehört.
+- Tests einzeln grün: test_s550 10, test_kette 21, test_bestellung 7, test_s095 14, test_s650 8, test_s700 16, test_s710 20, test_status 8, test_gate 6.
+- OFFEN: Monitor 550 (Cockpit), 095-Schalter im Cockpit, Hörprobe-Standardpegel, Abnahme Earnest + WotW (noch kein echter fal.ai-Lauf), App im Browser prüfen, GATE_KATALOG/Steckbriefe im Projekt (nur dort, Nachtrag nötig).
+
+
 ## 650 Stopp „expected string … got 'NoneType'“ (29.11.2026, CK: „nachsehen und Fix vornehmen“)
 
 - Ursache: `messen()` liest die ffmpeg-Ausgabe (ebur128) mit `text=True` → Windows-cp1252. Die Kapitel-MP3s tragen jetzt UTF-8-Metadaten (Titel mit „…“); Byte 0x9d nicht dekodierbar → Lesethread stirbt, `stderr` = None → `re.findall` TypeError, 650 STOPP (09:47).

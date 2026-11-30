@@ -335,15 +335,25 @@ def kosten(werk, szenen):
 
 
 # ------------------------------------------------------------------ Mix
-def _lade_clip(p):
-    """Beliebiges Audio -> float32 stereo SR (ffmpeg), auf RMS CLIP_RMS_DB normiert."""
+def _dekodieren(p):
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg fehlt")
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
                        capture_output=True)
     if r.returncode:
         raise RuntimeError("Clip nicht lesbar: " + (r.stderr or b"").decode("utf-8", "replace")[:200])
-    x = np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy()
+    return np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy()
+
+
+def clip_rms_db(p):
+    x = _dekodieren(p)
+    rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
+    return -120.0 if rms <= 1e-9 else 20 * math.log10(rms)
+
+
+def _lade_clip(p):
+    """Beliebiges Audio -> float32 stereo SR (ffmpeg), auf RMS CLIP_RMS_DB normiert."""
+    x = _dekodieren(p)
     rms = float(np.sqrt(np.mean(x ** 2))) if len(x) else 0.0
     if rms > 1e-6:
         x *= 10 ** (CLIP_RMS_DB / 20) / rms
@@ -450,8 +460,12 @@ def app_daten(werk, lg, b=None):
     if lg not in teppich_sprachen(b) or status.zustand(werk, "550", scope=lg) != "frei":
         return None
     doc = _json(pfad_szenen(werk), {}) or {}
-    sz = [s for s in doc.get("szenen") or [] if s.get("an") and os.path.exists(os.path.join(clip_dir(werk), s["clip"]))]
-    return {"szenen": sz, "regler": regler(werk)} if sz else None
+    sz = [dict(s) for s in doc.get("szenen") or [] if s.get("an") and os.path.exists(os.path.join(clip_dir(werk), s["clip"]))]
+    rg = regler(werk)
+    for s in sz:      # App: Wiedergabepegel je Clip (HTML-Audio kann nur daempfen): Ziel wie im Mix, unter Sprache (Ducking)
+        rms = clip_rms_db(os.path.join(clip_dir(werk), s["clip"]))
+        s["gain_db"] = round(min(0.0, CLIP_RMS_DB + rg["pegel_db"] + rg["ducking_db"] - rms), 1)
+    return {"szenen": sz, "regler": rg} if sz else None
 
 
 def szene_von(szenen, tid):
