@@ -109,7 +109,8 @@ def teppich_spuren(b):
             sp = out.setdefault(p["sprache"], [])
             if p["inhalt"] not in sp:
                 sp.append(p["inhalt"])
-    return {lg: sorted(sp) for lg, sp in out.items()}
+    # CK 30.11.2026: Wer ein Hoerspiel bestellt, bekommt den Teppich nur dort; die Erzaehlerspur (Hoerbuch) bleibt ohne Teppich
+    return {lg: (["hoerspiel"] if "hoerspiel" in sp else sorted(sp)) for lg, sp in out.items()}
 
 
 def teppich_sprachen(b):

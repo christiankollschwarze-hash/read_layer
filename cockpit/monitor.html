@@ -1673,7 +1673,7 @@ MON["340"]={
 MON["095"]={
   E:null,V:null,tm:null,naechster:true,
   ZEILEN:[
-    {g:"i",id:"text",n:"Text"},{g:"i",id:"hb",n:"Hörbuch"},{g:"i",id:"hs",n:"Hörspiel"},{g:"i",id:"teppich",n:"Klangteppich",t:"Ambient-Klang unter den Szenen (Beta) – für Hörbuch und Hörspiel dieser Sprache; Hörbuch extern: fest eingemischt"},
+    {g:"i",id:"text",n:"Text"},{g:"i",id:"hb",n:"Hörbuch"},{g:"i",id:"hs",n:"Hörspiel"},{g:"i",id:"teppich",n:"Klangteppich",t:"Ambient-Klang unter den Szenen (Beta). Bei Hörspiel nur dort; sonst im Hörbuch (extern fest eingemischt)"},
     {g:"i",id:"hook",n:"Hook",t:"Köder-Zitat aus dem Teaser (Kurz-Teaser)"},{g:"i",id:"teaser",n:"Teaser",t:"automatisch mit der TÆLLA App"},
     {g:"e",id:"epub",n:"EPUB"},{g:"e",id:"epub3",n:"EPUB3",t:"mit Hörbuch-Audio"},{g:"e",id:"ab",n:"Audio-Book"},
     {g:"e",id:"hsx",n:"Hörspiel (ext.)",t:"Export-Fassung folgt in der Produktion"}],
@@ -1689,7 +1689,7 @@ MON["095"]={
   produkte(){const out=[];for(const [lg,e] of Object.entries(this.E)){
       if(e.text.length)out.push({sprache:lg,inhalt:"text",stufe:null,kanaele:e.text,zusatz:[]});
       if(e.hook)out.push({sprache:lg,inhalt:"hook",stufe:null,kanaele:["taella"],zusatz:[]});
-      if(e.hb.stufe&&e.hb.kan.length)out.push({sprache:lg,inhalt:"hoerbuch",stufe:e.hb.stufe,kanaele:e.hb.kan,zusatz:e.teppich?["sound_carpet"]:[]});
+      if(e.hb.stufe&&e.hb.kan.length)out.push({sprache:lg,inhalt:"hoerbuch",stufe:e.hb.stufe,kanaele:e.hb.kan,zusatz:e.teppich&&!(e.hs.stufe&&e.hs.kan.length)?["sound_carpet"]:[]});
       if(e.hs.stufe&&e.hs.kan.length)out.push({sprache:lg,inhalt:"hoerspiel",stufe:e.hs.stufe,kanaele:e.hs.kan,zusatz:e.teppich?["sound_carpet"]:[]});}   // Klangteppich (CK 30.11.2026): Zusatz an Hörbuch und Hörspiel der Sprache
     return out;},
   erlaubt(inhalt,stufe){const m=M.daten.matrix.find(x=>x.inhalt==inhalt&&x.stufe==(stufe||null));return m?m.kanaele:[];},
