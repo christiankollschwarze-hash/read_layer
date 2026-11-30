@@ -19,6 +19,7 @@ from config import config
 from pipeline import mock
 
 REGIE_PROMPT_V = 1
+DICHTE_MIN = 2.5          # Sprecherzeilen je 1000 Zeichen (Buehnenform), sonst Prosa -> nicht anfassen
 DATEI = "120_regie.json"
 HR = "——HR——"
 _BR = re.compile(r"\[([^\[\]]+)\]")
@@ -61,7 +62,11 @@ def ist_drama(b, kap):
         return True
     from pipeline import hoerspiel_eignung
     text = "\n\n".join(p for _t, ps in kap for p in ps if p != HR)
-    return hoerspiel_eignung.bewerten(text).get("stufe") == "drama"
+    r = hoerspiel_eignung.bewerten(text)
+    # Dichte-Schwelle (30.11.2026): Bestand 259 Werke - Prosa wie Marco Polo/Ovid/Leonardo hat Sprecherzeilen-Dichte
+    # <= 0,7 je 1000 Zeichen, echte Dramen >= 3,2 (Pygmalion); The Tempest (0,4) faellt durch -> modus=drama setzen.
+    dichte = r.get("werte", {}).get("buehne_zeilen", 0) / max(1, len(text) / 1000)
+    return r.get("stufe") == "drama" and dichte >= DICHTE_MIN
 
 
 def _sauber(t):

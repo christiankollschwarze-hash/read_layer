@@ -85,6 +85,14 @@ class T(unittest.TestCase):
             R.REGIE_PROMPT_V -= 1
         self.assertEqual(len(n), 2)                                         # neue Prompt-Version -> neu
 
+    def test_ist_drama_dichte(self):
+        import importlib; importlib.reload(R)
+        prosa = ("Chapter text. " * 40 + "\n\n") * 30 + "\n\n".join(f"KUBLAI.\n\nWord {i}." for i in range(40))
+        self.assertFalse(R.ist_drama(B(), [("K", prosa.split("\n\n"))]))
+        self.assertTrue(R.ist_drama(B({"modus": "drama"}), [("K", ["x"])]))
+        stueck = [x for i in range(60) for x in ("ALGERNON.", "Hello %d there." % i, "JACK.", "Hi %d." % i)]
+        self.assertTrue(R.ist_drama(B(), [("K", stueck)]))
+
     def test_markieren(self):
         c = {"a": {"type": "dl", "en": "He sits down."}, "b": {"type": "dl", "en": "Hello."}, "c": {"type": "s", "en": "He  sits down."}}
         self.assertEqual(R.markieren(c, ["He sits down."], "en"), 2)
