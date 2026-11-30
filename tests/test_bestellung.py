@@ -70,8 +70,11 @@ class T(unittest.TestCase):
                                             "kanaele": ["epub"]})))
         self.assertTrue(B.produkt_fehler(n({"sprache": "de", "inhalt": "hoerspiel", "stufe": "basic",
                                             "kanaele": ["taella"]})))
-        self.assertTrue(B.produkt_fehler(n({"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic",
-                                            "kanaele": ["taella"], "zusatz": ["sound_carpet"]})))
+        # Klangteppich (30.11.2026): Hoerbuch UND Hoerspiel; Text nicht
+        self.assertFalse(B.produkt_fehler(n({"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic",
+                                             "kanaele": ["taella"], "zusatz": ["sound_carpet"]})))
+        self.assertTrue(B.produkt_fehler(n({"sprache": "de", "inhalt": "text", "kanaele": ["taella"],
+                                            "zusatz": ["sound_carpet"]})))
         self.assertTrue(B.produkt_fehler(n({"sprache": "ja", "inhalt": "text", "kanaele": ["taella"]})))
 
     def test_fehler_bearbeitungsrecht(self):

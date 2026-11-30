@@ -628,3 +628,20 @@ LAUTHEIT_KALIB_STD = 2.5   # LUFS - aktiver RMS (dB) fuer Kurzsegmente < 3 s ohn
 # Kapitel-Mastering: leichte Kompression am festen Arbeitspunkt (Kapitel vorher auf vor_lufs), ffmpeg acompressor (RMS)
 LAUTHEIT_KOMPRESSOR = {"an": True, "vor_lufs": -23.0, "schwelle_db": -20.0, "ratio": 2.0, "attack_ms": 10.0,
                        "release_ms": 200.0}
+
+
+# ============================================================
+# STAGE 550 KLANGTEPPICH (30.11.2026) - Endpunkt/Modell hier, nicht im Code
+# ============================================================
+TEPPICH = {
+    "endpunkt": "fal-ai/stable-audio-3/small/sfx/text-to-audio",   # fal.ai; spaeter eigene Gewichte auf Modal (EU-Verlagsmodus)
+    "sekunden": 60,
+    "usd_je_clip": 0.03,
+    "negativ": "music, melody, drums, singing, intelligible speech, distortion",
+    "key_env": "FAL.AI_API_KEY",                                    # nur Name; Wert nie loggen
+    "crossfade_s": 3.0,
+    "blende_s": 1.5,
+    "pegel_db": -12.0,        # vorlaeufig, Standard per Hoerprobe festlegen
+    "ducking_db": -8.0,       # vorlaeufig
+    "min_szene_s": 20.0,      # kuerzere Szenen werden mit der Vorgaengerszene verbunden
+}

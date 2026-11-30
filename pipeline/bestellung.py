@@ -139,8 +139,8 @@ def produkt_fehler(p, quellsprache=None):
     for z in p["zusatz"]:
         if z not in ZUSAETZE:
             f.append(f"Zusatz {z!r} unbekannt")
-        elif z == "sound_carpet" and p["inhalt"] != "hoerspiel":
-            f.append("Sound-Carpet nur mit Hoerspiel")
+        elif z == "sound_carpet" and p["inhalt"] not in ("hoerspiel", "hoerbuch"):
+            f.append("Klangteppich nur mit Hoerbuch oder Hoerspiel")
     return f
 
 

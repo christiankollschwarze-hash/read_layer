@@ -65,7 +65,7 @@ class Vorgaenger(unittest.TestCase):
         in_kette = laeuft - {"190", "195", "115", "100", "110", "150", "095", "090", "080"}
         self.assertEqual(kette.wirksame_vorgaenger("200", laeuft, in_kette), ["120"])
         self.assertEqual(kette.wirksame_vorgaenger("120", laeuft, in_kette), [])
-        in_kette -= {"520", "650"}
+        in_kette -= {"520", "550", "650"}
         self.assertEqual(kette.wirksame_vorgaenger("620", laeuft, in_kette), ["500", "510", "615"])
 
     def test_700_alle_davor(self):

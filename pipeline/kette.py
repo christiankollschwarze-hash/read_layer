@@ -42,13 +42,14 @@ VORGAENGER = {
     "520": ["500", "510"],
     "530": ["520", "340"],
     "540": ["510", "520", "530"],
+    "550": ["520"],          # Klangteppich (BETA, nur bei bestelltem Zusatz sound_carpet)
     "600": ["190", "330"],   # bei Uebersetzung nach 330, sonst (330 entfaellt) nach 190
     "610": ["600"],
     "615": ["610", "410"],   # Audio-Variante zusaetzlich nach Freigabe 410
     "620": ["615", "650"],   # Audio-Variante nach 650
     "630": ["615", "330", "650"],
     "640": ["600", "410"],
-    "650": ["520", "615"],
+    "650": ["520", "615", "550"],
     "700": None,             # nach der letzten bestellten Stage: alle Stages davor
     "710": ["700"],
 }
@@ -136,6 +137,8 @@ def bedarf(b, roh=None):
         s |= {"420", "510", "540"}
     if any(p["inhalt"] in AUDIO for p in taella):
         s.add("530")
+    if any("sound_carpet" in p["zusatz"] and p["inhalt"] in AUDIO for p in P):
+        s.add("550")
     if taella:
         s.add("640")
     if any(p["inhalt"] == "hoerbuch" and p["stufe"] == "basic" and ({"extern", "epub"} & set(p["kanaele"]))
@@ -180,6 +183,9 @@ def sprachen(stage, b):
     if s == "530":
         return [lg for lg in b.audiosprachen() if any(p["inhalt"] in AUDIO
                 for p in b.produkte_fuer(sprache=lg, kanal="taella"))]
+    if s == "550":
+        from pipeline import s550_klangteppich
+        return sorted(s550_klangteppich.teppich_sprachen(b))
     if s == "630":
         return [lg for lg in b.zielsprachen if b.hat(sprache=lg, kanal="epub")]
     if s == "710":
