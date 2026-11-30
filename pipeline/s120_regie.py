@@ -214,7 +214,11 @@ def schritt(g, werk, b, kap, modell=None):
                 continue
             _a, ks_vor, rede, ks_nach = z
             for k in ks_vor:
-                out.append(cache[k]["text"]); regie.append(cache[k]["text"])
+                if rede and out and ist_kopf(out[-1]) and not ist_kopf(rede):
+                    out.insert(len(out) - 1, cache[k]["text"])   # vor den Sprecherkopf, sonst liest 200 sie als Rede
+                else:
+                    out.append(cache[k]["text"])
+                regie.append(cache[k]["text"])
             if rede:
                 out.append(rede)
             for k in ks_nach:

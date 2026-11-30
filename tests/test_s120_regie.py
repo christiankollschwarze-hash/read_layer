@@ -58,6 +58,10 @@ class T(unittest.TestCase):
         self.assertTrue(g.p["regie_klammern"])
         self.assertEqual(R.texte_laden("w")[1].count("Lane enters."), 2)
 
+    def test_anweisung_vor_sprecherkopf(self):
+        kap = R.schritt(G(), "w", B(), [("A", ["LANE.", "Yes.", "ALGERNON.", "[Sitting down.] Oh well."])])
+        self.assertEqual(kap[0][1], ["LANE.", "Yes.", "He sits down.", "ALGERNON.", "Oh well."])
+
     def test_prosa_unveraendert(self):
         R.ist_drama = lambda b, kap: False
         kap = [("K", ["Er ging [sagte er] fort."])]
