@@ -79,6 +79,19 @@ class T(unittest.TestCase):
         self.assertAlmostEqual(a["wortzeiten_de"], 0.03)     # eine TAELLA-Spur
         self.assertNotIn("hoerspiel_de", a)
 
+    def test_angebot_klangteppich_einmal_je_werk(self):
+        """Klangteppich (550): Clips gelten fuer alle Sprachen -> ein Posten, nicht je Sprache."""
+        self.buch(produkte=[
+            {"sprache": "en", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella"], "zusatz": ["sound_carpet"]},
+            {"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella"], "zusatz": ["sound_carpet"]}])
+        from pipeline import bestellung
+        a = P.angebot(bestellung.lesen(W), 400000)
+        teppich = {k: v for k, v in a.items() if k.startswith("klangteppich_")}
+        self.assertEqual(len(teppich), 1)
+        self.assertAlmostEqual(list(teppich.values())[0], 50 * 0.03 + 0.03 * 4, 2)   # 400.000 Z. / 8.000 = 50 Szenen
+        self.buch(produkte=[{"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella"]}])
+        self.assertFalse([k for k in P.angebot(bestellung.lesen(W), 400000) if k.startswith("klangteppich_")])
+
     def test_angebot_hoerspiel_teilt_erzaehlerspur(self):
         """Hoerspiel + Hoerbuch derselben Sprache: Erzaehlerspur nur einmal; Zuschlag nach Rede und Figuren."""
         self.buch(produkte=[{"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella"]},

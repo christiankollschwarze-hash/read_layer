@@ -118,6 +118,12 @@ def angebot(b, z, eig=None):
             pos[f"hoerspiel_{lg}"] = ((s.get("vc", 0) * rede + s.get("trennung", 0) + s.get("regie", 0)
                                        + s.get("pruefung", 0)) * e
                                       + getattr(config, "ANGEBOT_QWEN_USD_FIGUR", 0.02) * fig)
+    # Klangteppich (550, BETA): Clips + Szenenschnitt einmal je Werk (gelten fuer alle Sprachen); Mix je Sprache x Spur kostet nichts
+    t_lg = [lg for lg in spuren if any("sound_carpet" in p["zusatz"] and p["sprache"] == lg and p["inhalt"] in AUDIO for p in b.produkte)]
+    if t_lg:
+        at, tp = getattr(config, "ANGEBOT_TEPPICH", {}), getattr(config, "TEPPICH", {})
+        szenen = max(1, round(z / float(at.get("zeichen_je_szene", 8000))))
+        pos[f"klangteppich_{t_lg[0]}"] = szenen * float(tp.get("usd_je_clip", 0.03)) + at.get("caster_100k", 0) * e
     pos = {k: round(v, 2) for k, v in pos.items()}
     pos["summe"] = round(sum(pos.values()), 2)
     return pos
@@ -197,7 +203,7 @@ def run(werk, wer=None, produkte=None, default=False, modus=None):
                        ") – bewusst bestaetigen oder Hoerbuch waehlen")
         gr.append("Hoerspiel trotz Empfehlung 'ungeeignet'")
     if beta:
-        gr.append(f"BETA in Bestellung ({len(beta)}× Sound-Carpet, keine Stage)")
+        gr.append(f"BETA in Bestellung: Klangteppich bei {len(beta)} Produkt(en) (Stage 550)")
     if probe.mandant_art != "somnio":
         gr.append(f"Mandant {probe.mandant}: Bestellung + Kostenangebot freigeben"
                   f" (~{ang['summe']:.2f} $ Selbstkosten)" if ang else

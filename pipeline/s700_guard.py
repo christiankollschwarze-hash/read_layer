@@ -272,16 +272,17 @@ class Pruefer:
                      and not os.path.exists(os.path.join(s550.clip_dir(self.werk), s["clip"]))]
             if fehlt:
                 a["befunde"].append(f"Clip fehlt fuer Szenen {', '.join(fehlt[:4])}")
-        if not mf or not mf.get("kapitel"):
+        kap = {f"{sp}/{k}": e for sp, v in ((mf or {}).get("spuren") or {}).items() for k, e in (v.get("kapitel") or {}).items()}
+        if not kap:
             a["befunde"].append(f"Teppich-Mix {lg} fehlt")
         else:
-            for kid, e in mf["kapitel"].items():
+            for kid, e in kap.items():
                 p_ = self._abs(e["datei"])
                 if not os.path.exists(p_) or manifest.hash_datei(p_) != e.get("datei_hash"):
                     a["befunde"].append(f"Teppich-Mix {kid} fehlt oder veraendert")
                     break
         a["hash"] = manifest.hash_obj({"s": [(s["id"], s["clip"], s["an"]) for s in (doc or {}).get("szenen") or []],
-                                       "m": {k: v.get("datei_hash") for k, v in ((mf or {}).get("kapitel") or {}).items()}})
+                                       "m": {k: v.get("datei_hash") for k, v in kap.items()}})
         return self._gate(a, [("520", None)])
 
     def wortzeiten(self, lg, spur):

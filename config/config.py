@@ -316,6 +316,7 @@ ANGEBOT_USD_100K = {
     "hoerbuch_basic": 0.50,     # nur s500_vertonung_gemini (Altlinie Gemini-TTS)
     "hoerbuch_premium": 1.50,   # nur s500_vertonung_gemini (Altlinie Gemini-TTS)
 }
+ANGEBOT_TEPPICH = {"zeichen_je_szene": 8000, "caster_100k": 0.03}   # Klangteppich (550): Szenen ~ Zeichen / 8000; Clip-Preis TEPPICH["usd_je_clip"], einmal je Werk (gilt fuer alle Sprachen)
 ANGEBOT_KALTSTART_USD = 0.23      # je Audiosprache fix: Kaltstart Fish H100 (MC 206 s)
 ANGEBOT_REDE_STANDARD = 0.25      # Rede-Anteil, wenn die Hoerspiel-Eignung keinen liefert
 ANGEBOT_QWEN_USD_FIGUR = 0.02     # QWEN-Stimmdesign je neue Figur (~4 Kandidaten + Referenz, Modal)

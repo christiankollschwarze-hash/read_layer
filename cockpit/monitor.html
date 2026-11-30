@@ -1673,24 +1673,24 @@ MON["340"]={
 MON["095"]={
   E:null,V:null,tm:null,naechster:true,
   ZEILEN:[
-    {g:"i",id:"text",n:"Text"},{g:"i",id:"hb",n:"Hörbuch"},{g:"i",id:"hs",n:"Hörspiel"},
+    {g:"i",id:"text",n:"Text"},{g:"i",id:"hb",n:"Hörbuch"},{g:"i",id:"hs",n:"Hörspiel"},{g:"i",id:"teppich",n:"Klangteppich",t:"Ambient-Klang unter den Szenen (Beta) – für Hörbuch und Hörspiel dieser Sprache; Hörbuch extern: fest eingemischt"},
     {g:"i",id:"hook",n:"Hook",t:"Köder-Zitat aus dem Teaser (Kurz-Teaser)"},{g:"i",id:"teaser",n:"Teaser",t:"automatisch mit der TÆLLA App"},
     {g:"e",id:"epub",n:"EPUB"},{g:"e",id:"epub3",n:"EPUB3",t:"mit Hörbuch-Audio"},{g:"e",id:"ab",n:"Audio-Book"},
     {g:"e",id:"hsx",n:"Hörspiel (ext.)",t:"Export-Fassung folgt in der Produktion"}],
   HBK:{hb:"taella",epub3:"epub",ab:"extern"},HSK:{hs:"taella",hsx:"extern"},
   // Kostenposten aus P.angebot -> erste bestellte Zeile der Liste (sonst Grundpaket)
-  POSTEN:{anker:["text","hb","hs"],wortzeiten:["hb","hs"],vertonung:["hb","epub3","ab","hs","hsx"],hoerspiel:["hs","hsx"]},
+  POSTEN:{klangteppich:["teppich"],anker:["text","hb","hs"],wortzeiten:["hb","hs"],vertonung:["hb","epub3","ab","hs","hsx"],hoerspiel:["hs","hsx"]},
   intern(){return M.rolle!="verlag";},
-  leerS(){return {text:[],hb:{stufe:"",kan:[]},hs:{stufe:"",beta:false,kan:[]},hook:false};},
+  leerS(){return {text:[],hb:{stufe:"",kan:[]},hs:{stufe:"",beta:false,kan:[]},hook:false,teppich:false};},
   vonProdukten(pr){const E={};for(const p of pr){const e=E[p.sprache]=E[p.sprache]||this.leerS();
-      if(p.inhalt=="text")e.text=[...p.kanaele];else if(p.inhalt=="hook")e.hook=true;else if(p.inhalt=="hoerbuch")e.hb={stufe:e.hb.stufe=="basic"?"basic":p.stufe,kan:[...new Set([...e.hb.kan,...p.kanaele])]};   // eine Erzählerspur je Sprache (CK 28.11.2026)
-      else e.hs={stufe:p.stufe,beta:(p.zusatz||[]).includes("sound_carpet"),kan:[...p.kanaele]};}
+      if(p.inhalt=="text")e.text=[...p.kanaele];else if(p.inhalt=="hook")e.hook=true;else if(p.inhalt=="hoerbuch"){if((p.zusatz||[]).includes("sound_carpet"))e.teppich=true;e.hb={stufe:e.hb.stufe=="basic"?"basic":p.stufe,kan:[...new Set([...e.hb.kan,...p.kanaele])]};}   // eine Erzählerspur je Sprache (CK 28.11.2026)
+      else{e.hs={stufe:p.stufe,beta:(p.zusatz||[]).includes("sound_carpet"),kan:[...p.kanaele]};if(e.hs.beta)e.teppich=true;}}
     return E;},
   produkte(){const out=[];for(const [lg,e] of Object.entries(this.E)){
       if(e.text.length)out.push({sprache:lg,inhalt:"text",stufe:null,kanaele:e.text,zusatz:[]});
       if(e.hook)out.push({sprache:lg,inhalt:"hook",stufe:null,kanaele:["taella"],zusatz:[]});
-      if(e.hb.stufe&&e.hb.kan.length)out.push({sprache:lg,inhalt:"hoerbuch",stufe:e.hb.stufe,kanaele:e.hb.kan,zusatz:[]});
-      if(e.hs.stufe&&e.hs.kan.length)out.push({sprache:lg,inhalt:"hoerspiel",stufe:e.hs.stufe,kanaele:e.hs.kan,zusatz:[]});}   // Sound-Carpet nie bestellen (CK 27.11.2026)
+      if(e.hb.stufe&&e.hb.kan.length)out.push({sprache:lg,inhalt:"hoerbuch",stufe:e.hb.stufe,kanaele:e.hb.kan,zusatz:e.teppich?["sound_carpet"]:[]});
+      if(e.hs.stufe&&e.hs.kan.length)out.push({sprache:lg,inhalt:"hoerspiel",stufe:e.hs.stufe,kanaele:e.hs.kan,zusatz:e.teppich?["sound_carpet"]:[]});}   // Klangteppich (CK 30.11.2026): Zusatz an Hörbuch und Hörspiel der Sprache
     return out;},
   erlaubt(inhalt,stufe){const m=M.daten.matrix.find(x=>x.inhalt==inhalt&&x.stufe==(stufe||null));return m?m.kanaele:[];},
   S(lg){return this.E[lg]=this.E[lg]||this.leerS();},
@@ -1714,11 +1714,14 @@ MON["095"]={
     case "text":return e.text.includes("taella");case "epub":return e.text.includes("epub");
     case "hb":case "epub3":case "ab":return !!e.hb.stufe&&e.hb.kan.includes(this.HBK[id]);
     case "hs":case "hsx":return !!e.hs.stufe&&e.hs.kan.includes(this.HSK[id]);case "hook":return !!e.hook;
+    case "teppich":return !!e.teppich&&this.audioDa(e);
     case "teaser":return e.text.includes("taella")||(!!e.hb.stufe&&e.hb.kan.includes("taella"))||(!!e.hs.stufe&&e.hs.kan.includes("taella"))||!!e.hook;
     default:return false;}},
+  audioDa(e){return (!!e.hb.stufe&&e.hb.kan.length>0)||(!!e.hs.stufe&&e.hs.kan.length>0);},
   // Sperre aus der Gültigkeitsmatrix (leer = schaltbar)
   sperre(id,lg){const e=this.S(lg);
     if(id=="hook"&&!this.erlaubt("hook",null).includes("taella"))return "Hook nicht in der Gültigkeitsmatrix";
+    if(id=="teppich"&&!this.audioDa(e))return "Erst Hörbuch oder Hörspiel in dieser Sprache bestellen";
     if(id=="teaser")return "Teaser kommt automatisch mit jedem Produkt in der TÆLLA App";
     if(id=="text"&&!this.erlaubt("text",null).includes("taella"))return "nicht erlaubt";
     if(id=="epub"&&!this.erlaubt("text",null).includes("epub"))return "nicht erlaubt";
@@ -1806,6 +1809,7 @@ MON["095"]={
   schalten(id,lg){const e=this.S(lg),an=this.an(id,lg),s=this.sperre(id,lg);
     if(!an&&s){alert(s);return;}
     if(id=="hook")e.hook=!an;
+    else if(id=="teppich")e.teppich=!an;
     else if(id=="text"||id=="epub"){const k=id=="text"?"taella":"epub";e.text=an?e.text.filter(x=>x!=k):[...e.text,k];}
     else if(this.HBK[id]){const k=this.HBK[id];
       if(an){e.hb.kan=e.hb.kan.filter(x=>x!=k);if(!e.hb.kan.length)e.hb.stufe="";}
@@ -1818,6 +1822,7 @@ MON["095"]={
         if(!e.hs.stufe){e.hs.stufe=["premium","drama"].includes(ei.stufe)?ei.stufe:"premium";e.hs.kan=[];
           if(ei.urteil=="ungeeignet")alert("Hinweis: Das Werk ist laut Empfehlung für ein Hörspiel ungeeignet ("+ei.gruende.join("; ")+").");}
         e.hs.kan.push(k);}}
+    if(!this.audioDa(e))e.teppich=false;   // Klangteppich nur mit Audio
     this.zeichnen();},
   vorschau(){clearTimeout(this.tm);this.tm=setTimeout(async()=>{
     const d=M.daten,pr=this.produkte(),el=$("vs095");if(!el)return;

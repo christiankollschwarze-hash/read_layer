@@ -126,6 +126,21 @@ class T550(unittest.TestCase):
         self.assertEqual(T.teppich_fuer("w", "de"), {})
         self.assertIsNone(T.app_daten("w", "de"))
 
+    def test_beide_spuren_je_eigener_mix(self):
+        T.bestellung.lesen = lambda w: type("B", (), {"produkte": [
+            {"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella"], "zusatz": ["sound_carpet"]},
+            {"sprache": "de", "inhalt": "hoerspiel", "stufe": "drama", "kanaele": ["taella"], "zusatz": ["sound_carpet"]}]})()
+        lang = {k: [(t, a * 1.2, b * 1.2) for t, a, b in v] for k, v in self.achse.items()}
+        T.kapitel_zeitachse = lambda werk, lg, spur, d400=None: ({"hoerbuch": self.achse, "hoerspiel": lang}[spur], [], [])
+        T.run("w", "t", freigabe=True)
+        self.assertEqual(len(self.erzeugt), 4)                       # Clips nur einmal, nicht je Spur
+        d = {}
+        for spur in ("hoerbuch", "hoerspiel"):
+            with wave.open(os.path.join(T.ausgabe_dir("w", "de", spur), "550_teppich_c001.wav")) as w:
+                d[spur] = w.getnframes() / w.getframerate()
+        self.assertAlmostEqual(d["hoerspiel"] / d["hoerbuch"], 1.2, 2)
+        self.assertEqual(T.teppich_spuren(T.bestellung.lesen("w")), {"de": ["hoerbuch", "hoerspiel"]})
+
     def test_nicht_bestellt_aendert_nichts(self):
         T.bestellung.lesen = lambda w: Bestellt(zusatz=False)
         self.assertEqual(T.run("w", "t"), [])

@@ -9,7 +9,9 @@
 - 650: Teppich nur in Profil **extern** eingemischt (Hash enthält Teppich-Hash; ohne Teppich bit-identisch). 710: Manifest-Teil `teppich` (Szenen, Clip-MP3 `teppich/<lg>/<hash>.mp3`, gain_db je Clip) + `szene` je Satz; Sprachspur unberührt. 700: Artefakt `teppich` je Sprache (Szenendatei, Clips, Mix).
 - TAELLA-App (uncommittet, im Ordner taella-app): `src/lib/teppich.js` (zwei Audio-Elemente, Crossfade, Loop), settings `taella_teppich` (Standard aus), loader (szene je Satz, meta.teppich), ListenView-Schalter mit Teppich-Symbol (nur wenn Werk Teppich hat), CSS `.teppich-btn`. Syntax geprüft (esbuild), im Browser NOCH NICHT gehört.
 - Tests einzeln grün: test_s550 10, test_kette 21, test_bestellung 7, test_s095 14, test_s650 8, test_s700 16, test_s710 20, test_status 8, test_gate 6.
-- OFFEN: Monitor 550 (Cockpit), 095-Schalter im Cockpit, Hörprobe-Standardpegel, Abnahme Earnest + WotW (noch kein echter fal.ai-Lauf), App im Browser prüfen, GATE_KATALOG/Steckbriefe im Projekt (nur dort, Nachtrag nötig).
+- **095 Klangteppich bestellbar (30.11.2026, CK):** Zeile „Klangteppich" in der Formattabelle (Monitor 095, nur mit Hörbuch/Hörspiel der Sprache schaltbar), setzt Zusatz `sound_carpet` an Hörbuch- und Hörspiel-Produkt der Sprache. Kosten wie bei den anderen Stufen: `s095.angebot` Posten `klangteppich_<erste Sprache>` = Szenen (Zeichen/8000) x 0,03 $ + Caster; Clips gelten für ALLE Sprachen -> einmal je Werk, weitere Sprachen „inkl.". Config `ANGEBOT_TEPPICH`.
+- **Je Sprache und Spur eigener Mix:** 550 mischt je Sprache x Spur (Hörbuch/Hörspiel) mit den Zeiten der jeweiligen Endfassung; Szenenschnitt und Clips gemeinsam. Manifest `550_teppich_<lg>.json` {spuren: {spur: {kapitel}}}; Zeiten `550_szenen.json` zeiten[lg][spur]. 650 nimmt Spur hoerbuch. Tests: test_s550 11 (neu Beide-Spuren), test_s095 +1.
+- OFFEN: Monitor 550 (Cockpit), Hörprobe-Standardpegel, Abnahme Earnest + WotW (noch kein echter fal.ai-Lauf), App im Browser prüfen, GATE_KATALOG/Steckbriefe im Projekt (nur dort, Nachtrag nötig).
 
 
 ## 650 Stopp „expected string … got 'NoneType'“ (29.11.2026, CK: „nachsehen und Fix vornehmen“)

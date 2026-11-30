@@ -100,14 +100,21 @@ def regler(werk):
 
 
 # ------------------------------------------------------------------ Bestellung
-def teppich_sprachen(b):
-    """{lg: spur} fuer Sprachen mit bestelltem Zusatz sound_carpet (Hoerspiel hat Vorrang vor Hoerbuch)."""
+def teppich_spuren(b):
+    """{lg: [spur, ...]} fuer Sprachen mit bestelltem Zusatz sound_carpet. Je Spur (hoerbuch/hoerspiel) eigener Mix,
+    weil Dauern und Pausen der Spuren verschieden sind; Szenenschnitt und Clips sind gemeinsam (nur einmal Kosten)."""
     out = {}
     for p in b.produkte:
         if "sound_carpet" in p["zusatz"] and p["inhalt"] in ("hoerbuch", "hoerspiel"):
-            if p["sprache"] not in out or p["inhalt"] == "hoerspiel":
-                out[p["sprache"]] = p["inhalt"]
-    return out
+            sp = out.setdefault(p["sprache"], [])
+            if p["inhalt"] not in sp:
+                sp.append(p["inhalt"])
+    return {lg: sorted(sp) for lg, sp in out.items()}
+
+
+def teppich_sprachen(b):
+    """{lg: erste Spur} (Kurzform fuer Abnehmer, die nur die Sprachen brauchen)."""
+    return {lg: sp[0] for lg, sp in teppich_spuren(b).items()}
 
 
 # ------------------------------------------------------------------ Zeiten (aus 520 + 400)
@@ -440,12 +447,14 @@ def spitze_db(y):
 
 
 # ------------------------------------------------------------------ Abnehmer (650 mischt ein, 710 liefert als eigene Spur)
-def teppich_fuer(werk, lg, b=None):
-    """{kapitel: {"pfad", "datei_hash", "dauer"}} wenn Teppich fuer lg bestellt UND Gate 550 frei; sonst {}."""
+def teppich_fuer(werk, lg, b=None, spur=None):
+    """{kapitel: {"pfad", "datei_hash", "dauer"}} der Spur (Standard hoerbuch) wenn Teppich bestellt UND Gate 550 frei; sonst {}."""
     b = b or bestellung.lesen(werk)
-    if lg not in teppich_sprachen(b) or status.zustand(werk, "550", scope=lg) != "frei":
+    sp = teppich_spuren(b).get(lg) or []
+    spur = spur or ("hoerbuch" if "hoerbuch" in sp else (sp[0] if sp else None))
+    if spur not in sp or status.zustand(werk, "550", scope=lg) != "frei":
         return {}
-    mf = _json(pfad_manifest(werk, lg), {}) or {}
+    mf = ((_json(pfad_manifest(werk, lg), {}) or {}).get("spuren") or {}).get(spur) or {}
     out = {}
     for kid, e in (mf.get("kapitel") or {}).items():
         p = os.path.join(config.book_dir(werk), e["datei"])
@@ -498,7 +507,7 @@ def einmischen(y, tp, sr):
 def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=False, neu=False):
     wer = wer or "pipeline"
     b = bestellung.lesen(werk)
-    sprachen = teppich_sprachen(b)
+    sprachen = teppich_spuren(b)
     if nur:
         sprachen = {lg: s for lg, s in sprachen.items() if lg in nur}
     if not sprachen:
@@ -506,10 +515,9 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
         return []
     d400 = _json(config.work_path(werk, "400_regie"), {}) or {}
     gates, rg = [], regler(werk)
-    ents = entscheidungen(werk)
     stt = status.laden(werk)
     szenen_doc = None
-    for lg, spur in sprachen.items():
+    for lg, spuren in sprachen.items():
         g = gate.Gate(werk, STAGE, scope=lg, ruecksprung="550", wer=wer)
         z520 = status.zustand(werk, "520", scope=lg, d=stt) if (stt["stages"].get("520") or {}).get("teile") \
             else status.zustand(werk, "520", d=stt)
@@ -519,8 +527,13 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
             g.entscheide(schreiben=not trocken)
             gates.append(g)
             continue
-        achse, fehlt, mocks = kapitel_zeitachse(werk, lg, spur, d400)
-        n = sum(len(v) for v in achse.values())
+        achsen, fehlt, mocks = {}, [], []
+        for spur in spuren:
+            a_, f_, m_ = kapitel_zeitachse(werk, lg, spur, d400)
+            achsen[spur] = a_
+            fehlt += [f"{spur}/{t}" for t in f_]
+            mocks += m_
+        n = sum(len(v) for a_ in achsen.values() for v in a_.values())
         g.pflicht("abdeckung", n and not fehlt, round(1 - len(fehlt) / (n + len(fehlt)), 4) if n else 0.0, ruecksprung="520",
                   text=f"Endfassung 520 fuer {n}/{n + len(fehlt)} Saetze" + (f" – fehlt: {', '.join(fehlt[:5])}" if fehlt else ""))
         g.mock(len(mocks), mocks[:3], ruecksprung="500")
@@ -528,21 +541,22 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
             g.entscheide(schreiben=not trocken)
             gates.append(g)
             continue
-        # Szenen (sprachunabhaengig, einmal; Knoten aus der ersten Teppich-Sprache)
+        # Szenen (sprachunabhaengig, einmal; Knoten aus der ersten Teppich-Sprache/-Spur)
+        achse0 = achsen[spuren[0]]
         if szenen_doc is None:
             drama = any(p["inhalt"] == "hoerspiel" and p["stufe"] == "drama" for p in b.produkte)
-            szenen_doc = szenen_bilden(werk, lg, achse, d400, drama)
-            if not trocken:
-                alt_doc = _json(pfad_szenen(werk), {}) or {}
-                szenen_doc["zeiten"] = alt_doc.get("zeiten") or {}
+            szenen_doc = szenen_bilden(werk, lg, achse0, d400, drama)
+            szenen_doc["zeiten"] = {} if trocken else (_json(pfad_szenen(werk), {}) or {}).get("zeiten") or {}
         szenen = szenen_doc["szenen"]
-        zeiten = zeiten_je_szene(szenen, achse)
-        szenen_doc.setdefault("zeiten", {})[lg] = zeiten
-        # Abdeckung der Knoten
-        alle = [t for v in achse.values() for t, _, _ in v]
+        szenen_doc.setdefault("zeiten", {}).setdefault(lg, {})
+        zeiten_sp = {}
+        for spur in spuren:
+            zeiten_sp[spur] = zeiten_je_szene(szenen, achsen[spur])
+            szenen_doc["zeiten"][lg][spur] = zeiten_sp[spur]
+        alle = [t for v in achse0.values() for t, _, _ in v]
         zaehl = {t: 0 for t in alle}
         for s in szenen:
-            for t, _, _ in achse[s["kapitel"]]:
+            for t, _, _ in achse0[s["kapitel"]]:
                 if s["von_knoten"] <= t <= s["bis_knoten"]:
                     zaehl[t] += 1
         falsch = [t for t, c in zaehl.items() if c != 1]
@@ -550,12 +564,12 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
                   ruecksprung="550")
         g.metrik("szenen", len(szenen))
         g.metrik("szenen_an", sum(1 for s in szenen if s["an"]))
-        # Clips
+        g.metrik("spuren", spuren)
         fehlend, usd = kosten(werk, szenen)
         if neu:
             fehlend = [s for s in szenen if s["an"]]
             usd = round(len(fehlend) * float(config.TEPPICH["usd_je_clip"]), 4)
-        print(f"[550] {lg}: {len(szenen)} Szenen, {len(fehlend)} Clips fehlen – {usd:.2f} $ (Stueckpreis {config.TEPPICH['usd_je_clip']} $)")
+        print(f"[550] {lg} ({'+'.join(spuren)}): {len(szenen)} Szenen, {len(fehlend)} Clips fehlen – {usd:.2f} $ (Stueckpreis {config.TEPPICH['usd_je_clip']} $)")
         g.metrik("kosten_usd", usd)
         if nur_kosten or trocken:
             gates.append(g)
@@ -564,11 +578,11 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
             g.pruefe("kosten_freigabe", False, usd, 0, "mensch", "550",
                      text=f"Kostenfreigabe noetig: {len(fehlend)} Clips, {usd:.2f} $ – mit --freigabe starten")
         else:
-            for s in fehlend:
-                clip_erzeugen(werk, s)
-        gesamt_usd = round(sum(1 for s in szenen if s["an"] and os.path.exists(os.path.join(clip_dir(werk), s["clip"])))
-                           * float(config.TEPPICH["usd_je_clip"]), 4)
-        g.metrik("kosten_werk_usd", gesamt_usd)
+            for s in fehlend:        # Clips gelten fuer alle Sprachen: schon vorhandene werden nicht erneut erzeugt
+                if neu or not os.path.exists(os.path.join(clip_dir(werk), s["clip"])):
+                    clip_erzeugen(werk, s)
+        g.metrik("kosten_werk_usd", round(sum(1 for s in szenen if s["an"] and os.path.exists(os.path.join(clip_dir(werk), s["clip"])))
+                                          * float(config.TEPPICH["usd_je_clip"]), 4))
         fehl_clip = [s["id"] for s in szenen if s["an"] and not os.path.exists(os.path.join(clip_dir(werk), s["clip"]))]
         g.pflicht("clip_je_szene", not fehl_clip, len(fehl_clip), ruecksprung="550",
                   text=f"Clip je aktiver Szene vorhanden (fehlt: {', '.join(fehl_clip[:5]) or '–'})")
@@ -577,36 +591,39 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
             g.entscheide()
             gates.append(g)
             continue
-        # Mix je Kapitel
-        mf = {"version": VERSION, "spur": spur, "regler": rg, "kapitel": {}}
+        # Mix je Spur x Kapitel
+        mf = {"version": VERSION, "regler": rg, "spuren": {}}
         alt_m = _json(pfad_manifest(werk, lg), {}) or {}
-        laengen_fehl, spitzen, mocks_clip = [], [], 0
-        hashes = []
-        for kid, ach in achse.items():
-            aktive = [s for s in szenen if s["kapitel"] == kid and s["an"]]
-            ziel = os.path.join(ausgabe_dir(werk, lg, spur), f"550_teppich_{kid}.wav")
-            ein = manifest.hash_obj({"v": VERSION, "rg": rg, "ach": [(t, a, b_) for t, a, b_ in ach],
-                                     "sz": [(s["id"], s["clip"], zeiten[s["id"]]) for s in aktive]})
-            ae = (alt_m.get("kapitel") or {}).get(kid) or {}
-            if not aktive:
-                if os.path.exists(ziel):
-                    os.remove(ziel)
-                continue
-            if ae.get("eingang_hash") == ein and os.path.exists(ziel) and manifest.hash_datei(ziel) == ae.get("datei_hash"):
-                e = ae
-            else:
-                y, dauer = kapitel_mix(werk, ach, aktive, zeiten, rg)
-                wav_schreiben(ziel, y)
-                e = {"datei": os.path.relpath(ziel, config.book_dir(werk)).replace("\\", "/"), "dauer": round(dauer, 3),
-                     "datei_hash": manifest.hash_datei(ziel), "eingang_hash": ein, "spitze_db": spitze_db(y),
-                     "szenen": [{"id": s["id"], **zeiten[s["id"]]} for s in aktive]}
-            soll_d = ach[-1][2]
-            if abs(_wav_dauer(ziel) - soll_d) > LAENGE_TOL:
-                laengen_fehl.append(f"{kid} {_wav_dauer(ziel):.2f}≠{soll_d:.2f}")
-            if e["spitze_db"] > PEAK_MAX_DB:
-                spitzen.append(f"{kid} {e['spitze_db']} dB")
-            hashes.append((kid, e["datei_hash"]))
-            mf["kapitel"][kid] = e
+        laengen_fehl, spitzen, hashes = [], [], []
+        for spur in spuren:
+            zeiten, achse = zeiten_sp[spur], achsen[spur]
+            mf["spuren"][spur] = {"kapitel": {}}
+            alt_k = (((alt_m.get("spuren") or {}).get(spur)) or {}).get("kapitel") or {}
+            for kid, ach in achse.items():
+                aktive = [s for s in szenen if s["kapitel"] == kid and s["an"]]
+                ziel = os.path.join(ausgabe_dir(werk, lg, spur), f"550_teppich_{kid}.wav")
+                ein = manifest.hash_obj({"v": VERSION, "rg": rg, "ach": [(t, a, b_) for t, a, b_ in ach],
+                                         "sz": [(s["id"], s["clip"], zeiten[s["id"]]) for s in aktive]})
+                ae = alt_k.get(kid) or {}
+                if not aktive:
+                    if os.path.exists(ziel):
+                        os.remove(ziel)
+                    continue
+                if ae.get("eingang_hash") == ein and os.path.exists(ziel) and manifest.hash_datei(ziel) == ae.get("datei_hash"):
+                    e = ae
+                else:
+                    y, dauer = kapitel_mix(werk, ach, aktive, zeiten, rg)
+                    wav_schreiben(ziel, y)
+                    e = {"datei": os.path.relpath(ziel, config.book_dir(werk)).replace("\\", "/"), "dauer": round(dauer, 3),
+                         "datei_hash": manifest.hash_datei(ziel), "eingang_hash": ein, "spitze_db": spitze_db(y),
+                         "szenen": [{"id": s["id"], **zeiten[s["id"]]} for s in aktive]}
+                soll_d = ach[-1][2]
+                if abs(_wav_dauer(ziel) - soll_d) > LAENGE_TOL:
+                    laengen_fehl.append(f"{spur}/{kid} {_wav_dauer(ziel):.2f}≠{soll_d:.2f}")
+                if e["spitze_db"] > PEAK_MAX_DB:
+                    spitzen.append(f"{spur}/{kid} {e['spitze_db']} dB")
+                hashes.append((spur, kid, e["datei_hash"]))
+                mf["spuren"][spur]["kapitel"][kid] = e
         manifest.json_atomar(pfad_manifest(werk, lg), mf, indent=1)
         g.pflicht("mix_laenge", not laengen_fehl, len(laengen_fehl), ruecksprung="550",
                   text=f"Mix-Laenge = Sprachspur +- {LAENGE_TOL} s" + (f" – {', '.join(laengen_fehl[:4])}" if laengen_fehl else ""))
@@ -617,8 +634,8 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
         g.metrik("ausgabe_hash", ausgabe_hash)
         alt = ((stt["stages"].get(STAGE) or {}).get("teile") or {}).get(lg) or {}
         gilt = alt.get("zustand") == "frei" and (alt.get("metriken") or {}).get("ausgabe_hash") == ausgabe_hash
-        e_ = g.entscheide(mensch_immer=not gilt,
-                          mensch_grund="Szenenschnitt + Prompts pruefen, Hoerprobe unter der Sprache, dann freigeben")
+        g.entscheide(mensch_immer=not gilt,
+                     mensch_grund="Szenenschnitt + Prompts pruefen, Hoerprobe unter der Sprache, dann freigeben")
         gates.append(g)
     if szenen_doc is not None and not (trocken or nur_kosten):
         manifest.json_atomar(pfad_szenen(werk), szenen_doc, indent=1)
