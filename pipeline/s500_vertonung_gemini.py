@@ -491,11 +491,18 @@ def pruefen_viele(pruefer, jobs, werk, lg, art="modal"):
     return out
 
 
+KURZ_DAUER_S = 0.3           # kuerzer = fast leerer Clip
+KURZ_S_JE_ZEICHEN = 0.012   # s je Zeichen darunter = unmoeglich schnell (normal ~0,06; Tests: 1-s-Mock-WAVs)
+
+
 def _grund_lokal(info, text, median, rg):
     if info["leer"]:
         return "leer"
     if info["clip"] > 0.001:
         return "clipping"
+    # 30.11.2026: fast leere Clips (Steuerbefehle wie "[Sitting down.]" bei Fish) -> Befund, auch ohne Median
+    if len(text.strip()) >= 3 and (info["dauer"] < KURZ_DAUER_S or info["dauer"] / len(text) < KURZ_S_JE_ZEICHEN):
+        return "zu_kurz"
     if median and len(text) >= 15:
         q = info["dauer"] / (len(text) * median)
         if not (rg["dauer_min"] <= q <= rg["dauer_max"]):

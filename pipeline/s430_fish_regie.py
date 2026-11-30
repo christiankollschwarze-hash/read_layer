@@ -184,15 +184,20 @@ def text_markieren(text, m, wr):
 
 _KLAMMER_GANZ = re.compile(r"^\s*\((.*)\)\s*$", re.S)
 _KLAMMER = re.compile(r"\s*\(([^()]*)\)")
+_ECKIG_GANZ = re.compile(r"^\s*\[(.*)\]\s*$", re.S)
+_ECKIG = re.compile(r"\s*\[([^\[\]]*)\]")
 
 
 def klammern_weg(t):
-    """Runde Klammern sind bei Fish Effekt-Tags ("(laughing)") – im Sprechtext durch Gedankenstriche ersetzen
-    (26.11.2026: "(Dantès machte eine Bewegung.)" wurde als Geraeusch vertont)."""
-    m = _KLAMMER_GANZ.match(t)
-    if m and "(" not in m.group(1):
-        return m.group(1).strip()
-    return _KLAMMER.sub(lambda x: " – " + x.group(1).strip() + " –", t).replace("– ,", "–,").replace("– .", ".")
+    """Klammern sind bei Fish Steuerbefehle/Effekt-Tags ("(laughing)", "[Sitting down.]") – ganz geklammert -> ohne
+    Klammern, innen -> Gedankenstriche (26.11.2026 runde, 30.11.2026 auch eckige: "[Goes out.]" ergab 0-s-Clips)."""
+    for ganz, innen, auf in ((_KLAMMER_GANZ, _KLAMMER, "("), (_ECKIG_GANZ, _ECKIG, "[")):
+        m = ganz.match(t)
+        if m and auf not in m.group(1):
+            t = m.group(1).strip()
+        else:
+            t = innen.sub(lambda x: " – " + x.group(1).strip() + " –", t).replace("– ,", "–,").replace("– .", ".")
+    return t
 
 
 def fish_text(bt):
