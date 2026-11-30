@@ -5282,3 +5282,108 @@ def hilfe():
             return {k: v for k, v in _j.load(f).items() if not k.startswith("_")}
     except (OSError, ValueError):
         return {}
+
+
+# ---- 550 Klangteppich
+M550_PEGEL = (-30.0, 0.0)
+M550_DUCK = (-24.0, 0.0)
+
+
+def _m550_probe_satz(book_id, lg, spur, tid):
+    """520-Endfassung des ersten Satzes einer Szene (fuer 'unter Sprache hoeren'); None wenn nicht da."""
+    from pipeline import manifest as MF
+    try:
+        m5 = MF.Manifest(book_id, f"520_pruefung_{lg}", stage="520")
+        for sp in (spur, "hoerbuch"):
+            k = f"{sp}/{tid}"
+            e = m5.get(k) or {}
+            if e and m5.datei_aktuell(k):
+                return _m5x_rel(config.book_dir(book_id), m5._abs(e["datei"]))
+    except Exception:
+        pass
+    return None
+
+
+def _m550_daten(book_id):
+    import json as _j
+    from pipeline import s550_klangteppich as P
+    b = bestellung.lesen(book_id)
+    spuren = P.teppich_spuren(b)
+    if not spuren:
+        return {"bestellt": False, "sprachen": {}, "szenen": []}
+    doc = P._json(P.pfad_szenen(book_id), {}) or {}
+    ent = P.entscheidungen(book_id)
+    rg = P.regler(book_id)
+    t = config.TEPPICH
+    ordner = config.book_dir(book_id)
+    lg0 = sorted(spuren)[0]
+    spur0 = spuren[lg0][0]
+    szenen = []
+    for s in doc.get("szenen") or []:
+        s = dict(s)
+        man = (ent.get("prompts") or {}).get(s["id"])
+        an = (ent.get("szenen_an") or {}).get(s["id"], s.get("an", True))
+        cp = os.path.join(P.clip_dir(book_id), s["clip"])
+        da = os.path.isfile(cp)
+        try:
+            rms = P.clip_rms_db(cp) if da else None
+        except Exception:
+            rms = None
+        szenen.append({
+            "id": s["id"], "kapitel": s["kapitel"], "ort": s.get("ort"), "tageszeit": s.get("tageszeit"),
+            "stimmung": s.get("stimmung"), "geraeusche": s.get("geraeusche"),
+            "prompt": man or s.get("prompt"), "prompt_manuell": bool(man or s.get("prompt_manuell")),
+            "an": bool(an), "clip_da": da, "clip": _m5x_rel(os.path.dirname(cp), s["clip"]) if da else None,
+            "rms_db": rms, "probe_satz": _m550_probe_satz(book_id, lg0, spur0, s.get("von_knoten"))})
+    fehlend = [s for s in szenen if s["an"] and not s["clip_da"]]
+    sprachen = {}
+    for lg, sp in spuren.items():
+        mf = P._json(P.pfad_manifest(book_id, lg), {}) or {}
+        sprachen[lg] = {"spuren": sp, "kapitel": {
+            spur: {k: {"datei": _m5x_rel(ordner, e.get("datei")), "dauer": e.get("dauer"),
+                       "szenen": len(e.get("szenen") or [])}
+                   for k, e in ((mf.get("spuren") or {}).get(spur, {}).get("kapitel") or {}).items()}
+            for spur in sp}}
+    return {"bestellt": True, "sprachen": sprachen, "szenen": szenen, "vorhanden": bool(doc.get("szenen")),
+            "regler": rg, "standard": {"pegel_db": t["pegel_db"], "ducking_db": t["ducking_db"]},
+            "grenzen": {"pegel_db": M550_PEGEL, "ducking_db": M550_DUCK},
+            "clip_s": t["sekunden"], "usd_je_clip": t["usd_je_clip"],
+            "kosten_offen": round(len(fehlend) * float(t["usd_je_clip"]), 4), "clips_offen": len(fehlend),
+            "protokoll": (ent.get("protokoll") or [])[-20:]}
+
+
+def _m550_argv(book_id, e, wer):
+    from pipeline import s550_klangteppich as P
+    doc = P._json(P.pfad_szenen(book_id), {}) or {}
+    ids = {s["id"] for s in doc.get("szenen") or []}
+    a = [PY, "-m", "pipeline.s550_klangteppich", book_id, "--wer", wer]
+    for sid, an in (e.get("szenen") or {}).items():
+        if sid not in ids:
+            raise ValueError(f"Szene {sid!r} unbekannt")
+        a.append(f"--szene={sid}={'an' if an else 'aus'}")
+    for sid, txt in (e.get("prompts") or {}).items():
+        txt = " ".join(str(txt).split())
+        if sid not in ids or not txt:
+            raise ValueError(f"Prompt fuer {sid!r} ungueltig")
+        a.append(f"--prompt={sid}={txt}")
+    for sid in e.get("neu_clip") or []:
+        if sid not in ids:
+            raise ValueError(f"Szene {sid!r} unbekannt")
+        a.append(f"--neu-clip={sid}")
+    for k, (lo, hi), fl in (("pegel_db", M550_PEGEL, "--pegel"), ("ducking_db", M550_DUCK, "--ducking")):
+        if e.get(k) not in (None, ""):
+            x = float(e[k])
+            if not lo <= x <= hi:
+                raise ValueError(f"{k} {x} ausserhalb {lo}…{hi} dB")
+            a.append(f"{fl}={x:g}")
+    if e.get("freigabe"):
+        a.append("--freigabe")
+    if e.get("neu"):
+        a.append("--neu")
+    if e.get("trocken"):
+        a.append("--trocken")
+    return a
+
+
+MONITOR_DATEN["550"] = _m550_daten
+MONITOR_SPEICHERN["550"] = _m550_argv

@@ -12,7 +12,8 @@
 - **095 Klangteppich bestellbar (30.11.2026, CK):** Zeile „Klangteppich" in der Formattabelle (Monitor 095, nur mit Hörbuch/Hörspiel der Sprache schaltbar), setzt Zusatz `sound_carpet` an Hörbuch- und Hörspiel-Produkt der Sprache. Kosten wie bei den anderen Stufen: `s095.angebot` Posten `klangteppich_<erste Sprache>` = Szenen (Zeichen/8000) x 0,03 $ + Caster; Clips gelten für ALLE Sprachen -> einmal je Werk, weitere Sprachen „inkl.". Config `ANGEBOT_TEPPICH`.
 - **Hörspiel bestellt -> Teppich nur in der Hörspiel-Spur (CK 30.11.2026):** `teppich_spuren` liefert dann nur `hoerspiel`; Hörbuch (Erzählerspur, auch extern) bleibt ohne Teppich; 095 setzt den Zusatz dann nur am Hörspiel-Produkt; App spielt den Teppich nur im Modus „Hörspiel" (ListenView).
 - **Je Sprache und Spur eigener Mix:** 550 mischt je Sprache x Spur (Hörbuch/Hörspiel) mit den Zeiten der jeweiligen Endfassung; Szenenschnitt und Clips gemeinsam. Manifest `550_teppich_<lg>.json` {spuren: {spur: {kapitel}}}; Zeiten `550_szenen.json` zeiten[lg][spur]. 650 nimmt Spur hoerbuch. Tests: test_s550 11 (neu Beide-Spuren), test_s095 +1.
-- OFFEN: Monitor 550 (Cockpit), Hörprobe-Standardpegel, Abnahme Earnest + WotW (noch kein echter fal.ai-Lauf), App im Browser prüfen, GATE_KATALOG/Steckbriefe im Projekt (nur dort, Nachtrag nötig).
+- Monitor 550 (Cockpit, 30.11.2026): Szenenliste mit Prompt (änderbar), Szene an/aus, Clip solo und „unter Sprache hören“, anderer Clip (kostet), Pegel/Absenkung, Kosten vorab + Kostenfreigabe, fertige Teppich-Spur je Sprache/Spur; werk_api._m550_daten/_m550_argv, monitor.html MON["550"], tests/test_m550.py.
+- OFFEN: Hörprobe-Standardpegel, Abnahme Earnest + WotW (noch kein echter fal.ai-Lauf), App im Browser prüfen, GATE_KATALOG/Steckbriefe im Projekt (nur dort, Nachtrag nötig).
 
 
 ## 650 Stopp „expected string … got 'NoneType'“ (29.11.2026, CK: „nachsehen und Fix vornehmen“)

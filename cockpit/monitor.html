@@ -3007,6 +3007,82 @@ MON["540"]={
     speichern(e).then(ok=>{if(ok&&!trocken)this.E=this.leer();});
   }
 };
+MON["550"]={
+  E:null,
+  leer(){return {an:{},pr:{},neu:new Set(),pegel:null,duck:null,frei:false,grund:""};},
+  pl(p,w){return p?`<audio controls preload="none" src="/datei?p=${encodeURIComponent(p)}" style="width:${w||200}px;height:30px"></audio>`:'<span class="klein">–</span>';},
+  html(d){
+    if(!this.E)this.E=this.leer();
+    const E=this.E;
+    if(!d.bestellt)return '<div class="box"><h2>Klangteppich</h2><div class="klein">Nicht bestellt – bei der Produktwahl (095) „Klangteppich“ einschalten. Dieser Schritt entfällt sonst.</div></div>';
+    const rg=d.regler,pg=E.pegel??rg.pegel_db,dk=E.duck??rg.ducking_db;
+    const an=s=>E.an[s.id]??s.an,kn=d.szenen.filter(s=>an(s)&&!s.clip_da).length+[...E.neu].filter(i=>(d.szenen.find(s=>s.id==i)||{}).clip_da).length;
+    const usd=(kn*d.usd_je_clip).toFixed(2);
+    const spr=Object.entries(d.sprachen).map(([lg,v])=>`${esc(lg)} (${v.spuren.map(x=>x=="hoerspiel"?"Hörspiel":"Hörbuch").join(", ")})`).join(" · ");
+    let h=`<div class="box"><h2>1 Was ist das?</h2>
+     <div class="klein">Ein leiser Geräuschteppich (z. B. Wind, Stimmengewirr, Regen) unter der Sprache – für jeden Ort ein eigener. Er läuft als eigene Spur; die Sprache bleibt unverändert. Gilt für alle Sprachen: ${spr}. Bei Hörspiel nur dort, sonst im Hörbuch.</div>
+     ${!d.vorhanden?'<div class="klein err" style="margin-top:6px">Noch keine Szenen – 550 einmal laufen lassen (Gate 520 muss frei sein).</div>':""}</div>`;
+    if(d.vorhanden){
+      h+=`<div class="box"><h2>2 Orte (Szenen) · ${d.szenen.length}</h2>
+      <table class="kapt"><tr><th>Szene</th><th>Ort · Stimmung</th><th>Geräusch-Beschreibung (Englisch, änderbar)</th><th>Dabei?</th><th>Anhören</th><th>Neu würfeln</th></tr>
+      ${d.szenen.map((s,i)=>{const p=E.pr[s.id]??s.prompt,a=an(s);
+        return `<tr class="${E.pr[s.id]!=null||E.an[s.id]!=null||E.neu.has(s.id)?"sel":""}"><td><b>${esc(s.id)}</b><br><span class="klein">Kap. ${esc(s.kapitel)}</span></td>
+         <td>${esc(s.ort||"–")}<br><span class="klein">${esc([s.tageszeit,s.stimmung].filter(x=>x&&x!="unknown").join(" · "))}</span></td>
+         <td><textarea rows="3" style="width:340px" onchange="MON['550'].pr(${i},this.value)">${esc(p)}</textarea>${s.prompt_manuell?'<br><span class="klein">von Hand geändert</span>':""}</td>
+         <td><label><input type="checkbox" ${a?"checked":""} onchange="MON['550'].sz(${i},this.checked)"> Teppich</label></td>
+         <td>${s.clip_da?`<span class="klein">nur Teppich</span><br>${this.pl(s.clip,170)}
+           ${s.probe_satz?`<br><button onclick="MON['550'].unter(${i})">unter Sprache hören</button> <button onclick="MON['550'].stop()">■</button>`:""}`:'<span class="klein">noch kein Clip</span>'}</td>
+         <td class="klein"><label><input type="checkbox" ${E.neu.has(s.id)?"checked":""} ${s.clip_da?"":"disabled"} onchange="MON['550'].nc(${i},this.checked)"> anderer Clip</label></td></tr>`;}).join("")}</table>
+      <div class="klein">„Anderer Clip“ erzeugt dieselbe Szene mit neuem Zufallswert neu (kostet je Clip ${d.usd_je_clip} $). Ändern der Beschreibung erzeugt ebenfalls einen neuen Clip.</div></div>
+      <div class="box"><h2>3 Lautstärke</h2>
+       <div class="akt">Teppich-Pegel <input type="number" min="${d.grenzen.pegel_db[0]}" max="${d.grenzen.pegel_db[1]}" step="1" style="width:60px" value="${pg}" onchange="MON['550'].rg('pegel',this.value)"> dB
+        · Absenkung unter Sprache <input type="number" min="${d.grenzen.ducking_db[0]}" max="${d.grenzen.ducking_db[1]}" step="1" style="width:60px" value="${dk}" onchange="MON['550'].rg('duck',this.value)"> dB
+        <button onclick="MON['550'].std()">Standard (${d.standard.pegel_db} / ${d.standard.ducking_db})</button></div>
+       <div class="klein">Kleinere Zahl = leiser. Der Teppich soll die Sprache nie stören; im Zweifel leiser. Wirkt nach „Übernehmen“ auf alle Kapitel.</div></div>`;
+      h+=Object.entries(d.sprachen).map(([lg,v])=>Object.entries(v.kapitel).map(([sp,ks])=>Object.keys(ks).length?`<div class="box"><h2>Fertige Teppich-Spur ${esc(lg)} · ${sp=="hoerspiel"?"Hörspiel":"Hörbuch"}</h2>
+        <table class="kapt"><tr><th>Kapitel</th><th>Länge</th><th>Szenen</th><th>Anhören (nur Teppich)</th></tr>
+        ${Object.entries(ks).map(([k,e])=>`<tr><td>${esc(k)}</td><td>${e.dauer!=null?Math.round(e.dauer)+" s":"–"}</td><td>${e.szenen}</td><td>${this.pl(e.datei,200)}</td></tr>`).join("")}</table></div>`:"").join("")).join("");
+    }
+    h+=`<div class="box"><h2>4 Übernehmen</h2>
+     <div class="akt"><label><input type="checkbox" ${E.frei?"checked":""} onchange="MON['550'].E.frei=this.checked;MON['550'].zf()"> Kosten freigeben</label>
+      <button class="haupt" onclick="MON['550'].los(false)">Übernehmen und 550 starten</button>
+      <button onclick="MON['550'].los(true)">Probe (schreibt nichts)</button> <span id="zf550" class="klein"></span></div>
+     <div class="klein">Geschätzte Kosten jetzt: <b>${usd} $</b> (${kn} neue Clips à ${d.usd_je_clip} $, einmal je Werk für alle Sprachen). Ohne Kostenfreigabe werden fehlende Clips nicht erzeugt. Lautstärke und An/Aus kosten nichts.</div></div>`;
+    if((d.protokoll||[]).length)h+=`<div class="box"><h2>Protokoll</h2><table class="kapt"><tr><th>wann</th><th>wer</th><th>Änderung</th></tr>
+      ${d.protokoll.slice().reverse().map(p=>`<tr><td class="klein">${esc((p.wann||"").slice(0,16).replace("T"," "))}</td><td>${esc(p.wer||"")}</td><td class="klein">${esc(Object.entries(p).filter(([k])=>!["wann","wer"].includes(k)).map(([k,v])=>k+": "+(typeof v=="object"?Object.keys(v).join(","):v)).join(" · "))}</td></tr>`).join("")}</table></div>`;
+    return h;
+  },
+  danach(){this.zf();},
+  neuZeichnen(){$("inhalt").innerHTML=this.html(M.daten);this.danach();},
+  sz(i,on){const s=M.daten.szenen[i];if(on==s.an)delete this.E.an[s.id];else this.E.an[s.id]=on;this.neuZeichnen();},
+  pr(i,v){const s=M.daten.szenen[i];v=v.trim();if(!v||v==s.prompt)delete this.E.pr[s.id];else this.E.pr[s.id]=v;this.neuZeichnen();},
+  nc(i,on){const id=M.daten.szenen[i].id;on?this.E.neu.add(id):this.E.neu.delete(id);this.neuZeichnen();},
+  rg(k,v){const d=M.daten.regler,m=k=="pegel"?d.pegel_db:d.ducking_db;this.E[k]=(v===""||Math.abs(+v-m)<1e-9)?null:+v;this.zf();},
+  std(){this.E.pegel=M.daten.standard.pegel_db==M.daten.regler.pegel_db?null:M.daten.standard.pegel_db;
+    this.E.duck=M.daten.standard.ducking_db==M.daten.regler.ducking_db?null:M.daten.standard.ducking_db;this.neuZeichnen();},
+  unter(i){this.stop();const s=M.daten.szenen[i],d=M.daten,rg=d.regler;
+    const sp=new Audio("/datei?p="+encodeURIComponent(s.probe_satz)),tp=new Audio("/datei?p="+encodeURIComponent(s.clip));
+    const pg=this.E.pegel??rg.pegel_db,dk=this.E.duck??rg.ducking_db,g=Math.min(0,-23+pg+dk-(s.rms_db??-23));
+    tp.volume=Math.max(0,Math.min(1,Math.pow(10,g/20)));tp.loop=true;sp.onended=()=>this.stop();
+    this._p=[sp,tp];tp.play();sp.play();},
+  stop(){(this._p||[]).forEach(a=>{try{a.pause();}catch(e){}});this._p=null;},
+  zf(){const E=this.E,t=[];
+    const n=Object.keys(E.an).length,p=Object.keys(E.pr).length;
+    if(n)t.push(n+" An/Aus");if(p)t.push(p+" Beschreibung(en)");if(E.neu.size)t.push(E.neu.size+" neuer Clip");
+    if(E.pegel!=null)t.push("Pegel "+E.pegel+" dB");if(E.duck!=null)t.push("Absenkung "+E.duck+" dB");
+    const el=$("zf550");if(el)el.textContent=t.join(" · ");},
+  los(trocken){
+    const E=this.E,e={};
+    if(Object.keys(E.an).length)e.szenen=E.an;
+    if(Object.keys(E.pr).length)e.prompts=E.pr;
+    if(E.neu.size)e.neu_clip=[...E.neu];
+    if(E.pegel!=null)e.pegel_db=E.pegel;if(E.duck!=null)e.ducking_db=E.duck;
+    if(E.frei)e.freigabe=true;
+    if(trocken){delete e.szenen;delete e.prompts;delete e.neu_clip;delete e.pegel_db;delete e.ducking_db;e.trocken=true;}
+    if(!trocken&&!Object.keys(e).length&&!confirm("Nichts geändert – 550 nur neu prüfen?"))return;
+    speichern(e).then(ok=>{if(ok&&!trocken)this.E=this.leer();});
+  }
+};
 MON["600"]={
   E:null,ED:null,
   BN:{leer:"leer",sprache:"Sprache",kopie:"Kopie",lizenz:"Lizenztext",markup:"Markup",koeder:"Köder nicht wörtlich",vermerk:"Vermerk fehlt"},
