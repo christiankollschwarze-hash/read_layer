@@ -108,6 +108,24 @@ class T550(unittest.TestCase):
         self.assertEqual(s["c001_s01"]["prompt"], "Custom birds. No music.")
         self.assertEqual(self.erzeugt, ["c001_s01"])               # nur die geaenderte Szene kostet neu
 
+    def test_einmischen_und_app_daten(self):
+        T.run("w", "t", freigabe=True)
+        S.zustand = lambda *a, **k: "frei"
+        tp = T.teppich_fuer("w", "de")
+        self.assertEqual(set(tp), {"c001", "c002"})
+        y = np.zeros(24000 * 5, np.float32)
+        y2 = T.einmischen(y, tp["c001"], 24000)
+        self.assertEqual(len(y2), len(y))
+        self.assertGreater(float(np.abs(y2).max()), 0.0)
+        self.assertEqual(float(np.abs(y).max()), 0.0)                # Sprache selbst bleibt unveraendert
+        ad = T.app_daten("w", "de")
+        self.assertEqual(len(ad["szenen"]), 4)
+        self.assertEqual(T.szene_von(ad["szenen"], "c001_00003_s"), "c001_s01")
+        self.assertEqual(T.szene_von(ad["szenen"], "c002_00020_s"), "c002_s02")
+        S.zustand = lambda *a, **k: "mensch"
+        self.assertEqual(T.teppich_fuer("w", "de"), {})
+        self.assertIsNone(T.app_daten("w", "de"))
+
     def test_nicht_bestellt_aendert_nichts(self):
         T.bestellung.lesen = lambda w: Bestellt(zusatz=False)
         self.assertEqual(T.run("w", "t"), [])

@@ -521,6 +521,24 @@ def paket(D, lg, inhalte, werk_id, bitrate, titel, autor):
         fehlt_wths = [t for t in hs_rel if not wt_hs.get(t)]
         P.json(f"wordtimes_{lg}_hoerspiel.json", {"sprache": lg, "spur": "hoerspiel", "tags": wt_hs})
 
+    # ---- Klangteppich (BETA, 550): eigene abschaltbare Spur in der App ("Symbolischer Teppich"), nie in die Sprachspur gemischt
+    from pipeline import s550_klangteppich as s550
+    tp = s550.app_daten(werk, lg, b) if hb else None
+    teppich = None
+    if hb and lg in s550.teppich_sprachen(b) and not tp:
+        P.befunde.append(("teppich", f"Klangteppich {lg} bestellt, aber Gate 550 nicht frei oder keine Clips", "550"))
+    if tp:
+        for sz in tp["szenen"]:
+            P.mp3(f"teppich/{lg}/{sz['clip'][:-4]}.mp3", os.path.join(s550.clip_dir(werk), sz["clip"]),
+                  sz["clip"][:-4], os.path.join(config.work_dir(werk), "_710", lg, "teppich", f"{sz['clip'][:-4]}.mp3"), bitrate)
+        rg_ = tp["regler"]
+        teppich = {"version": 1, "standard": False, "symbol": "teppich", "loop": True,
+                   "pegel_db": rg_["pegel_db"], "ducking_db": rg_["ducking_db"],
+                   "crossfade_s": rg_["crossfade_s"], "blende_s": rg_["blende_s"],
+                   "szenen": [{"id": z["id"], "kapitel": z["kapitel"], "clip": f"teppich/{lg}/{z['clip'][:-4]}.mp3",
+                               "von_knoten": z["von_knoten"], "bis_knoten": z["bis_knoten"], "ort": z.get("ort", ""),
+                               "stimmung": z.get("stimmung", "")} for z in tp["szenen"]]}
+
     # ---- Saetze
     saetze, ohne_text = [], 0
     c340 = D.d340.get("content") or {}
@@ -539,6 +557,10 @@ def paket(D, lg, inhalte, werk_id, bitrate, titel, autor):
              "audio_path": audio_rel.get(tid, ""), "pause_after_ms": D.pause(tid, lg)}
         if tid in hs_rel:
             n["audio_hs_path"] = hs_rel[tid]
+        if tp:
+            sid_ = s550.szene_von(tp["szenen"], tid)
+            if sid_:
+                n["szene"] = sid_
         for f in ("sprecher", "rolle"):
             if e.get(f):
                 n[f] = e[f]
@@ -622,6 +644,7 @@ def paket(D, lg, inhalte, werk_id, bitrate, titel, autor):
                      "wordtimes": f"wordtimes_{lg}.json" if hb else None,
                      "wordtimes_hoerspiel": f"wordtimes_{lg}_hoerspiel.json" if hs else None,
                      "teaser": f"teaser/{lg}/" if teaser else None},
+         **({"teppich": teppich} if teppich else {}),
          "hook": hook,
          "text_quelle": D.text_quelle,
          "saetze": saetze}

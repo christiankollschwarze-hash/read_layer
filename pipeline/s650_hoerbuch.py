@@ -329,6 +329,16 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
         altp = {p: {e["kapitel"]: e for e in (v.get("kapitel") or [])} for p, v in (alt.get("profile") or {}).items()}
         kom = f"{s615.GELESEN.get(lg, 'Read by')} {sprecher} · {s615.KI.get(lg, 'AI voice')}" if sprecher else ""
         content = d400.get("content") or {}
+        from pipeline import s550_klangteppich as s550          # Klangteppich (30.11.2026): extern = eingemischt
+        teppich_best = lg in s550.teppich_sprachen(b)
+        tepp = s550.teppich_fuer(werk, lg, b) if teppich_best else {}
+        if teppich_best and "extern" in prof:
+            z550 = status.zustand(werk, "550", scope=lg, d=stt)
+            pf("gate_550", z550 in status.FREI, z550, **kw("550"), text=f"Klangteppich bestellt: Gate 550 {lg} frei ({z550})")
+            if z550 not in status.FREI and not trocken:
+                g.entscheide()
+                gates.append(g)
+                continue
         aus = {p: [] for p in prof}
         marken_alle, verletzt, dauer_fehl, kap_lang, neu_normiert = {}, collections.defaultdict(list), [], [], []
         mono_fehl, probe = [], {p: [] for p in prof}
@@ -343,8 +353,10 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
             y0, marken = None, None
             for p in prof:
                 pw = profil_werte(ents, p)
+                tp = tepp.get(kid) if p == "extern" else None        # Teppich nur in die externe Fassung
                 ein = manifest.hash_obj({"v": VERSION, "t": teile_h, "pw": pw, "titel": titel, "autor": autor,
                                          "kom": kom, "kt": ktitel, "nr": [i, len(grp)],
+                                         **({"teppich": tp["datei_hash"]} if tp else {}),
                                          "cover": manifest.hash_datei(cover) if (cover and pw["cover"]) else None})
                 ziel = os.path.join(ausgabe_dir(werk, lg, p), f"{i:02d}_{kid}.mp3")
                 ae = (altp.get(p) or {}).get(kid) or {}
@@ -356,7 +368,8 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
                     if y0 is None:
                         teile = [(u["id"], s510.lesen(quelle[u["id"]][0]), u.get("pause")) for u in us]
                         y0, marken = zusammensetzen(teile, 0.0, 0.0)
-                    yk = np.concatenate([np.zeros(int(pw["kopf"] * SR), np.float32), y0,
+                    yp = s550.einmischen(y0, tp, SR) if tp else y0
+                    yk = np.concatenate([np.zeros(int(pw["kopf"] * SR), np.float32), yp,
                                          np.zeros(int(pw["schluss"] * SR), np.float32)])
                     mk = {t: [round(a + pw["kopf"], 3), round(b_ + pw["kopf"], 3)] for t, (a, b_) in marken.items()}
                     tags = {"title": ktitel, "album": titel, "artist": autor, "album_artist": autor,

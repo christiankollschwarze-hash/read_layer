@@ -429,6 +429,57 @@ def spitze_db(y):
     return -120.0 if m <= 1e-9 else round(20 * math.log10(m), 2)
 
 
+# ------------------------------------------------------------------ Abnehmer (650 mischt ein, 710 liefert als eigene Spur)
+def teppich_fuer(werk, lg, b=None):
+    """{kapitel: {"pfad", "datei_hash", "dauer"}} wenn Teppich fuer lg bestellt UND Gate 550 frei; sonst {}."""
+    b = b or bestellung.lesen(werk)
+    if lg not in teppich_sprachen(b) or status.zustand(werk, "550", scope=lg) != "frei":
+        return {}
+    mf = _json(pfad_manifest(werk, lg), {}) or {}
+    out = {}
+    for kid, e in (mf.get("kapitel") or {}).items():
+        p = os.path.join(config.book_dir(werk), e["datei"])
+        if os.path.exists(p) and manifest.hash_datei(p) == e.get("datei_hash"):
+            out[kid] = {"pfad": p, "datei_hash": e["datei_hash"], "dauer": e["dauer"]}
+    return out
+
+
+def app_daten(werk, lg, b=None):
+    """Fuer 710/App: aktive Szenen mit vorhandenem Clip + Regler, wenn Teppich bestellt und Gate 550 frei; sonst None."""
+    b = b or bestellung.lesen(werk)
+    if lg not in teppich_sprachen(b) or status.zustand(werk, "550", scope=lg) != "frei":
+        return None
+    doc = _json(pfad_szenen(werk), {}) or {}
+    sz = [s for s in doc.get("szenen") or [] if s.get("an") and os.path.exists(os.path.join(clip_dir(werk), s["clip"]))]
+    return {"szenen": sz, "regler": regler(werk)} if sz else None
+
+
+def szene_von(szenen, tid):
+    """Szenen-ID zu einem Knoten (Kapitelpraefix + Zero-Padding -> Stringvergleich genuegt) oder None."""
+    kk = str(tid).split("_")[0]
+    for s in szenen:
+        if s["kapitel"] == kk and s["von_knoten"] <= tid <= s["bis_knoten"]:
+            return s["id"]
+    return None
+
+
+def mono_fuer_mix(pfad, sr):
+    """Teppich-WAV -> float32 mono mit Abtastrate sr (ffmpeg), fuer das Einmischen in eine Sprachspur."""
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", pfad, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"], capture_output=True)
+    if r.returncode:
+        raise RuntimeError("Teppich nicht lesbar: " + (r.stderr or b"").decode("utf-8", "replace")[:200])
+    return np.frombuffer(r.stdout, np.float32).copy()
+
+
+def einmischen(y, tp, sr):
+    """Sprache y (mono float32, Rate sr) + Teppich-Datei tp[\'pfad\'] -> neue Spur gleicher Laenge (Sprache bleibt unveraendert darunter)."""
+    t = mono_fuer_mix(tp["pfad"], sr)
+    out = y.astype(np.float32).copy()
+    n = min(len(out), len(t))
+    out[:n] += t[:n]
+    return out
+
+
 # ------------------------------------------------------------------ Lauf
 def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=False, neu=False):
     wer = wer or "pipeline"
