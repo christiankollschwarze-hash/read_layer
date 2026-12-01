@@ -1,0 +1,19 @@
+{
+ "sekunden": 20,
+ "seed": 42,
+ "negativ": "music, melody, drums, singing, intelligible speech, distortion",
+ "szenen": {
+  "wald": {
+   "sfx": "Quiet temperate forest ambience on an early morning. Soft wind moving through high leaves, a few distant songbirds (blackbird, chaffinch), a woodpecker tapping far away, faint rustle in the undergrowth. Wide natural stereo field, steady and calm, loopable. No music, no melody, no drums, no human sounds.",
+   "music": "ambient, atmospheric, field-recording style, soft airy pads, very sparse, no drums, no vocals, calm forest morning, gentle and spacious, slow"
+  },
+  "strasse": {
+   "sfx": "City street ambience with moderate daytime traffic. Cars passing on asphalt from left to right, steady distant engine hum, a bus air brake now and then, a faint horn far away, footsteps on pavement, muffled urban background. Steady, loopable. No music, no melody, no intelligible speech.",
+   "music": "ambient, urban drone, low muted pads, subtle rhythmic pulse of distant traffic, no drums, no vocals, tense but restrained, slow, minimal"
+  },
+  "cafe": {
+   "sfx": "Cozy cafe interior ambience. Low murmur of unintelligible conversation, cups and saucers clinking, an espresso machine hissing and steaming milk occasionally, soft cutlery sounds, warm room tone. Steady, loopable. No music, no melody, no intelligible speech.",
+   "music": "ambient, warm soft jazz-lounge pads, very quiet, sparse felt piano, no drums, no vocals, relaxed cafe atmosphere, slow, minimal"
+  }
+ }
+}

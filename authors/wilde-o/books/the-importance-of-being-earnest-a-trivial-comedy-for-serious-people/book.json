@@ -145,7 +145,8 @@
       "Miss Prism": "w_mittel_07",
       "Lane": "m_tief_02",
       "Chasuble": "m_mittel_10",
-      "Merriman": "m_tief_06"
+      "Merriman": "m_tief_06",
+      "Dr. Chasuble": "m_mittel_12"
     },
     "statisten": [],
     "design_prompt": {},
@@ -159,5 +160,10 @@
     "geschichten": null,
     "grundhaltung": {}
   },
-  "casting": "work/casting.json"
+  "casting": "work/casting.json",
+  "audio_regler": {
+    "betonung": 7,
+    "emotion": 7,
+    "tempo": 6
+  }
 }
