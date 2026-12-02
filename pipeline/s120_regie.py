@@ -56,17 +56,35 @@ def ist_kopf(p):
     return bool(_KOPF.fullmatch(p)) and p.upper() == p
 
 
-def ist_drama(b, kap):
-    """Werkart Drama: book.json modus=drama oder Buehnenform (Sprecherzeilen/Rollen, hoerspiel_eignung)."""
-    if (getattr(b, "roh", None) or {}).get("modus") == "drama":
-        return True
+def ist_drama(b, kap=None):
+    """Werkart Drama: bewusst in 115 gewaehlt (book.json werkart; Altfeld modus=drama zaehlt). Ohne Wahl = Prosa
+    (nie anfassen); die Heuristik vorschlag_text() liefert nur den Vorschlag fuer 115/Gate 120."""
+    return getattr(b, "werkart", None) == "drama"
+
+
+def vorschlag_text(text):
+    """Auto-Vorschlag Werkart aus dem Text -> True (Buehnenform), sonst False."""
     from pipeline import hoerspiel_eignung
-    text = "\n\n".join(p for _t, ps in kap for p in ps if p != HR)
     r = hoerspiel_eignung.bewerten(text)
     # Dichte-Schwelle (30.11.2026): Bestand 259 Werke - Prosa wie Marco Polo/Ovid/Leonardo hat Sprecherzeilen-Dichte
     # <= 0,7 je 1000 Zeichen, echte Dramen >= 3,2 (Pygmalion); The Tempest (0,4) faellt durch -> modus=drama setzen.
     dichte = r.get("werte", {}).get("buehne_zeilen", 0) / max(1, len(text) / 1000)
     return r.get("stufe") == "drama" and dichte >= DICHTE_MIN
+
+
+def vorschlag_kap(kap):
+    return vorschlag_text("\n\n".join(p for _t, ps in kap for p in ps if p != HR))
+
+
+def vorschlag(werk):
+    """Auto-Vorschlag aus raw_modernized.txt bzw. raw.txt -> True/False/None (kein Text)."""
+    d = os.path.join(config.book_dir(werk))
+    for f in ("raw_modernized.txt", "raw.txt"):
+        p = os.path.join(d, f)
+        if os.path.exists(p):
+            with open(p, encoding="utf-8", errors="ignore") as fh:
+                return vorschlag_text(fh.read())
+    return None
 
 
 def _sauber(t):

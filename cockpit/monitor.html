@@ -606,6 +606,15 @@ MON["115"]={
       <div class="akt" style="margin-top:10px"><button onclick="MON['115'].pruefen()">${P.wann?"Prüfung neu (LLM-Probe)":"Prüfung starten"}</button>
        <span class="klein">LLM-Probe mit ${Z?Z.belege.length:3} Textstellen, unter 0,01 $${P.wann?" · zuletzt "+esc((P.wann||"").slice(0,16).replace("T"," ")):""}</span></div>`}
      </div>
+     <div class="box"><h2>Werkart</h2>
+      <div class="klein">Auto-Vorschlag: <b>${d.werkart_vorschlag===true?"Drama (Bühnenform)":d.werkart_vorschlag===false?"Prosa":"kein Text"}</b>
+        · Drama schaltet Regie-Umschreibung (120), Sprecherköpfe ohne Audio (200) und Sprecher aus dem Knoten (420).</div>
+      <label class="wahl ${d.werkart=="prosa"?"an":""}"><input type="radio" name="wa" value="prosa" ${d.werkart=="prosa"?"checked":""} onchange="MON['115'].wahl()"><b>Prosa</b> ${d.werkart=="prosa"?'<span class="z">aktuell</span>':""}</label>
+      <label class="wahl ${d.werkart=="drama"?"an":""}"><input type="radio" name="wa" value="drama" ${d.werkart=="drama"?"checked":""} onchange="MON['115'].wahl()"><b>Drama</b> ${d.werkart=="drama"?'<span class="z">aktuell</span>':""}${d.werkart_vorschlag===true&&!d.werkart?' <span class="z frei">empfohlen</span>':""}</label>
+      ${d.werkart?"":'<div class="klein err">Noch nicht entschieden'+(d.werkart_vorschlag===true?" – bei Bühnenform hält 115 (Mensch) und 120 (Stopp) an, bis du wählst.":".")+'</div>'}
+      ${d.werkart&&d.modernisiert_vorhanden?'<div class="klein">Bei einem Wechsel laufen 120 ff. neu.</div>':""}
+      <div class="akt" style="margin-top:10px"><button onclick="MON['115'].werkart()">Werkart übernehmen</button></div>
+     </div>
      <div class="box"><h2>3 Entscheidung</h2>
       ${karte("original","Rohfassung behalten","Text bleibt wie die Quelle; 120 prüft nur die Kapitel.")}
       ${karte("modernisiert","Modernisieren",`120 glättet veraltete Schreibweisen, Wörter und Satzbau · ${d.angebot_usd!=null?"~"+d.angebot_usd.toLocaleString("de-DE",{minimumFractionDigits:2})+" $":"Kosten unbekannt"} · Vermerk „${esc(d.vermerk.modernisiert)}“`)}
@@ -620,6 +629,7 @@ MON["115"]={
     return h;},
   wahl(){document.querySelectorAll("label.wahl").forEach(l=>l.classList.toggle("an",l.querySelector("input").checked));},
   pruefen(){speichern({pruefen:"neu"});},
+  werkart(){const r=document.querySelector("input[name=wa]:checked");if(!r){alert("Bitte wählen: Prosa oder Drama");return;}speichern({werkart:r.value});},
   los(){const r=document.querySelector("input[name=fa]:checked");if(!r){alert("Bitte wählen: Rohfassung behalten oder Modernisieren");return;}speichern({fassung:r.value});}
 };
 MON["120"]={

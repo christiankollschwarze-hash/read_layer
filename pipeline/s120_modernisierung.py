@@ -1038,6 +1038,15 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         probe_lauf(werk, b, kap, probe, probe_stufen, modell, temperatur, stueck)
         return "mensch"
 
+    from pipeline import s120_regie                     # Werkart (02.12.2026): bewusst in 115 waehlen
+    if b.werkart is None and s120_regie.vorschlag_kap(kap):
+        g.pflicht("werkart", False, ruecksprung="115",
+                  text="Werkart nicht entschieden - Auto-Vorschlag Drama (Buehnenform): in 115 waehlen (Prosa | Drama)")
+        e = g.entscheide()
+        print(g.bericht())
+        return e
+    g.metrik("werkart", "drama") if b.werkart == "drama" else None
+
     # Nur Kapitel-Aktion (bestaetigen / Grenzen von Hand / automatisch, 28.11.2026): kein LLM-Lauf nebenbei.
     # Fehlen modernisierte Kapitel, haelt 120 hier an; die Modernisierung startet der Mensch eigens (Kosten).
     nur_kapitel = (kapitel_ok or kapitel_hand is not None or kapitel_auto) and not any(
@@ -1170,7 +1179,6 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         uebernommen += z["uebernommen"]
     kap_aus = fremd_schritt(g, werk, b, kap_neu, wer, fremd, param["modell"])
     kap_aus = abk_schritt(g, werk, b, kap_aus, wer, abk, fassung)
-    from pipeline import s120_regie                     # 30.11.2026: Dramen - Regieanweisungen -> Erzaehlsaetze
     kap_aus = s120_regie.schritt(g, werk, b, kap_aus, param["modell"] if fassung == "modernisiert" else b.mod_modell)
     for (pc, daten, alt), (_t, ps) in zip(schreib, kap_aus):
         if ps != daten["paragraphs"]:                   # Basis vor Nachschritten (Fremdsprache, Abkuerzungen)

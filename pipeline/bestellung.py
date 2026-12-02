@@ -21,6 +21,8 @@ book.json-Felder (Schema dieser Datei):
                   inhalt text | hoerbuch | hoerspiel; stufe None | basic | premium | drama;
                   kanaele taella | epub | extern; zusatz [] | ["sound_carpet"] (BETA)
     fassung       "modernisiert" | "original"              (aus 115)
+    werkart       "prosa" | "drama"                        (aus 115, bewusst gewaehlt, 02.12.2026; fehlt = nicht entschieden;
+                  Altfeld modus "drama" aus tools/drama_vorbereiten zaehlt als drama). Nicht mit `modus` (EU) verwechseln.
     modernisierung_stufe "sanft" | "mittel" | "progressiv"  (aus 115, nur bei fassung modernisiert;
                   fehlt -> sanft = Verhalten bis 28.11.2026; Monitor-Regler Original/Sanft/Medium/Progressiv)
     modernisierung_modell  Text-LLM fuer 120 (aus 115, z. B. "gemini-3.8-flash"; fehlt -> config.MODELS modernizer)
@@ -209,6 +211,8 @@ class Bestellung:
         st = str(roh.get("modernisierung_stufe") or "").strip().lower()
         self.mod_stufe = st if st in MOD_STUFEN else MOD_STUFE_STANDARD
         self.mod_modell = (str(roh.get("modernisierung_modell") or "").strip() or None)
+        wa = str(roh.get("werkart") or "").strip().lower()
+        self.werkart = wa if wa in ("prosa", "drama") else ("drama" if roh.get("modus") == "drama" else None)
 
         m = (roh.get("mandant") or "").strip() or None
         bes = roh.get("besitzer") or None
@@ -314,7 +318,7 @@ def lesen(werk):
 
 # ------------------------------------------------------------ Schreiben
 FELDER = ("quellsprache", "produkte", "fassung", "mandant", "besitzer", "rechte", "quelle", "wunsch",
-          "modus", "modernisierung_stufe", "modernisierung_modell")   # modus: "eu" | "standard" (EU-Modus je Werk, pipeline/eu_modus.py, 28.11.2026)
+          "modus", "modernisierung_stufe", "modernisierung_modell", "werkart")   # modus: "eu" | "standard" (EU-Modus je Werk, pipeline/eu_modus.py, 28.11.2026)
 
 
 def schreiben(werk, **felder):

@@ -55,6 +55,34 @@ class T(unittest.TestCase):
     def met(self):
         return S.laden("w")["stages"]["115"]["metriken"]
 
+    def _buehne(self):
+        with open(os.path.join(self.dir, "raw.txt"), "w") as f:
+            f.write("\n\n".join(x for i in range(300) for x in ("ALGERNON.", "Hello %d there, my dear friend." % i, "JACK.", "Hi %d." % i)))
+
+    def test_werkart_vorschlag_drama_ohne_wahl_mensch(self):
+        self._buehne(); self.book(fassung="original")
+        self.assertEqual(self.lauf(), "mensch")
+        self.assertNotIn("werkart", self.bj())
+
+    def test_werkart_gewaehlt_drama(self):
+        self._buehne(); self.book(fassung="original")
+        self.assertEqual(self.lauf(werkart="drama"), "auto")
+        self.assertEqual(self.bj()["werkart"], "drama")
+        self.assertEqual(self.met().get("werkart"), "drama")
+        self.assertEqual(self.lauf(), "auto")                         # Wahl bleibt, kein erneutes Mensch
+
+    def test_werkart_prosa_bewusst(self):
+        self._buehne(); self.book(fassung="original")
+        self.assertEqual(self.lauf(werkart="prosa"), "auto")
+        self.assertEqual(self.bj()["werkart"], "prosa")
+        self.assertNotIn("werkart", self.met())                       # Prosa behaelt die Signatur
+
+    def test_werkart_prosa_text_auto(self):
+        self.book()
+        self.assertEqual(self.lauf(), "auto")
+        with self.assertRaises(ValueError):
+            self.lauf(werkart="roman")
+
     def test_gutenberg_default_auto(self):
         self.book()
         self.assertEqual(self.lauf(), "auto")

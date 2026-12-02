@@ -20,6 +20,10 @@ Regler:       --modernisieren ja|nein   (Opt-in/-out; braucht 080 `bestellen`)
               --mod-modell M|standard   (28.11.2026) Text-LLM der Modernisierung je Werk (MOD_MODELLE, book.json
                                          modernisierung_modell); Gemini im EU-Modus -> Stopp. Metrik nur wenn gesetzt.
               --pruefen neu|aus          (LLM-Probe neu anfordern | ohne LLM-Probe)
+              --werkart prosa|drama      (02.12.2026) Werkart bewusst waehlen (book.json werkart). Auto-Vorschlag aus der
+                                         Buehnenform; fehlt die Wahl und der Vorschlag ist Drama -> Mensch (115) bzw.
+                                         Stopp in 120. Drama schaltet Regie-Umschreibung (120), Sprecherkoepfe (200) und
+                                         Sprecher aus dem Knoten (420). Metrik `werkart` nur bei drama.
 Aufruf:
   python -m pipeline.s115_fassung <werk> [--modernisieren ja|nein] [--stufe S] [--pruefen neu|aus] [--wer CK]
 Exit: 0 auto, 2 Stopp, 3 Mensch.
@@ -54,7 +58,10 @@ def _modernisiert_vorhanden(werk):
     return os.path.exists(os.path.join(o, "raw_modernized.txt"))
 
 
-def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None, mod_modell=None):
+WERKARTEN = ("prosa", "drama")
+
+
+def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None, mod_modell=None, werkart=None):
     """Gate 115. modernisieren: True/False (Regler) oder None; pruefen: None | "neu" | "aus";
     stufe: None | original | sanft | mittel | progressiv (setzt modernisieren mit). Rueckgabe auto | mensch | stopp."""
     wer = s080_mandant.nutzer(wer)
@@ -137,7 +144,21 @@ def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None, mod_modell
     if pr and (pr.get("llm") or {}).get("fehler"):
         print(f"[115] {pr['llm']['fehler']}")
 
+    # Werkart (02.12.2026): Prosa | Drama wird bewusst gewaehlt; Auto-Erkennung nur als Vorschlag.
+    if werkart is not None:
+        if werkart not in WERKARTEN:
+            raise ValueError(f"Werkart {werkart!r}: {' | '.join(WERKARTEN)}")
+        s080_mandant.darf(werk, "bestellen", wer)
+    from pipeline import s120_regie
+    vor = s120_regie.vorschlag(werk)
+    wa = werkart or b.werkart
+    if wa == "drama":
+        g.metrik("werkart", "drama")                # nur Drama: Prosa-Werke behalten ihre Signatur
+    g.hinweis("werkart_vorschlag", True, wert=vor, text="Auto-Vorschlag Werkart: " + (
+        "Drama (Buehnenform)" if vor else "Prosa" if vor is False else "kein Text"))
     mensch, grund = False, None
+    if wa is None and vor:
+        mensch, grund = True, "Werkart entscheiden: Auto-Vorschlag Drama (Buehnenform) - Monitor 115 / --werkart prosa|drama"
     if emp and emp != fassung and herkunft.startswith("default"):
         mensch = True
         q = "LLM-Probe" if pr.get("quelle") == "llm" else "Zaehlung"
@@ -149,6 +170,11 @@ def run(werk, wer=None, modernisieren=None, pruefen=None, stufe=None, mod_modell
         grund = (f"User-Opt-in Modernisierung: Kostenangebot ~{ang:.2f} $ freigeben" if ang is not None
                  else "User-Opt-in Modernisierung freigeben (Zeichenzahl unbekannt)")
 
+    if not g.fehler() and werkart is not None and werkart != b.werkart:
+        bestellung.schreiben(werk, werkart=werkart)
+        if _modernisiert_vorhanden(werk):
+            g.hinweis("werkart_wechsel", False, wert=f"{b.werkart}->{werkart}",
+                      text=f"Werkart {b.werkart or 'offen'} -> {werkart}: 120 ff. neu laufen lassen")
     if not g.fehler() and (b.fassung != fassung or "fassung" in b.abgeleitet):
         bestellung.schreiben(werk, fassung=fassung)
     if not g.fehler() and fassung == "modernisiert" and stufe in bestellung.MOD_STUFEN             and b.roh.get("modernisierung_stufe") != stufe:
@@ -168,9 +194,10 @@ def main(argv=None):
     ap.add_argument("--stufe", choices=STUFEN, help="Modernisierungsstufe (original = --modernisieren nein)")
     ap.add_argument("--mod-modell", help="Modell der Modernisierung: standard | " + " | ".join(MOD_MODELLE))
     ap.add_argument("--pruefen", choices=("neu", "aus"), help="LLM-Probe neu anfordern | ohne LLM-Probe")
+    ap.add_argument("--werkart", choices=WERKARTEN, help="Werkart bewusst waehlen (Drama: Regie, Sprecherkoepfe, 420)")
     a = ap.parse_args(argv)
     m = None if a.modernisieren is None else a.modernisieren == "ja"
-    return gate.EXIT[run(a.werk, a.wer, m, a.pruefen, a.stufe, a.mod_modell)]
+    return gate.EXIT[run(a.werk, a.wer, m, a.pruefen, a.stufe, a.mod_modell, a.werkart)]
 
 
 if __name__ == "__main__":

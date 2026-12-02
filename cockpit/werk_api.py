@@ -1032,6 +1032,14 @@ MONITOR_SPEICHERN["110"] = _m110_argv
 
 
 # ---- 115 Fassungsweiche
+def _werkart_vorschlag(book_id):
+    try:
+        from pipeline import s120_regie
+        return s120_regie.vorschlag(book_id)
+    except Exception:
+        return None
+
+
 def _m115_daten(book_id):
     """Monitor 115 (28.11.2026 verschlankt): Pruefung -> Empfehlung -> Entscheidung."""
     from pipeline import s115_fassung as S, s115_pruefung as PR, s095_produktwahl as P
@@ -1047,6 +1055,7 @@ def _m115_daten(book_id):
             "bearbeitung": b.rechte.get("bearbeitung"), "zeichen": z,
             "angebot_usd": round(satz * z / 100000, 2) if z else None,
             "vermerk": S.VERMERK, "modernisiert_vorhanden": S._modernisiert_vorhanden(book_id),
+            "werkart": b.werkart, "werkart_vorschlag": _werkart_vorschlag(book_id),
             "pruefung": pr, "empfehlung_fassung": S.EMPFEHLUNG_FASSUNG.get(pr.get("empfehlung")),
             "schwellen": {"hoch": PR.RATE_HOCH, "niedrig": PR.RATE_NIEDRIG, "satz": PR.SATZ_LANG}}
 
@@ -1054,6 +1063,14 @@ def _m115_daten(book_id):
 def _m115_argv(book_id, e, wer):
     from pipeline import s115_fassung as S
     f, p, st, mm = e.get("fassung"), e.get("pruefen"), e.get("stufe"), e.get("mod_modell")
+    wa = e.get("werkart")
+    if wa is not None:                                  # Werkart bewusst waehlen (02.12.2026)
+        if wa not in S.WERKARTEN:
+            raise ValueError("Werkart: " + " | ".join(S.WERKARTEN))
+        argv = [PY, "-m", "pipeline.s115_fassung", book_id, "--wer", wer, "--werkart", wa]
+        if f:
+            argv += ["--modernisieren", "ja" if f == "modernisiert" else "nein"]
+        return argv
     if st is not None or mm is not None:                # Regler Monitor 120 (28.11.2026): Stufe/Modell je Werk
         argv = [PY, "-m", "pipeline.s115_fassung", book_id, "--wer", wer]
         if st is not None:

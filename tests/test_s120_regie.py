@@ -11,7 +11,7 @@ class G:
 
 
 class B:
-    def __init__(self, roh=None): self.roh, self.quellsprache = roh or {}, "en"
+    def __init__(self, roh=None, werkart="drama"): self.roh, self.quellsprache, self.werkart = roh or {}, "en", werkart
 
 
 def fake_llm(items, sprache, modell=None):
@@ -30,7 +30,6 @@ class T(unittest.TestCase):
         self.d = tempfile.mkdtemp()
         R.pfad = lambda werk: os.path.join(self.d, "120_regie.json")
         R._llm = fake_llm
-        R.ist_drama = lambda b, kap: True
 
     def test_zerlegen(self):
         self.assertEqual(R.zerlegen("[Languidly.] I do not care."), (["Languidly."], "I do not care.", []))
@@ -63,9 +62,9 @@ class T(unittest.TestCase):
         self.assertEqual(kap[0][1], ["LANE.", "Yes.", "He sits down.", "ALGERNON.", "Oh well."])
 
     def test_prosa_unveraendert(self):
-        R.ist_drama = lambda b, kap: False
         kap = [("K", ["Er ging [sagte er] fort."])]
-        self.assertEqual(R.schritt(G(), "w", B(), kap), kap)
+        self.assertEqual(R.schritt(G(), "w", B(werkart="prosa"), kap), kap)
+        self.assertEqual(R.schritt(G(), "w", B(werkart=None), kap), kap)
         self.assertFalse(os.path.exists(R.pfad("w")))
 
     def test_rueckfall(self):
@@ -89,13 +88,14 @@ class T(unittest.TestCase):
             R.REGIE_PROMPT_V -= 1
         self.assertEqual(len(n), 2)                                         # neue Prompt-Version -> neu
 
-    def test_ist_drama_dichte(self):
-        import importlib; importlib.reload(R)
+    def test_werkart_und_vorschlag(self):
+        self.assertTrue(R.ist_drama(B(werkart="drama")))
+        self.assertFalse(R.ist_drama(B(werkart="prosa")))
+        self.assertFalse(R.ist_drama(B(werkart=None)))                      # ohne Wahl nie anfassen
         prosa = ("Chapter text. " * 40 + "\n\n") * 30 + "\n\n".join(f"KUBLAI.\n\nWord {i}." for i in range(40))
-        self.assertFalse(R.ist_drama(B(), [("K", prosa.split("\n\n"))]))
-        self.assertTrue(R.ist_drama(B({"modus": "drama"}), [("K", ["x"])]))
-        stueck = [x for i in range(60) for x in ("ALGERNON.", "Hello %d there." % i, "JACK.", "Hi %d." % i)]
-        self.assertTrue(R.ist_drama(B(), [("K", stueck)]))
+        self.assertFalse(R.vorschlag_text(prosa))
+        stueck = "\n\n".join(x for i in range(60) for x in ("ALGERNON.", "Hello %d there." % i, "JACK.", "Hi %d." % i))
+        self.assertTrue(R.vorschlag_text(stueck))
 
     def test_markieren(self):
         c = {"a": {"type": "dl", "en": "He sits down."}, "b": {"type": "dl", "en": "Hello."}, "c": {"type": "s", "en": "He  sits down."}}
