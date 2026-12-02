@@ -97,6 +97,21 @@ class T(unittest.TestCase):
         stueck = "\n\n".join(x for i in range(60) for x in ("ALGERNON.", "Hello %d there." % i, "JACK.", "Hi %d." % i))
         self.assertTrue(R.vorschlag_text(stueck))
 
+    def test_drama_struktur(self):
+        c = {"1": {"type": "h", "en": "Act One"}, "2": {"type": "s", "en": "Morning-room in the flat."},
+             "3": {"type": "s", "en": "ALGERNON."}, "4": {"type": "s", "en": "Hello."}, "5": {"type": "dl", "en": "How are you?"},
+             "6": {"type": "s", "rolle": "regie", "en": "He sits down."}, "7": {"type": "s", "en": "LADY BRACKNELL."},
+             "8": {"type": "s", "en": "Good afternoon."}, "9": {"type": "p", "en": ""}, "10": {"type": "s", "en": "ACT II."}}
+        fig = R.drama_struktur(c, "en")
+        self.assertEqual(fig, {"Algernon": 1, "Lady Bracknell": 1})
+        self.assertEqual((c["2"]["type"], c["2"]["rolle"]), ("s", "regie"))          # Szenenbeschreibung -> Erzaehler
+        self.assertEqual((c["3"]["type"], c["3"]["rolle"]), ("skip", "sprecherkopf"))
+        self.assertEqual((c["4"]["type"], c["4"]["sprecher"]), ("dl", "Algernon"))
+        self.assertEqual((c["5"]["type"], c["5"]["sprecher"], c["5"]["replik"]), ("dl", "Algernon", 1))
+        self.assertEqual((c["6"]["type"], c["6"]["rolle"]), ("s", "regie"))          # Regie bleibt Erzaehler
+        self.assertEqual((c["8"]["type"], c["8"]["sprecher"]), ("dl", "Lady Bracknell"))
+        self.assertEqual(c["10"]["type"], "dl")                                     # ACT II. ist kein Kopf (hier: Rede, kein Kopf)
+
     def test_markieren(self):
         c = {"a": {"type": "dl", "en": "He sits down."}, "b": {"type": "dl", "en": "Hello."}, "c": {"type": "s", "en": "He  sits down."}}
         self.assertEqual(R.markieren(c, ["He sits down."], "en"), 2)

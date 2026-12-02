@@ -383,13 +383,16 @@ def treue(kaptext, knoten, src):
     return m / max(len(a), len(bb)), bsp
 
 
-def nachbearbeiten(n, titel, roh, src, abk, regie=None):
+def nachbearbeiten(n, titel, roh, src, abk, regie=None, drama=False):
     """LLM-Rohergebnis -> satzweise nachtrennen, Header setzen, IDs vergeben (deterministisch, kostenlos).
     regie: umgeschriebene Regiesaetze des Kapitels (work/120_regie.json, nur Dramen) -> type s + rolle regie."""
     content = _satzweise(copy.deepcopy(roh), abk, src)
     if regie:
         from pipeline import s120_regie
         s120_regie.markieren(content, regie, src)
+    if drama:                                    # Werkart Drama (115): Sprecherkoepfe skip, Repliken dl + sprecher
+        from pipeline import s120_regie
+        s120_regie.drama_struktur(content, src)
     return _renumber_chapter(n, titel, content)
 
 
@@ -519,6 +522,7 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
 
     from pipeline import s120_regie
     regie_t = s120_regie.texte_laden(werk)
+    drama = b.werkart == "drama"
     ck = manifest.Checkpoint(werk, STAGE)
     alle_neu = kapitel and "alle" in [str(x) for x in kapitel]
     neu = set(range(1, len(kap) + 1)) if alle_neu else {int(x) for x in kapitel or []}
@@ -553,12 +557,12 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
                 return None
             daten, herkunft = {"content": _tag_llm(n, ktitel, ktext, modell), "versuche": 1, "modell": modell_eff}, "neu"
             z["llm"] += 1
-        knoten = nachbearbeiten(n, ktitel, daten["content"], src, abkl, regie_t.get(n))
+        knoten = nachbearbeiten(n, ktitel, daten["content"], src, abkl, regie_t.get(n), drama)
         q, bsp = treue(ktext, knoten, src)
         # Treue verfehlt -> einmal automatisch neu taggen (je Kapitelfassung), danach Mensch
         if q < TREUE_MIN and daten.get("versuche", 1) < 2 and not trocken:
             roh2 = _tag_llm(n, ktitel, ktext, modell)
-            kn2 = nachbearbeiten(n, ktitel, roh2, src, abkl, regie_t.get(n))
+            kn2 = nachbearbeiten(n, ktitel, roh2, src, abkl, regie_t.get(n), drama)
             q2, bsp2 = treue(ktext, kn2, src)
             z["llm"] += 1
             z["wdh"] += 1
@@ -658,6 +662,12 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
                  "tagging": {"modell": modell_eff, "quelle_hash": g.metriken["quelle_hash"]}},
         "content": alle,
     }
+    if drama:                                    # 420 Drama-Modus liest meta.modus
+        figuren = {}
+        for e in alle.values():
+            if e.get("rolle") == "sprecherkopf":
+                figuren[e["sprecher"]] = figuren.get(e["sprecher"], 0) + 1
+        final["meta"]["modus"], final["meta"]["figuren"] = "drama", figuren
     aus_hash = _hash(alle)
     g.metrik("ausgabe_hash", aus_hash)
     # Mensch-Freigabe bleibt gueltig, solange die Ausgabe unveraendert ist

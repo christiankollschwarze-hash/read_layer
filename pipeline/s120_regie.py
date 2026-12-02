@@ -261,6 +261,34 @@ def schritt(g, werk, b, kap, modell=None):
     return kap_neu
 
 
+_KEIN_KOPF = ("ACT", "SCENE", "PROLOGUE", "EPILOGUE", "INDUCTION", "CHORUS", "FINIS", "THE END")
+
+
+def drama_struktur(content, src):
+    """200, nur Werkart Drama (02.12.2026): Sprecherkoepfe ("ALGERNON.") -> type skip + rolle sprecherkopf (kein Audio,
+    keine Uebersetzung, bleiben als Kontext fuer 420); Replik-Saetze -> type dl + Feld sprecher/replik (Konvention
+    Drama-Tor); Saetze ohne Sprecher (Szenenbeschreibung) und Regie -> s + rolle regie (Erzaehler).
+    content: {id: {...}} in Textreihenfolge, VOR dem Neunummerieren; -> {sprecher: Anzahl Repliken}."""
+    sprecher, replik, figuren = None, 0, {}
+    for e in content.values():
+        typ, text = e.get("type"), (e.get(src) or "").strip()
+        if typ == "h":
+            sprecher = None
+            continue
+        if typ not in ("s", "dl") or e.get("rolle") == "regie":
+            continue
+        if ist_kopf(text) and not text.upper().startswith(_KEIN_KOPF):
+            sprecher = text.rstrip(".").strip().title()
+            replik += 1
+            figuren[sprecher] = figuren.get(sprecher, 0) + 1
+            e["type"], e["rolle"], e["sprecher"] = "skip", "sprecherkopf", sprecher
+        elif sprecher:
+            e["type"], e["sprecher"], e["replik"] = "dl", sprecher, replik
+        else:
+            e["type"], e["rolle"] = "s", "regie"
+    return figuren
+
+
 def markieren(content, regie_texte, src):
     """200: Knoten, deren Text einer umgeschriebenen Regieanweisung entspricht -> type s + rolle regie (nie dl).
     content: {id: {type, <src>: text}} VOR dem Neunummerieren; -> Anzahl markierter Knoten."""
