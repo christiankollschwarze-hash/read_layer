@@ -288,6 +288,8 @@ def beitraege_bauen(data, lg, segs_fn=None, cast=None):
         if typ == "h":
             out[-1]["absatz"] = True
             absatz = True
+            if (data.get("meta") or {}).get("modus") == "drama":
+                out[-1]["eigen"] = True               # Drama: Ueberschrift ('Szene.') = eigener Mini-Block (03.12.2026)
         else:
             absatz = False
     for k in an:
@@ -309,6 +311,10 @@ def bloecke_bilden(beitraege, block_min=2000, block_max=2500):
         cur, n = [], 0
 
     for bt in beitraege:
+        if cur and cur[-1].get("eigen"):
+            zu()                                       # nach einer Eigenblock-Ueberschrift
+        if cur and bt.get("eigen"):
+            zu()                                       # vor einer Eigenblock-Ueberschrift
         if cur:
             k_alt = cur[-1]["tid"][:4] if cur[-1]["typ"] != "ansage" else "ansage"
             k_neu = bt["tid"][:4] if bt["typ"] != "ansage" else "ansage"
