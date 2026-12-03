@@ -491,6 +491,7 @@ def pruefen_viele(pruefer, jobs, werk, lg, art="modal"):
     return out
 
 
+DAUER_TOL_S = 0.8            # s Zuschlag auf die obere Dauergrenze je Satz
 KURZ_DAUER_S = 0.3           # kuerzer = fast leerer Clip
 KURZ_S_JE_ZEICHEN = 0.012   # s je Zeichen darunter = unmoeglich schnell (normal ~0,06; Tests: 1-s-Mock-WAVs)
 
@@ -505,7 +506,8 @@ def _grund_lokal(info, text, median, rg):
         return "zu_kurz"
     if median and len(text) >= 15:
         q = info["dauer"] / (len(text) * median)
-        if not (rg["dauer_min"] <= q <= rg["dauer_max"]):
+        # 03.12.2026: kurze Saetze haben feste Anlauf-/Ausklangzeit -> obere Grenze + DAUER_TOL_S (sonst Fehlalarm bei Dialog)
+        if q < rg["dauer_min"] or info["dauer"] > rg["dauer_max"] * len(text) * median + DAUER_TOL_S:
             return "dauer"
     return None
 
