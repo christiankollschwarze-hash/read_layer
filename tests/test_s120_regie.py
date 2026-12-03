@@ -110,7 +110,7 @@ class T(unittest.TestCase):
         self.assertEqual((c["5"]["type"], c["5"]["sprecher"], c["5"]["replik"]), ("dl", "Algernon", 1))
         self.assertEqual((c["6"]["type"], c["6"]["rolle"]), ("s", "regie"))          # Regie bleibt Erzaehler
         self.assertEqual((c["8"]["type"], c["8"]["sprecher"]), ("dl", "Lady Bracknell"))
-        self.assertEqual(c["10"]["type"], "dl")                                     # ACT II. ist kein Kopf (hier: Rede, kein Kopf)
+        self.assertEqual((c["10"]["type"], c["10"]["rolle"]), ("s", "regie"))      # "ACT II." = Struktur: kein Sprecher, kein dl
 
     def test_markieren(self):
         c = {"a": {"type": "dl", "en": "He sits down."}, "b": {"type": "dl", "en": "Hello."}, "c": {"type": "s", "en": "He  sits down."}}

@@ -277,7 +277,10 @@ def drama_struktur(content, src):
             continue
         if typ not in ("s", "dl") or e.get("rolle") == "regie":
             continue
-        if ist_kopf(text) and not text.upper().startswith(_KEIN_KOPF):
+        if text.upper().startswith(_KEIN_KOPF) and ist_kopf(text):   # "THIRD ACT", "ACT DROP": Struktur, kein Sprecher
+            sprecher = None
+            e["type"], e["rolle"] = "s", "regie"
+        elif ist_kopf(text):
             sprecher = text.rstrip(".").strip().title()
             replik += 1
             figuren[sprecher] = figuren.get(sprecher, 0) + 1
