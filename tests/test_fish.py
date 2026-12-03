@@ -247,7 +247,7 @@ class T430(T410):
         gh = {e["figur"]: e for e in gh["ensemble"]}["Hatter"]["fish_grundhaltung"]
         self.assertEqual(h["anweisung"], f"[{gh}; extremely tense] [gasps]")   # emotion 8 -> Stufe +1
         self.assertEqual(h["text_fish"], "\"Who are <emphasis>you</emphasis>?\"")
-        self.assertEqual(bt["c001_00003_dl_01"]["anweisung"], "")              # Erzaehler ohne Tag
+        self.assertEqual(bt["c001_00003_dl_01"]["anweisung"], R.ERZ_RESET)      # kurzer Erzaehler direkt nach Figur: neutrale Anweisung (03.12.2026)
         self.assertTrue(bt["c001_00004_dl_00"]["anweisung"].startswith("[voicing Alice"))
         self.assertEqual(bt["c001_00002_s_00"]["fig"], "Erzaehler")
         self.assertEqual({x["block"] for x in d["beitraege"]}, {1})

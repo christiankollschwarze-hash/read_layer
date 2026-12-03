@@ -2178,3 +2178,9 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Block 3: 420 Drama-Modus (`meta.modus=="drama"`) bereits vorhanden, liest Sprecher am Knoten, kein LLM – unverändert; Tests test_s420/s200 grün.
 - Neu laufen für Earnest (CK im Cockpit): 115 Werkart Drama → 120 → 200 → 300/310 → 400 → 420 → 430 → 500 (DE nur H100: `READLAYER_FISH_GPU=H100`).
 - Offen: Kontrolltest 2. Drama (Hamlet) bis 400; Tempest braucht manuell Werkart; betroffene Dramen nicht automatisch neu laufen lassen.
+
+## 2026-12-03 – Earnest Neustart, 430 Erzähler-Reset
+- Neustart Earnest (alles Alte in `_archiv_20261202`), Werkart Drama; 200–430 liefen unauffällig, 500 EN/DE auf H100.
+- Befund 500 EN: kurze Regie-Sätze ("She speaks sweetly.") nur als kurze Laute. Vermutung: Fish liest tag-lose Erzählersätze neben `[voicing Figur]` nicht als Text. Fix (ungehört getestet): 430 `erzaehler_reset` = `[voicing Narrator: calm, neutral]` für Erzählersätze ≤80 Zeichen direkt nach einer Figur (alle Hörspiele, EN+DE).
+- Fix 200: "ACT DROP"/"THIRD ACT" beenden den Sprecher (kein dl).
+- Neu laufen: 200 (für ACT-Fix) ... 430, 500 – CK entscheidet; Kosten ca. 0,6 $ je Sprache.

@@ -215,6 +215,24 @@ def block_text(beitraege):
 
 
 # ============================================================ Beitraege + Bloecke
+ERZ_RESET = "[voicing Narrator: calm, neutral]"
+ERZ_RESET_MAX = 80
+
+
+def erzaehler_reset(bts):
+    """(03.12.2026) Kurze Erzaehlersaetze (Regie 'She speaks sweetly.') direkt nach einer Figur bekommen eine neutrale
+    Erzaehler-Anweisung: ohne Tag las Fish sie im Block neben [voicing Figur]-Tags nur als kurze Laute. Gilt nur
+    fuer Erzaehler ohne eigene Anweisung. -> Anzahl gesetzter Resets."""
+    n, vorher = 0, None
+    for bt in bts:
+        if bt["fig"] == ERZ:
+            if vorher is not None and vorher != ERZ and not bt.get("anweisung") and len(bt["text"]) <= ERZ_RESET_MAX:
+                bt["anweisung"] = ERZ_RESET
+                n += 1
+        vorher = bt["fig"]
+    return n
+
+
 def beitraege_bauen(data, lg, segs_fn=None, cast=None):
     """-> (beitraege, befund). Ohne segs_fn (Hoerbuch) nur Erzaehler. cast: {figur: ensemble-eintrag}."""
     content = data.get("content") or {}
@@ -640,6 +658,9 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
                 n_man += 1
             if len(bt["anweisung"]) > int(rg["anweisung_max"]):
                 lang.append(bt["id"])
+        n_reset = erzaehler_reset(bts)
+        if n_reset:
+            print(f"[430] {lg}: {n_reset} kurze Erzaehlersaetze nach Figur mit neutraler Anweisung", flush=True)
         g.pruefe(f"anweisung_{lg}", not lang, wert=len(lang), bei_fehler="mensch", ruecksprung="430",
                  text=f"{lg}: Anweisung <= {rg['anweisung_max']} Zeichen" + (f" – zu lang: {lang[:4]}" if lang else ""))
         g.hinweis(f"moment_{lg}", not ungueltig, wert=ungueltig,
