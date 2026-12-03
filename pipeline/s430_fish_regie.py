@@ -266,6 +266,8 @@ def beitraege_bauen(data, lg, segs_fn=None, cast=None):
         if segs and re.sub(r"\s+", "", "".join(g["t"] for g in segs)) != re.sub(r"\s+", "", t):
             bef["veraltet"].append(tid)
             segs = None
+        if typ == "h" and (data.get("meta") or {}).get("modus") == "drama" and t.rstrip()[-1:] not in ".!?:;…":
+            t = t.rstrip() + "."                      # Drama: Ueberschrift ('Szene') als eigener Satz (Pause, Zeitmarken)
         if not segs:
             neu(tid, 0, ERZ, t, typ, absatz)
         else:

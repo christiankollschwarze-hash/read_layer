@@ -2184,3 +2184,8 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Befund 500 EN: kurze Regie-Sätze ("She speaks sweetly.") nur als kurze Laute. Vermutung: Fish liest tag-lose Erzählersätze neben `[voicing Figur]` nicht als Text. Fix (ungehört getestet): 430 `erzaehler_reset` = `[voicing Narrator: calm, neutral]` für Erzählersätze ≤80 Zeichen direkt nach einer Figur (alle Hörspiele, EN+DE).
 - Fix 200: "ACT DROP"/"THIRD ACT" beenden den Sprecher (kein dl).
 - Neu laufen: 200 (für ACT-Fix) ... 430, 500 – CK entscheidet; Kosten ca. 0,6 $ je Sprache.
+
+## 2026-12-03 (abends) – 503 Zeitmarken am Blockanfang
+- Befund DE: Blöcke, die mit der Überschrift "Szene" beginnen, haben verrutschte Zeitmarken in den ersten ~9 s (36–47 Buchst./s statt ~12); Audio hat dort Pausen (1,9/4,9/7,5/9,6 s), Zeitmarken nicht. Clip c001_00010_dl (0,78 s) = "Hast d." abgeschnitten. Rest des Blocks korrekt.
+- Fix (ungetestet an echtem Lauf): 503 `tempo_ok` (>=3 Beiträge >24 Buchst./s => Block gilt als "zeitmarken" durchgefallen, Retry); 430: bei Drama Überschrift mit Punkt ("Szene.").
+- Offen: Ursache im Alignment (MMS_FA) ungeklärt; Kontrolle nach Neulauf 430/500 DE (Blöcke `c00N_00001_h_00`).

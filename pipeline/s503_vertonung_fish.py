@@ -103,6 +103,25 @@ def schnittpunkte(beitraege, woerter, x=None, sr=SR):
     return grenzen, abd
 
 
+TEMPO_MAX = 24.0        # Buchstaben/s; normales Sprechen ~11-15, darueber = Zeitmarken verrutscht (03.12.2026)
+TEMPO_MIN_BEITRAEGE = 3
+
+
+def tempo_ok(beitraege, grenzen, ende_s):
+    """Plausibilitaet der Zeitmarken: je Beitrag Buchstaben/s aus den Schnittgrenzen. Verrutschte Marken (Blockanfang
+    nach Ueberschrift 'Szene') geben mehrere Beitraege mit unmoeglichem Tempo -> False (Block wird neu vertont).
+    -> (ok, Anzahl zu schneller Beitraege)."""
+    if not grenzen:
+        return True, 0
+    g = [0.0] + list(grenzen) + [float(ende_s)]
+    schnell = 0
+    for i, b in enumerate(beitraege):
+        n, dt = len(_buchst(b["text"])), g[i + 1] - g[i]
+        if n >= 20 and dt > 0 and n / dt > TEMPO_MAX:
+            schnell += 1
+    return schnell < TEMPO_MIN_BEITRAEGE, schnell
+
+
 def zerlegen(beitraege, x, grenzen):
     """-> {beitrags_id: (a_sample, b_sample)} im Block."""
     n = len(x)
@@ -284,6 +303,10 @@ def _schneiden(werk, lg, b_, wav, woerter, adir):
     grenzen, abd = schnittpunkte(b_["beitraege"], woerter, x)
     if grenzen is None:
         return {}, abd
+    ok_t, n_schnell = tempo_ok(b_["beitraege"], grenzen, max((float(w["b"]) for w in woerter), default=0.0))
+    if not ok_t:                                              # Zeitmarken unplausibel -> wie Abdeckung durchgefallen
+        print(f"[500] {lg}: Block {b_['ids'][0]}: {n_schnell} Beitraege mit unmoeglichem Tempo (Zeitmarken verrutscht)", flush=True)
+        abd = 0.0
     st = zerlegen(b_["beitraege"], x, grenzen)
     out = {}
     for tid in b_["tids"]:
