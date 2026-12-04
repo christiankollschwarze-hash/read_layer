@@ -108,3 +108,14 @@ class TSchnittWhisper(unittest.TestCase):
         self.assertTrue(2.7 <= g[0] <= 4.0 and g[1] >= g[0], g)    # Schnitt in der Luecke, nichts erzwungen
         g2, _, _ = F.schnitt_whisper(bt, [])
         self.assertIsNone(g2)                                      # ohne Whisper -> Rueckfall MMS_FA
+
+
+class TVortragVerben(unittest.TestCase):
+    def test_verben(self):
+        from pipeline import s120_regie as R
+        c = {"1": {"type": "s", "rolle": "regie", "en": "She calls."}, "2": {"type": "dl", "en": "Cecily!"},
+             "3": {"type": "s", "rolle": "regie", "en": "She takes the card and reads it."}, "4": {"type": "dl", "en": "Oh."},
+             "5": {"type": "s", "rolle": "regie", "en": "She speaks slowly and seriously."}, "6": {"type": "dl", "en": "No."},
+             "7": {"type": "s", "rolle": "regie", "en": "She speaks politely and rises."}, "8": {"type": "dl", "en": "Yes."}}
+        v = R.vortraege(c, "en")
+        self.assertEqual(v, {"1": {"ziel": "2", "w": "calls"}, "5": {"ziel": "6", "w": "speaking slowly and seriously"}})

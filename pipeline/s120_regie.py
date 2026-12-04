@@ -295,8 +295,34 @@ def drama_struktur(content, src):
 # Vortragsanweisungen (04.12.2026): "He speaks languidly." / "Sie spricht suesslich." liest Fish als Anweisung an sich
 # selbst und spricht sie nicht -> verrutschte Schnitte. Sie werden nicht vertont, sondern in die Anweisung der
 # folgenden Replik uebernommen ("speaking languidly"); im Lesetext bleiben sie.
-_VORTRAG = {"en": re.compile(r"^\S.{0,40}? (?:speaks|says)(?: (?P<w>[^.!?]{1,60}))?[.!]?$"),
-            "de": re.compile(r"^\S.{0,40}? (?:spricht|sagt)(?: (?P<w>[^.!?]{1,60}))?[.!]?$")}
+# 04.12.2026: auch andere Sprechverben ("Sie ruft." -> Fish liess danach Miss Prisms Repliken aus)
+_V_EN = ("speaks|says|calls|calls out|cries|cries out|exclaims|whispers|murmurs|mutters|shouts|stammers|"
+         "replies|answers|reads|reads aloud|sighs|laughs|groans|sobs")
+_V_DE = "spricht|sagt|ruft|flüstert|murmelt|schreit|stammelt|antwortet|liest|seufzt|lacht|stöhnt|schluchzt"
+# Subjekt: 1-3 grossgeschriebene Woerter (He, She, Lady Bracknell, Miss Prism); danach hoechstens 4 Woerter ohne
+# "and/und" -> nur reine Vortragsangaben, keine Handlungen ("She takes the card and reads it" bleibt gesprochen).
+_SUBJ = r"^[A-ZÄÖÜ][\w'.]*(?: [A-ZÄÖÜ][\w'.]*){0,2},? "
+_REST = r"(?: (?P<w>[^.!?]{1,60}?))?[.!]?$"
+
+
+def _nur_art(w, src):
+    """Rest nach dem Verb ist reine Vortragsart (slowly and seriously, in a clear, cold voice), keine zweite Handlung
+    (and rises / und erhebt sich, who now enters)."""
+    if not w:
+        return True
+    ws = w.replace(",", " ").split()
+    if len(ws) > 8 or any(x in ("who", "while", "as", "der", "die", "während", "als") for x in ws):
+        return False
+    for konj in ("and", "und"):
+        if konj in ws:
+            nach = ws[ws.index(konj) + 1:]
+            if src == "en" and any(x.endswith("s") and not x.endswith("ly") for x in nach):
+                return False
+            if src == "de" and any(x.endswith("t") and x.islower() for x in nach):
+                return False
+    return True
+_VORTRAG = {"en": re.compile(_SUBJ + r"(?P<v>" + _V_EN + r")" + _REST),
+            "de": re.compile(_SUBJ + r"(?P<v>" + _V_DE + r")" + _REST)}
 
 
 def vortraege(content, src):
@@ -312,7 +338,7 @@ def vortraege(content, src):
         if e.get("rolle") != "regie" or e.get("type") != "s":
             continue
         m = rx.match((e.get(src) or "").strip())
-        if not m:
+        if not m or not _nur_art((m.group("w") or "").strip(), src):
             continue
         ziel = None
         for u in ids[i + 1:]:
@@ -322,10 +348,14 @@ def vortraege(content, src):
             ziel = u if typ == "dl" else None
             break
         if ziel:
-            w = (m.group("w") or "").strip()
-            if src != "en":                      # Anweisung bleibt EN; DE-Art ohne Uebersetzung nur "aside"-frei weglassen
-                w = ""
-            out[t] = {"ziel": ziel, "w": ("speaking " + w) if w else ""}
+            w, v = (m.group("w") or "").strip(), m.group("v")
+            if src != "en":                      # Anweisung bleibt EN; deutsche Art ohne Uebersetzung weglassen
+                out[t] = {"ziel": ziel, "w": ""}
+                continue
+            if v == "speaks":
+                out[t] = {"ziel": ziel, "w": ("speaking " + w) if w else ""}
+            else:                                # "calls", "whispers aside", "reads the letter"
+                out[t] = {"ziel": ziel, "w": (v + (" " + w if w else ""))[:60]}
     return out
 
 
