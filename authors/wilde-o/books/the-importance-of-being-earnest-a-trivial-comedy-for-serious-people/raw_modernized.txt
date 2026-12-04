@@ -5,7 +5,7 @@
 
 Morning-room in Algernon's flat in Half-Moon Street. The room is luxuriously and artistically furnished. The sound of a piano is heard in the adjoining room.
 
-Lane is arranging afternoon tea on the table, and after the music has stopped, Algernon enters.
+Lane is setting out afternoon tea on the table, and after the music stops, Algernon enters.
 
 ALGERNON.
 
@@ -13,11 +13,11 @@ Did you hear what I was playing, Lane?
 
 LANE.
 
-I didn’t think it polite to listen, sir.
+I didn't think it polite to listen, sir.
 
 ALGERNON.
 
-I’m sorry for that, for your sake. I don’t play accurately—anyone can play accurately—but I play with wonderful expression. As far as the piano is concerned, sentiment is my strong point. I keep science for Life.
+I'm sorry to hear that, for your sake. I don't play accurately—anyone can play accurately—but I play with wonderful expression. As far as the piano is concerned, sentiment is my strong point. I save science for Life.
 
 LANE.
 
@@ -25,19 +25,19 @@ Yes, sir.
 
 ALGERNON.
 
-And, speaking of the science of Life, have you got the cucumber sandwiches cut for Lady Bracknell?
+And, speaking of the science of Life, have you cut the cucumber sandwiches for Lady Bracknell?
 
 LANE.
 
 Yes, sir.
 
-Lane hands them on a salver.
+He hands them on a tray.
 
-Algernon inspects them, takes two, and sits down on the sofa.
+He inspects them, takes two, and sits down on the sofa.
 
 ALGERNON.
 
-Oh!... by the way, Lane, I see from your book that on Thursday night, when Lord Shoreman and Mr. Worthing were dining with me, eight bottles of champagne are entered as having been consumed.
+Oh!... by the way, Lane, I see from your book that on Thursday night, when Lord Shoreman and Mr. Worthing were dining with me, eight bottles of champagne are listed as having been consumed.
 
 LANE.
 
@@ -45,33 +45,33 @@ Yes, sir; eight bottles and a pint.
 
 ALGERNON.
 
-Why is it that at a bachelor's establishment the servants always drink the champagne? I ask merely for information.
+Why is it that at a bachelor's household the servants always drink the champagne? I ask merely for information.
 
 LANE.
 
-I attribute it to the superior quality of the wine, sir. I have often observed that in married households the champagne is rarely of a first-rate brand.
+I put it down to the superior quality of the wine, sir. I have often noticed that in married households the champagne is rarely a first-rate brand.
 
 ALGERNON.
 
-Good heavens! Is marriage so demoralising as that?
+Good heavens! Is marriage really that demoralizing?
 
 LANE.
 
-I believe it is a very pleasant state, sir. I have had very little experience of it myself up to the present. I have only been married once. That was in consequence of a misunderstanding between myself and a young person.
+I believe it _is_ a very pleasant state, sir. I have had very little experience of it myself up to now. I have only been married once. That was because of a misunderstanding between myself and a young person.
 
-Algernon speaks languidly.
+He speaks languidly.
 
 ALGERNON.
 
-I don’t know that I am much interested in your family life, Lane.
+I don't know that I am very interested in your family life, Lane.
 
 LANE.
 
-No, sir; it is not a very interesting subject. I never think of it myself.
+No, sir; it is not a very interesting subject. I never think about it myself.
 
 ALGERNON.
 
-Very natural, I am sure. That will do, Lane, thank you.
+Very natural, I'm sure. That will do, Lane, thank you.
 
 LANE.
 
@@ -81,7 +81,7 @@ Lane goes out.
 
 ALGERNON.
 
-Lane's views on marriage seem somewhat lax. Really, if the lower orders don't set us a good example, what on earth is the use of them? They seem, as a class, to have absolutely no sense of moral responsibility.
+Lane's views on marriage seem somewhat lax. Really, if the lower classes don't set us a good example, what on earth is the use of them? As a class, they seem to have absolutely no sense of moral responsibility.
 
 Lane enters.
 
@@ -101,13 +101,13 @@ JACK.
 
 Oh, pleasure, pleasure! What else should bring one anywhere? Eating as usual, I see, Algy!
 
-Algernon speaks stiffly.
+He speaks stiffly.
 
 ALGERNON.
 
-I believe it is customary in good society to take some slight refreshment at five o’clock. Where have you been since last Thursday?
+I believe it is customary in good society to have some slight refreshment at five o'clock. Where have you been since last Thursday?
 
-Jack sits down on the sofa.
+He sits down on the sofa.
 
 JACK.
 
@@ -117,17 +117,17 @@ ALGERNON.
 
 What on earth do you do there?
 
-Jack pulls off his gloves.
+He pulls off his gloves.
 
 JACK.
 
-When one is in town one amuses oneself. When one is in the country one amuses other people. It is excessively boring.
+When one is in town one amuses oneself. When one is in the country one amuses other people. It is extremely boring.
 
 ALGERNON.
 
 And who are the people you amuse?
 
-Jack speaks airily.
+He speaks airily.
 
 JACK.
 
@@ -145,15 +145,15 @@ ALGERNON.
 
 How immensely you must amuse them! By the way, Shropshire is your county, is it not?
 
-Algernon goes over and takes a sandwich.
+He goes over and takes a sandwich.
 
 JACK.
 
-Eh? Shropshire? Yes, of course. Hallo! Why all these cups? Why cucumber sandwiches? Why such reckless extravagance in one so young? Who is coming to tea?
+Eh? Shropshire? Yes, of course. Hello! Why all these cups? Why cucumber sandwiches? Why such reckless extravagance in one so young? Who is coming to tea?
 
 ALGERNON.
 
-Oh! merely Aunt Augusta and Gwendolen.
+Oh! just Aunt Augusta and Gwendolen.
 
 JACK.
 
@@ -161,7 +161,7 @@ How perfectly delightful!
 
 ALGERNON.
 
-Yes, that is all very well; but I am afraid Aunt Augusta won't quite approve of your being here.
+Yes, that's all very well; but I'm afraid Aunt Augusta won't quite approve of your being here.
 
 JACK.
 
@@ -169,11 +169,11 @@ May I ask why?
 
 ALGERNON.
 
-My dear fellow, the way you flirt with Gwendolen is perfectly disgraceful. It is almost as bad as the way Gwendolen flirts with you.
+My dear fellow, the way you flirt with Gwendolen is completely disgraceful. It is almost as bad as the way Gwendolen flirts with you.
 
 JACK.
 
-I am in love with Gwendolen. I have come up to town expressly to propose to her.
+I am in love with Gwendolen. I have come up to town specifically to propose to her.
 
 ALGERNON.
 
@@ -185,7 +185,7 @@ How utterly unromantic you are!
 
 ALGERNON.
 
-I really don't see anything romantic in proposing. It is very romantic to be in love. But there is nothing romantic about a definite proposal. Why, one may be accepted. One usually is, I believe. Then the excitement is all over. The very essence of romance is uncertainty. If ever I get married, I'll certainly try to forget the fact.
+I really don't see anything romantic in proposing. It is very romantic to be in love. But there is nothing romantic about a definite proposal. Why, one may be accepted. One usually is, I believe. Then the excitement is all over. The very essence of romance is uncertainty. If I ever get married, I'll certainly try to forget the fact.
 
 JACK.
 
@@ -197,7 +197,7 @@ Oh! there is no use speculating on that subject. Divorces are made in Heaven— 
 
 Jack puts out his hand to take a sandwich, and Algernon at once interferes.
 
-Algernon takes one and eats it.
+He takes one and eats it.
 
 JACK.
 
@@ -207,9 +207,9 @@ ALGERNON.
 
 That is quite a different matter. She is my aunt. Have some bread and butter. The bread and butter is for Gwendolen. Gwendolen is devoted to bread and butter.
 
-Algernon takes the plate from below.
+He takes plate from below.
 
-Jack advances to the table and helps himself.
+He advances to table and helps himself.
 
 JACK.
 
@@ -243,7 +243,7 @@ ALGERNON.
 
 My dear fellow, Gwendolen is my first cousin. And before I allow you to marry her, you will have to clear up the whole question of Cecily.
 
-Algernon rings the bell.
+He rings bell.
 
 JACK.
 
@@ -279,13 +279,13 @@ ALGERNON.
 
 I think that is rather mean of you, Ernest, I must say. However, it makes no matter, for, now that I look at the inscription inside, I find that the thing isn't yours after all.
 
-Algernon opens the case and examines it.
+He opens case and examines it.
 
 JACK.
 
 Of course it's mine. You have seen me with it a hundred times, and you have no right whatsoever to read what is written inside. It is a very ungentlemanly thing to read a private cigarette case.
 
-Jack moves to him.
+He moves to him.
 
 ALGERNON.
 
@@ -293,11 +293,11 @@ Oh! it is absurd to have a hard and fast rule about what one should read and wha
 
 JACK.
 
-I am quite aware of the fact, and I don't propose to discuss modern culture. It isn't the sort of thing one should talk of in private. I simply want my cigarette case back.
+I am quite aware of the fact, and I don’t propose to discuss modern culture. It isn’t the sort of thing one should talk of in private. I simply want my cigarette case back.
 
 ALGERNON.
 
-Yes; but this isn’t your cigarette case. This cigarette case is a present from someone named Cecily, and you said you didn’t know anyone of that name.
+Yes; but this isn’t your cigarette case. This cigarette case is a present from some one of the name of Cecily, and you said you didn’t know any one of that name.
 
 JACK.
 
@@ -309,27 +309,27 @@ Your aunt!
 
 JACK.
 
-Yes. She is a charming old lady, too. She lives at Tunbridge Wells. Just give it back to me, Algy.
+Yes. Charming old lady she is, too. Lives at Tunbridge Wells. Just give it back to me, Algy.
 
-Algernon retreats to the back of the sofa.
+He retreats to back of sofa.
 
 ALGERNON.
 
-But why does she call herself little Cecily if she is your aunt and lives at Tunbridge Wells? “From little Cecily with her fondest love.”
+But why does she call herself little Cecily if she is your aunt and lives at Tunbridge Wells? ‘From little Cecily with her fondest love.’
 
-Algernon reads.
+He reads.
 
-Jack moves to the sofa and kneels upon it.
+He moves to sofa and kneels upon it.
 
 JACK.
 
-My dear fellow, what on earth is there in that? Some aunts are tall, some aunts are not tall. Surely an aunt may be allowed to decide that for herself. You seem to think that every aunt should be exactly like your aunt! That is absurd! For Heaven’s sake give me back my cigarette case.
+My dear fellow, what on earth is there in that? Some aunts are tall, some aunts are not tall. That is a matter that surely an aunt may be allowed to decide for herself. You seem to think that every aunt should be exactly like your aunt! That is absurd! For Heaven’s sake give me back my cigarette case.
 
-Jack follows Algernon round the room.
+He follows Algernon round the room.
 
 ALGERNON.
 
-Yes. But why does your aunt call you her uncle? “From little Cecily, with her fondest love to her dear Uncle Jack.” I admit there is no objection to an aunt being a small aunt. But why an aunt, no matter what her size may be, should call her own nephew her uncle, I can’t quite figure out. Besides, your name isn’t Jack at all; it is Ernest.
+Yes. But why does your aunt call you her uncle? ‘From little Cecily, with her fondest love to her dear Uncle Jack.’ There is no objection, I admit, to an aunt being a small aunt, but why an aunt, no matter what her size may be, should call her own nephew her uncle, I can’t quite make out. Besides, your name isn’t Jack at all; it is Ernest.
 
 JACK.
 
@@ -337,11 +337,11 @@ It isn’t Ernest; it’s Jack.
 
 ALGERNON.
 
-You have always told me it was Ernest. I have introduced you to everyone as Ernest. You answer to the name of Ernest. You look as if your name was Ernest. You are the most earnest-looking person I ever saw in my life. It is perfectly absurd for you to say that your name isn’t Ernest. It’s on your cards. Here is one of them. “Mr. Ernest Worthing, B. 4, The Albany.” I’ll keep this as proof that your name is Ernest if you ever try to deny it to me, or to Gwendolen, or to anyone else.
+You have always told me it was Ernest. I have introduced you to every one as Ernest. You answer to the name of Ernest. You look as if your name was Ernest. You are the most earnest-looking person I ever saw in my life. It is perfectly absurd your saying that your name isn’t Ernest. It’s on your cards. Here is one of them. ‘Mr. Ernest Worthing, B. 4, The Albany.’ I’ll keep this as a proof that your name is Ernest if ever you attempt to deny it to me, or to Gwendolen, or to any one else.
 
-Algernon takes it from the case.
+He takes it from case.
 
-Algernon puts the card in his pocket.
+He puts the card in his pocket.
 
 JACK.
 
@@ -349,11 +349,11 @@ Well, my name is Ernest in town and Jack in the country, and the cigarette case 
 
 ALGERNON.
 
-Yes, but that does not explain the fact that your small Aunt Cecily, who lives at Tunbridge Wells, calls you her dear uncle. Come, old boy, you had much better get the whole thing out at once.
+Yes, but that does not account for the fact that your small Aunt Cecily, who lives at Tunbridge Wells, calls you her dear uncle. Come, old boy, you had much better have the thing out at once.
 
 JACK.
 
-My dear Algy, you talk exactly as if you were a dentist. It is very vulgar to talk like a dentist when one isn't a dentist. It produces a false impression.
+My dear Algy, you talk exactly as if you were a dentist. It is very vulgar to talk like a dentist when one isn’t a dentist. It produces a false impression.
 
 ALGERNON.
 
@@ -373,15 +373,15 @@ Well, produce my cigarette case first.
 
 ALGERNON.
 
-Here it is. Now produce your explanation, and please make it improbable.
+Here it is. Now produce your explanation, and pray make it improbable.
 
-Algernon hands the cigarette case.
+He hands cigarette case.
 
-Algernon sits on the sofa.
+He sits on sofa.
 
 JACK.
 
-My dear fellow, there is nothing improbable about my explanation at all. In fact it’s perfectly ordinary. Old Mr. Thomas Cardew, who adopted me when I was a little boy, made me in his will guardian to his grand-daughter, Miss Cecily Cardew. Cecily, who addresses me as her uncle from motives of respect that you could not possibly appreciate, lives at my place in the country under the charge of her admirable governess, Miss Prism.
+My dear fellow, there is nothing improbable about my explanation at all. In fact, it’s perfectly ordinary. Old Mr. Thomas Cardew, who adopted me when I was a little boy, made me in his will guardian to his grand-daughter, Miss Cecily Cardew. Cecily calls me her uncle out of motives of respect that you could not possibly appreciate. She lives at my place in the country under the charge of her admirable governess, Miss Prism.
 
 ALGERNON.
 
@@ -397,7 +397,7 @@ I suspected that, my dear fellow! I have Bunburyed all over Shropshire on two se
 
 JACK.
 
-My dear Algy, I don’t know whether you will be able to understand my real motives. You are hardly serious enough. When one is placed in the position of guardian, one has to adopt a very high moral tone on all subjects. It’s one’s duty to do so. And since a high moral tone can hardly be said to contribute very much to either one’s health or one’s happiness, in order to get up to town I have always pretended to have a younger brother of the name of Ernest, who lives in the Albany, and gets into the most dreadful scrapes. That, my dear Algy, is the whole truth pure and simple.
+My dear Algy, I don’t know whether you will be able to understand my real motives. You are hardly serious enough. When one is placed in the position of guardian, one has to adopt a very high moral tone on all subjects. It’s one’s duty to do so. And since a high moral tone can hardly be said to conduce very much to either one’s health or one’s happiness, in order to get up to town I have always pretended to have a younger brother of the name of Ernest, who lives in the Albany, and gets into the most dreadful scrapes. That, my dear Algy, is the whole truth pure and simple.
 
 ALGERNON.
 
@@ -433,11 +433,11 @@ You had much better dine with your Aunt Augusta.
 
 ALGERNON.
 
-I have no intention of doing anything like that. First, I dined there on Monday, and once a week is quite enough to dine with one’s own relatives. Second, whenever I do dine there, I am always treated as a member of the family and sent in to dinner with either no woman at all, or two. Third, I know perfectly well whom she will seat me next to tonight. She will seat me next to Mary Farquhar, who always flirts with her own husband across the dinner table. That is not very pleasant. Indeed, it is not even decent . . . and that sort of thing is enormously on the increase. The number of women in London who flirt with their own husbands is perfectly scandalous. It looks so bad. It is simply washing one’s clean linen in public. Besides, now that I know you to be a confirmed Bunburyist, I naturally want to talk to you about Bunburying. I want to tell you the rules.
+I have no intention of doing anything of the kind. First of all, I dined there on Monday, and once a week is quite enough to dine with one's own relations. Secondly, whenever I do dine there, I am always treated as a member of the family, and sent down with either no woman at all, or two. Thirdly, I know perfectly well whom she will place me next to tonight. She will place me next to Mary Farquhar, who always flirts with her own husband across the dinner table. That is not very pleasant. Indeed, it is not even decent . . . and that sort of thing is enormously on the increase. The number of women in London who flirt with their own husbands is perfectly scandalous. It looks so bad. It is simply washing one's clean linen in public. Besides, now that I know you to be a confirmed Bunburyist, I naturally want to talk to you about Bunburying. I want to tell you the rules.
 
 JACK.
 
-I am not a Bunburyist at all. If Gwendolen accepts me, I am going to kill my brother. Indeed, I think I will kill him in any case. Cecily is a little too interested in him. It is rather a bore. So I am going to get rid of Ernest. And I strongly advise you to do the same with Mr. . . . with your invalid friend who has the absurd name.
+I'm not a Bunburyist at all. If Gwendolen accepts me, I am going to kill my brother. Indeed, I think I'll kill him in any case. Cecily is a little too interested in him. It is rather a bore. So I am going to get rid of Ernest. And I strongly advise you to do the same with Mr. . . . with your invalid friend who has the absurd name.
 
 ALGERNON.
 
@@ -445,13 +445,13 @@ Nothing will induce me to part with Bunbury. And if you ever get married, which 
 
 JACK.
 
-That is nonsense. If I marry a charming girl like Gwendolen, and she is the only girl I ever saw in my life that I would marry, I certainly will not want to know Bunbury.
+That is nonsense. If I marry a charming girl like Gwendolen—and she is the only girl I ever saw in my life that I would marry—I certainly won't want to know Bunbury.
 
 ALGERNON.
 
-Then your wife will. You do not seem to realize that in married life three is company and two is none.
+Then your wife will. You don't seem to realize that in married life three is company and two is none.
 
-Jack speaks sententiously.
+He speaks sententiously.
 
 JACK.
 
@@ -463,11 +463,11 @@ Yes; and that the happy English home has proved in half the time.
 
 JACK.
 
-For heaven's sake, do not try to be cynical. It is perfectly easy to be cynical.
+For heaven's sake, don't try to be cynical. It's perfectly easy to be cynical.
 
 ALGERNON.
 
-My dear fellow, it is not easy to be anything nowadays. There is such a lot of beastly competition about. Ah! That must be Aunt Augusta. Only relatives, or creditors, ever ring in that Wagnerian manner. Now, if I get her out of the way for ten minutes, so that you can have an opportunity to propose to Gwendolen, may I dine with you tonight at Willis's?
+My dear fellow, it isn't easy to be anything nowadays. There's such a lot of beastly competition about. Ah! that must be Aunt Augusta. Only relatives, or creditors, ever ring in that Wagnerian manner. Now, if I get her out of the way for ten minutes, so that you can have an opportunity to propose to Gwendolen, may I dine with you tonight at Willis's?
 
 The sound of an electric bell is heard.
 
@@ -493,15 +493,15 @@ Good afternoon, dear Algernon. I hope you are behaving very well.
 
 ALGERNON.
 
-I am feeling very well, Aunt Augusta.
+I'm feeling very well, Aunt Augusta.
 
 LADY BRACKNELL.
 
-That is not quite the same thing. In fact the two things rarely go together.
+That's not quite the same thing. In fact, the two things rarely go together.
 
-Lady Bracknell sees Jack and bows to him with icy coldness.
+She sees Jack and bows to him with icy coldness.
 
-Algernon speaks to Gwendolen.
+He speaks to Gwendolen.
 
 ALGERNON.
 
@@ -513,7 +513,7 @@ I am always smart! Am I not, Mr. Worthing?
 
 JACK.
 
-You are quite perfect, Miss Fairfax.
+You're quite perfect, Miss Fairfax.
 
 GWENDOLEN.
 
@@ -523,23 +523,23 @@ Gwendolen and Jack sit down together in the corner.
 
 LADY BRACKNELL.
 
-I’m sorry if we are a little late, Algernon, but I had to call on dear Lady Harbury. I hadn’t been there since her poor husband’s death. I never saw a woman so changed; she looks quite twenty years younger. And now I’ll have a cup of tea, and one of those nice cucumber sandwiches you promised me.
+I'm sorry if we are a little late, Algernon, but I had to call on dear Lady Harbury. I hadn't been there since her poor husband's death. I never saw a woman so changed; she looks quite twenty years younger. And now I'll have a cup of tea, and one of those nice cucumber sandwiches you promised me.
 
 ALGERNON.
 
 Certainly, Aunt Augusta.
 
-Algernon goes over to the tea-table.
+He goes over to tea-table.
 
 LADY BRACKNELL.
 
-Won’t you come and sit here, Gwendolen?
+Won't you come and sit here, Gwendolen?
 
 GWENDOLEN.
 
-Thanks, mamma, I’m quite comfortable where I am.
+Thanks, mamma, I'm quite comfortable where I am.
 
-Algernon picks up the empty plate in horror.
+He picks up empty plate in horror.
 
 ALGERNON.
 
@@ -571,11 +571,11 @@ Lane goes out.
 
 ALGERNON.
 
-I am very upset, Aunt Augusta, that there were no cucumbers, not even for ready money.
+I am greatly distressed, Aunt Augusta, about there being no cucumbers, not even for ready money.
 
 LADY BRACKNELL.
 
-It really doesn't matter, Algernon. I had some crumpets with Lady Harbury, who seems to me to be living entirely for pleasure now.
+It really makes no matter, Algernon. I had some crumpets with Lady Harbury, who seems to me to be living entirely for pleasure now.
 
 ALGERNON.
 
@@ -583,23 +583,23 @@ I hear her hair has turned quite gold from grief.
 
 LADY BRACKNELL.
 
-It certainly has changed its colour. I of course cannot say from what cause. Thank you. I have quite a treat for you tonight, Algernon. I am going to send you down with Mary Farquhar. She is such a nice woman, and so attentive to her husband. It's delightful to watch them.
+It certainly has changed its colour. From what cause I, of course, cannot say. Thank you. I've quite a treat for you to-night, Algernon. I am going to send you down with Mary Farquhar. She is such a nice woman, and so attentive to her husband. It's delightful to watch them.
 
 Algernon crosses and hands tea.
 
 ALGERNON.
 
-I am afraid, Aunt Augusta, I shall have to give up the pleasure of dining with you tonight after all.
+I am afraid, Aunt Augusta, I shall have to give up the pleasure of dining with you to-night after all.
 
 Lady Bracknell frowns.
 
 LADY BRACKNELL.
 
-I hope not, Algernon. It would completely disrupt my table. Your uncle would have to dine upstairs. Fortunately he is accustomed to that.
+I hope not, Algernon. It would put my table completely out. Your uncle would have to dine upstairs. Fortunately he is accustomed to that.
 
 ALGERNON.
 
-It is a great bore, and, I need hardly say, a terrible disappointment to me, but the fact is I have just had a telegram saying that my poor friend Bunbury is very ill again. They seem to think I should be with him.
+It is a great bore, and, I need hardly say, a terrible disappointment to me, but the fact is I have just had a telegram to say that my poor friend Bunbury is very ill again. They seem to think I should be with him.
 
 Algernon exchanges glances with Jack.
 
@@ -613,15 +613,15 @@ Yes; poor Bunbury is a dreadful invalid.
 
 LADY BRACKNELL.
 
-Well, I must say, Algernon, that I think it is high time Mr. Bunbury made up his mind whether he is going to live or to die. This shilly-shallying with the question is absurd. Nor do I in any way approve of the modern sympathy with invalids. I consider it morbid. Illness of any kind is hardly a thing to be encouraged in others. Health is the primary duty of life. I am always telling that to your poor uncle, but he never seems to take much notice . . . as far as any improvement in his ailment goes. I should be much obliged if you would ask Mr. Bunbury, from me, to be kind enough not to have a relapse on Saturday, for I rely on you to arrange my music for me. It is my last reception, and one wants something that will encourage conversation, particularly at the end of the season when everyone has practically said whatever they had to say, which, in most cases, was probably not much.
+Well, I must say, Algernon, that I think it is high time that Mr. Bunbury made up his mind whether he was going to live or to die. This shilly-shallying with the question is absurd. Nor do I in any way approve of the modern sympathy with invalids. I consider it morbid. Illness of any kind is hardly a thing to be encouraged in others. Health is the primary duty of life. I am always telling that to your poor uncle, but he never seems to take much notice . . . as far as any improvement in his ailment goes. I should be much obliged if you would ask Mr. Bunbury, from me, to be kind enough not to have a relapse on Saturday, for I rely on you to arrange my music for me. It is my last reception, and one wants something that will encourage conversation, particularly at the end of the season when every one has practically said whatever they had to say, which, in most cases, was probably not much.
 
 ALGERNON.
 
-I'll speak to Bunbury, Aunt Augusta, if he is still conscious, and I think I can promise you he'll be all right by Saturday. Of course the music is a great difficulty. You see, if one plays good music, people don't listen, and if one plays bad music, people don't talk. But I'll run over the programme I've drawn out, if you will kindly come into the next room for a moment.
+I'll speak to Bunbury, Aunt Augusta, if he is still conscious, and I think I can promise you he'll be all right by Saturday. Of course the music is a great difficulty. You see, if one plays good music, people don't listen, and if one plays bad music people don't talk. But I'll run over the programme I've drawn out, if you will kindly come into the next room for a moment.
 
 LADY BRACKNELL.
 
-Thank you, Algernon. That is very thoughtful of you. I am sure the programme will be delightful, after a few cuts. I cannot possibly allow French songs. People always seem to think they are improper, and either look shocked, which is vulgar, or laugh, which is worse. But German sounds like a thoroughly respectable language, and indeed, I believe it is. Gwendolen, you will accompany me.
+Thank you, Algernon. That is very thoughtful of you. I'm sure the programme will be delightful after a few cuts. I cannot possibly allow French songs. People always seem to think they are improper, and they either look shocked, which is vulgar, or laugh, which is worse. But German sounds like a thoroughly respectable language, and indeed I believe it is. Gwendolen, you will come with me.
 
 Lady Bracknell rises and follows Algernon.
 
@@ -641,7 +641,7 @@ Please don't talk to me about the weather, Mr. Worthing. Whenever people talk to
 
 JACK.
 
-I do mean something else.
+I _do_ mean something else.
 
 GWENDOLEN.
 
@@ -663,7 +663,7 @@ Miss Fairfax, ever since I met you I have admired you more than any girl... I ha
 
 GWENDOLEN.
 
-Yes, I am quite well aware of the fact. And I often wish that in public, at any rate, you had been more demonstrative. For me you have always had an irresistible fascination. Even before I met you I was far from indifferent to you. We live, as I hope you know, Mr. Worthing, in an age of ideals. The fact is constantly mentioned in the more expensive monthly magazines, and has reached the provincial pulpits, I am told. And my ideal has always been to love someone of the name of Ernest. There is something in that name that inspires absolute confidence. The moment Algernon first mentioned to me that he had a friend called Ernest, I knew I was destined to love you.
+Yes, I am quite well aware of that. And I often wish that in public, at any rate, you were more demonstrative. For me you have always had an irresistible fascination. Even before I met you I was far from indifferent to you. We live, as I hope you know, Mr. Worthing, in an age of ideals. The fact is constantly mentioned in the more expensive monthly magazines, and has reached the provincial pulpits, I am told; and my ideal has always been to love someone of the name of Ernest. There is something in that name that inspires absolute confidence. The moment Algernon first mentioned to me that he had a friend called Ernest, I knew I was destined to love you.
 
 Jack looks at her in amazement.
 
@@ -699,7 +699,7 @@ Gwendolen speaks glibly.
 
 GWENDOLEN.
 
-Ah! That is clearly a metaphysical speculation, and like most metaphysical speculations it has very little reference at all to the actual facts of real life, as we know them.
+Ah! that is clearly a metaphysical speculation, and like most metaphysical speculations it has very little reference at all to the actual facts of real life, as we know them.
 
 JACK.
 
@@ -715,7 +715,7 @@ Well, really, Gwendolen, I must say that I think there are lots of other much ni
 
 GWENDOLEN.
 
-Jack? . . . No, there is very little music in the name Jack, if any at all, indeed. It does not thrill. It produces absolutely no vibrations . . . I have known several Jacks, and they all, without exception, were more than usually plain. Besides, Jack is a notorious nickname for John! And I pity any woman who is married to a man called John. She would probably never be allowed to know the entrancing pleasure of a single moment's solitude. The only really safe name is Ernest.
+Jack? . . . No, there is very little music in the name Jack, if any at all, indeed. It does not thrill. It produces absolutely no vibrations . . . I have known several Jacks, and they all, without exception, were more than usually plain. Besides, Jack is a notorious domesticity for John! And I pity any woman who is married to a man called John. She would probably never be allowed to know the entrancing pleasure of a single moment's solitude. The only really safe name is Ernest.
 
 JACK.
 
@@ -729,11 +729,11 @@ Jack speaks astounded.
 
 JACK.
 
-Well... surely. You know that I love you, and you led me to believe, Miss Fairfax, that you were not absolutely indifferent to me.
+Well... of course. You know that I love you, and you led me to believe, Miss Fairfax, that you were not completely indifferent to me.
 
 GWENDOLEN.
 
-I adore you. But you haven't proposed to me yet. Nothing has been said at all about marriage. The subject has not even been touched on.
+I adore you. But you haven’t proposed to me yet. Nothing at all has been said about marriage. The subject hasn’t even been mentioned.
 
 JACK.
 
@@ -741,7 +741,7 @@ Well . . . may I propose to you now?
 
 GWENDOLEN.
 
-I think it would be an admirable opportunity. And to spare you any possible disappointment, Mr. Worthing, I think it only fair to tell you quite frankly beforehand that I am fully determined to accept you.
+I think it would be a wonderful opportunity. And to spare you any possible disappointment, Mr. Worthing, I think it’s only fair to tell you frankly beforehand that I am fully determined to accept you.
 
 JACK.
 
@@ -749,11 +749,11 @@ Gwendolen!
 
 GWENDOLEN.
 
-Yes, Mr. Worthing, what have you got to say to me?
+Yes, Mr. Worthing, what do you have to say to me?
 
 JACK.
 
-You know what I have got to say to you.
+You know what I have to say to you.
 
 GWENDOLEN.
 
@@ -763,11 +763,11 @@ JACK.
 
 Gwendolen, will you marry me?
 
-Jack goes on his knees.
+Jack goes down on his knees.
 
 GWENDOLEN.
 
-Of course I will, darling. How long you have been about it! I am afraid you have had very little experience in how to propose.
+Of course I will, darling. How long you’ve taken about it! I’m afraid you have very little experience in how to propose.
 
 JACK.
 
@@ -775,17 +775,17 @@ My own one, I have never loved anyone in the world but you.
 
 GWENDOLEN.
 
-Yes, but men often propose for practice. I know my brother Gerald does. All my girl-friends tell me so. What wonderfully blue eyes you have, Ernest! They are quite, quite blue. I hope you will always look at me just like that, especially when there are other people present.
+Yes, but men often propose for practice. I know my brother Gerald does. All my girlfriends tell me so. What wonderfully blue eyes you have, Ernest! They are quite, quite blue. I hope you will always look at me just like that, especially when there are other people present.
 
 Lady Bracknell enters.
 
 LADY BRACKNELL.
 
-Mr. Worthing! Rise, sir, from this semi-recumbent posture. It is most indecorous.
+Mr. Worthing! Rise, sir, from this half-reclining posture. It is most improper.
 
 GWENDOLEN.
 
-Mamma! I must ask you to leave. This is no place for you. Besides, Mr. Worthing has not quite finished yet.
+Mamma! I must ask you to leave. This is no place for you. Besides, Mr. Worthing hasn’t quite finished yet.
 
 He tries to rise, and she restrains him.
 
@@ -813,7 +813,7 @@ LADY BRACKNELL.
 
 In the carriage, Gwendolen! Gwendolen, the carriage!
 
-Gwendolen goes to the door, she and Jack blow kisses to each other behind Lady Bracknell’s back, Lady Bracknell looks vaguely around as if she cannot understand what the noise is, and finally turns round.
+Gwendolen goes to the door, she and Jack blow kisses to each other behind Lady Bracknell's back, and Lady Bracknell looks vaguely about as if she could not understand what the noise was and finally turns round.
 
 GWENDOLEN.
 
@@ -827,13 +827,13 @@ LADY BRACKNELL.
 
 You can take a seat, Mr. Worthing.
 
-She looks in her pocket for notebook and pencil.
+She looks in her pocket for note-book and pencil.
 
 JACK.
 
 Thank you, Lady Bracknell, I prefer standing.
 
-She holds pencil and notebook in hand.
+She holds pencil and note-book in hand.
 
 LADY BRACKNELL.
 
@@ -845,7 +845,7 @@ Well, yes, I must admit I smoke.
 
 LADY BRACKNELL.
 
-I am glad to hear it. A man should always have some kind of occupation. There are far too many idle men in London as it is. How old are you?
+I am glad to hear it. A man should always have an occupation of some kind. There are far too many idle men in London as it is. How old are you?
 
 JACK.
 
@@ -863,7 +863,7 @@ I know nothing, Lady Bracknell.
 
 LADY BRACKNELL.
 
-I am pleased to hear it. I do not approve of anything that interferes with natural ignorance. Ignorance is like a delicate exotic fruit; touch it and the bloom is gone. The whole theory of modern education is completely unsound. Fortunately in England, at any rate, education produces no effect whatsoever. If it did, it would prove a serious danger to the upper classes, and probably lead to acts of violence in Grosvenor Square. What is your income?
+I am pleased to hear it. I do not approve of anything that interferes with natural ignorance. Ignorance is like a delicate exotic fruit; touch it and the bloom is gone. The whole theory of modern education is completely unsound. Fortunately in England, at any rate, education has no effect at all. If it did, it would be a serious danger to the upper classes, and probably lead to acts of violence in Grosvenor Square. What is your income?
 
 JACK.
 
@@ -877,27 +877,27 @@ In land, or in investments?
 
 JACK.
 
-In investments, chiefly.
+In investments, mostly.
 
 LADY BRACKNELL.
 
-That is satisfactory. What with the duties expected of one during one’s lifetime, and the duties exacted from one after one’s death, land has ceased to be either a profit or a pleasure. It gives one position, and prevents one from keeping it up. That is all that can be said about land.
+That is satisfactory. What with the duties expected of one during one's lifetime, and the duties demanded from one after one's death, land has stopped being either a profit or a pleasure. It gives one position, and prevents one from keeping it up. That's all that can be said about land.
 
 JACK.
 
-I have a country house with some land, of course, attached to it, about fifteen hundred acres, I believe; but I do not depend on that for my real income. In fact, as far as I can make out, the poachers are the only people who make anything out of it.
+I have a country house with some land attached to it, of course, about fifteen hundred acres, I believe; but I don't depend on that for my real income. In fact, as far as I can tell, the poachers are the only people who make anything out of it.
 
 LADY BRACKNELL.
 
-A country house! How many bedrooms? Well, that point can be cleared up afterwards. You have a town house, I hope? A girl with a simple, unspoiled nature, like Gwendolen, could hardly be expected to live in the country.
+A country house! How many bedrooms? Well, that point can be cleared up later. You have a town house, I hope? A girl with a simple, unspoiled nature, like Gwendolen, could hardly be expected to live in the country.
 
 JACK.
 
-Well, I own a house in Belgrave Square, but it is let by the year to Lady Bloxham. Of course, I can get it back whenever I like, at six months’ notice.
+Well, I own a house in Belgrave Square, but it is rented by the year to Lady Bloxham. Of course, I can get it back whenever I like, with six months' notice.
 
 LADY BRACKNELL.
 
-Lady Bloxham? I do not know her.
+Lady Bloxham? I don't know her.
 
 JACK.
 
@@ -915,7 +915,7 @@ She shakes her head.
 
 LADY BRACKNELL.
 
-The unfashionable side. I thought there was something. However, that could easily be altered.
+The unfashionable side. I thought there was something. However, that could easily be changed.
 
 JACK.
 
@@ -945,7 +945,7 @@ To lose one parent, Mr. Worthing, may be regarded as a misfortune; to lose both 
 
 JACK.
 
-I am afraid I really do not know. The fact is, Lady Bracknell, I said I had lost my parents. It would be nearer the truth to say that my parents seem to have lost me . . . I do not actually know who I am by birth. I was . . . well, I was found.
+I am afraid I really don't know. The fact is, Lady Bracknell, I said I had lost my parents. It would be closer to the truth to say that my parents seem to have lost me . . . I don't actually know who I am by birth. I was . . . well, I was found.
 
 LADY BRACKNELL.
 
@@ -959,7 +959,7 @@ LADY BRACKNELL.
 
 Where did the charitable gentleman who had a first-class ticket for this seaside resort find you?
 
-He speaks gravely.
+Jack speaks gravely.
 
 JACK.
 
@@ -969,7 +969,7 @@ LADY BRACKNELL.
 
 A hand-bag?
 
-He speaks very seriously.
+Jack speaks very seriously.
 
 JACK.
 
@@ -977,15 +977,15 @@ Yes, Lady Bracknell. I was in a hand-bag—a somewhat large, black leather hand-
 
 LADY BRACKNELL.
 
-Where did this Mr. James, or Thomas, Cardew come across this ordinary hand-bag?
+Where did this Mr. James, or Thomas, Cardew come across this ordinary handbag?
 
 JACK.
 
-In the cloak-room at Victoria Station. It was given to him by mistake for his own.
+In the cloakroom at Victoria Station. It was given to him by mistake instead of his own.
 
 LADY BRACKNELL.
 
-The cloak-room at Victoria Station?
+The cloakroom at Victoria Station?
 
 JACK.
 
@@ -993,23 +993,23 @@ Yes. The Brighton line.
 
 LADY BRACKNELL.
 
-The line doesn't matter. Mr. Worthing, I must admit I feel somewhat bewildered by what you have just told me. To be born, or at any rate raised, in a hand-bag, whether it had handles or not, seems to me to show a disregard for the ordinary decencies of family life that reminds one of the worst excesses of the French Revolution. And I assume you know what that unfortunate movement led to? As for the specific place where the hand-bag was found, a cloak-room at a railway station might serve to hide a social indiscretion—and has probably been used for that purpose before now—but it could hardly be considered a solid foundation for a recognized position in good society.
+The line doesn't matter. Mr. Worthing, I confess I feel somewhat bewildered by what you have just told me. To be born, or at any rate raised, in a handbag, whether it had handles or not, seems to me to show a contempt for the ordinary decencies of family life that reminds one of the worst excesses of the French Revolution. And I presume you know what that unfortunate movement led to? As for the particular place where the handbag was found, a cloakroom at a railway station might serve to conceal a social indiscretion—indeed, it has probably been used for that purpose before now—but it could hardly be regarded as a reliable basis for a recognized position in good society.
 
 JACK.
 
-May I ask you then what you would advise me to do? I hardly need say I would do anything in the world to ensure Gwendolen's happiness.
+May I ask you, then, what you would advise me to do? I need hardly say I would do anything in the world to ensure Gwendolen's happiness.
 
 LADY BRACKNELL.
 
-I would strongly advise you, Mr. Worthing, to try and acquire some relatives as soon as possible, and to make a definite effort to produce at least one parent, of either sex, before the season is quite over.
+I would strongly advise you, Mr. Worthing, to try to acquire some relations as soon as possible, and to make a definite effort to produce at any rate one parent, of either sex, before the season is quite over.
 
 JACK.
 
-Well, I don't see how I could possibly manage to do that. I can produce the hand-bag at any moment. It is in my dressing-room at home. I really think that should satisfy you, Lady Bracknell.
+Well, I don't see how I could possibly manage to do that. I can produce the handbag at any moment. It is in my dressing room at home. I really think that should satisfy you, Lady Bracknell.
 
 LADY BRACKNELL.
 
-Me, sir! What has it to do with me? You can hardly imagine that I and Lord Bracknell would dream of allowing our only daughter—a girl brought up with the utmost care—to marry into a cloak-room, and form an alliance with a parcel? Good morning, Mr. Worthing!
+Me, sir! What has it to do with me? You can hardly imagine that I and Lord Bracknell would dream of allowing our only daughter—a girl brought up with the utmost care—to marry into a cloakroom, and form an alliance with a parcel? Good morning, Mr. Worthing!
 
 Lady Bracknell sweeps out in majestic indignation.
 
@@ -1017,7 +1017,7 @@ JACK.
 
 Good morning! For goodness' sake don't play that ghastly tune, Algy. How idiotic you are!
 
-Algernon, from the other room, strikes up the Wedding March, and Jack looks perfectly furious and goes to the door.
+Algernon strikes up the Wedding March from the other room, and Jack looks perfectly furious and goes to the door.
 
 The music stops and Algernon enters cheerily.
 
@@ -1027,11 +1027,11 @@ Didn't it go off all right, old boy? You don't mean to say Gwendolen refused you
 
 JACK.
 
-Oh, Gwendolen is perfectly fine. As far as she is concerned, we are engaged. Her mother is absolutely unbearable. Never met such a Gorgon . . . I don't really know what a Gorgon is like, but I am quite sure that Lady Bracknell is one. In any case, she is a monster, without being a myth, which is rather unfair . . . I beg your pardon, Algy, I suppose I shouldn't talk about your own aunt in that way before you.
+Oh, Gwendolen is as right as a trivet. As far as she is concerned, we are engaged. Her mother is perfectly unbearable. Never met such a Gorgon . . . I don't really know what a Gorgon is like, but I am quite sure that Lady Bracknell is one. In any case, she is a monster, without being a myth, which is rather unfair . . . I beg your pardon, Algy, I suppose I shouldn't talk about your own aunt in that way before you.
 
 ALGERNON.
 
-My dear boy, I love hearing my relatives insulted. It is the only thing that makes me put up with them at all. Relatives are simply a tedious pack of people, who haven't got the remotest knowledge of how to live, nor the smallest instinct about when to die.
+My dear boy, I love hearing my relations abused. It is the only thing that makes me put up with them at all. Relations are simply a tedious pack of people, who haven't got the remotest knowledge of how to live, nor the smallest instinct about when to die.
 
 JACK.
 
@@ -1053,7 +1053,7 @@ JACK.
 
 Upon my word, if I thought that, I'd shoot myself... You don't think there is any chance of Gwendolen becoming like her mother in about a hundred and fifty years, do you, Algy?
 
-There is a pause.
+A pause occurs.
 
 ALGERNON.
 
@@ -1065,11 +1065,11 @@ Is that clever?
 
 ALGERNON.
 
-It is perfectly phrased! and quite as true as any observation in civilized life should be.
+It is perfectly phrased! And it is quite as true as any observation in civilized life should be.
 
 JACK.
 
-I am sick to death of cleverness. Everybody is clever nowadays. You cannot go anywhere without meeting clever people. The thing has become an absolute public nuisance. I wish to goodness we had a few fools left.
+I am sick to death of cleverness. Everybody is clever nowadays. You can’t go anywhere without meeting clever people. The thing has become an absolute public nuisance. I wish to goodness we had a few fools left.
 
 ALGERNON.
 
@@ -1077,11 +1077,11 @@ We have.
 
 JACK.
 
-I should very much like to meet them. What do they talk about?
+I should extremely like to meet them. What do they talk about?
 
 ALGERNON.
 
-The fools? Oh! about the clever people, of course.
+The fools? Oh! About the clever people, of course.
 
 JACK.
 
@@ -1089,17 +1089,17 @@ What fools!
 
 ALGERNON.
 
-By the way, did you tell Gwendolen the truth about your being Ernest in town, and Jack in the country?
+By the way, did you tell Gwendolen the truth about your being Ernest in town and Jack in the country?
 
 He speaks in a very patronising manner.
 
 JACK.
 
-My dear fellow, the truth is not quite the sort of thing one tells to a nice, sweet, refined girl. What extraordinary ideas you have about the way to behave to a woman!
+My dear fellow, the truth isn’t quite the sort of thing one tells to a nice, sweet, refined girl. What extraordinary ideas you have about the way to behave to a woman!
 
 ALGERNON.
 
-The only way to behave to a woman is to make love to her, if she is pretty, and to someone else, if she is plain.
+The only way to behave to a woman is to make love to her if she is pretty, and to someone else if she is plain.
 
 JACK.
 
@@ -1111,19 +1111,19 @@ What about your brother? What about the profligate Ernest?
 
 JACK.
 
-Oh, before the end of the week I shall have got rid of him. I will say he died in Paris of apoplexy. Lots of people die of apoplexy, quite suddenly, do they not?
+Oh, before the end of the week I shall have got rid of him. I’ll say he died in Paris of apoplexy. Lots of people die of apoplexy, quite suddenly, don’t they?
 
 ALGERNON.
 
-Yes, but it is hereditary, my dear fellow. It is a sort of thing that runs in families. You had much better say a severe chill.
+Yes, but it’s hereditary, my dear fellow. It’s a sort of thing that runs in families. You had much better say a severe chill.
 
 JACK.
 
-You are sure a severe chill is not hereditary, or anything of that kind?
+You are sure a severe chill isn’t hereditary, or anything of that kind?
 
 ALGERNON.
 
-Of course it is not!
+Of course it isn’t!
 
 JACK.
 
@@ -1131,7 +1131,7 @@ Very well, then. My poor brother Ernest is carried off suddenly, in Paris, by a 
 
 ALGERNON.
 
-But I thought you said that . . . Miss Cardew was a little too much interested in your poor brother Ernest? Will she not feel his loss a good deal?
+But I thought you said that . . . Miss Cardew was a little too much interested in your poor brother Ernest? Won’t she feel his loss a good deal?
 
 JACK.
 
@@ -1143,19 +1143,19 @@ I would rather like to see Cecily.
 
 JACK.
 
-I will take very good care you never do. She is extremely pretty, and she is only just eighteen.
+I will take very good care you never do. She is excessively pretty, and she is only just eighteen.
 
 ALGERNON.
 
-Have you told Gwendolen yet that you have an extremely pretty ward who is only just eighteen?
+Have you told Gwendolen yet that you have an excessively pretty ward who is only just eighteen?
 
 JACK.
 
-Oh! one does not blurt these things out to people. Cecily and Gwendolen are perfectly certain to be extremely great friends. I will bet you anything you like that half an hour after they have met, they will be calling each other sister.
+Oh! One doesn’t blurt these things out to people. Cecily and Gwendolen are perfectly certain to be extremely great friends. I’ll bet you anything you like that half an hour after they have met, they will be calling each other sister.
 
 ALGERNON.
 
-Women only do that when they have called each other a lot of other things first. Now, my dear boy, if we want to get a good table at Willis's, we really must go and dress. Do you know it is nearly seven?
+Women only do that when they have called each other a lot of other things first. Now, my dear boy, if we want to get a good table at Willis’s, we really must go and dress. Do you know it is nearly seven?
 
 He speaks irritably.
 
@@ -1165,11 +1165,11 @@ Oh! It always is nearly seven.
 
 ALGERNON.
 
-Well, I am hungry.
+Well, I’m hungry.
 
 JACK.
 
-I never knew you when you were not . . .
+I never knew you when you weren’t . . .
 
 ALGERNON.
 
@@ -1193,7 +1193,7 @@ Well, we might trot round to the Empire at ten?
 
 JACK.
 
-Oh, no! I cannot bear looking at things. It is so silly.
+Oh, no! I can’t bear looking at things. It is so silly.
 
 ALGERNON.
 
@@ -1205,7 +1205,7 @@ Nothing!
 
 ALGERNON.
 
-It is awfully hard work doing nothing. However, I do not mind hard work where there is no definite object of any kind.
+It is awfully hard work doing nothing. However, I don’t mind hard work where there is no definite object of any kind.
 
 Lane enters.
 
@@ -1221,15 +1221,15 @@ Gwendolen, upon my word!
 
 GWENDOLEN.
 
-Algy, please turn your back. I have something very particular to say to Mr. Worthing.
+Algy, kindly turn your back. I have something very particular to say to Mr. Worthing.
 
 ALGERNON.
 
-Really, Gwendolen, I do not think I can allow this at all.
+Really, Gwendolen, I don’t think I can allow this at all.
 
 GWENDOLEN.
 
-Algy, you always take a completely immoral attitude toward life. You are not quite old enough to do that.
+Algy, you always take a strictly immoral attitude towards life. You are not quite old enough to do that.
 
 Algernon retires to the fireplace.
 
@@ -1239,7 +1239,7 @@ My own darling!
 
 GWENDOLEN.
 
-Ernest, we may never be married. From the expression on mamma’s face I fear we never shall. Few parents nowadays pay any attention to what their children say to them. The old-fashioned respect for the young is quickly dying out. Whatever influence I ever had over mamma, I lost at the age of three. But although she may prevent us from becoming man and wife, and I may marry someone else, and marry often, nothing she can possibly do can change my eternal devotion to you.
+Ernest, we may never be married. From the expression on mamma's face I fear we never shall. Few parents nowadays pay any regard to what their children say to them. The old-fashioned respect for the young is fast dying out. Whatever influence I ever had over mamma, I lost at the age of three. But although she may prevent us from becoming man and wife, and I may marry someone else, and marry often, nothing that she can possibly do can alter my eternal devotion to you.
 
 JACK.
 
@@ -1247,17 +1247,17 @@ Dear Gwendolen!
 
 GWENDOLEN.
 
-The story of your romantic origin, as told to me by mamma with unpleasant comments, has naturally stirred the deeper fibers of my nature. Your Christian name has an irresistible fascination. The simplicity of your character makes you wonderfully incomprehensible to me. I have your town address at the Albany. What is your address in the country?
+The story of your romantic origin, as told to me by mamma, with unpleasing comments, has naturally stirred the deeper fibres of my nature. Your Christian name has an irresistible fascination. The simplicity of your character makes you exquisitely incomprehensible to me. I have your town address at the Albany. What is your address in the country?
 
 JACK.
 
 The Manor House, Woolton, Hertfordshire.
 
-Algernon, who has been carefully listening, smiles to himself and writes the address on his shirt-cuff, then he picks up the Railway Guide.
+Algernon, who has been carefully listening, smiles to himself and writes the address on his shirt-cuff, then picks up the Railway Guide.
 
 GWENDOLEN.
 
-There is a good postal service, I suppose? It may be necessary to do something desperate. That will of course require serious thought. I will write to you daily.
+There is a good postal service, I suppose? It may be necessary to do something desperate. That of course will require serious consideration. I will communicate with you daily.
 
 JACK.
 
@@ -1273,11 +1273,11 @@ Till Monday.
 
 GWENDOLEN.
 
-Good! Algy, you may turn around now.
+Good! Algy, you may turn round now.
 
 ALGERNON.
 
-Thanks, I’ve turned around already.
+Thanks, I've turned round already.
 
 GWENDOLEN.
 
@@ -1303,7 +1303,7 @@ Yes, sir.
 
 Jack and Gwendolen go off.
 
-Lane presents several letters on a tray to Algernon, and Algernon, after looking at the envelopes, tears them up.
+Lane presents several letters on a salver to Algernon, and Algernon, after looking at the envelopes, tears them up.
 
 ALGERNON.
 
@@ -1315,7 +1315,7 @@ Yes, sir.
 
 ALGERNON.
 
-Tomorrow, Lane, I’m going Bunburying.
+Tomorrow, Lane, I'm going Bunburying.
 
 LANE.
 
@@ -1323,7 +1323,7 @@ Yes, sir.
 
 ALGERNON.
 
-I shall probably not be back till Monday. You can pack my dress clothes, my smoking jacket, and all the Bunbury suits . . .
+I shall probably not be back till Monday. You can put up my dress clothes, my smoking jacket, and all the Bunbury suits . . .
 
 LANE.
 
@@ -1341,7 +1341,7 @@ It never is, sir.
 
 ALGERNON.
 
-Lane, you’re a perfect pessimist.
+Lane, you're a perfect pessimist.
 
 LANE.
 
@@ -1351,21 +1351,21 @@ Jack enters and Lane goes off.
 
 JACK.
 
-There’s a sensible, intelligent girl! The only girl I ever cared for in my life. What on earth are you so amused at?
+There's a sensible, intellectual girl! the only girl I ever cared for in my life. What on earth are you so amused at?
 
-Algernon is laughing uncontrollably.
+Algernon is laughing immoderately.
 
 ALGERNON.
 
-Oh, I’m a little anxious about poor Bunbury, that is all.
+Oh, I'm a little anxious about poor Bunbury, that is all.
 
 JACK.
 
-If you don’t take care, your friend Bunbury will get you into serious trouble someday.
+If you don't take care, your friend Bunbury will get you into a serious scrape some day.
 
 ALGERNON.
 
-I love trouble. It is the only thing that is never serious.
+I love scrapes. They are the only things that are never serious.
 
 JACK.
 
@@ -1383,25 +1383,25 @@ SECOND ACT
 
 ###CHAPTER### Scene
 
-Garden at the Manor House. A flight of grey stone steps leads up to the house. The garden, an old-fashioned one, is full of roses. Time of year, July. Basket chairs, and a table covered with books, are set under a large yew-tree.
+Garden at the Manor House. A flight of grey stone steps leads up to the house. The garden is old-fashioned and full of roses. It is July. Basket chairs and a table covered with books are set under a large yew tree.
 
-Miss Prism is discovered seated at the table and Cecily is at the back watering flowers.
+Miss Prism is discovered seated at the table and Cecily is at the back, watering flowers.
 
 She calls.
 
 MISS PRISM.
 
-Cecily, Cecily! Surely such a practical task as watering the flowers is more Moulton's duty than yours? Especially at a moment when intellectual pleasures await you. Your German grammar is on the table. Please open it at page fifteen. We will repeat yesterday's lesson.
+Cecily, Cecily! Surely watering flowers is a utilitarian job that belongs to Moulton rather than to you? Especially when intellectual pleasures are waiting for you. Your German grammar is on the table. Please open it at page fifteen. We will repeat yesterday's lesson.
 
 She comes over very slowly.
 
 CECILY.
 
-But I don't like German. It isn't at all a flattering language. I know perfectly well that I look quite plain after my German lesson.
+But I don't like German. It isn't at all an attractive language. I know perfectly well that I look quite plain after my German lesson.
 
 MISS PRISM.
 
-Child, you know how anxious your guardian is that you should improve yourself in every way. He placed particular emphasis on your German as he was leaving for town yesterday. Indeed, he always emphasizes your German when he is leaving for town.
+Child, you know how anxious your guardian is that you should improve yourself in every way. He laid particular stress on your German when he left for town yesterday. Indeed, he always lays stress on your German when he is leaving for town.
 
 CECILY.
 
@@ -1411,7 +1411,7 @@ She draws herself up.
 
 MISS PRISM.
 
-Your guardian enjoys the best of health, and his serious manner is especially to be admired in one so comparatively young as he is. I know no one who has a higher sense of duty and responsibility.
+Your guardian enjoys the best of health, and his serious manner is especially to be commended in one so comparatively young as he is. I know no one with a higher sense of duty and responsibility.
 
 CECILY.
 
@@ -1419,7 +1419,7 @@ I suppose that is why he often looks a little bored when the three of us are tog
 
 MISS PRISM.
 
-Cecily! I am surprised at you. Mr. Worthing has many troubles in his life. Idle laughter and triviality would be out of place in his conversation. You must remember his constant anxiety about that unfortunate young man, his brother.
+Cecily! I am surprised at you. Mr. Worthing has many troubles in his life. Idle merriment and triviality would be out of place in his conversation. You must remember his constant anxiety about that unfortunate young man, his brother.
 
 CECILY.
 
@@ -1431,7 +1431,7 @@ She shakes her head.
 
 MISS PRISM.
 
-I do not think that even I could produce any effect on a character that, according to his own brother's admission, is hopelessly weak and indecisive. Indeed I am not sure that I would want to reform him. I am not in favour of this modern craze for turning bad people into good people at a moment's notice. As a man sows, so let him reap. You must put away your diary, Cecily. I really don't see why you should keep a diary at all.
+I do not think that even I could have any effect on a character that, by his own brother's admission, is irretrievably weak and vacillating. Indeed, I am not sure that I would want to reform him. I am not in favour of this modern mania for turning bad people into good people at a moment's notice. As a man sows, so let him reap. You must put away your diary, Cecily. I really don't see why you should keep a diary at all.
 
 CECILY.
 
@@ -1447,7 +1447,7 @@ Yes, but it usually records the things that have never happened, and couldn't po
 
 MISS PRISM.
 
-Do not speak dismissively of the three-volume novel, Cecily. I wrote one myself in earlier days.
+Do not speak slightingly of the three-volume novel, Cecily. I wrote one myself in earlier days.
 
 CECILY.
 
@@ -1463,7 +1463,7 @@ I suppose so. But it seems very unfair. And was your novel ever published?
 
 MISS PRISM.
 
-Alas! no. The manuscript unfortunately was abandoned. I use the word in the sense of lost or mislaid. Get back to your work, child; these speculations are pointless.
+Alas! No. Unfortunately, the manuscript was abandoned. I mean the word in the sense of lost or mislaid. To your work, child, these speculations are profitless.
 
 Cecily starts.
 
@@ -1473,7 +1473,7 @@ CECILY.
 
 But I see dear Dr. Chasuble coming up through the garden.
 
-She rises and advances.
+She rises and moves forward.
 
 MISS PRISM.
 
@@ -1483,15 +1483,15 @@ Canon Chasuble enters.
 
 CHASUBLE.
 
-And how are we this morning? Miss Prism, you are, I trust, well?
+And how are we this morning? Miss Prism, I trust you are well?
 
 CECILY.
 
-Miss Prism has just been complaining of a slight headache. I think it would do her so much good to have a short stroll with you in the Park, Dr. Chasuble.
+Miss Prism has just been complaining of a slight headache. I think it would do her so much good to take a short stroll with you in the Park, Dr. Chasuble.
 
 MISS PRISM.
 
-Cecily, I have not mentioned anything about a headache.
+Cecily, I have not said anything about a headache.
 
 CECILY.
 
@@ -1499,7 +1499,7 @@ No, dear Miss Prism, I know that, but I felt instinctively that you had a headac
 
 CHASUBLE.
 
-I hope, Cecily, you are not inattentive.
+I hope, Cecily, that you are not inattentive.
 
 CECILY.
 
@@ -1507,7 +1507,7 @@ Oh, I am afraid I am.
 
 CHASUBLE.
 
-That is strange. Were I fortunate enough to be Miss Prism's pupil, I would hang upon her lips. I spoke metaphorically. My metaphor was drawn from bees. Ahem! Mr. Worthing, I suppose, has not returned from town yet?
+That is strange. If I were fortunate enough to be Miss Prism's pupil, I would hang upon her lips. I spoke metaphorically.—My metaphor was drawn from bees. Ahem! Mr. Worthing, I suppose, has not returned from town yet?
 
 Miss Prism glares.
 
@@ -1517,7 +1517,7 @@ We do not expect him till Monday afternoon.
 
 CHASUBLE.
 
-Ah yes, he usually likes to spend his Sunday in London. He is not one of those whose sole aim is enjoyment, as, by all accounts, that unfortunate young man his brother seems to be. But I must not disturb Egeria and her pupil any longer.
+Ah yes, he usually likes to spend his Sunday in London. He is not one of those whose only aim is enjoyment, as, by all accounts, that unfortunate young man his brother seems to be. But I must not disturb Egeria and her pupil any longer.
 
 MISS PRISM.
 
@@ -1543,7 +1543,7 @@ That would be delightful. Cecily, you will read your Political Economy in my abs
 
 She goes down the garden with Dr. Chasuble.
 
-She picks up books and throws them back on table.
+She picks up books and throws them back on the table.
 
 CECILY.
 
@@ -1559,7 +1559,7 @@ She takes the card and reads it.
 
 CECILY.
 
-"Mr. Ernest Worthing, B. 4, The Albany, W." Uncle Jack's brother! Did you tell him Mr. Worthing was in town?
+'Mr. Ernest Worthing, B. 4, The Albany, W.' Uncle Jack's brother! Did you tell him Mr. Worthing was in town?
 
 MERRIMAN.
 
@@ -1601,7 +1601,7 @@ Oh! I am not really wicked at all, cousin Cecily. You mustn't think that I am wi
 
 CECILY.
 
-If you are not, then you have certainly been deceiving us all in a very inexcusable way. I hope you have not been leading a double life, pretending to be wicked and being really good all the time. That would be hypocrisy.
+If you are not, then you have certainly been deceiving us all in a very inexcusable way. I hope you have not been leading a double life, pretending to be wicked while really being good all the time. That would be hypocrisy.
 
 He looks at her in amazement.
 
@@ -1615,7 +1615,7 @@ I am glad to hear it.
 
 ALGERNON.
 
-In fact, now that you mention the subject, I have been very bad in my own small way.
+In fact, now that you mention it, I have been very bad in my own small way.
 
 CECILY.
 
@@ -1631,7 +1631,7 @@ I can't understand how you are here at all. Uncle Jack won't be back till Monday
 
 ALGERNON.
 
-That is a great disappointment. I am obliged to go up by the first train on Monday morning. I have a business appointment that I am anxious . . . to miss?
+That is a great disappointment. I have to go up by the first train on Monday morning. I have a business appointment that I am anxious . . . to miss?
 
 CECILY.
 
@@ -1659,7 +1659,7 @@ I certainly wouldn't let Jack buy my outfit. He has no taste in neckties at all.
 
 CECILY.
 
-I don't think you will require neckties. Uncle Jack is sending you to Australia.
+I don't think you will need neckties. Uncle Jack is sending you to Australia.
 
 ALGERNON.
 
@@ -1667,11 +1667,11 @@ Australia! I'd sooner die.
 
 CECILY.
 
-Well, he said at dinner on Wednesday night, that you would have to choose between this world, the next world, and Australia.
+Well, he said at dinner on Wednesday night that you would have to choose between this world, the next world, and Australia.
 
 ALGERNON.
 
-Oh, well! The accounts I have received of Australia and the next world, are not particularly encouraging. This world is good enough for me, cousin Cecily.
+Oh, well! The accounts I have received of Australia and the next world are not particularly encouraging. This world is good enough for me, cousin Cecily.
 
 CECILY.
 
@@ -1683,7 +1683,7 @@ I'm afraid I'm not that. That is why I want you to reform me. You might make tha
 
 CECILY.
 
-I'm afraid I've no time, this afternoon.
+I'm afraid I have no time this afternoon.
 
 ALGERNON.
 
@@ -1755,7 +1755,7 @@ CECILY.
 
 Oh, I don't think I would care to catch a sensible man. I shouldn't know what to talk to him about.
 
-They pass into the house and Miss Prism and Dr. Chasuble return.
+They pass into the house, and Miss Prism and Dr. Chasuble return.
 
 MISS PRISM.
 
@@ -1765,17 +1765,17 @@ He shudders like a scholar.
 
 CHASUBLE.
 
-Believe me, I do not deserve such a newly invented phrase. The teaching and the practice of the early Church were clearly against marriage.
+Believe me, I do not deserve such a newly invented phrase. The teaching and the practice of the Primitive Church were both clearly against marriage.
 
-She moralizes.
+She speaks sententiously.
 
 MISS PRISM.
 
-That is obviously the reason why the early Church has not lasted up to the present day. And you do not seem to realize, dear Doctor, that by persistently remaining single, a man turns himself into a permanent public temptation. Men should be more careful; this very celibacy leads weaker people astray.
+That is obviously the reason why the Primitive Church has not lasted up to the present day. And you do not seem to realize, dear Doctor, that by persistently remaining single, a man turns himself into a permanent public temptation. Men should be more careful; this very celibacy leads weaker vessels astray.
 
 CHASUBLE.
 
-But is a man not equally attractive when married?
+But is a man not equally attractive when he is married?
 
 MISS PRISM.
 
@@ -1783,11 +1783,11 @@ No married man is ever attractive except to his wife.
 
 CHASUBLE.
 
-And often, I have been told, not even to her.
+And often, I’ve been told, not even to her.
 
 MISS PRISM.
 
-That depends on the intellectual sympathies of the woman. Maturity can always be depended on. Ripeness can be trusted. Young women are green. I spoke in horticultural terms. My metaphor was drawn from fruits. But where is Cecily?
+That depends on the intellectual sympathies of the woman. Maturity can always be depended on. Ripeness can be trusted. Young women are green. I spoke horticulturally. My metaphor was drawn from fruits. But where is Cecily?
 
 Dr. Chasuble starts.
 
@@ -1807,7 +1807,7 @@ Mr. Worthing?
 
 MISS PRISM.
 
-This is indeed a surprise. We did not expect you until Monday afternoon.
+This is indeed a surprise. We did not expect you till Monday afternoon.
 
 He shakes Miss Prism’s hand in a tragic manner.
 
@@ -1817,7 +1817,7 @@ I have returned sooner than I expected. Dr. Chasuble, I hope you are well?
 
 CHASUBLE.
 
-Dear Mr. Worthing, I trust this clothing of grief does not signal some terrible calamity?
+Dear Mr. Worthing, I trust this garb of woe does not signal some terrible calamity?
 
 JACK.
 
@@ -1881,7 +1881,7 @@ He raises his hand.
 
 CHASUBLE.
 
-Charity, dear Miss Prism, charity! None of us are perfect. I myself am particularly sensitive to drafts. Will the burial take place here?
+Charity, dear Miss Prism, charity! None of us are perfect. I myself am peculiarly susceptible to draughts. Will the interment take place here?
 
 JACK.
 
@@ -1889,7 +1889,7 @@ No. He seems to have expressed a desire to be buried in Paris.
 
 CHASUBLE.
 
-In Paris! I fear that hardly points to any very serious state of mind at the end. You would no doubt wish me to make some slight reference to this tragic family affliction next Sunday. My sermon on the meaning of the manna in the wilderness can be adapted to almost any occasion, joyful, or, as in the present case, distressing. I have preached it at harvest celebrations, christenings, confirmations, on days of humiliation and festival days. The last time I delivered it was in the Cathedral, as a charity sermon on behalf of the Society for the Prevention of Discontent among the Upper Orders. The Bishop, who was present, was much struck by some of the analogies I drew.
+In Paris! I fear that hardly points to any very serious state of mind at the last. You would no doubt wish me to make some slight allusion to this tragic domestic affliction next Sunday. My sermon on the meaning of the manna in the wilderness can be adapted to almost any occasion, joyful, or, as in the present case, distressing. I have preached it at harvest celebrations, christenings, confirmations, on days of humiliation and festal days. The last time I delivered it was in the Cathedral, as a charity sermon on behalf of the Society for the Prevention of Discontent among the Upper Orders. The Bishop, who was present, was much struck by some of the analogies I drew.
 
 He shakes his head.
 
@@ -1899,17 +1899,17 @@ All sigh.
 
 JACK.
 
-Ah! That reminds me, you mentioned christenings I think, Dr. Chasuble? I suppose you know how to christen all right? I mean, of course, you are continually christening, are you not?
+Ah! that reminds me, you mentioned christenings I think, Dr. Chasuble? I suppose you know how to christen all right? I mean, of course, you are continually christening, aren’t you?
 
 Dr. Chasuble looks astounded.
 
 MISS PRISM.
 
-I’m sorry to say it’s one of the Rector’s most regular duties in this parish. I’ve often spoken to the poorer classes about it. But they don’t seem to know what thrift is.
+I regret to say it is one of the Rector's most constant duties in this parish. I have often spoken to the poorer classes on the subject. But they don't seem to know what thrift is.
 
 CHASUBLE.
 
-But is there any particular infant you’re concerned about, Mr. Worthing? Your brother was, I believe, unmarried, wasn’t he?
+But is there any particular infant you are interested in, Mr. Worthing? Your brother was unmarried, I believe, was he not?
 
 JACK.
 
@@ -1923,27 +1923,27 @@ People who live entirely for pleasure usually are.
 
 JACK.
 
-But it’s not for any child, dear Doctor. I’m very fond of children. No! The fact is, I’d like to be christened myself this afternoon, if you have nothing better to do.
+But it is not for any child, dear Doctor. I am very fond of children. No! the fact is, I would like to be christened myself this afternoon, if you have nothing better to do.
 
 CHASUBLE.
 
-But surely, Mr. Worthing, you’ve been christened already?
+But surely, Mr. Worthing, you have been christened already?
 
 JACK.
 
-I don’t remember anything about it.
+I don't remember anything about it.
 
 CHASUBLE.
 
-But do you have any serious doubts on the subject?
+But do you have any grave doubts on the subject?
 
 JACK.
 
-I certainly intend to. Of course I don’t know if the thing would bother you in any way, or if you think I’m a little too old now.
+I certainly intend to. Of course I don't know if the thing would bother you in any way, or if you think I am a little too old now.
 
 CHASUBLE.
 
-Not at all. The sprinkling, and indeed the immersion, of adults is a perfectly accepted practice.
+Not at all. The sprinkling, and indeed the immersion, of adults is a perfectly canonical practice.
 
 JACK.
 
@@ -1951,7 +1951,7 @@ Immersion!
 
 CHASUBLE.
 
-You need have no worries. Sprinkling is all that’s necessary, or indeed what I think is advisable. Our weather is so changeable. At what hour would you like the ceremony performed?
+You need have no fears. Sprinkling is all that is necessary, or indeed I think advisable. Our weather is so changeable. At what hour would you like the ceremony performed?
 
 JACK.
 
@@ -1959,15 +1959,15 @@ Oh, I might trot round about five if that would suit you.
 
 CHASUBLE.
 
-Perfectly, perfectly! In fact, I have two similar ceremonies to perform at that time. A case of twins that occurred recently in one of the outlying cottages on your own estate. Poor Jenkins the carter, a most hard-working man.
+Perfectly, perfectly! In fact I have two similar ceremonies to perform at that time. A case of twins that occurred recently in one of the outlying cottages on your own estate. Poor Jenkins the carter, a most hard-working man.
 
 JACK.
 
-Oh! I don’t see much fun in being christened along with other babies. It would be childish. Would half-past five do?
+Oh! I don't see much fun in being christened along with other babies. It would be childish. Would half-past five do?
 
 CHASUBLE.
 
-Admirably! Admirably! And now, dear Mr. Worthing, I won’t intrude any longer into a house of sorrow. I would merely ask you not to be too bowed down by grief. What seem to us bitter trials are often blessings in disguise.
+Admirably! Admirably! And now, dear Mr. Worthing, I will not intrude any longer into a house of sorrow. I would merely beg you not to be too much bowed down by grief. What seem to us bitter trials are often blessings in disguise.
 
 He takes out his watch.
 
@@ -1979,7 +1979,7 @@ Cecily enters from the house.
 
 CECILY.
 
-Uncle Jack! Oh, I’m pleased to see you back. But what horrid clothes you’ve got on! Do go and change them.
+Uncle Jack! Oh, I am pleased to see you back. But what horrid clothes you have on! Do go and change them.
 
 MISS PRISM.
 
@@ -1987,13 +1987,13 @@ Cecily!
 
 CHASUBLE.
 
-My child! My child!
+My child! my child!
 
-Cecily goes towards Jack and he kisses her brow in a melancholy manner.
+Cecily goes towards Jack, and he kisses her brow in a melancholy manner.
 
 CECILY.
 
-What’s the matter, Uncle Jack? Do look happy! You look as if you had toothache, and I’ve got such a surprise for you. Who do you think is in the dining-room? Your brother!
+What is the matter, Uncle Jack? Do look happy! You look as if you had toothache, and I have such a surprise for you. Who do you think is in the dining-room? Your brother!
 
 JACK.
 
@@ -2005,11 +2005,11 @@ Your brother Ernest. He arrived about half an hour ago.
 
 JACK.
 
-What nonsense! I haven’t got a brother.
+What nonsense! I haven't got a brother.
 
 CECILY.
 
-Oh, don’t say that. However badly he may have behaved to you in the past, he’s still your brother. You couldn’t be so heartless as to disown him. I’ll tell him to come out. And you’ll shake hands with him, won’t you, Uncle Jack?
+Oh, don't say that. However badly he may have behaved to you in the past, he is still your brother. You couldn't be so heartless as to disown him. I'll tell him to come out. And you will shake hands with him, won't you, Uncle Jack?
 
 She runs back into the house.
 
@@ -2019,13 +2019,13 @@ These are very joyful tidings.
 
 MISS PRISM.
 
-After we had all been resigned to his loss, his sudden return seems to me particularly distressing.
+After we had all been resigned to his loss, his sudden return seems to me peculiarly distressing.
 
 JACK.
 
-My brother is in the dining-room? I don’t know what it all means. I think it’s perfectly absurd.
+My brother is in the dining-room? I don't know what it all means. I think it is perfectly absurd.
 
-Algernon and Cecily enter hand in hand and come slowly up to Jack.
+Algernon and Cecily enter hand in hand, and they come slowly up to Jack.
 
 JACK.
 
@@ -2035,13 +2035,13 @@ He motions Algernon away.
 
 ALGERNON.
 
-Brother John, I’ve come down from town to tell you that I’m very sorry for all the trouble I’ve given you, and that I intend to lead a better life in the future.
+Brother John, I have come down from town to tell you that I am very sorry for all the trouble I have given you, and that I intend to lead a better life in the future.
 
 Jack glares at him and does not take his hand.
 
 CECILY.
 
-Uncle Jack, you’re not going to refuse your own brother’s hand?
+Uncle Jack, are you not going to refuse your own brother's hand?
 
 JACK.
 
@@ -2049,19 +2049,19 @@ Nothing will make me take his hand. I think his coming down here is disgraceful.
 
 CECILY.
 
-Uncle Jack, please be nice. There is some good in everyone. Ernest has just been telling me about his poor invalid friend Mr. Bunbury, whom he goes to visit so often. And surely there must be much good in someone who is kind to an invalid, and leaves the pleasures of London to sit by a bed of pain.
+Uncle Jack, please be nice. There is some good in everyone. Ernest has just been telling me about his poor invalid friend Mr. Bunbury, whom he goes to visit so often. And surely there must be a lot of good in someone who is kind to an invalid, and leaves the pleasures of London to sit by a bed of pain.
 
 JACK.
 
-Oh! He has been talking about Bunbury, has he?
+Oh! he has been talking about Bunbury, has he?
 
 CECILY.
 
-Yes, he has told me all about poor Mr. Bunbury and his terrible state of health.
+Yes, he has told me all about poor Mr. Bunbury, and his terrible state of health.
 
 JACK.
 
-Bunbury! Well, I won’t have him talk to you about Bunbury or about anything else. It is enough to drive one completely frantic.
+Bunbury! Well, I won’t have him talk to you about Bunbury or about anything else. It is enough to drive one perfectly frantic.
 
 ALGERNON.
 
@@ -2087,7 +2087,7 @@ He shakes hands with Algernon and glares.
 
 CHASUBLE.
 
-It’s pleasant, isn’t it, to see so perfect a reconciliation? I think we might leave the two brothers together.
+It’s pleasant, is it not, to see such a perfect reconciliation? I think we might leave the two brothers together.
 
 MISS PRISM.
 
@@ -2103,7 +2103,7 @@ You have done a beautiful thing today, dear child.
 
 MISS PRISM.
 
-We must not be premature in our judgments.
+We must not be too hasty in our judgments.
 
 CECILY.
 
@@ -2135,7 +2135,7 @@ His luggage?
 
 MERRIMAN.
 
-Yes, sir. Three large suitcases, a dressing-case, two hat-boxes, and a large luncheon-basket.
+Yes, sir. Three portmanteaus, a dressing-case, two hat-boxes, and a large luncheon-basket.
 
 ALGERNON.
 
@@ -2153,7 +2153,7 @@ He goes back into the house.
 
 ALGERNON.
 
-What a fearful liar you are, Jack. I have not been called back to town at all.
+What a terrible liar you are, Jack. I have not been called back to town at all.
 
 JACK.
 
@@ -2213,15 +2213,15 @@ If I am occasionally a little over-dressed, I make up for it by being always imm
 
 JACK.
 
-Your vanity is ridiculous, your conduct an outrage, and your presence in my garden utterly absurd. However, you have got to catch the four-five, and I hope you will have a pleasant journey back to town. This Bunburying, as you call it, has not been a great success for you.
+Your vanity is ridiculous, your conduct is an outrage, and your presence in my garden is utterly absurd. However, you have to catch the four-five, and I hope you will have a pleasant journey back to town. This Bunburying, as you call it, has not been a great success for you.
 
 He goes into the house.
 
 ALGERNON.
 
-I think it has been a great success. I'm in love with Cecily, and that is everything.
+I think it has been a great success. I’m in love with Cecily, and that is everything.
 
-Cecily enters at the back of the garden, picks up the can and begins to water the flowers.
+Cecily enters at the back of the garden, picks up the can, and begins to water the flowers.
 
 But I must see her before I go, and make arrangements for another Bunbury. Ah, there she is.
 
@@ -2231,7 +2231,7 @@ Oh, I merely came back to water the roses. I thought you were with Uncle Jack.
 
 ALGERNON.
 
-He's gone to order the dog-cart for me.
+He’s gone to order the dog-cart for me.
 
 CECILY.
 
@@ -2239,19 +2239,19 @@ Oh, is he going to take you for a nice drive?
 
 ALGERNON.
 
-He's going to send me away.
+He’s going to send me away.
 
 CECILY.
 
-Then have we got to part?
+Then do we have to part?
 
 ALGERNON.
 
-I am afraid so. It's a very painful parting.
+I am afraid so. It’s a very painful parting.
 
 CECILY.
 
-It is always painful to part from people you have known for only a very short time. You can endure the absence of old friends with calm. But even a brief separation from someone you have just met is almost unbearable.
+It is always painful to part from people whom one has known for a very brief space of time. The absence of old friends one can endure with equanimity. But even a momentary separation from anyone to whom one has just been introduced is almost unbearable.
 
 ALGERNON.
 
@@ -2263,11 +2263,11 @@ MERRIMAN.
 
 The dog-cart is at the door, sir.
 
-Algernon looks at Cecily pleadingly.
+Algernon looks appealingly at Cecily.
 
 CECILY.
 
-It can wait, Merriman for . . . five minutes.
+It can wait, Merriman, for . . . five minutes.
 
 MERRIMAN.
 
@@ -2277,21 +2277,21 @@ Merriman leaves.
 
 ALGERNON.
 
-I hope, Cecily, I won't offend you if I say quite frankly and openly that you seem to me to be the visible personification of absolute perfection in every way.
+I hope, Cecily, I shall not offend you if I state quite frankly and openly that you seem to me to be in every way the visible personification of absolute perfection.
 
 CECILY.
 
-I think your frankness does you great credit, Ernest. If you'll allow me, I'll copy your remarks into my diary.
+I think your frankness does you great credit, Ernest. If you will allow me, I will copy your remarks into my diary.
 
-She goes over to the table and begins writing in the diary.
+She goes over to the table and begins writing in her diary.
 
 ALGERNON.
 
-Do you really keep a diary? I'd give anything to look at it. May I?
+Do you really keep a diary? I’d give anything to look at it. May I?
 
 CECILY.
 
-Oh no. You see, it is simply a very young girl's record of her own thoughts and impressions, and consequently meant for publication. When it appears in volume form I hope you will order a copy. But pray, Ernest, don't stop. I delight in taking down from dictation. I have reached 'absolute perfection'. You can go on. I am quite ready for more.
+Oh no. You see, it is simply a very young girl’s record of her own thoughts and impressions, and consequently meant for publication. When it appears in volume form I hope you will order a copy. But pray, Ernest, don’t stop. I delight in taking down from dictation. I have reached ‘absolute perfection’. You can go on. I am quite ready for more.
 
 She puts her hand over it.
 
@@ -2303,7 +2303,7 @@ Ahem! Ahem!
 
 CECILY.
 
-Oh, don't cough, Ernest. When one is dictating one should speak fluently and not cough. Besides, I don't know how to spell a cough.
+Oh, don’t cough, Ernest. When one is dictating one should speak fluently and not cough. Besides, I don’t know how to spell a cough.
 
 She writes as Algernon speaks.
 
@@ -2311,11 +2311,11 @@ He speaks very rapidly.
 
 ALGERNON.
 
-Cecily, ever since I first saw your wonderful and incomparable beauty, I have dared to love you wildly, passionately, devotedly, hopelessly.
+Cecily, ever since I first looked upon your wonderful and incomparable beauty, I have dared to love you wildly, passionately, devotedly, hopelessly.
 
 CECILY.
 
-I don't think that you should tell me that you love me wildly, passionately, devotedly, hopelessly. Hopelessly doesn't seem to make much sense, does it?
+I don’t think that you should tell me that you love me wildly, passionately, devotedly, hopelessly. Hopelessly doesn’t seem to make much sense, does it?
 
 ALGERNON.
 
@@ -2341,11 +2341,11 @@ Merriman retires.
 
 CECILY.
 
-Uncle Jack would be very annoyed if he knew you were staying on until next week, at the same hour.
+Uncle Jack would be very much annoyed if he knew you were staying on till next week, at the same hour.
 
 ALGERNON.
 
-Oh, I don't care about Jack. I don't care for anybody in the whole world but you. I love you, Cecily. You will marry me, won't you?
+Oh, I don’t care about Jack. I don’t care for anybody in the whole world but you. I love you, Cecily. You will marry me, won’t you?
 
 CECILY.
 
@@ -2365,7 +2365,7 @@ But how did we become engaged?
 
 CECILY.
 
-Well, ever since dear Uncle Jack first told us he had a younger brother who was very wicked and bad, you have been the main topic of conversation between Miss Prism and me. And of course, a man who is talked about a lot is always very attractive. One feels there must be something special about him, after all. I suppose it was foolish of me, but I fell in love with you, Ernest.
+Well, ever since dear Uncle Jack first admitted to us that he had a younger brother who was very wicked and bad, you have of course been the main topic of conversation between Miss Prism and me. And of course a man who is much talked about is always very attractive. One feels there must be something to him, after all. I daresay it was foolish of me, but I fell in love with you, Ernest.
 
 ALGERNON.
 
@@ -2373,7 +2373,7 @@ Darling! And when was the engagement actually settled?
 
 CECILY.
 
-On the 14th of February last year. Worn out by your complete ignorance of my existence, I decided to end the matter one way or the other, and after a long struggle with myself I accepted you under this dear old tree here. The next day I bought this little ring in your name, and this is the little bangle with the true lover's knot I promised you I would always wear.
+On the 14th of February last. Worn out by your complete ignorance of my existence, I decided to settle the matter one way or the other, and after a long struggle with myself I accepted you under this dear old tree here. The next day I bought this little ring in your name, and this is the little bangle with the true lover's knot that I promised you I would always wear.
 
 ALGERNON.
 
@@ -2391,7 +2391,7 @@ My letters! But, my own sweet Cecily, I have never written you any letters.
 
 CECILY.
 
-You hardly need remind me of that, Ernest. I remember only too well that I was forced to write your letters for you. I always wrote three times a week, and sometimes more often.
+You hardly need to remind me of that, Ernest. I remember only too well that I was forced to write your letters for you. I wrote always three times a week, and sometimes more often.
 
 ALGERNON.
 
@@ -2409,13 +2409,13 @@ But was our engagement ever broken off?
 
 CECILY.
 
-Of course it was. On the 22nd of last March. You can see the entry if you like. "Today I broke off my engagement with Ernest. I feel it is better to do so. The weather still continues charming."
+Of course it was. On the 22nd of last March. You can see the entry if you like. 'Today I broke off my engagement with Ernest. I feel it is better to do so. The weather still continues charming.'
 
-She shows the diary.
+She shows her diary.
 
 ALGERNON.
 
-But why on earth did you break it off? What had I done? I had done nothing at all. Cecily, I am very hurt indeed to hear that you broke it off. Especially when the weather was so lovely.
+But why on earth did you break it off? What had I done? I had done nothing at all. Cecily, I am very much hurt indeed to hear you broke it off. Particularly when the weather was so charming.
 
 CECILY.
 
@@ -2431,7 +2431,7 @@ CECILY.
 
 You dear romantic boy. I hope your hair curls naturally, does it?
 
-He kisses her and she runs her fingers through his hair.
+He kisses her, and she puts her fingers through his hair.
 
 ALGERNON.
 
@@ -2459,7 +2459,7 @@ CECILY.
 
 You must not laugh at me, darling, but it had always been a girlish dream of mine to love someone whose name was Ernest. There is something in that name that seems to inspire absolute confidence. I pity any poor married woman whose husband is not called Ernest.
 
-Algernon rises and Cecily also rises.
+Algernon rises, and Cecily also rises.
 
 ALGERNON.
 
@@ -2479,7 +2479,7 @@ But I don't like the name of Algernon.
 
 ALGERNON.
 
-Well, my own dear, sweet, loving little darling, I really can’t see why you should object to the name of Algernon. It is not at all a bad name. In fact, it is rather an aristocratic name. Half of the men who get into the Bankruptcy Court are called Algernon. But seriously, Cecily...... if my name was Algy, couldn’t you love me?
+Well, my own dear, sweet, loving little darling, I really can’t see why you should object to the name of Algernon. It is not at all a bad name. In fact, it is rather an aristocratic name. Half of the chaps who get into the Bankruptcy Court are called Algernon. But seriously, Cecily...... if my name was Algy, couldn’t you love me?
 
 He moves to her.
 
@@ -2487,11 +2487,11 @@ She rises.
 
 CECILY.
 
-I might respect you, Ernest, I might admire your character, but I fear I would not be able to give you my undivided attention.
+I might respect you, Ernest, I might admire your character, but I fear that I should not be able to give you my undivided attention.
 
 ALGERNON.
 
-Ahem! Cecily! Your Rector here is, I suppose, thoroughly experienced in the practice of all the rites and ceremonies of the Church?
+Ahem! Cecily! Your Rector here is, I suppose, thoroughly experienced in the practice of all the rites and ceremonials of the Church?
 
 He picks up his hat.
 
@@ -2501,7 +2501,7 @@ Oh, yes. Dr. Chasuble is a most learned man. He has never written a single book,
 
 ALGERNON.
 
-I must see him at once about a most important christening—I mean about most important business.
+I must see him at once on a most important christening—I mean on most important business.
 
 CECILY.
 
@@ -2513,7 +2513,7 @@ I shan’t be away more than half an hour.
 
 CECILY.
 
-Considering that we have been engaged since February the 14th, and that I only met you today for the first time, I think it is rather hard that you should leave me for so long a period as half an hour. Couldn’t you make it twenty minutes?
+Considering that we have been engaged since February the 14th, and that I only met you to-day for the first time, I think it is rather hard that you should leave me for so long a period as half an hour. Couldn’t you make it twenty minutes?
 
 ALGERNON.
 
@@ -2529,7 +2529,7 @@ Merriman enters.
 
 MERRIMAN.
 
-A Miss Fairfax has just called to see Mr. Worthing. On very important business, Miss Fairfax says.
+A Miss Fairfax has just called to see Mr. Worthing. On very important business, Miss Fairfax states.
 
 CECILY.
 
@@ -2537,11 +2537,11 @@ Isn’t Mr. Worthing in his library?
 
 MERRIMAN.
 
-Mr. Worthing went over toward the Rectory some time ago.
+Mr. Worthing went over in the direction of the Rectory some time ago.
 
 CECILY.
 
-Please ask the lady to come out here; Mr. Worthing is sure to be back soon. And you can bring tea.
+Pray ask the lady to come out here; Mr. Worthing is sure to be back soon. And you can bring tea.
 
 MERRIMAN.
 
@@ -2551,7 +2551,7 @@ He goes out.
 
 CECILY.
 
-Miss Fairfax! I suppose she is one of the many good elderly women who are associated with Uncle Jack in some of his philanthropic work in London. I don't quite like women who are interested in philanthropic work. I think it is so forward of them.
+Miss Fairfax! I suppose one of the many good elderly women who are associated with Uncle Jack in some of his philanthropic work in London. I don’t quite like women who are interested in philanthropic work. I think it is so forward of them.
 
 Merriman enters.
 
@@ -2567,17 +2567,17 @@ She advances to meet her.
 
 CECILY.
 
-Please let me introduce myself to you. My name is Cecily Cardew.
+Pray let me introduce myself to you. My name is Cecily Cardew.
 
 GWENDOLEN.
 
-Cecily Cardew? What a very sweet name! Something tells me we are going to be great friends. I like you already more than I can say. My first impressions of people are never wrong.
+Cecily Cardew? What a very sweet name! Something tells me that we are going to be great friends. I like you already more than I can say. My first impressions of people are never wrong.
 
 She moves to her and shakes hands.
 
 CECILY.
 
-How nice of you to like me so much after we have known each other such a comparatively short time. Please sit down.
+How nice of you to like me so much after we have known each other such a comparatively short time. Pray sit down.
 
 She is still standing up.
 
@@ -2609,7 +2609,7 @@ There is a pause and they both sit down together.
 
 GWENDOLEN.
 
-Perhaps this might be a good opportunity for me to mention who I am. My father is Lord Bracknell. You have never heard of papa, I suppose?
+Perhaps this might be a favourable opportunity for my mentioning who I am. My father is Lord Bracknell. You have never heard of papa, I suppose?
 
 CECILY.
 
@@ -2617,17 +2617,17 @@ I don’t think so.
 
 GWENDOLEN.
 
-Outside the family circle, papa, I am glad to say, is entirely unknown. I think that is quite as it should be. The home seems to me to be the proper sphere for a man. And certainly once a man begins to neglect his domestic duties he becomes painfully effeminate, doesn't he? And I don't like that. It makes men so very attractive. Cecily, mamma, whose views on education are remarkably strict, has brought me up to be extremely short-sighted; it is part of her system; so do you mind my looking at you through my glasses?
+Outside the family circle, papa, I am glad to say, is entirely unknown. I think that is quite as it should be. The home seems to me to be the proper sphere for the man. And certainly once a man begins to neglect his domestic duties he becomes painfully effeminate, does he not? And I don’t like that. It makes men so very attractive. Cecily, mamma, whose views on education are remarkably strict, has brought me up to be extremely short-sighted; it is part of her system; so do you mind my looking at you through my glasses?
 
 CECILY.
 
-Oh! not at all, Gwendolen. I am very fond of being looked at.
+Oh! Not at all, Gwendolen. I really enjoy being looked at.
 
 She examines Cecily carefully through a lorgnette.
 
 GWENDOLEN.
 
-You are here on a short visit, I suppose.
+You're here on a short visit, I suppose.
 
 CECILY.
 
@@ -2637,11 +2637,11 @@ She speaks severely.
 
 GWENDOLEN.
 
-Really? Your mother, no doubt, or some female relative of advanced years, resides here also?
+Really? Your mother, no doubt, or some elderly female relative, lives here too?
 
 CECILY.
 
-Oh no! I have no mother, nor, in fact, any relations.
+Oh no! I have no mother, and in fact, no relatives at all.
 
 GWENDOLEN.
 
@@ -2649,7 +2649,7 @@ Indeed?
 
 CECILY.
 
-My dear guardian, with the help of Miss Prism, has the arduous task of looking after me.
+My dear guardian, with Miss Prism's help, has the difficult task of looking after me.
 
 GWENDOLEN.
 
@@ -2661,7 +2661,7 @@ Yes, I am Mr. Worthing's ward.
 
 GWENDOLEN.
 
-Oh! It is strange he never mentioned to me that he had a ward. How secretive of him! He grows more interesting hourly. I am not sure, however, that the news inspires me with feelings of unmixed delight. I am very fond of you, Cecily; I have liked you ever since I met you! But I am bound to state that now that I know that you are Mr. Worthing's ward, I cannot help expressing a wish you were—well, just a little older than you seem to be—and not quite so very alluring in appearance. In fact, if I may speak candidly—
+Oh! How strange that he never mentioned to me that he had a ward. How secretive of him! He grows more interesting by the hour. I'm not sure, however, that this news fills me with unmixed delight. I am very fond of you, Cecily; I have liked you ever since I met you! But I must say that now that I know you are Mr. Worthing's ward, I can't help wishing you were—well, just a little older than you seem to be—and not quite so very alluring in appearance. In fact, if I may speak candidly—
 
 She rises and goes to her.
 
@@ -2671,7 +2671,7 @@ Please do! I think that whenever one has anything unpleasant to say, one should 
 
 GWENDOLEN.
 
-Well, to speak with perfect candour, Cecily, I wish that you were fully forty-two, and more than usually plain for your age. Ernest has a strong upright nature. He is the very soul of truth and honour. Disloyalty would be as impossible to him as deception. But even men of the noblest possible moral character are extremely susceptible to the influence of the physical charms of others. Modern, no less than Ancient History, supplies us with many most painful examples of what I refer to. If it were not so, indeed, History would be quite unreadable.
+Well, to speak with perfect candour, Cecily, I wish you were fully forty-two, and more than usually plain for your age. Ernest has a strong, upright nature. He is the very soul of truth and honour. Disloyalty would be as impossible to him as deception. But even men of the noblest possible moral character are extremely susceptible to the influence of the physical charms of others. Modern history, no less than ancient, gives us many most painful examples of what I mean. If it were not so, indeed, history would be quite unreadable.
 
 CECILY.
 
@@ -2693,11 +2693,11 @@ Ernest never mentioned to me that he had a brother.
 
 CECILY.
 
-I am sorry to say they have not been on good terms for a long time.
+I'm sorry to say they haven't been on good terms for a long time.
 
 GWENDOLEN.
 
-Ah! that accounts for it. And now that I think of it I have never heard any man mention his brother. The subject seems distasteful to most men. Cecily, you have lifted a load from my mind. I was growing almost anxious. It would have been terrible if any cloud had come across a friendship like ours, would it not? Of course you are quite, quite sure that it is not Mr. Ernest Worthing who is your guardian?
+Ah! That explains it. And now that I think of it, I've never heard any man mention his brother. The subject seems distasteful to most men. Cecily, you've lifted a load from my mind. I was growing almost anxious. It would have been terrible if any cloud had come across a friendship like ours, wouldn't it? Of course you are quite, quite sure that it is not Mr. Ernest Worthing who is your guardian?
 
 CECILY.
 
@@ -2711,11 +2711,11 @@ GWENDOLEN.
 
 I beg your pardon?
 
-She speaks rather shyly and confidingly.
+She speaks rather shy and confidingly.
 
 CECILY.
 
-Dearest Gwendolen, there is no reason why I should make a secret of it to you. Our little county newspaper is sure to chronicle the fact next week. Mr. Ernest Worthing and I are engaged to be married.
+Dearest Gwendolen, there's no reason why I should make a secret of it to you. Our little county newspaper is sure to chronicle the fact next week. Mr. Ernest Worthing and I are engaged to be married.
 
 She speaks quite politely and rises.
 
@@ -2727,53 +2727,53 @@ She speaks very politely and rises.
 
 CECILY.
 
-I am afraid you must be under some misconception. Ernest proposed to me exactly ten minutes ago.
+I'm afraid you must be under some misconception. Ernest proposed to me exactly ten minutes ago.
 
 She shows her diary.
 
-She examines the diary carefully through her lorgnette.
+She examines the diary through her lorgnette carefully.
 
 GWENDOLEN.
 
-It is certainly very curious, for he asked me to be his wife yesterday afternoon at 5:30. If you would care to verify the incident, please do so. I never travel without my diary. One should always have something sensational to read on the train. I am so sorry, dear Cecily, if this disappoints you, but I am afraid I have the prior claim.
+It is certainly very curious, for he asked me to be his wife yesterday afternoon at 5.30. If you would care to verify the incident, pray do so. I never travel without my diary. One should always have something sensational to read in the train. I am so sorry, dear Cecily, if it is any disappointment to you, but I am afraid I have the prior claim.
 
 She produces her own diary.
 
 CECILY.
 
-It would distress me more than I can tell you, dear Gwendolen, if it caused you any mental or physical pain, but I feel I must point out that since Ernest proposed to you he has clearly changed his mind.
+It would distress me more than I can tell you, dear Gwendolen, if it caused you any mental or physical anguish, but I feel bound to point out that since Ernest proposed to you he clearly has changed his mind.
 
-She speaks thoughtfully.
+She speaks meditatively.
 
 GWENDOLEN.
 
-If the poor fellow has been trapped into any foolish promise, I shall consider it my duty to rescue him at once, and with a firm hand.
+If the poor fellow has been entrapped into any foolish promise I shall consider it my duty to rescue him at once, and with a firm hand.
 
 She speaks thoughtfully and sadly.
 
 CECILY.
 
-Whatever unfortunate entanglement my dear boy may have got into, I will never hold it against him after we are married.
+Whatever unfortunate entanglement my dear boy may have got into, I will never reproach him with it after we are married.
 
 GWENDOLEN.
 
-Are you referring to me, Miss Cardew, as an entanglement? You are presumptuous. On an occasion like this, speaking one’s mind becomes more than a moral duty. It becomes a pleasure.
+Do you allude to me, Miss Cardew, as an entanglement? You are presumptuous. On an occasion of this kind it becomes more than a moral duty to speak one's mind. It becomes a pleasure.
 
 CECILY.
 
-Are you suggesting, Miss Fairfax, that I trapped Ernest into an engagement? How dare you? This is no time for wearing the shallow mask of good manners. When I see a spade I call it a spade.
+Do you suggest, Miss Fairfax, that I entrapped Ernest into an engagement? How dare you? This is no time for wearing the shallow mask of manners. When I see a spade I call it a spade.
 
 She speaks satirically.
 
 GWENDOLEN.
 
-I am glad to say that I have never seen a spade. It is obvious that our social circles have been very different.
+I am glad to say that I have never seen a spade. It is obvious that our social spheres have been widely different.
 
-Merriman enters, followed by the footman, and he carries a salver, tablecloth, and plate stand; Cecily is about to answer back, and the presence of the servants has a restraining effect, under which both girls grow restless.
+Merriman enters, followed by the footman, who carries a salver, table cloth, and plate stand, and Cecily is about to retort as the presence of the servants exercises a restraining influence under which both girls chafe.
 
 MERRIMAN.
 
-Shall I set out tea here as usual, Miss?
+Shall I lay tea here as usual, Miss?
 
 She speaks sternly in a calm voice.
 
@@ -2781,19 +2781,19 @@ CECILY.
 
 Yes, as usual.
 
-Merriman begins to clear the table and lay the cloth, a long pause follows, and Cecily and Gwendolen glare at each other.
+Merriman begins to clear the table and lay the cloth, and after a long pause Cecily and Gwendolen glare at each other.
 
 GWENDOLEN.
 
-Are there many interesting walks in the area, Miss Cardew?
+Are there many interesting walks in the vicinity, Miss Cardew?
 
 CECILY.
 
-Oh! Yes! A great many. From the top of one of the hills quite close by, one can see five counties.
+Oh! yes! a great many. From the top of one of the hills quite close one can see five counties.
 
 GWENDOLEN.
 
-Five counties! I don’t think I would like that; I hate crowds.
+Five counties! I don't think I should like that; I hate crowds.
 
 She speaks sweetly.
 
@@ -2801,13 +2801,13 @@ CECILY.
 
 I suppose that is why you live in town?
 
-Gwendolen bites her lip and taps her foot nervously with her parasol.
+Gwendolen bites her lip and beats her foot nervously with her parasol.
 
-She looks around.
+She looks round.
 
 GWENDOLEN.
 
-This is quite a well-kept garden, Miss Cardew.
+Quite a well-kept garden this is, Miss Cardew.
 
 CECILY.
 
@@ -2827,13 +2827,13 @@ Personally I cannot understand how anybody manages to exist in the country, if a
 
 CECILY.
 
-Ah! This is what the newspapers call agricultural depression, is it not? I believe the aristocracy are suffering very much from it just now. It is almost an epidemic among them, I have been told. May I offer you some tea, Miss Fairfax?
+Ah! This is what the newspapers call agricultural depression, is it not? I believe the aristocracy are suffering very much from it just at present. It is almost an epidemic amongst them, I have been told. May I offer you some tea, Miss Fairfax?
 
 She speaks with elaborate politeness.
 
 GWENDOLEN.
 
-Thank you. Detestable girl! But I need tea!
+Thank you. Detestable girl! But I require tea!
 
 She speaks aside.
 
@@ -2843,13 +2843,13 @@ CECILY.
 
 Sugar?
 
-She speaks haughtily.
+She speaks superciliously.
 
 GWENDOLEN.
 
-No, thank you. Sugar is not fashionable anymore.
+No, thank you. Sugar is not fashionable any more.
 
-Cecily looks angrily at her, picks up the tongs, and puts four lumps of sugar into the cup.
+Cecily looks angrily at her, takes up the tongs and puts four lumps of sugar into the cup.
 
 She speaks severely.
 
@@ -2869,25 +2869,25 @@ CECILY.
 
 Hand that to Miss Fairfax.
 
-Merriman does so and goes out with the footman, and Gwendolen drinks the tea and makes a grimace, puts down the cup at once, reaches out her hand to the bread and butter, looks at it, and finds it is cake, and rises in indignation.
+Merriman does so, and goes out with the footman. Gwendolen drinks the tea and makes a face. She puts down the cup at once, reaches for the bread and butter, looks at it, and finds it is cake. She rises in indignation.
 
 GWENDOLEN.
 
-You have filled my tea with lumps of sugar, and though I asked most distinctly for bread and butter, you have given me cake. I am known for the gentleness of my disposition, and the extraordinary sweetness of my nature, but I warn you, Miss Cardew, you may go too far.
+You have filled my tea with lumps of sugar, and though I asked most clearly for bread and butter, you have given me cake. I am known for my gentle disposition and the extraordinary sweetness of my nature, but I warn you, Miss Cardew, you may go too far.
 
 She rises.
 
 CECILY.
 
-To save my poor, innocent, trusting boy from the machinations of any other girl there are no lengths to which I would not go.
+To save my poor, innocent, trusting boy from the schemes of any other girl, there is no limit to what I would do.
 
 GWENDOLEN.
 
-From the moment I saw you I distrusted you. I felt that you were false and deceitful. I am never deceived in such matters. My first impressions of people are invariably right.
+From the moment I saw you, I distrusted you. I felt that you were false and deceitful. I am never deceived in such matters. My first impressions of people are always right.
 
 CECILY.
 
-It seems to me, Miss Fairfax, that I am trespassing on your valuable time. No doubt you have many other calls of a similar character to make in the neighbourhood.
+It seems to me, Miss Fairfax, that I am trespassing on your valuable time. No doubt you have many other calls of a similar kind to make in the neighborhood.
 
 Jack enters.
 
@@ -2927,7 +2927,7 @@ She speaks very sweetly.
 
 CECILY.
 
-I knew there must be some misunderstanding, Miss Fairfax. The gentleman whose arm is at present round your waist is my guardian, Mr. John Worthing.
+I knew there must be some misunderstanding, Miss Fairfax. The gentleman whose arm is around your waist right now is my guardian, Mr. John Worthing.
 
 GWENDOLEN.
 
@@ -2971,7 +2971,7 @@ To what young lady? Good heavens! Gwendolen!
 
 CECILY.
 
-Yes! to good heavens, Gwendolen, I mean to Gwendolen.
+Yes! To good heavens, Gwendolen—I mean, to Gwendolen.
 
 He laughs.
 
@@ -2997,7 +2997,7 @@ CECILY.
 
 Algernon Moncrieff! Oh!
 
-The two girls move towards each other and put their arms around each other's waists as if for protection.
+The two girls move toward each other and put their arms around each other's waists as if for protection.
 
 CECILY.
 
@@ -3019,13 +3019,13 @@ He stands rather proudly.
 
 JACK.
 
-I could deny it if I wanted to. I could deny anything if I wanted to. But my name certainly is John. It has been John for years.
+I could deny it if I liked. I could deny anything if I liked. But my name certainly is John. It has been John for years.
 
 She speaks to Gwendolen.
 
 CECILY.
 
-A gross deception has been practised on both of us.
+A gross deception has been practiced on both of us.
 
 GWENDOLEN.
 
@@ -3041,7 +3041,7 @@ GWENDOLEN.
 
 You will call me sister, will you not?
 
-They embrace, and Jack and Algernon groan and walk up and down.
+They embrace while Jack and Algernon groan and walk up and down.
 
 She speaks rather brightly.
 
@@ -3085,19 +3085,19 @@ Never. Not even of any kind.
 
 GWENDOLEN.
 
-I am afraid it is quite clear, Cecily, that neither of us is engaged to be married to anyone.
+I am afraid it is quite clear, Cecily, that neither of us is engaged to be married to any one.
 
 CECILY.
 
-It is not a very pleasant position for a young girl to suddenly find herself in. Is it?
+It is not a very pleasant position for a young girl suddenly to find herself in. Is it?
 
 GWENDOLEN.
 
-Let us go into the house. They will hardly dare to come after us there.
+Let us go into the house. They will hardly venture to come after us there.
 
 CECILY.
 
-No, men are so cowardly, aren't they?
+No, men are so cowardly, aren’t they?
 
 They retire into the house with scornful looks.
 
@@ -3111,7 +3111,7 @@ Yes, and a perfectly wonderful Bunbury it is. The most wonderful Bunbury I have 
 
 JACK.
 
-Well, you have no right whatsoever to Bunbury here.
+Well, you’ve no right whatsoever to Bunbury here.
 
 ALGERNON.
 
@@ -3123,15 +3123,15 @@ Serious Bunburyist! Good heavens!
 
 ALGERNON.
 
-Well, one must be serious about something if one wants to have any amusement in life. I happen to be serious about Bunburying. What on earth you are serious about I haven't got the remotest idea. About everything, I should think. You have such an absolutely trivial nature.
+Well, one must be serious about something, if one wants to have any amusement in life. I happen to be serious about Bunburying. What on earth you are serious about I haven’t got the remotest idea. About everything, I should fancy. You have such an absolutely trivial nature.
 
 JACK.
 
-Well, the only small satisfaction I have in this whole wretched business is that your friend Bunbury is quite exploded. You won't be able to run down to the country quite so often as you used to, dear Algy. And a very good thing too.
+Well, the only small satisfaction I have in the whole of this wretched business is that your friend Bunbury is quite exploded. You won’t be able to run down to the country quite so often as you used to do, dear Algy. And a very good thing too.
 
 ALGERNON.
 
-Your brother is a little off colour, isn't he, dear Jack? You won't be able to disappear to London quite so frequently as your wicked custom was. And not a bad thing either.
+Your brother is a little off colour, isn’t he, dear Jack? You won’t be able to disappear to London quite so frequently as your wicked custom was. And not a bad thing either.
 
 JACK.
 
@@ -3155,7 +3155,7 @@ There is certainly no chance of your marrying Miss Cardew.
 
 ALGERNON.
 
-I don't think there is much likelihood, Jack, of you and Miss Fairfax being united.
+I don’t think there is much likelihood, Jack, of you and Miss Fairfax being united.
 
 JACK.
 
@@ -3163,25 +3163,25 @@ Well, that is no business of yours.
 
 ALGERNON.
 
-If it was my business, I wouldn't talk about it. It is very vulgar to talk about one's business. Only people like stockbrokers do that, and then merely at dinner parties.
+If it was my business, I wouldn’t talk about it. It is very vulgar to talk about one’s business. Only people like stock-brokers do that, and then merely at dinner parties.
 
 He begins to eat muffins.
 
 JACK.
 
-How can you sit there calmly eating muffins when we are in this horrible trouble? I can't understand it. You seem to me to be perfectly heartless.
+How can you sit there, calmly eating muffins when we are in this horrible trouble, I can’t make out. You seem to me to be perfectly heartless.
 
 ALGERNON.
 
-Well, I can't eat muffins in an agitated manner. The butter would probably get on my cuffs. One should always eat muffins quite calmly. It is the only way to eat them.
+Well, I can’t eat muffins in an agitated manner. The butter would probably get on my cuffs. One should always eat muffins quite calmly. It is the only way to eat them.
 
 JACK.
 
-I say it's perfectly heartless your eating muffins at all, under the circumstances.
+I say it’s perfectly heartless your eating muffins at all, under the circumstances.
 
 ALGERNON.
 
-When I am in trouble, eating is the only thing that consoles me. Indeed, when I am in really great trouble, as anyone who knows me intimately will tell you, I refuse everything except food and drink. At the present moment I am eating muffins because I am unhappy. Besides, I am particularly fond of muffins.
+When I'm in trouble, eating is the only thing that comforts me. In fact, when I'm in really great trouble, as anyone who knows me well will tell you, I refuse everything except food and drink. Right now I'm eating muffins because I'm unhappy. Besides, I'm particularly fond of muffins.
 
 He rises.
 
@@ -3189,7 +3189,7 @@ He rises.
 
 JACK.
 
-Well, that is no reason why you should eat them all in that greedy way.
+Well, that's no reason for you to eat them all in that greedy way.
 
 He takes muffins from Algernon.
 
@@ -3205,11 +3205,11 @@ Good heavens! I suppose a man may eat his own muffins in his own garden.
 
 ALGERNON.
 
-But you have just said it was perfectly heartless to eat muffins.
+But you just said it was completely heartless to eat muffins.
 
 JACK.
 
-I said it was perfectly heartless of you, under the circumstances. That is a very different thing.
+I said it was completely heartless of you, under the circumstances. That's a very different thing.
 
 ALGERNON.
 
@@ -3219,45 +3219,45 @@ He seizes the muffin-dish from Jack.
 
 JACK.
 
-Algy, I wish to goodness you would go.
+Algy, I really wish you would go.
 
 ALGERNON.
 
-You can’t possibly ask me to go without having some dinner. It’s absurd. I never go without my dinner. No one ever does, except vegetarians and people like that. Besides, I have just made arrangements with Dr. Chasuble to be christened at a quarter to six under the name of Ernest.
+You can't possibly ask me to go without having some dinner. It's absurd. I never go without my dinner. No one ever does, except vegetarians and people like that. Besides, I've just made arrangements with Dr. Chasuble to be christened at a quarter to six under the name of Ernest.
 
 JACK.
 
-My dear fellow, the sooner you give up that nonsense the better. I made arrangements this morning with Dr. Chasuble to be christened myself at 5:30, and I naturally will take the name of Ernest. Gwendolen would wish it. We can’t both be christened Ernest. It’s absurd. Besides, I have a perfect right to be christened if I like. There is no evidence at all that I have ever been christened by anybody. I should think it extremely probable I never was, and so does Dr. Chasuble. It is entirely different in your case. You have been christened already.
+My dear fellow, the sooner you give up that nonsense the better. I made arrangements this morning with Dr. Chasuble to be christened myself at 5:30, and I naturally will take the name of Ernest. Gwendolen would want it. We can't both be christened Ernest. It's absurd. Besides, I have every right to be christened if I like. There's no evidence at all that I've ever been christened by anybody. I should think it extremely likely I never was, and so does Dr. Chasuble. It's entirely different in your case. You've already been christened.
 
 ALGERNON.
 
-Yes, but I have not been christened for years.
+Yes, but I haven't been christened for years.
 
 JACK.
 
-Yes, but you have been christened. That is the important thing.
+Yes, but you have been christened. That's the important thing.
 
 ALGERNON.
 
-Quite so. So I know my constitution can stand it. If you are not quite sure about your ever having been christened, I must say I think it rather dangerous your venturing on it now. It might make you very unwell. You can hardly have forgotten that someone very closely connected with you was very nearly carried off this week in Paris by a severe chill.
+Quite so. So I know my constitution can stand it. If you're not quite sure about ever having been christened, I must say I think it's rather dangerous for you to venture on it now. It might make you very unwell. You can hardly have forgotten that someone very closely connected with you was very nearly carried off this week in Paris by a severe chill.
 
 JACK.
 
-Yes, but you said yourself that a severe chill was not hereditary.
+Yes, but you said yourself that a severe chill wasn't hereditary.
 
 ALGERNON.
 
-It used not to be, I know—but I daresay it is now. Science is always making wonderful improvements in things.
+It didn't use to be, I know—but I daresay it is now. Science is always making wonderful improvements in things.
 
 He picks up the muffin-dish.
 
 JACK.
 
-Oh, that is nonsense; you are always talking nonsense.
+Oh, that's nonsense; you're always talking nonsense.
 
 ALGERNON.
 
-Jack, you're at the muffins again! I wish you wouldn't. There are only two left. I told you I'm particularly fond of muffins.
+Jack, you're at the muffins again! I wish you wouldn't. There are only two left. I told you I was particularly fond of muffins.
 
 He takes them.
 
@@ -3267,7 +3267,7 @@ But I hate tea-cake.
 
 ALGERNON.
 
-Then why on earth do you let tea-cake be served to your guests? What ideas of hospitality you have!
+Why on earth, then, do you allow tea-cake to be served to your guests? What ideas you have about hospitality!
 
 JACK.
 
@@ -3275,9 +3275,9 @@ Algernon! I've already told you to go. I don't want you here. Why don't you go!
 
 ALGERNON.
 
-I haven’t quite finished my tea yet! And there is still one muffin left.
+I haven't quite finished my tea yet! and there's still one muffin left.
 
-Jack groans and sinks into a chair, and Algernon still continues eating.
+Jack groans and sinks into a chair while Algernon continues eating.
 
 ACT DROP
 
@@ -3291,11 +3291,11 @@ Gwendolen and Cecily are at the window, looking out into the garden.
 
 GWENDOLEN.
 
-The fact that they did not follow us into the house right away, as anyone else would have done, seems to me to show that they still have some sense of shame left.
+They didn't follow us into the house right away, the way anyone else would have. That seems to me to show they still have some sense of shame left.
 
 CECILY.
 
-They have been eating muffins. That looks like repentance.
+They've been eating muffins. That looks like repentance.
 
 She speaks after a pause.
 
@@ -3305,7 +3305,7 @@ They don't seem to notice us at all. Couldn't you cough?
 
 CECILY.
 
-But I haven't got a cough.
+But I don't have a cough.
 
 GWENDOLEN.
 
@@ -3317,17 +3317,17 @@ They're coming over. That's very bold of them.
 
 GWENDOLEN.
 
-Let us keep a dignified silence.
+Let's keep a dignified silence.
 
 CECILY.
 
 Certainly. It's the only thing to do now.
 
-Jack enters followed by Algernon, and they whistle some dreadful popular tune from a British Opera.
+Jack enters, followed by Algernon, and they whistle some dreadful popular tune from a British Opera.
 
 GWENDOLEN.
 
-This dignified silence seems to be producing an unpleasant effect.
+This dignified silence seems to be having an unpleasant effect.
 
 CECILY.
 
@@ -3335,7 +3335,7 @@ A most distasteful one.
 
 GWENDOLEN.
 
-But we will not be the first to speak.
+But we won't be the first to speak.
 
 CECILY.
 
@@ -3347,7 +3347,7 @@ Mr. Worthing, I have something very particular to ask you. Much depends on your 
 
 CECILY.
 
-Gwendolen, your common sense is invaluable. Mr. Moncrieff, kindly answer me the following question. Why did you pretend to be my guardian's brother?
+Gwendolen, your common sense is invaluable. Mr. Moncrieff, please answer me the following question. Why did you pretend to be my guardian's brother?
 
 ALGERNON.
 
@@ -3357,7 +3357,7 @@ She speaks to Gwendolen.
 
 CECILY.
 
-That certainly seems like a satisfactory explanation, doesn't it?
+That certainly seems a satisfactory explanation, doesn't it?
 
 GWENDOLEN.
 
@@ -3365,11 +3365,11 @@ Yes, dear, if you can believe him.
 
 CECILY.
 
-I don't. But that does not affect the wonderful beauty of his answer.
+I don't. But that doesn't affect the wonderful beauty of his answer.
 
 GWENDOLEN.
 
-True. In matters of serious importance, style, not sincerity, is the vital thing. Mr. Worthing, what explanation can you offer me for pretending to have a brother? Was it so that you might have a chance to come up to town to see me as often as possible?
+True. In matters of grave importance, style, not sincerity, is the vital thing. Mr. Worthing, what explanation can you offer me for pretending to have a brother? Was it so that you might have a chance to come up to town to see me as often as possible?
 
 JACK.
 
@@ -3377,13 +3377,13 @@ Can you doubt it, Miss Fairfax?
 
 GWENDOLEN.
 
-I have the gravest doubts on the subject. But I intend to crush them. This is not the moment for German scepticism. Their explanations appear to be quite satisfactory, especially Mr. Worthing's. His seems to me to have the stamp of truth upon it.
+I have the gravest doubts on the subject. But I intend to crush them. This is not the moment for German scepticism. Their explanations appear to be quite satisfactory, especially Mr. Worthing's. That seems to me to have the stamp of truth on it.
 
 She moves to Cecily.
 
 CECILY.
 
-I am more than content with what Mr. Moncrieff said. His voice alone inspires one with absolute trust.
+I am more than content with what Mr. Moncrieff said. His voice alone inspires absolute belief.
 
 GWENDOLEN.
 
@@ -3395,15 +3395,15 @@ Yes. I mean no.
 
 GWENDOLEN.
 
-True! I had forgotten. There are principles at stake that one cannot give up. Which of us should tell them? It is not a pleasant task.
+True! I had forgotten. There are principles at stake that one cannot surrender. Which of us should tell them? The task is not a pleasant one.
 
 CECILY.
 
-Could we not both speak at the same time?
+Couldn't we both speak at the same time?
 
 GWENDOLEN.
 
-An excellent idea! I nearly always speak at the same time as other people. Will you take the timing from me?
+An excellent idea! I nearly always speak at the same time as other people. Will you take the time from me?
 
 CECILY.
 
@@ -3411,13 +3411,13 @@ Certainly.
 
 Gwendolen beats time with uplifted finger.
 
-GWENDOLEN and CECILY Your first names are still an impossible barrier. That is all!
+GWENDOLEN and CECILY Your Christian names are still an insuperable barrier. That is all!
 
-They speak together.
+Cecily speaks together.
 
-JACK and ALGERNON Our first names! Is that all? But we are going to be christened this afternoon.
+JACK and ALGERNON Our Christian names! Is that all? But we are going to be christened this afternoon.
 
-They speak together.
+Cecily speaks together.
 
 She speaks to Jack.
 
@@ -3441,13 +3441,13 @@ I am!
 
 GWENDOLEN.
 
-How absurd to talk of the equality of the sexes! When it comes to self-sacrifice, men are infinitely beyond us.
+How absurd to talk of the equality of the sexes! Where questions of self-sacrifice are concerned, men are infinitely beyond us.
 
 JACK.
 
 We are.
 
-He clasps hands with Algernon.
+Jack clasps hands with Algernon.
 
 CECILY.
 
@@ -3467,7 +3467,7 @@ Darling!
 
 They fall into each other's arms.
 
-Merriman enters and coughs loudly when he sees the situation.
+Merriman enters, and when he enters he coughs loudly, seeing the situation.
 
 MERRIMAN.
 
@@ -3489,7 +3489,7 @@ Only that I am engaged to be married to Mr. Worthing, mamma.
 
 LADY BRACKNELL.
 
-Come here. Sit down. Sit down immediately. Hesitation of any kind is a sign of mental decay in the young, of physical weakness in the old. I learned of my daughter's sudden flight from her trusty maid, whose confidence I purchased with a small coin, and I followed her at once by a luggage train. Her unhappy father is, I am glad to say, under the impression that she is attending a more than usually lengthy lecture by the University Extension Scheme on the Influence of a permanent income on Thought. I do not propose to correct him. Indeed I have never corrected him on any question. I would consider it wrong. But of course, you will clearly understand that all communication between yourself and my daughter must cease immediately from this moment. On this point, as indeed on all points, I am firm.
+Come here. Sit down. Sit down at once. Any kind of hesitation is a sign of mental decline in the young, and of physical weakness in the old. When I learned from your trusted maid—whose confidence I bought with a small coin—that my daughter had suddenly run off, I followed her at once on a luggage train. Her unhappy father is, I am glad to say, under the impression that she is attending a more than usually lengthy lecture by the University Extension Scheme on the Influence of a permanent income on Thought. I do not intend to correct him. Indeed, I have never corrected him on any question. I would consider it wrong. But of course, you will clearly understand that all communication between yourself and my daughter must stop immediately from this moment. On this point, as indeed on all points, I am firm.
 
 She turns to Jack.
 
@@ -3507,7 +3507,7 @@ Yes, Aunt Augusta.
 
 LADY BRACKNELL.
 
-May I ask if it is in this house that your invalid friend Mr. Bunbury resides?
+May I ask if it is in this house that your invalid friend Mr. Bunbury lives?
 
 He stammers.
 
@@ -3569,7 +3569,7 @@ LADY BRACKNELL.
 
 I do not know whether there is anything peculiarly exciting in the air of this particular part of Hertfordshire, but the number of engagements that go on seems to me considerably above the proper average that statistics have laid down for our guidance. I think some preliminary inquiry on my part would not be out of place. Mr. Worthing, is Miss Cardew at all connected with any of the larger railway stations in London? I merely desire information. Until yesterday I had no idea that there were any families or persons whose origin was a Terminus.
 
-Jack looks perfectly furious but restrains himself.
+Jack looks perfectly furious, but restrains himself.
 
 He speaks in a clear, cold voice.
 
@@ -3579,11 +3579,11 @@ Miss Cardew is the granddaughter of the late Mr. Thomas Cardew of 149 Belgrave S
 
 LADY BRACKNELL.
 
-That sounds acceptable. Three addresses always inspire confidence, even in tradesmen. But what proof do I have that they are genuine?
+That sounds not unsatisfactory. Three addresses always inspire confidence, even in tradesmen. But what proof have I of their authenticity?
 
 JACK.
 
-I have carefully kept the Court Guides from that period. They are available for your inspection, Lady Bracknell.
+I have carefully preserved the Court Guides of the period. They are open to your inspection, Lady Bracknell.
 
 She speaks grimly.
 
@@ -3593,33 +3593,33 @@ I have known strange errors in that publication.
 
 JACK.
 
-Miss Cardew's family solicitors are Messrs. Markby, Markby, and Markby.
+Miss Cardew’s family solicitors are Messrs. Markby, Markby, and Markby.
 
 LADY BRACKNELL.
 
-Markby, Markby, and Markby? A firm of the very highest standing in their profession. Indeed, I am told that one of the Mr. Markbys is occasionally to be seen at dinner parties. So far I am satisfied.
+Markby, Markby, and Markby? A firm of the very highest position in their profession. Indeed I am told that one of the Mr. Markby’s is occasionally to be seen at dinner parties. So far I am satisfied.
 
 He speaks very irritably.
 
 JACK.
 
-How extremely kind of you, Lady Bracknell! I also have in my possession, you will be pleased to hear, certificates of Miss Cardew's birth, baptism, whooping cough, registration, vaccination, confirmation, and the measles—both the German and the English variety.
+How extremely kind of you, Lady Bracknell! I have also in my possession, you will be pleased to hear, certificates of Miss Cardew’s birth, baptism, whooping cough, registration, vaccination, confirmation, and the measles; both the German and the English variety.
 
 LADY BRACKNELL.
 
-Ah! A life crowded with incident, I see; though perhaps somewhat too exciting for a young girl. I am not myself in favour of premature experiences. Gwendolen! The time approaches for our departure. We have not a moment to lose. As a matter of form, Mr. Worthing, I had better ask you if Miss Cardew has any little fortune?
+Ah! A life crowded with incident, I see; though perhaps somewhat too exciting for a young girl. I am not myself in favour of premature experiences. Gwendolen! the time approaches for our departure. We have not a moment to lose. As a matter of form, Mr. Worthing, I had better ask you if Miss Cardew has any little fortune?
 
 She rises and looks at her watch.
 
 JACK.
 
-Oh! About a hundred and thirty thousand pounds in the Funds. That is all. Goodbye, Lady Bracknell. So pleased to have seen you.
+Oh! about a hundred and thirty thousand pounds in the Funds. That is all. Goodbye, Lady Bracknell. So pleased to have seen you.
 
 She sits down again.
 
 LADY BRACKNELL.
 
-A moment, Mr. Worthing. A hundred and thirty thousand pounds! And in the Funds! Miss Cardew seems to me a most attractive young lady, now that I look at her. Few girls of the present day have any really solid qualities, any of the qualities that last and improve with time. We live, I regret to say, in an age of surfaces. Come over here, dear. Pretty child! Your dress is sadly simple, and your hair seems almost as Nature might have left it. But we can soon change all that. A thoroughly experienced French maid produces a really marvellous result in a very brief space of time. I remember recommending one to young Lady Lancing, and after three months her own husband did not know her.
+A moment, Mr. Worthing. A hundred and thirty thousand pounds! And in the Funds! Miss Cardew seems to me a most attractive young lady, now that I look at her. Few girls of the present day have any really solid qualities, any of the qualities that last, and improve with time. We live, I regret to say, in an age of surfaces. Come over here, dear. Pretty child! your dress is sadly simple, and your hair seems almost as Nature might have left it. But we can soon alter all that. A thoroughly experienced French maid produces a really marvellous result in a very brief space of time. I remember recommending one to young Lady Lancing, and after three months her own husband did not know her.
 
 She speaks to Cecily.
 
@@ -3629,11 +3629,11 @@ JACK.
 
 And after six months nobody knew her.
 
-She glares at Jack for a few moments, then bends with a practised smile to Cecily.
+She glares at Jack for a few moments, then bends, with a practised smile, to Cecily.
 
 LADY BRACKNELL.
 
-Kindly turn round, sweet child. No, the side view is what I want. Yes, quite as I expected. There are distinct social possibilities in your profile. The two weak points in our age are its lack of principle and its lack of profile. The chin a little higher, dear. Style largely depends on the way the chin is worn. They are worn very high just at present. Algernon!
+Kindly turn round, sweet child. No, the side view is what I want. Yes, quite as I expected. There are distinct social possibilities in your profile. The two weak points in our age are its want of principle and its want of profile. The chin a little higher, dear. Style largely depends on the way the chin is worn. They are worn very high, just at present. Algernon!
 
 Cecily turns completely round.
 
@@ -3645,11 +3645,11 @@ Yes, Aunt Augusta!
 
 LADY BRACKNELL.
 
-There are distinct social possibilities in Miss Cardew's profile.
+There are distinct social possibilities in Miss Cardew’s profile.
 
 ALGERNON.
 
-Cecily is the sweetest, dearest, prettiest girl in the whole world. And I don't care twopence about social possibilities.
+Cecily is the sweetest, dearest, prettiest girl in the whole world. And I don’t care twopence about social possibilities.
 
 LADY BRACKNELL.
 
@@ -3673,7 +3673,7 @@ Thank you, Lady Bracknell.
 
 LADY BRACKNELL.
 
-You may also call me Aunt Augusta from now on.
+You may also address me as Aunt Augusta from now on.
 
 CECILY.
 
@@ -3681,7 +3681,7 @@ Thank you, Aunt Augusta.
 
 LADY BRACKNELL.
 
-The marriage, I think, had better take place quite soon.
+I think the marriage had better take place quite soon.
 
 ALGERNON.
 
@@ -3693,15 +3693,15 @@ Thank you, Aunt Augusta.
 
 LADY BRACKNELL.
 
-To speak frankly, I am not in favour of long engagements. They give people the chance to discover each other’s character before marriage, which I think is never advisable.
+To speak frankly, I am not in favour of long engagements. They give people the opportunity of finding out each other’s character before marriage, which I think is never advisable.
 
 JACK.
 
-I beg your pardon for interrupting you, Lady Bracknell, but this engagement is quite out of the question. I am Miss Cardew’s guardian, and she cannot marry without my consent until she comes of age. That consent I absolutely refuse to give.
+I beg your pardon for interrupting you, Lady Bracknell, but this engagement is quite out of the question. I am Miss Cardew’s guardian, and she cannot marry without my consent until she comes of age. That consent I absolutely decline to give.
 
 LADY BRACKNELL.
 
-On what grounds, may I ask? Algernon is an extremely, I might almost say an ostentatiously, eligible young man. He has nothing, but he looks everything. What more can one desire?
+May I ask on what grounds? Algernon is an extremely, I may almost say an ostentatiously, eligible young man. He has nothing, but he looks everything. What more can one desire?
 
 JACK.
 
@@ -3711,19 +3711,19 @@ Algernon and Cecily look at him in indignant amazement.
 
 LADY BRACKNELL.
 
-Untruthful! My nephew Algernon? Impossible! He is an Oxford man.
+Untruthful! My nephew Algernon? Impossible! He is an Oxonian.
 
 JACK.
 
-I fear there can be no possible doubt about the matter. This afternoon, during my temporary absence in London on an important question of romance, he gained entry to my house by falsely pretending to be my brother. Under an assumed name he drank, as my butler has just informed me, an entire pint bottle of my Perrier-Jouet, Brut, ’89—wine I was specially reserving for myself. Continuing his disgraceful deception, he succeeded over the course of the afternoon in winning the affections of my only ward. He then stayed for tea and devoured every single muffin. And what makes his conduct all the more heartless is that he was perfectly well aware from the first that I have no brother, that I never had a brother, and that I don’t intend to have a brother, not of any kind. I distinctly told him so myself yesterday afternoon.
+I fear there can be no possible doubt about the matter. This afternoon, while I was temporarily away in London on an important question of romance, he gained admission to my house by falsely pretending to be my brother. Under an assumed name he drank, I’ve just been informed by my butler, an entire pint bottle of my Perrier-Jouet, Brut, ’89; wine I was specially reserving for myself. Continuing his disgraceful deception, he succeeded in the course of the afternoon in alienating the affections of my only ward. He subsequently stayed to tea, and devoured every single muffin. And what makes his conduct all the more heartless is that he was perfectly well aware from the first that I have no brother, that I never had a brother, and that I don’t intend to have a brother, not even of any kind. I distinctly told him so myself yesterday afternoon.
 
 LADY BRACKNELL.
 
-Ahem! Mr. Worthing, after careful consideration I have decided entirely to overlook my nephew’s conduct toward you.
+Ahem! Mr. Worthing, after careful consideration I have decided to completely overlook my nephew’s conduct toward you.
 
 JACK.
 
-That is very generous of you, Lady Bracknell. My own decision, however, is unalterable. I refuse to give my consent.
+That is very generous of you, Lady Bracknell. My own decision, however, is unalterable. I decline to give my consent.
 
 She speaks to Cecily.
 
@@ -3735,25 +3735,25 @@ Cecily goes over.
 
 CECILY.
 
-Well, I am really only eighteen, but I always say twenty when I go to evening parties.
+Well, I am really only eighteen, but I always admit to twenty when I go to evening parties.
 
 LADY BRACKNELL.
 
-You are perfectly right to make some slight adjustment. Indeed, no woman should ever be quite accurate about her age. It looks so calculating... Eighteen, but admitting to twenty at evening parties. Well, it will not be very long before you are of age and free from the restraints of guardianship. So I don’t think your guardian’s consent is, after all, a matter of any importance.
+You are perfectly right to make some slight alteration. Indeed, no woman should ever be quite accurate about her age. It looks so calculating... Eighteen, but admitting to twenty at evening parties. Well, it will not be very long before you are of age and free from the restraints of tutelage. So I don’t think your guardian’s consent is, after all, a matter of any importance.
 
 She speaks in a meditative manner.
 
 JACK.
 
-Please excuse me for interrupting you again, Lady Bracknell, but it is only fair to tell you that under the terms of her grandfather’s will Miss Cardew does not legally come of age until she is thirty-five.
+Pray excuse me, Lady Bracknell, for interrupting you again, but it is only fair to tell you that according to the terms of her grandfather’s will Miss Cardew does not come legally of age till she is thirty-five.
 
 LADY BRACKNELL.
 
-That does not seem like a serious problem to me. Thirty-five is a very attractive age. London society is full of women of the very highest birth who have, by their own free choice, remained thirty-five for years. Lady Dumbleton is a perfect example. To my own knowledge she has been thirty-five ever since she reached the age of forty, which was many years ago now. I see no reason why our dear Cecily should not be even more attractive at the age you mention than she is at present. There will be a large accumulation of property.
+That does not seem to me to be a grave objection. Thirty-five is a very attractive age. London society is full of women of the very highest birth who have, of their own free choice, remained thirty-five for years. Lady Dumbleton is an instance in point. To my own knowledge she has been thirty-five ever since she arrived at the age of forty, which was many years ago now. I see no reason why our dear Cecily should not be even still more attractive at the age you mention than she is at present. There will be a large accumulation of property.
 
 CECILY.
 
-Algy, could you wait for me until I was thirty-five?
+Algy, could you wait for me till I was thirty-five?
 
 ALGERNON.
 
@@ -3761,7 +3761,7 @@ Of course I could, Cecily. You know I could.
 
 CECILY.
 
-Yes, I felt it instinctively, but I couldn’t wait all that time. I hate waiting even five minutes for anybody. It always makes me rather cross. I know I am not punctual myself, but I do like punctuality in others, and waiting, even to be married, is quite out of the question.
+Yes, I felt it instinctively, but I couldn’t wait all that time. I hate waiting even five minutes for anybody. It always makes me rather cross. I am not punctual myself, I know, but I do like punctuality in others, and waiting, even to be married, is quite out of the question.
 
 ALGERNON.
 
@@ -3773,7 +3773,7 @@ I don’t know, Mr. Moncrieff.
 
 LADY BRACKNELL.
 
-My dear Mr. Worthing, since Miss Cardew states firmly that she cannot wait until she is thirty-five—a remark which I must say seems to me to show a somewhat impatient nature—I would ask you to reconsider your decision.
+My dear Mr. Worthing, as Miss Cardew states positively that she cannot wait till she is thirty-five—a remark which I am bound to say seems to me to show a somewhat impatient nature—I would beg of you to reconsider your decision.
 
 JACK.
 
@@ -3805,7 +3805,7 @@ Everything is quite ready for the christenings.
 
 LADY BRACKNELL.
 
-The christenings, sir! Is that not somewhat premature?
+The christenings, sir! Is not that somewhat premature?
 
 Looking rather puzzled, he points to Jack and Algernon.
 
@@ -3827,7 +3827,7 @@ I don’t think that, as things are now, it would be of much practical value to 
 
 CHASUBLE.
 
-I am grieved to hear such sentiments from you, Mr. Worthing. They savour of the heretical views of the Anabaptists, views that I have completely refuted in four of my unpublished sermons. However, since your present mood seems to be a particularly secular one, I will return to the church at once. Indeed, I have just been informed by the pew-opener that for the last hour and a half Miss Prism has been waiting for me in the vestry.
+I am grieved to hear such sentiments from you, Mr. Worthing. They savour of the heretical views of the Anabaptists, views that I have completely refuted in four of my unpublished sermons. However, as your present mood seems to be one peculiarly secular, I will return to the church at once. Indeed, I have just been informed by the pew-opener that for the last hour and a half Miss Prism has been waiting for me in the vestry.
 
 She starts.
 
@@ -3841,23 +3841,23 @@ Yes, Lady Bracknell. I am on my way to join her.
 
 LADY BRACKNELL.
 
-Please let me keep you for a moment. This matter may prove to be of vital importance to Lord Bracknell and myself. Is this Miss Prism a woman of unpleasant appearance, remotely connected with education?
+Please allow me to keep you for a moment. This matter may prove to be of vital importance to Lord Bracknell and myself. Is this Miss Prism a woman of repellent appearance, remotely connected with education?
 
 He speaks somewhat indignantly.
 
 CHASUBLE.
 
-She is the most cultured of ladies, and the very picture of respectability.
+She is the most cultivated of ladies, and the very picture of respectability.
 
 LADY BRACKNELL.
 
 It is obviously the same person. May I ask what position she holds in your household?
 
-Chasuble speaks severely.
+He speaks severely.
 
 CHASUBLE.
 
-I am unmarried, madam.
+I am a celibate, madam.
 
 Jack interposes.
 
@@ -3867,13 +3867,13 @@ Miss Prism, Lady Bracknell, has been for the last three years Miss Cardew's este
 
 LADY BRACKNELL.
 
-In spite of what I hear of her, I must see her at once. Send for her.
+In spite of what I hear of her, I must see her at once. Let her be sent for.
 
 Chasuble looks off.
 
 CHASUBLE.
 
-She is coming; she is near.
+She approaches; she is near.
 
 Miss Prism enters hurriedly.
 
@@ -3881,13 +3881,13 @@ MISS PRISM.
 
 I was told you expected me in the vestry, dear Canon. I have been waiting for you there for an hour and three-quarters.
 
-Miss Prism catches sight of Lady Bracknell, who has fixed her with a stony glare, and Miss Prism grows pale and shrinks back and looks anxiously around as if wanting to escape.
+Miss Prism catches sight of Lady Bracknell, who has fixed her with a stony glare, and Miss Prism grows pale and quails and looks anxiously round as if desirous to escape.
 
 Lady Bracknell speaks in a severe, judicial voice.
 
 LADY BRACKNELL.
 
-Prism! Come here, Prism! Prism! Where is that baby? Twenty-eight years ago, Prism, you left Lord Bracknell's house, Number 104, Upper Grosvenor Street, in charge of a baby carriage that contained a baby boy. You never returned. A few weeks later, through the thorough investigations of the Metropolitan police, the baby carriage was discovered at midnight, standing by itself in a remote corner of Bayswater. It contained the manuscript of a three-volume novel of more than usually revolting sentimentality. But the baby was not there! Prism! Where is that baby?
+Prism! Come here, Prism! Prism! Where is that baby? Twenty-eight years ago, Prism, you left Lord Bracknell's house, Number 104, Upper Grosvenor Street, in charge of a perambulator that contained a baby of the male sex. You never returned. A few weeks later, through the elaborate investigations of the Metropolitan police, the perambulator was discovered at midnight, standing by itself in a remote corner of Bayswater. It contained the manuscript of a three-volume novel of more than usually revolting sentimentality. But the baby was not there! Prism! Where is that baby?
 
 Miss Prism bows her head in shame.
 
@@ -3897,19 +3897,19 @@ General consternation occurs, the Canon starts back in horror, and Algernon and 
 
 Miss Prism starts in involuntary indignation.
 
-Everyone looks at Miss Prism.
+Every one looks at Miss Prism.
 
 A pause occurs.
 
 MISS PRISM.
 
-Lady Bracknell, I admit with shame that I do not know. I only wish I did. The plain facts of the case are these. On the morning of the day you mention, a day that is forever branded on my memory, I prepared as usual to take the baby out in its baby carriage. I also had with me a somewhat old, but roomy handbag in which I had intended to place the manuscript of a work of fiction that I had written during my few unoccupied hours. In a moment of mental distraction, for which I can never forgive myself, I put the manuscript in the baby carriage, and placed the baby in the handbag.
+Lady Bracknell, I admit with shame that I do not know. I only wish I did. The plain facts of the case are these. On the morning of the day you mention, a day that is for ever branded on my memory, I prepared as usual to take the baby out in its perambulator. I had also with me a somewhat old, but capacious hand-bag in which I had intended to place the manuscript of a work of fiction that I had written during my few unoccupied hours. In a moment of mental abstraction, for which I never can forgive myself, I deposited the manuscript in the bassinet, and placed the baby in the hand-bag.
 
 Jack, who has been listening attentively, speaks.
 
 JACK.
 
-But where did you leave the handbag?
+But where did you deposit the hand-bag?
 
 MISS PRISM.
 
@@ -3917,11 +3917,11 @@ Do not ask me, Mr. Worthing.
 
 JACK.
 
-Miss Prism, this is a matter of no small importance to me. I insist on knowing where you left the handbag that contained that infant.
+Miss Prism, this is a matter of no small importance to me. I insist on knowing where you deposited the hand-bag that contained that infant.
 
 MISS PRISM.
 
-I left it in the cloakroom of one of the larger railway stations in London.
+I left it in the cloak-room of one of the larger railway stations in London.
 
 JACK.
 
@@ -3937,7 +3937,7 @@ Miss Prism sinks into a chair.
 
 JACK.
 
-I must go to my room for a moment. Gwendolen, wait here for me.
+I must retire to my room for a moment. Gwendolen, wait here for me.
 
 GWENDOLEN.
 
@@ -3951,9 +3951,9 @@ What do you think this means, Lady Bracknell?
 
 LADY BRACKNELL.
 
-I dare not even suspect it, Dr. Chasuble. I hardly need tell you that in families of high position strange coincidences are not supposed to occur. They are hardly considered proper.
+I dare not even suspect it, Dr. Chasuble. I hardly need to tell you that in families of high position, strange coincidences are not supposed to happen. They are hardly considered acceptable.
 
-Noises are heard overhead as if someone was throwing trunks around, and everyone looks up.
+Noises are heard overhead, as if someone is throwing trunks around, and everyone looks up.
 
 CECILY.
 
@@ -3965,7 +3965,7 @@ Your guardian has a very emotional nature.
 
 LADY BRACKNELL.
 
-This noise is extremely unpleasant. It sounds as if he was having an argument. I dislike arguments of any kind. They are always vulgar, and often convincing.
+This noise is extremely unpleasant. It sounds as if he is having an argument. I dislike arguments of any kind. They are always vulgar, and often convincing.
 
 Chasuble looks up.
 
@@ -3973,35 +3973,35 @@ CHASUBLE.
 
 It has stopped now.
 
-The noise is redoubled.
+The noise doubles.
 
 LADY BRACKNELL.
 
-I wish he would arrive at some conclusion.
+I wish he would come to some conclusion.
 
 GWENDOLEN.
 
-This suspense is terrible. I hope it will last.
+This suspense is terrible. I hope it lasts.
 
-Jack enters with a hand-bag of black leather in his hand.
+Jack enters with a black leather handbag in his hand.
 
 Jack rushes over to Miss Prism.
 
 JACK.
 
-Is this the hand-bag, Miss Prism? Examine it carefully before you speak. The happiness of more than one life depends on your answer.
+Is this the handbag, Miss Prism? Examine it carefully before you speak. The happiness of more than one life depends on your answer.
 
 Miss Prism speaks calmly.
 
 MISS PRISM.
 
-It seems to be mine. Yes, here is the injury it received through the upsetting of a Gower Street omnibus in younger and happier days. Here is the stain on the lining caused by the explosion of a temperance beverage, an incident that occurred at Leamington. And here, on the lock, are my initials. I had forgotten that in an extravagant mood I had had them placed there. The bag is undoubtedly mine. I am delighted to have it so unexpectedly restored to me. It has been a great inconvenience being without it all these years.
+It seems to be mine. Yes, here is the injury it received when a Gower Street omnibus overturned, in younger and happier days. Here is the stain on the lining caused by the explosion of a temperance beverage, an incident that happened at Leamington. And here, on the lock, are my initials. I had forgotten that in an extravagant mood I had them put there. The bag is undoubtedly mine. I am delighted to have it so unexpectedly restored to me. It has been a great inconvenience being without it all these years.
 
 Jack speaks in a pathetic voice.
 
 JACK.
 
-Miss Prism, more is restored to you than this hand-bag. I was the baby you placed in it.
+Miss Prism, more has been restored to you than this handbag. I was the baby you placed in it.
 
 Miss Prism speaks amazed.
 
@@ -4023,7 +4023,7 @@ Mr. Worthing! I am unmarried!
 
 JACK.
 
-Unmarried! I do not deny that is a serious blow. But after all, who has the right to cast a stone against one who has suffered? Cannot repentance wipe out an act of folly? Why should there be one law for men, and another for women? Mother, I forgive you.
+Unmarried! I do not deny that is a serious blow. But after all, who has the right to cast a stone against one who has suffered? Can't repentance wipe out an act of folly? Why should there be one law for men and another for women? Mother, I forgive you.
 
 Jack tries to embrace her again.
 
@@ -4031,7 +4031,7 @@ Miss Prism speaks still more indignant.
 
 MISS PRISM.
 
-Mr. Worthing, there is some error. There is the lady who can tell you who you really are.
+Mr. Worthing, there is some mistake. There is the lady who can tell you who you really are.
 
 Miss Prism points to Lady Bracknell.
 
@@ -4043,17 +4043,17 @@ Lady Bracknell, I hate to seem inquisitive, but would you kindly inform me who I
 
 LADY BRACKNELL.
 
-I am afraid that the news I have to give you will not altogether please you. You are the son of my poor sister, Mrs. Moncrieff, and consequently Algernon's elder brother.
+I am afraid the news I have to give you will not altogether please you. You are the son of my poor sister, Mrs. Moncrieff, and consequently Algernon's elder brother.
 
 JACK.
 
-Algy's elder brother! Then I have a brother after all. I knew I had a brother! I always said I had a brother! Cecily,—how could you have ever doubted that I had a brother? Dr. Chasuble, my unfortunate brother. Miss Prism, my unfortunate brother. Gwendolen, my unfortunate brother. Algy, you young scoundrel, you will have to treat me with more respect in the future. You have never behaved to me like a brother in all your life.
+Algy's elder brother! Then I have a brother after all. I knew I had a brother! I always said I had a brother! Cecily—how could you ever have doubted that I had a brother? Dr. Chasuble, my unfortunate brother. Miss Prism, my unfortunate brother. Gwendolen, my unfortunate brother. Algy, you young scoundrel, you will have to treat me with more respect in the future. You have never behaved like a brother to me in all your life.
 
 Jack seizes hold of Algernon.
 
 ALGERNON.
 
-Well, not till today, old boy, I admit. I did my best, however, though I was out of practice.
+Well, not until today, old boy, I admit. I did my best, however, though I was out of practice.
 
 Algernon shakes hands.
 
@@ -4077,7 +4077,7 @@ What a noble nature you have, Gwendolen!
 
 JACK.
 
-Then we had better clear up the question at once. Aunt Augusta, one moment. At the time when Miss Prism left me in the hand-bag, had I already been christened?
+Then we had better clear this up at once. Aunt Augusta, a moment. When Miss Prism left me in the hand-bag, had I already been christened?
 
 LADY BRACKNELL.
 
@@ -4089,7 +4089,7 @@ Then I was christened! That is settled. Now, what name was I given? Let me know 
 
 LADY BRACKNELL.
 
-Being the eldest son, you were naturally christened after your father.
+As the eldest son, you were naturally christened after your father.
 
 Jack speaks irritably.
 
@@ -4101,7 +4101,7 @@ Lady Bracknell speaks meditatively.
 
 LADY BRACKNELL.
 
-I cannot at the present moment recall what the General’s Christian name was. But I have no doubt he had one. He was eccentric, I admit. But only in later years. And that was the result of the Indian climate, and marriage, and indigestion, and other things of that kind.
+I cannot recall at this moment what the General’s Christian name was. But I have no doubt he had one. He was eccentric, I admit. But only in later years. And that was the result of the Indian climate, and marriage, and indigestion, and other things of that kind.
 
 JACK.
 
@@ -4123,9 +4123,9 @@ JACK.
 
 The Army Lists of the last forty years are here. These delightful records should have been my constant study. M. Generals... Mallam, Maxbohm, Magley, what ghastly names they have—Markby, Migsby, Mobbs, Moncrieff! Lieutenant 1840, Captain, Lieutenant-Colonel, Colonel, General 1869, Christian names, Ernest John. I always told you, Gwendolen, my name was Ernest, didn’t I? Well, it is Ernest after all. I mean it naturally is Ernest.
 
-Jack rushes to bookcase and tears the books out.
+Jack rushes to the bookcase and tears the books out.
 
-Jack puts book very quietly down and speaks quite calmly.
+Jack puts the book very quietly down and speaks quite calmly.
 
 LADY BRACKNELL.
 
@@ -4165,7 +4165,7 @@ ALGERNON.
 
 Cecily! At last!
 
-He embraces her.
+Algernon embraces her.
 
 JACK.
 
@@ -4175,7 +4175,7 @@ He embraces her.
 
 LADY BRACKNELL.
 
-My nephew, you seem to be displaying signs of triviality.
+My nephew, you seem to be showing signs of triviality.
 
 JACK.
 

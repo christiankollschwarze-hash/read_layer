@@ -77,6 +77,15 @@
     },
     {
       "sprache": "en",
+      "inhalt": "hoerbuch",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "en",
       "inhalt": "hoerspiel",
       "stufe": "drama",
       "kanaele": [
@@ -104,15 +113,6 @@
     },
     {
       "sprache": "de",
-      "inhalt": "hoerspiel",
-      "stufe": "drama",
-      "kanaele": [
-        "taella"
-      ],
-      "zusatz": []
-    },
-    {
-      "sprache": "en",
       "inhalt": "hoerbuch",
       "stufe": "premium",
       "kanaele": [
@@ -122,8 +122,8 @@
     },
     {
       "sprache": "de",
-      "inhalt": "hoerbuch",
-      "stufe": "premium",
+      "inhalt": "hoerspiel",
+      "stufe": "drama",
       "kanaele": [
         "taella"
       ],
@@ -165,5 +165,6 @@
     "betonung": 7,
     "emotion": 7,
     "tempo": 6
-  }
+  },
+  "werkart": "drama"
 }
