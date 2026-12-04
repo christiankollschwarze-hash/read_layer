@@ -501,7 +501,7 @@ def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage=
     jobs = [_modal_jobs(b_, runde) for b_ in bloecke]
     manifest.json_atomar(os.path.join(d, "jobs.json"), {"werk": werk, "lang": lg, "stimme": info["stimme"],
                                                         "ref": {"datei": "ref.wav", "text": fish_motor.klon_text(lg)},
-                                                        "jobs": jobs}, indent=1)
+                                                        "jobs": jobs, "fa": not WHISPER_ANKER}, indent=1)
     cmd = [sys.executable, "-m", "modal", "run", "gpu_fish/fish_modal.py", "--paket", paket]
     print(f"[503] Modal Fish {lg}: {len(jobs)} Bloecke (Stapel, Resume im Volume)", flush=True)
     bp = os.path.join(d, "bericht.txt")
@@ -559,6 +559,8 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
         if ng:
             print(f"[500] {lg}: Block {b_['ids'][0]}: {len(ng)} Beitraege nicht gehoert {ng[:3]}", flush=True)
         whisper = None                                        # kein zweiter Anker-Lauf
+    elif len(b_["beitraege"]) == 1:                           # ein Beitrag (Ueberschrift 'Szene.'): nichts zu schneiden
+        grenzen, abd = [], 1.0
     else:
         grenzen, abd = schnittpunkte(b_["beitraege"], woerter, x)
         if grenzen is None:

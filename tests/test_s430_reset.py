@@ -171,3 +171,15 @@ class TAusruf(unittest.TestCase):
         self.assertTrue(je["b"]["laut"] and not F.nicht_gehoert(je["b"]))
         self.assertTrue(2.5 <= g[0] <= 3.2 and 3.6 <= g[1] <= 4.4, g)   # "Oh!" bekommt seinen Laut
         self.assertEqual(F._wort("Hmm!"), F._wort("Hm"))
+
+
+class TEinzelblock(unittest.TestCase):
+    def test_szene_ohne_fa_und_whisper(self):
+        import os, tempfile, numpy as np
+        from pipeline import s503_vertonung_fish as F
+        d = tempfile.mkdtemp(); wav = os.path.join(d, "b.wav")
+        F._schreiben(wav, np.full(F.SR, 0.1, dtype=np.float32))
+        b_ = {"ids": ["h_00"], "tids": ["h"], "beitraege": [{"id": "h_00", "tid": "h", "fig": "Erzaehler", "text": "Szene."}]}
+        out, abd = F._schneiden("w", "de", b_, wav, [], d, None)
+        self.assertEqual(abd, 1.0)
+        self.assertAlmostEqual(out["h"]["dauer"], 1.0, places=2)

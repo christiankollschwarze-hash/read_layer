@@ -347,7 +347,9 @@ def vertonen(paket_zip: bytes) -> str:
                 continue
             p = f"/vol/out/{j['key']}.wav"
             _schreiben(p, x)
-            lw = [w["l"] for w in j["woerter"]]
+            # 04.12.2026: Schnitt laeuft ueber Whisper (503) -> MMS_FA nur fuer reine FA-Jobs oder wenn jobs.json fa=true;
+            # FA neben SGLang fiel bei vollem GPU-Speicher auf die CPU zurueck und machte die H100-Laufzeit 10x laenger
+            lw = [w["l"] for w in j["woerter"]] if (jobs.get("fa", True) or j.get("audio")) else []
             try:                                   # 28.11.2026: ein FA-Fehler (CUDA OOM) bricht nicht den ganzen Lauf ab
                 zeiten = al.ausrichten(p, lw) if lw else []
             except Exception as e:                 # ohne .json gilt der Block als offen -> naechster Lauf (Resume)
@@ -356,7 +358,7 @@ def vertonen(paket_zip: bytes) -> str:
             woerter = [{"w": w["w"], "a": round(z[0], 3), "b": round(z[1], 3)}
                        for w, z in zip(j["woerter"], zeiten) if z]
             info = {"bytes": len(j["text"].encode("utf-8")), "sek": round(len(x) / SR, 2), "tts_s": round(dt, 1),
-                    "fa_woerter": f"{len(woerter)}/{len(lw)}", "modell": modell, "zeitmarken": "mms_fa",
+                    "fa_woerter": f"{len(woerter)}/{len(lw)}", "modell": modell, "zeitmarken": "mms_fa" if lw else "keine",
                     "nach": None if j.get("audio") else NACH}
             Path(f"/vol/out/{j['key']}.json").write_text(json.dumps({"woerter": woerter, "info": info},
                                                                      ensure_ascii=False), encoding="utf-8")
