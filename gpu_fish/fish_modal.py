@@ -13,7 +13,7 @@ Paket gpu_fish/<paket>/: jobs.json {lang, ref: {datei, text}, jobs: [{key, text,
   Job mit "audio" (Pfad im Paket): keine Vertonung, nur MMS_FA auf dieses Audio (Pruefblock: FA vs. Fish-API-Zeitmarken).
 Ergebnis gpu_fish/<paket>/out/<key>.wav + <key>.json {woerter, info}, bericht.txt (GPU, WALL, KALTSTART, MODELL, COMMIT).
 Resume: fertige Bloecke liegen im Volume readlayer-fish unter /out/<key>.* und werden nicht neu vertont
-(key = Blockhash aus dem 500-Manifest + Versuch). GPU-Liste: Umgebung READLAYER_FISH_GPU (Standard "H100,L40S").
+(key = Blockhash aus dem 500-Manifest + Versuch). GPU-Liste: Umgebung READLAYER_FISH_GPU (Standard "H100"; L40S hat zu wenig KV-Cache, 04.12.2026).
 """
 import io
 import json
@@ -43,7 +43,7 @@ REF_MAX_S = 55.0                # SGLang-Omni lehnt Referenzen > 60 s ab        
 SPRACH_RMS_DB = -16.5            # Ziel-Pegel der Sprachanteile (wie Fish-API, Pruefblock 25.11.: API -16,4 / Modal roh -22,1 dBFS)
 PEAK_MAX_DB = -1.0
 PARALLEL = 16 if ENGINE == "sglang" else 4   # gleichzeitige Bloecke (SGLang-Omni: Standard 16 laufende Anfragen)
-GPU = [g.strip() for g in os.environ.get("READLAYER_FISH_GPU", "H100,L40S").split(",") if g.strip()]
+GPU = [g.strip() for g in os.environ.get("READLAYER_FISH_GPU", "H100").split(",") if g.strip()]
 
 
 def _hf_token():
