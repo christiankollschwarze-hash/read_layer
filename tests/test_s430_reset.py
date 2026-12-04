@@ -83,3 +83,11 @@ class TVortrag(unittest.TestCase):
              "8": {"type": "dl", "en": "Yes."}}
         v = R.vortraege(c, "en")
         self.assertEqual(v, {"1": {"ziel": "3", "w": "speaking languidly"}, "7": {"ziel": "8", "w": ""}})  # 5: keine Replik danach
+
+
+class TAbdeckung(unittest.TestCase):
+    def test_leerer_sprechtext(self):
+        d = {"production": {"sprechtext": {"a": {"en": ""}, "b": {"en": "Hi."}}}}
+        self.assertFalse(S._hat_sprechtext(d, "a", {"en": "He speaks."}, "en"))
+        self.assertTrue(S._hat_sprechtext(d, "b", {"en": "Hi."}, "en"))
+        self.assertTrue(S._hat_sprechtext(d, "c", {"en": "Text."}, "en"))   # ohne 400-Eintrag: Lesetext
