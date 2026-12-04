@@ -2212,3 +2212,8 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - (5d54247) Vortragsanweisungen: auch ruft/flüstert/lacht/stammelt … (EN calls/whispers/laughs …); nur reine Vortragsart, Handlungen ("nimmt die Karte und liest sie") bleiben gesprochen. Earnest: 73 Stellen.
 - 503 `nachvertonen`: Sätze mit Befund nicht_gehoert werden einzeln als Mini-Block (mit ihrer Anweisung) neu vertont, Whisper prüft, bei Erfolg ersetzt der Clip den alten (q=nachvertont); bis 2 Runden, alle Fehlstellen einer Sprache je Runde in einem Modal-Lauf. Greift nur für Blöcke, die im Lauf geschnitten werden.
 - Offen: vorhandene Blöcke ohne Neuvertonung neu schneiden (Whisper-Schnitt + Nachvertonung auf alte Blöcke) – noch nicht gebaut.
+
+## Vorgemerkt: Arbeitspaket "Befunde verständlich" (CK 04.12.2026)
+- Anlass: Gate 400 "de: Abkuerzungen offen 1 ['c003_00355_dl']" – ohne Rückfrage nicht verständlich; Verlagskunden können nicht nachfragen.
+- Ziel: jeder Befund in allen Gates/Monitoren für sich verständlich: WAS (z. B. "2 Abkürzungen ohne Ausspracheregel: S.W., N.B."), WO (Satz im Wortlaut statt Knoten-ID), WARUM wichtig, WAS TUN (+ Sprung in den Monitor-Abschnitt).
+- Umfang: alle Befundtexte (g.pruefe/pflicht/hinweis) durchgehen; zuerst 400, 430, 500.
