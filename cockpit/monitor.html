@@ -2472,12 +2472,16 @@ MON["500"]={
   leer(){return {neu:{},an:{},kf:{},regler:{},fw:{},probe:5,probeLg:"",grund:"",startLg:"",kap:new Set()};},
   // 04.12.2026 Transparenz: was "Übernehmen und 500 starten" tatsaechlich vertont
   umfang(d){const E=this.E,L=Object.keys(d.sprachen);
-    const hl=L.filter(lg=>(E.neu[lg]&&E.neu[lg].size)||(E.an[lg]&&E.an[lg].size));
-    const lgs=hl.length?hl:(E.startLg?[E.startLg]:L),kap=[...E.kap];
+    const lgs=this.ziel(d),kap=[...E.kap];
     return lgs.map(lg=>{const s=d.sprachen[lg],o=s.offen||{},n=E.neu[lg]?E.neu[lg].size:0;
       const was=n?`${n} markierte Blöcke neu`:(o.saetze?`nur geänderte/fehlende: ${o.bloecke??o.saetze} ${o.bloecke!=null?"Blöcke":"Sätze"} (~${(+o.usd).toFixed(2)} $)`:"nichts offen – nur Prüfung");
       return `<b>${esc(lg)}</b>: ${was}${kap.length?" · nur Kapitel "+kap.join(", "):""}`;}).join("<br>")+
       `<br><span class="klein">Alles Übrige bleibt unverändert (Resume). Neu vertont wird immer der ganze Block.</span>`;},
+  // Zielsprachen des Starts: Hoerliste-Markierung > Auswahl "Sprache" > Kostenfreigabe nur fuer eine Sprache > alle
+  ziel(d){const E=this.E,L=Object.keys(d.sprachen);
+    const hl=L.filter(lg=>(E.neu[lg]&&E.neu[lg].size)||(E.an[lg]&&E.an[lg].size));
+    if(hl.length)return hl;if(E.startLg)return [E.startLg];
+    const kf=Object.keys(E.kf);return kf.length==1?kf:L;},
   kapitel(d){const k=new Set();Object.values(d.sprachen).forEach(s=>(s.bloecke||[]).forEach(b=>b.kap&&b.kap!="ansage"&&k.add(b.kap)));return [...k].sort();},
   tgKap(k,an){an?this.E.kap.add(k):this.E.kap.delete(k);this.neuZeichnen();},
   set(o,lg){return o[lg]=o[lg]||new Set();},
@@ -2584,7 +2588,7 @@ MON["500"]={
     const E=this.E,d=M.daten,e={};
     const lgs=[...new Set([...Object.entries(E.neu),...Object.entries(E.an)].filter(([,s])=>s.size).map(([lg])=>lg))];
     if(lgs.length>1){alert("Hörliste in mehreren Sprachen geändert: bitte je Sprache einzeln übernehmen.");return;}
-    if(!lgs.length&&E.startLg)e.lang=E.startLg;
+    const zl=this.ziel(d);if(!lgs.length&&zl.length==1)e.lang=zl[0];   // 04.12.2026: Kostenfreigabe nur EN = nur EN starten
     if(E.kap.size)e.kapitel=[...E.kap];
     if(lgs.length){const lg=lgs[0];e.lang=lg;const n=[...(E.neu[lg]||[])],a=[...(E.an[lg]||[])];
       if(a.length){if(!E.grund.trim()){alert("Annehmen braucht einen Grund");return;}e.annehmen=a;e.grund=E.grund.trim();}
