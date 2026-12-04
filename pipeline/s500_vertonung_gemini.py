@@ -771,7 +771,7 @@ def _regler_gueltig(rg):
 
 # ============================================================ Lauf
 def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, neu=False, probe=None,
-        kosten_freigeben=None, trocken=False):
+        kosten_freigeben=None, trocken=False, neu_schneiden=False):
     wer = wer or "pipeline"
     g = gate.Gate(werk, STAGE, ruecksprung="500", wer=wer)
     b = bestellung.lesen(werk)
@@ -823,7 +823,8 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
             return g
         from pipeline import s503_vertonung_fish as s503
         return s503.run(werk, g, b, rg, c, data, m, wer, saetze=saetze, kapitel=kap, nur_lang=nur_lang, neu=neu,
-                        probe=probe, kosten_freigeben=kosten_freigeben, trocken=trocken, sprachen=fish_lg)
+                        probe=probe, kosten_freigeben=kosten_freigeben, trocken=trocken, sprachen=fish_lg,
+                        neu_schneiden=neu_schneiden)
 
     # ---- Planung je Sprache
     plan, je_sprache = {}, {}
@@ -1234,6 +1235,8 @@ def main(argv=None):
     ap.add_argument("--kapitel")
     ap.add_argument("--lang")
     ap.add_argument("--neu", action="store_true")
+    ap.add_argument("--neu-schneiden", action="store_true",
+                    help="Fish: vorhandene Bloecke mit gespeicherten Whisper-Woertern neu schneiden (ohne Neuvertonung)")
     ap.add_argument("--kosten-freigeben", action="append", metavar="[LG=]USD")
     ap.add_argument("--annehmen", action="append", metavar="ID")
     ap.add_argument("--grund")
@@ -1277,7 +1280,7 @@ def main(argv=None):
             annehmen(a.werk, a.lang, a.annehmen, wer, a.grund)
         g = run(a.werk, wer, regler=regler, saetze=a.satz, kapitel=a.kapitel.split(",") if a.kapitel else None,
                 nur_lang=a.lang if not a.annehmen or a.satz or a.neu else None, neu=a.neu, probe=a.probe,
-                kosten_freigeben=kf, trocken=a.trocken)
+                kosten_freigeben=kf, trocken=a.trocken, neu_schneiden=a.neu_schneiden)
     except gate.GateHalt as e:
         print(e)
         return e.exit_code

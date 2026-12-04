@@ -183,3 +183,18 @@ class TEinzelblock(unittest.TestCase):
         out, abd = F._schneiden("w", "de", b_, wav, [], d, None)
         self.assertEqual(abd, 1.0)
         self.assertAlmostEqual(out["h"]["dauer"], 1.0, places=2)
+
+
+class TKonsonant(unittest.TestCase):
+    def test_tz_bleibt_beim_satz(self):
+        import numpy as np
+        from pipeline import s503_vertonung_fish as F
+        sr = F.SR
+        x = np.zeros(sr * 4, dtype=np.float32)
+        t = np.arange(sr) / sr
+        x[0:int(1.0 * sr)] = 0.3 * np.sin(2 * np.pi * 200 * t[:int(1.0 * sr)])       # "... Platz"
+        x[int(1.07 * sr):int(1.17 * sr)] = 0.02 * np.random.RandomState(0).randn(int(0.1 * sr))   # "tz" nach 70 ms Verschluss
+        x[int(1.8 * sr):int(2.4 * sr)] = 0.3 * np.sin(2 * np.pi * 200 * t[:int(0.6 * sr)])       # "Oh!"
+        rms, thr = F._klang_rms(x)
+        g = F._grenze(x, 0.95, 1.8, "Nimm Platz.", True, rms, thr)
+        self.assertTrue(1.17 <= g <= 1.8, g)                                    # Schnitt hinter dem "tz"

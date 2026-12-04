@@ -267,6 +267,72 @@ def _erste_stille(x, a_s, b_s, schwelle, sr=SR):
     return (a0 + int(np.argmin(e)) * fr + fr // 2) / sr
 
 
+# Klangende/-anfang wie s520.klang() (21.11.2026, Auslaute): ab Whisper-Wortgrenze nach aussen, solange Klang
+# (> p95 - 40 dB) folgt; Luecken bis 80 ms (Plosiv-Verschluss) gehoeren zum Wort. Dazu der Konsonanten-Nachlauf aus
+# schnitt_lib (Plosiv 70 ms, Frikativ 120 ms, CK am Ohr bestaetigt) und der Schnitt im Energietal (_find_valley).
+KLANG_LUECKE_S = 0.08
+KLANG_NACH_S = 0.35         # nach hinten hoechstens so weit, wenn das letzte Wort erkannt ist
+KLANG_VOR_S = 0.20          # nach vorn (stimmlose Anlaute), Atmer bleiben draussen
+NEXT_GUARD_S = 0.03
+
+
+def _klang_rms(x, sr=SR):
+    fr = max(1, int(0.005 * sr))
+    n = len(x) // fr
+    if n == 0:
+        return None, 0.0
+    rms = np.sqrt((np.asarray(x[:n * fr], dtype=np.float32).reshape(n, fr) ** 2).mean(1))
+    return rms, max(float(np.percentile(rms, 95)) * 10 ** (-40 / 20), 1e-5)
+
+
+def _klang_ende(rms, thr, e, grenze):
+    """Letzter Klangpunkt ab e (s), Luecken <= 80 ms zaehlen mit, nicht ueber grenze."""
+    if rms is None:
+        return e
+    i0, i1 = int(e / 0.005), min(len(rms), int(grenze / 0.005))
+    ende, still, luecke = e, 0, int(KLANG_LUECKE_S / 0.005)
+    for i in range(max(0, i0), i1):
+        if rms[i] > thr:
+            ende, still = (i + 1) * 0.005, 0
+        else:
+            still += 1
+            if still > luecke:
+                break
+    return ende
+
+
+def _klang_anfang(rms, thr, s, grenze):
+    """Erster Klangpunkt vor s (s), Luecken <= 80 ms zaehlen mit, hoechstens KLANG_VOR_S, nicht vor grenze."""
+    if rms is None:
+        return s
+    i0, i1 = int(s / 0.005), max(int(grenze / 0.005), int((s - KLANG_VOR_S) / 0.005), 0)
+    anf, still, luecke = s, 0, int(KLANG_LUECKE_S / 0.005)
+    for i in range(min(i0, len(rms)) - 1, i1 - 1, -1):
+        if rms[i] > thr:
+            anf, still = i * 0.005, 0
+        else:
+            still += 1
+            if still > luecke:
+                break
+    return anf
+
+
+def _grenze(x, e, s, text_vor, letztes_erkannt, rms, thr, sr=SR):
+    """Schnitt zwischen Beitrag k (Ende e) und k+1 (Anfang s): Klangende von k (bei nicht erkanntem letzten Wort bis
+    zur naechsten echten Pause, z. B. Namen/Zahlen am Satzende), Konsonanten-Nachlauf, Klanganfang von k+1,
+    dazwischen das Energietal."""
+    from pipeline import schnitt_lib as SL
+    if s <= e:
+        return (e + s) / 2
+    e2 = _klang_ende(rms, thr, e, s if not letztes_erkannt else min(s, e + KLANG_NACH_S))
+    e2 = min(max(e2, e + SL._end_consonant_ms(text_vor) / 1000.0), s)
+    s2 = max(_klang_anfang(rms, thr, s, e2), e2)
+    lo, hi = e2, s2 - NEXT_GUARD_S
+    if x is None or hi - lo < 0.02:
+        return (e2 + s2) / 2
+    return SL._find_valley(x, sr, lo, hi)
+
+
 def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
     """-> (grenzen [k-1] | None, je {beitrag_id: {treffer, n}}, treffer_block). None = Whisper nicht nutzbar."""
     soll, wem = [], []
@@ -314,14 +380,16 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
                 anf[i], end[i] = isl[n_]
                 laut[i] = True
         k = j + 1
+    letzt = {}
+    for i, k_ in enumerate(wem):
+        letzt[k_] = i
+    rms, thr = _klang_rms(x, sr) if x is not None else (None, 0.0)
     grenzen = []
     for k in range(K - 1):
         e = max([end[j] for j in range(k + 1) if end[j] is not None] or [0.0])
         s = min([anf[j] for j in range(k + 1, K) if anf[j] is not None] or [ende_ges])
-        if s <= e:
-            g = (e + s) / 2
-        else:
-            g = _erste_stille(x, e, s, schwelle, sr)
+        erkannt = laut[k] or (k in letzt and letzt[k] in zu) or nw[k] == 0
+        g = _grenze(x, e, s, _klartext(beitraege[k]["text"]), erkannt, rms, thr, sr)
         grenzen.append(round(max(g, grenzen[-1] if grenzen else 0.0), 3))
     je = {b["id"]: {"treffer": 1.0 if laut[k] else (round(tr[k] / nw[k], 3) if nw[k] else 1.0), "n": nw[k],
                     "a": anf[k], "b": end[k], "laut": laut[k]} for k, b in enumerate(beitraege)}
@@ -592,7 +660,8 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
         if g_w is not None and whisper_alle:
             ta, tb = a0 / SR, a1 / SR
             gehoert = " ".join(w["w"] for w in whisper_alle if ta - 0.05 <= float(w["a"]) < tb)
-        out[tid] = {"befund": "nicht_gehoert" if ng else None, "gehoert": gehoert, "sprech": sprech,
+        voll = bool(sp_) and len(sp_) == len(teil) and all(j.get("laut") or j["treffer"] >= 0.8 for j in sp_)
+        out[tid] = {"befund": "nicht_gehoert" if ng else None, "gehoert": gehoert, "sprech": sprech, "voll": voll,
                     "pfad": pf, "dauer": round((a1 - a0) / SR, 3), "spannen": [{"id": bt["id"], "fig": bt["fig"], "a": round((st[bt["id"]][0] - a0) / SR, 3),
                                              "b": round((st[bt["id"]][1] - a0) / SR, 3)} for bt in teil]}
     return out, abd
@@ -654,7 +723,7 @@ def vertonen(werk, lg, plan, info, m, rg, adir, units, versuche=2):
                          modell=f"fish-{fish_motor.MODELL}", q="mock" if mock.aktiv() else "neu",
                          pruefung=s_.get("befund") or (None if ok else "zeitmarken"), versuche=runde,
                          block=b_["ids"][0], spannen=s_["spannen"], pause_ms=pause.get(tid), dauer=s_["dauer"],
-                         gehoert=s_.get("gehoert"), sprech=s_.get("sprech"))
+                         gehoert=s_.get("gehoert"), sprech=s_.get("sprech"), voll=s_.get("voll"))
                 befund[tid] = s_.get("befund") or (None if ok else "zeitmarken")
             if not ok:
                 schlecht.append(b_)
@@ -768,6 +837,8 @@ def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
         inf = s500.wav_info(m._abs(e["datei"]))
         inf_p = dict(inf, dauer=e["sprech"]) if e.get("sprech") and not inf["leer"] else inf
         grund = befund.get(t) or e.get("pruefung") or s500._grund_lokal(inf_p, texte[t], med, rg)
+        if e.get("voll") and grund in ("dauer", "zu_kurz", "zu_lang"):
+            grund = None                                  # 04.12.2026: Whisper hat den ganzen Satz im Clip gehoert
         if not trocken:
             e["dauer"], e["pruefung"] = inf["dauer"], grund
         if not grund or grund == "nachklang":
@@ -809,8 +880,47 @@ def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
     return out
 
 
+def schneiden_neu(werk, lg, p, m, adir):
+    """--neu-schneiden (04.12.2026): vorhandene Block-WAVs + gespeicherte Whisper-Woerter frisch schneiden, ohne Fish
+    und ohne neuen Whisper-Lauf. Nur aktuelle Bloecke (Blockhash passt); bereits nachvertonte Saetze bleiben, wenn der
+    Neuschnitt sie wieder nicht hoert. Danach Nachvertonung fuer 'nicht_gehoert'. -> (befund, n_bloecke)."""
+    befund, n = {}, 0
+    bdir = block_dir(werk, lg)
+    for b_ in p["bloecke"]:
+        wav = os.path.join(bdir, f"{b_['ids'][0]}.wav")
+        js = wav[:-4] + ".json"
+        if not (os.path.exists(wav) and os.path.exists(js)) or m.braucht_neu(b_["key"], b_["soll"]):
+            continue
+        with open(js, encoding="utf-8") as f:
+            o = json.load(f)
+        saetze, abd = _schneiden(werk, lg, b_, wav, o.get("woerter") or [], adir, o.get("whisper"))
+        if not saetze:
+            continue
+        n += 1
+        ok = ABDECKUNG[0] <= abd <= ABDECKUNG[1]
+        alt_v = (m.get(b_["key"]) or {}).get("versuche") or 0
+        for tid, s_ in saetze.items():
+            alt = m.get(f"{lg}/{tid}") or {}
+            if alt.get("q") == "nachvertont" and s_.get("befund") == "nicht_gehoert":
+                befund[tid] = None                        # Nachvertonung von vorher behalten
+                continue
+            h = manifest.hash_obj({"b": b_["soll"], "tid": tid})
+            m.setzen(f"{lg}/{tid}", h, datei=s_["pfad"], engine="fish", stimme=p["info"]["stimme"],
+                     modell=f"fish-{fish_motor.MODELL}", q="neu_geschnitten",
+                     pruefung=s_.get("befund") or (None if ok else "zeitmarken"), versuche=alt_v,
+                     block=b_["ids"][0], spannen=s_["spannen"], dauer=s_["dauer"],
+                     gehoert=s_.get("gehoert"), sprech=s_.get("sprech"), voll=s_.get("voll"))
+            befund[tid] = s_.get("befund") or (None if ok else "zeitmarken")
+    m.speichern()
+    print(f"[503] {lg}: neu geschnitten {n} Bloecke, nicht gehoert "
+          f"{sum(1 for v in befund.values() if v == 'nicht_gehoert')}", flush=True)
+    if p["weg"]["weg"] == "modal" and not mock.aktiv() and any(v == "nicht_gehoert" for v in befund.values()):
+        nachvertonen(werk, lg, p, p["info"], m, adir, befund)
+    return befund, n
+
+
 def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=None, neu=False, probe=None,
-        kosten_freigeben=None, trocken=False, sprachen=None):
+        kosten_freigeben=None, trocken=False, sprachen=None, neu_schneiden=False):
     """Stage 500 fuer Sprachen mit Motor fish (aus s500.run aufgerufen, Gate g dort angelegt und vorgeprueft)."""
     from pipeline import s500_vertonung_gemini as s500
     regie = s430.laden(werk) or {}
@@ -846,6 +956,9 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
             p["usd"] = round((sch["usd"] + sch["kaltstart_usd"]) * float(getattr(config, "FISH_MODAL_AUFSCHLAG", 1.2))
                              if p["offen"] else 0.0, 4)
         plan[lg] = p
+    if neu_schneiden:                                   # nur schneiden: nichts neu vertonen (Nachvertonung separat)
+        for p in plan.values():
+            p["offen"], p["usd"] = [], 0.0
     usd = round(sum(p["usd"] for p in plan.values()), 4)
     g.metrik("kosten_usd", usd)
     g.metrik("kosten_je_sprache", {lg: {"engine": "fish", "weg": p["weg"]["weg"], "grund": p["weg"]["grund"],
@@ -884,7 +997,10 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
     ausfall = None
     for lg, p in plan.items():
         befund, n_bl = {}, 0
-        if p["offen"] and not trocken:
+        if neu_schneiden and not trocken:
+            usage_log.set_context(werk, "500", sprache=lg)
+            befund, n_bl = schneiden_neu(werk, lg, p, m, s500.audio_dir(werk, lg))
+        elif p["offen"] and not trocken:
             usage_log.set_context(werk, "500", sprache=lg)
             adir = s500.audio_dir(werk, lg)
             print(f"[503] {lg} (Fish {fish_motor.MODELL} {p['weg']['weg']}, {p['info']['stimme']}): {len(p['offen'])} Bloecke, "
