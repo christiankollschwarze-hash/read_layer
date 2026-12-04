@@ -2469,7 +2469,17 @@ MON["430"]={
 MON["500"]={
   E:null,lg:null,fa:"",
   ART:{auffaellig:["mensch","auffällig"],leer:["stopp","leer"],angenommen:["frei","angenommen"],probe:["","Probe"]},
-  leer(){return {neu:{},an:{},kf:{},regler:{},fw:{},probe:5,probeLg:"",grund:""};},
+  leer(){return {neu:{},an:{},kf:{},regler:{},fw:{},probe:5,probeLg:"",grund:"",startLg:"",kap:new Set()};},
+  // 04.12.2026 Transparenz: was "Übernehmen und 500 starten" tatsaechlich vertont
+  umfang(d){const E=this.E,L=Object.keys(d.sprachen);
+    const hl=L.filter(lg=>(E.neu[lg]&&E.neu[lg].size)||(E.an[lg]&&E.an[lg].size));
+    const lgs=hl.length?hl:(E.startLg?[E.startLg]:L),kap=[...E.kap];
+    return lgs.map(lg=>{const s=d.sprachen[lg],o=s.offen||{},n=E.neu[lg]?E.neu[lg].size:0;
+      const was=n?`${n} markierte Blöcke neu`:(o.saetze?`nur geänderte/fehlende: ${o.bloecke??o.saetze} ${o.bloecke!=null?"Blöcke":"Sätze"} (~${(+o.usd).toFixed(2)} $)`:"nichts offen – nur Prüfung");
+      return `<b>${esc(lg)}</b>: ${was}${kap.length?" · nur Kapitel "+kap.join(", "):""}`;}).join("<br>")+
+      `<br><span class="klein">Alles Übrige bleibt unverändert (Resume). Neu vertont wird immer der ganze Block.</span>`;},
+  kapitel(d){const k=new Set();Object.values(d.sprachen).forEach(s=>(s.bloecke||[]).forEach(b=>b.kap&&b.kap!="ansage"&&k.add(b.kap)));return [...k].sort();},
+  tgKap(k,an){an?this.E.kap.add(k):this.E.kap.delete(k);this.neuZeichnen();},
   set(o,lg){return o[lg]=o[lg]||new Set();},
   probe(p){return p?`<audio controls preload="none" src="/datei?p=${encodeURIComponent(p)}" style="width:210px;height:30px"></audio>`:'<span class="klein">–</span>';},
   weg(lg,s){const w=s.fish_weg;if(!w)return "";const m=w.modal,l=w.letzter_modal_lauf,wahl=this.E.fw[lg]??w.wahl;
@@ -2542,6 +2552,10 @@ MON["500"]={
       · Gemini parallel <input type="number" min="1" max="16" value="${rg("parallel")}" style="width:50px" onchange="MON['500'].rg('parallel',+this.value)"></div>
      <div class="klein">Standard: Budget ${d.standard.budget} $, auffällig ${100*d.standard.auffaellig_max} %, Dauer ${d.standard.dauer_min}–${d.standard.dauer_max}, ${d.standard.versuche} Wiederholungen, ${d.standard.parallel} Gemini-Blöcke gleichzeitig (Kosten gleich, nur schneller; bei Rate-Limit-Fehlern senken). Technik (Engine, Blöcke, cfg, fp16, Batch) nicht im Monitor.</div></div>
     <div class="box"><h2>3 Speichern · 4 Freigeben</h2>
+     <div class="akt">Sprache <select onchange="MON['500'].E.startLg=this.value;MON['500'].neuZeichnen()"><option value="">alle</option>${L.map(lg=>`<option ${E.startLg==lg?"selected":""}>${lg}</option>`).join("")}</select>
+      · Kapitel ${this.kapitel(d).map(k=>`<label class="klein"><input type="checkbox" ${E.kap.has(k)?"checked":""} onchange="MON['500'].tgKap('${k}',this.checked)">${esc(k)}</label>`).join(" ")||'<span class="klein">–</span>'}
+      <span class="klein">(nichts angehakt = alle)</span></div>
+     <div class="feld" style="margin:6px 0"><span>Startet</span><span>${this.umfang(d)}</span></div>
      <div class="akt"><input type="text" size="50" placeholder="Grund (Pflicht beim Annehmen)" value="${esc(E.grund)}" oninput="MON['500'].E.grund=this.value">
       <button class="haupt" onclick="MON['500'].los(false)">Übernehmen und 500 starten</button>
       <button onclick="MON['500'].los(true)">Probe (schreibt nichts)</button> <span id="zf500" class="klein"></span></div>
@@ -2570,6 +2584,8 @@ MON["500"]={
     const E=this.E,d=M.daten,e={};
     const lgs=[...new Set([...Object.entries(E.neu),...Object.entries(E.an)].filter(([,s])=>s.size).map(([lg])=>lg))];
     if(lgs.length>1){alert("Hörliste in mehreren Sprachen geändert: bitte je Sprache einzeln übernehmen.");return;}
+    if(!lgs.length&&E.startLg)e.lang=E.startLg;
+    if(E.kap.size)e.kapitel=[...E.kap];
     if(lgs.length){const lg=lgs[0];e.lang=lg;const n=[...(E.neu[lg]||[])],a=[...(E.an[lg]||[])];
       if(a.length){if(!E.grund.trim()){alert("Annehmen braucht einen Grund");return;}e.annehmen=a;e.grund=E.grund.trim();}
       if(n.length){e.satz=n;const bl={};d.sprachen[lg].hoerliste.filter(x=>n.includes(x.id)).forEach(x=>bl[x.block||x.id]=+x.usd_neu);const usd=Object.values(bl).reduce((s,v)=>s+v,0);

@@ -3402,6 +3402,11 @@ def _m500_argv(book_id, e, wer):
             raise ValueError("Annehmen wird sofort geschrieben – Probe ohne Annehmen")
         a += [f"--annehmen={tid_ok(t)}" for t in an] + [f"--grund={grund}"]
     a += [f"--satz={tid_ok(t)}" for t in e.get("satz") or []]
+    kap = e.get("kapitel") or []                         # 04.12.2026: Auswahl Kapitel im Monitor 500
+    if kap:
+        if any(not _re.fullmatch(r"c\d{3}", str(k)) for k in kap):
+            raise ValueError("Kapitel: c001, c002 …")
+        a.append("--kapitel=" + ",".join(kap))
     for k, v in (e.get("kosten_freigeben") or {}).items():
         if k not in audio:
             raise ValueError(f"Kostenfreigabe: Sprache {k!r} nicht bestellt")
