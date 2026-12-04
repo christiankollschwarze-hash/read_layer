@@ -129,6 +129,7 @@ def tempo_ok(beitraege, grenzen, ende_s):
 WHISPER_ANKER = os.environ.get("READLAYER_WHISPER_ANKER", "an") != "aus"
 ANKER_TOL_S = 0.6
 ANKER_TREFFER_MIN = 0.7      # Anteil Text-Woerter, die Whisper wiederfindet; darunter = Block inhaltlich zweifelhaft
+ANKER_WOERTER_MIN = 8        # kuerzere Bloecke (Ueberschrift 'Szene.'): keine Trefferpruefung (Whisper unsicher, nichts zu schneiden)
 
 
 def _leise(x, a_s, b_s, sr=SR):
@@ -156,8 +157,10 @@ def anker(beitraege, grenzen, whisper, x=None, tol=ANKER_TOL_S, sr=SR):
         soll += [w for w in (_buchst(t) for t in _klartext(b["text"]).split()) if w]
     ist = [(_buchst(w["w"]), float(w["a"])) for w in whisper or []]
     ist = [w for w in ist if w[0]]
-    if not soll or not ist or not grenzen:
-        return grenzen, {"treffer": 0.0 if soll else 1.0, "korrigiert": 0, "ohne_anker": len(grenzen or [])}
+    if len(soll) < ANKER_WOERTER_MIN:                         # 04.12.2026: Mini-Bloecke nie wegen Whisper verwerfen
+        return grenzen, {"treffer": None, "korrigiert": 0, "ohne_anker": len(grenzen or [])}
+    if not ist:
+        return grenzen, {"treffer": 0.0, "korrigiert": 0, "ohne_anker": len(grenzen or [])}
     sm = difflib.SequenceMatcher(None, soll, [w[0] for w in ist], autojunk=False)
     zu = {}
     for blk in sm.get_matching_blocks():
@@ -402,7 +405,7 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
         grenzen, an = anker(b_["beitraege"], grenzen, whisper, x)
         if an["korrigiert"]:
             print(f"[500] {lg}: Block {b_['ids'][0]}: {an['korrigiert']} Grenzen per Whisper korrigiert", flush=True)
-        if an["treffer"] < ANKER_TREFFER_MIN:
+        if an["treffer"] is not None and an["treffer"] < ANKER_TREFFER_MIN:
             print(f"[500] {lg}: Block {b_['ids'][0]}: Whisper findet nur {an['treffer']:.0%} des Textes", flush=True)
             abd = 0.0
     ok_t, n_schnell = tempo_ok(b_["beitraege"], grenzen, max((float(w["b"]) for w in woerter), default=0.0))

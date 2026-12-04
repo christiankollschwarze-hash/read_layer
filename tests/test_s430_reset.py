@@ -61,3 +61,10 @@ class TAnker(unittest.TestCase):
         self.assertEqual((g2, an2["korrigiert"]), ([1.7, 4.8], 0))
         _, an3 = F.anker(bt, [1.7, 4.8], wh[:1])          # Whisper hoert fast nichts
         self.assertLess(an3["treffer"], F.ANKER_TREFFER_MIN)
+
+
+class TAnkerMini(unittest.TestCase):
+    def test_mini_block(self):
+        from pipeline import s503_vertonung_fish as F
+        g, an = F.anker([{"text": "Szene."}], [], [])           # Ueberschrift allein, Whisper hoert nichts
+        self.assertEqual((g, an["treffer"]), ([], None))
