@@ -2209,3 +2209,6 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Offline am aktuellen Earnest-Lauf: DE 37 von 1568 Beiträgen nicht gehört (z. B. Miss Prism "Cecily, Cecily! …" nach "Sie ruft." von Fish ausgelassen), EN 8 von 1832.
 - Offen/nicht committet: cockpit/monitor.html (Sprachwahl 500-Start aus Kostenfreigabe) – CK entscheidet. Monitor zeigt `gehoert` noch nicht an.
 - Fish-Zeitmarken: nur gehostete API (/v1/tts/stream/with-timestamp); für Open-Source/SGLang keine Quelle gefunden.
+- (5d54247) Vortragsanweisungen: auch ruft/flüstert/lacht/stammelt … (EN calls/whispers/laughs …); nur reine Vortragsart, Handlungen ("nimmt die Karte und liest sie") bleiben gesprochen. Earnest: 73 Stellen.
+- 503 `nachvertonen`: Sätze mit Befund nicht_gehoert werden einzeln als Mini-Block (mit ihrer Anweisung) neu vertont, Whisper prüft, bei Erfolg ersetzt der Clip den alten (q=nachvertont); bis 2 Runden, alle Fehlstellen einer Sprache je Runde in einem Modal-Lauf. Greift nur für Blöcke, die im Lauf geschnitten werden.
+- Offen: vorhandene Blöcke ohne Neuvertonung neu schneiden (Whisper-Schnitt + Nachvertonung auf alte Blöcke) – noch nicht gebaut.

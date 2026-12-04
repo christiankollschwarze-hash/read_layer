@@ -119,3 +119,34 @@ class TVortragVerben(unittest.TestCase):
              "7": {"type": "s", "rolle": "regie", "en": "She speaks politely and rises."}, "8": {"type": "dl", "en": "Yes."}}
         v = R.vortraege(c, "en")
         self.assertEqual(v, {"1": {"ziel": "2", "w": "calls"}, "5": {"ziel": "6", "w": "speaking slowly and seriously"}})
+
+
+class TNachvertonen(unittest.TestCase):
+    def test_reparatur(self):
+        import os, tempfile, numpy as np
+        from pipeline import s503_vertonung_fish as F
+        d = tempfile.mkdtemp()
+        bt = {"id": "t1_00", "tid": "t1", "fig": "Prism", "text": "[voicing Prism: x] Cecily, Cecily!", "absatz": True,
+              "anweisung": "[voicing Prism: x]"}
+        plan = {"beitraege": [bt], "bloecke": [{"ids": ["b1"], "tids": ["t1"], "soll": "S"}], "lex": lambda t: t}
+        wav = os.path.join(d, "rep.wav")
+        F._schreiben(wav, np.zeros(F.SR * 2, dtype=np.float32))
+        alt_stapel, alt_wh = F.modal_stapel, F.whisper_holen
+        F.modal_stapel = lambda werk, lg, mini, info, runde=0: ({mini[0]["key"]: (wav, [], {})}, {})
+        def wh(werk, lg, erg):
+            for k, v in erg.items():
+                v[2]["whisper"] = [{"w": "Cecily,", "a": 0.2, "b": 0.6}, {"w": "Cecily!", "a": 0.7, "b": 1.1}]
+        F.whisper_holen = wh
+
+        class M:
+            def __init__(s): s.e = {}
+            def setzen(s, k, h, **kw): s.e[k] = kw
+            def speichern(s): pass
+        m, befund = M(), {"t1": "nicht_gehoert"}
+        try:
+            n = F.nachvertonen("w", "de", plan, {"stimme": "x"}, m, d, befund)
+        finally:
+            F.modal_stapel, F.whisper_holen = alt_stapel, alt_wh
+        self.assertEqual((n, befund["t1"]), (1, None))
+        self.assertEqual(m.e["de/t1"]["q"], "nachvertont")
+        self.assertTrue(os.path.exists(os.path.join(d, "t1.wav")))

@@ -370,7 +370,7 @@ def planen(werk, lg, data, regie, info, lex, m, saetze=(), kapitel=(), neu=False
     gesprochen = sum(len(_klartext(b_["text"])) for b_ in offen)     # ohne Anweisungen/Markup (Modal-Schaetzung)
     usd = round(sum(fish_motor.kosten_usd(b_["text"]) for b_ in offen) * 1.15, 4)   # Puffer Wiederholungen
     return {"bloecke": bl, "beitraege": bts, "quelle": quelle, "offen": offen, "zeichen": zeichen,
-            "gesprochen": gesprochen, "usd": usd}
+            "gesprochen": gesprochen, "usd": usd, "lex": lex}
 
 
 # ============================================================ Vertonen
@@ -600,7 +600,86 @@ def vertonen(werk, lg, plan, info, m, rg, adir, units, versuche=2):
                 schlecht.append(b_)
         m.speichern()
         offen = schlecht
+    if weg == "modal" and not mock.aktiv() and any(v == "nicht_gehoert" for v in befund.values()):
+        nachvertonen(werk, lg, plan, info, m, adir, befund)
     return befund, n, rueckfall
+
+
+# ============================================================ Nachvertonung (04.12.2026)
+REPARATUR_RUNDEN = 2
+
+
+def gehoert_im_clip(beitraege, whisper):
+    """Mini-Block (ein Satz): Anteil der Sollwoerter, die Whisper hoert, und Zeitspanne erstes..letztes Wort."""
+    soll = [n for b in beitraege for n in (_buchst(w) for w in _klartext(b["text"]).split()) if n]
+    ist = [(_buchst(w["w"]), float(w["a"]), float(w["b"])) for w in whisper or []]
+    ist = [w for w in ist if w[0]]
+    if not soll:
+        return 1.0, None
+    zu = _abgleich(soll, [w[0] for w in ist]) if ist else {}
+    if not zu:
+        return 0.0, None
+    js = sorted(zu.values())
+    return len(zu) / len(soll), (ist[js[0]][1], ist[js[-1]][2])
+
+
+def nachvertonen(werk, lg, plan, info, m, adir, befund):
+    """Saetze mit Befund 'nicht_gehoert' einzeln (Mini-Block mit ihrer Anweisung) neu vertonen, per Whisper pruefen,
+    bei Erfolg den Clip ersetzen. Alle Fehlstellen einer Sprache in EINEM Modal-Lauf je Runde. -> Anzahl repariert."""
+    lex = plan.get("lex") or (lambda t: t)
+    nach_tid, block_von = {}, {}
+    for b in plan["beitraege"]:
+        nach_tid.setdefault(b["tid"], []).append(b)
+    for b_ in plan["bloecke"]:
+        for t in b_.get("tids") or []:
+            block_von[t] = b_
+    offen = [t for t, gr in befund.items() if gr == "nicht_gehoert" and t in nach_tid and t in block_von]
+    repariert = 0
+    for runde in range(REPARATUR_RUNDEN):
+        if not offen:
+            break
+        mini = []
+        for t in offen:
+            txt = lex(s430.block_text(nach_tid[t]))
+            mini.append({"key": f"{lg}/_fish/rep_{t}", "ids": [f"rep_{t}"], "tids": [t], "beitraege": nach_tid[t],
+                         "text": txt, "nr": 0, "kap": t[:4],
+                         "soll": manifest.hash_obj({"t": txt, "rep": runde, "m": fish_motor.MODELL, "v": VERSION})})
+        print(f"[503] {lg}: Nachvertonung Runde {runde + 1}: {len(mini)} nicht gehoerte Saetze einzeln", flush=True)
+        try:
+            erg, _ber = modal_stapel(werk, lg, mini, info, runde=10 + runde)
+        except Exception as e:
+            print(f"[503] {lg}: Nachvertonung nicht moeglich ({type(e).__name__}: {str(e)[:120]})", flush=True)
+            break
+        whisper_holen(werk, lg, erg)
+        noch = []
+        for mb in mini:
+            t = mb["tids"][0]
+            if mb["key"] not in erg:
+                noch.append(t)
+                continue
+            p, _w, inf = erg[mb["key"]]
+            q, span = gehoert_im_clip(mb["beitraege"], inf.get("whisper"))
+            if q < 0.6 or span is None:
+                noch.append(t)
+                continue
+            x = _lesen(p)
+            a0, a1 = max(0, int((span[0] - 0.15) * SR)), min(len(x), int((span[1] + 0.3) * SR))
+            pf = os.path.join(adir, f"{t}.wav")
+            _schreiben(pf, x[a0:a1])
+            b_ = block_von[t]
+            dauer = round((a1 - a0) / SR, 3)
+            m.setzen(f"{lg}/{t}", manifest.hash_obj({"b": b_["soll"], "tid": t}), datei=pf, engine="fish",
+                     stimme=info["stimme"], modell=f"fish-{fish_motor.MODELL}", q="nachvertont", pruefung=None,
+                     versuche=runde + 1, block=b_["ids"][0], dauer=dauer,
+                     spannen=[{"id": bt["id"], "fig": bt["fig"], "a": 0.0, "b": dauer} for bt in mb["beitraege"]],
+                     gehoert=" ".join(w["w"] for w in inf.get("whisper") or []))
+            befund[t] = None
+            repariert += 1
+        m.speichern()
+        offen = noch
+    if repariert or offen:
+        print(f"[503] {lg}: Nachvertonung: {repariert} repariert, {len(offen)} weiter nicht gehoert", flush=True)
+    return repariert
 
 
 def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
