@@ -2479,6 +2479,23 @@ MON["500"]={
       · auto ab ${w.schwelle.toLocaleString("de-DE")} Z.${w.kundenwerk?" · Kundenwerk → modal":""}${w.modal_frei?"":" · Modal noch nicht freigegeben (Prüfblock)"}</span>
      ${m?`<br><span class="klein">Modal ~${Math.round(m.gpu_s/60)} GPU-min ${esc(m.gpu)} ≈ ${(+m.usd).toFixed(2)} $ + Kaltstart ${Math.round(m.kaltstart_s/60)} min ≈ ${(+m.kaltstart_usd).toFixed(2)} $</span>`:""}
      ${l?`<br><span class="klein">letzter Modal-Lauf: ${esc(l.gpu||"")} · Kaltstart ${l.kalt_s!=null?Math.round(l.kalt_s)+" s":"–"} · WALL ${Math.round(l.wall_s||0)} s · RTF ${l.rtf??"–"}</span>`:""}`;},
+  // 04.12.2026: Fish vertont blockweise -> Hoerliste nach Bloecken gruppiert, "neu vertonen" je Block (nicht je Satz)
+  zeile(x,n,a,fish){return `<tr class="${n.has(x.id)||a.has(x.id)?"sel":""}"><td class="klein">${esc(x.id)}</td>
+     <td><span class="z ${this.ART[x.art][0]}">${this.ART[x.art][1]}</span>${x.grund?`<br><span class="klein">${esc(x.grund)}</span>`:""}${x.wer?`<br><span class="klein">${esc(x.wer)} ${esc((x.wann||"").slice(0,16).replace("T"," "))}: ${esc(x.grund_annahme||"")}</span>`:""}</td>
+     <td style="max-width:420px">${esc(x.sprechtext)}</td>
+     <td>${this.probe(x.audio)}<br><span class="klein">${x.dauer!=null?(+x.dauer).toFixed(1)+" s":""}${x.versuche?" · "+x.versuche+" Versuche":""}</span></td>
+     <td class="klein">${fish?"":`<label><input type="checkbox" ${n.has(x.id)?"checked":""} onchange="MON['500'].tg('neu','${x.id}',this.checked)"> neu vertonen (~${(+x.usd_neu).toFixed(3)} $)</label><br>`}
+      ${x.art=="auffaellig"?`<label><input type="checkbox" ${a.has(x.id)?"checked":""} onchange="MON['500'].tg('an','${x.id}',this.checked)"> annehmen</label>`:""}</td></tr>`;},
+  tabelle(l,n,a){
+    const kopf=`<table class="kapt"><tr><th>Satz</th><th>Befund</th><th>Sprechtext</th><th>Audio</th><th></th></tr>`;
+    if(!l.some(x=>x.block))return kopf+l.map(x=>this.zeile(x,n,a,false)).join("")+"</table>";
+    const gr=new Map();l.forEach(x=>{const k=x.block||x.id;if(!gr.has(k))gr.set(k,[]);gr.get(k).push(x);});
+    return `<div class="klein" style="margin:6px 0">Fish vertont blockweise: „Block neu vertonen“ würfelt den ganzen Abschnitt neu (gleicher Text). Kommt derselbe Fehler wieder, liegt die Ursache im Text → <a href="#${esc(M.book_id)}/400">400</a> / <a href="#${esc(M.book_id)}/430">430</a>.</div>`+kopf+
+      [...gr.entries()].map(([b,xs])=>{const ids=xs.map(x=>x.id),an=ids.some(i=>n.has(i)),usd=+xs[0].usd_neu||0;
+        return `<tr class="${an?"sel":""}"><td colspan="5" style="background:var(--bg2,#f4f4f4)"><b>Block ${esc(b)}</b> · ${xs.length} ${xs.length==1?"Satz":"Sätze"} in der Liste
+          · <label><input type="checkbox" ${an?"checked":""} onchange="MON['500'].tgBlock('${ids.join(",")}',this.checked)"> Block neu vertonen (~${usd.toFixed(3)} $)</label></td></tr>`+
+          xs.map(x=>this.zeile(x,n,a,true)).join("");}).join("")+"</table>";},
+  tgBlock(ids,an){ids=ids.split(",");const s=this.set(this.E.neu,this.lg);ids.forEach(i=>s.delete(i));if(an){s.add(ids[0]);ids.forEach(i=>this.set(this.E.an,this.lg).delete(i));}this.neuZeichnen();},
   fwe(lg,v){if(v==M.daten.sprachen[lg].fish_weg.wahl)delete this.E.fw[lg];else this.E.fw[lg]=v;this.zf();},
   html(d){
     if(!this.E)this.E=this.leer();
@@ -2510,13 +2527,7 @@ MON["500"]={
        <div class="akt">${L.map(z=>`<button class="${z==this.lg?"haupt":""}" onclick="MON['500'].wechsel('${z}')">${esc(z)} · ${d.sprachen[z].hoerliste.filter(x=>x.art!="angenommen").length}</button>`).join(" ")}
         Art <select onchange="MON['500'].fa=this.value;MON['500'].neuZeichnen()"><option value="">alle</option>${Object.entries(this.ART).map(([k,v])=>`<option value="${k}" ${this.fa==k?"selected":""}>${v[1]}</option>`).join("")}</select>
         <span class="klein">Hörliste = auffällige, leere, angenommene und Probe-Sätze. „neu vertonen“ kostet; „annehmen“ braucht unten einen Grund und gilt, bis die WAV neu entsteht.</span></div>
-       ${l.length?`<table class="kapt"><tr><th>Satz</th><th>Befund</th><th>Sprechtext</th><th>Audio</th><th></th></tr>
-        ${l.map(x=>`<tr class="${n.has(x.id)||a.has(x.id)?"sel":""}"><td class="klein">${esc(x.id)}</td>
-         <td><span class="z ${this.ART[x.art][0]}">${this.ART[x.art][1]}</span>${x.grund?`<br><span class="klein">${esc(x.grund)}</span>`:""}${x.wer?`<br><span class="klein">${esc(x.wer)} ${esc((x.wann||"").slice(0,16).replace("T"," "))}: ${esc(x.grund_annahme||"")}</span>`:""}</td>
-         <td style="max-width:420px">${esc(x.sprechtext)}</td>
-         <td>${this.probe(x.audio)}<br><span class="klein">${x.dauer!=null?(+x.dauer).toFixed(1)+" s":""}${x.versuche?" · "+x.versuche+" Versuche":""}</span></td>
-         <td class="klein"><label><input type="checkbox" ${n.has(x.id)?"checked":""} onchange="MON['500'].tg('neu','${x.id}',this.checked)"> neu vertonen (~${(+x.usd_neu).toFixed(3)} $${x.block?" ganzer Abschnitt":""})</label>
-          ${x.art=="auffaellig"?`<br><label><input type="checkbox" ${a.has(x.id)?"checked":""} onchange="MON['500'].tg('an','${x.id}',this.checked)"> annehmen</label>`:""}</td></tr>`).join("")}</table>`:'<div class="klein">keine Einträge</div>'}</div>`;}
+       ${l.length?this.tabelle(l,n,a):'<div class="klein">keine Einträge</div>'}</div>`;}
     if(sp&&sp.bloecke&&sp.bloecke.length){const n=this.set(E.neu,this.lg);
       h+=`<div class="box"><h2>Blöcke ${esc(this.lg)} (Fish) <span class="klein">${sp.bloecke.length} Blöcke · je Block ein Aufruf in der Erzählerstimme, Schnitt an den Wort-Zeitmarken</span></h2>
        <table class="kapt"><tr><th>Block</th><th>Kapitel</th><th>Sätze · Zeichen</th><th>Audio</th><th>Zeitmarken</th><th></th></tr>

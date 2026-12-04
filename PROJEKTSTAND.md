@@ -2195,3 +2195,11 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Zusätzlich 430: Drama-Überschriften als eigener Mini-Block + Punkt; 503 Tempo-Check.
 - Ungetestet im echten Lauf (Modal-Whisper-Funktion neu). Erster Test: Earnest DE 430 -> 500.
 - Idee: 520 könnte die Block-Whisper-Wörter je Satz wiederverwenden statt neu abzuhören.
+
+## 2026-12-04 – Vortragsanweisungen + Monitor 500 blockweise
+- Befund (Whisper): Fish spricht "He speaks languidly." nicht, sondern setzt es um -> Kurzlaute/verrutschte Schnitte.
+- Fix (4a4386d): Drama, 400: Regie "X speaks/says …" (bzw. spricht/sagt) vor einer Replik -> Sprechtext leer (kein Audio, Lesetext bleibt); production.vortrag[Replik] = "speaking <Art>" -> 430 hängt es an die voicing-Anweisung der Replik. Earnest: 74 Stellen.
+- 503: Whisper-Trefferprüfung nicht für Mini-Blöcke < 8 Wörter (1c3a941; vorher Endlos-Retry der "Szene."-Blöcke).
+- Fish-Modal Standard-GPU nur H100 (1218f0e).
+- Monitor 500: Hörliste bei Fish nach Blöcken gruppiert, "Block neu vertonen" je Block, Hinweis: gleicher Fehler wieder -> Ursache im Text (400/430).
+- Earnest neu: 400 -> 410/420 (Freigaben) -> 430 -> 500 (EN, DE). Danach Hörliste: Rest "dauer" prüfen (vermutl. Pausen im Clip).
