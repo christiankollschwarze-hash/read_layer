@@ -469,12 +469,18 @@ def anweisung_setzen(werk, lg, bid, text, wer="CK"):
 
 
 # ============================================================ Lauf
+def _hat_sprechtext(data, t, e, lg):
+    """Audio-Knoten mit Sprechtext? Leerer Sprechtext aus 400 (Drama-Vortragsanweisung, 04.12.2026) = bewusst kein Audio."""
+    sp = (((data.get("production") or {}).get("sprechtext") or {}).get(t) or {}).get(lg)
+    return bool(str(e.get(lg) if sp is None else sp or "").strip())
+
+
 def _hoerbuch(werk, g, data, lg, st, rg, wr, ck, kap_neu, neu, trocken, korr, ausgabe, je_sprache):
     """Reines Hoerbuch (nur Erzaehler): Moment je Satz (Checkpoint je Kapitel), Anweisung bei Wechsel. -> LLM-Aufrufe."""
     bts, _bef = beitraege_bauen(data, lg)
     soll = [t for t, e in (data.get("content") or {}).items() if isinstance(e, dict)
             and e.get("type", "s") not in config.NO_AUDIO_TYPES
-            and str(((data.get("production") or {}).get("sprechtext") or {}).get(t, {}).get(lg) or e.get(lg) or "").strip()]
+            and _hat_sprechtext(data, t, e, lg)]
     fehlt = [t for t in soll if t not in {x["tid"] for x in bts}]
     g.pruefe(f"abdeckung_{lg}", not fehlt, wert=len(fehlt), bei_fehler="stopp", ruecksprung="400",
              text=f"{lg}: Audio-Knoten ohne Beitrag {len(fehlt)}" + (f" {fehlt[:4]}" if fehlt else ""))
@@ -599,7 +605,7 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
         # Abdeckung: jeder Audio-Knoten mit Sprechtext in einem Beitrag
         soll = [t for t, e in (data.get("content") or {}).items() if isinstance(e, dict)
                 and e.get("type", "s") not in config.NO_AUDIO_TYPES
-                and str(((data.get("production") or {}).get("sprechtext") or {}).get(t, {}).get(lg) or e.get(lg) or "").strip()]
+                and _hat_sprechtext(data, t, e, lg)]
         da = {x["tid"] for x in bts}
         fehlt = [t for t in soll if t not in da]
         g.pruefe(f"abdeckung_{lg}", not fehlt, wert=len(fehlt), bei_fehler="stopp", ruecksprung="400",
