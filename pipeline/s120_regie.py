@@ -292,6 +292,43 @@ def drama_struktur(content, src):
     return figuren
 
 
+# Vortragsanweisungen (04.12.2026): "He speaks languidly." / "Sie spricht suesslich." liest Fish als Anweisung an sich
+# selbst und spricht sie nicht -> verrutschte Schnitte. Sie werden nicht vertont, sondern in die Anweisung der
+# folgenden Replik uebernommen ("speaking languidly"); im Lesetext bleiben sie.
+_VORTRAG = {"en": re.compile(r"^\S.{0,40}? (?:speaks|says)(?: (?P<w>[^.!?]{1,60}))?[.!]?$"),
+            "de": re.compile(r"^\S.{0,40}? (?:spricht|sagt)(?: (?P<w>[^.!?]{1,60}))?[.!]?$")}
+
+
+def vortraege(content, src):
+    """Drama: {regie_tid: {"ziel": naechste Replik (dl), "w": "speaking <Art>" (EN, fuer die Fish-Anweisung)}}.
+    Nur wenn die naechste Audio-Zeile eine Replik ist (dazwischen hoechstens Sprecherkopf/skip)."""
+    rx = _VORTRAG.get(src)
+    if rx is None:
+        return {}
+    ids = [t for t, e in content.items() if isinstance(e, dict)]
+    out = {}
+    for i, t in enumerate(ids):
+        e = content[t]
+        if e.get("rolle") != "regie" or e.get("type") != "s":
+            continue
+        m = rx.match((e.get(src) or "").strip())
+        if not m:
+            continue
+        ziel = None
+        for u in ids[i + 1:]:
+            typ = content[u].get("type")
+            if typ in ("skip", "p", "tt"):
+                continue
+            ziel = u if typ == "dl" else None
+            break
+        if ziel:
+            w = (m.group("w") or "").strip()
+            if src != "en":                      # Anweisung bleibt EN; DE-Art ohne Uebersetzung nur "aside"-frei weglassen
+                w = ""
+            out[t] = {"ziel": ziel, "w": ("speaking " + w) if w else ""}
+    return out
+
+
 def markieren(content, regie_texte, src):
     """200: Knoten, deren Text einer umgeschriebenen Regieanweisung entspricht -> type s + rolle regie (nie dl).
     content: {id: {type, <src>: text}} VOR dem Neunummerieren; -> Anzahl markierter Knoten."""

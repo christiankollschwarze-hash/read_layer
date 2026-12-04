@@ -68,3 +68,18 @@ class TAnkerMini(unittest.TestCase):
         from pipeline import s503_vertonung_fish as F
         g, an = F.anker([{"text": "Szene."}], [], [])           # Ueberschrift allein, Whisper hoert nichts
         self.assertEqual((g, an["treffer"]), ([], None))
+
+
+class TVortrag(unittest.TestCase):
+    def test_vortraege(self):
+        from pipeline import s120_regie as R
+        c = {"1": {"type": "s", "rolle": "regie", "en": "He speaks languidly."},
+             "2": {"type": "skip", "rolle": "sprecherkopf", "en": "ALGERNON."},
+             "3": {"type": "dl", "en": "I don't know."},
+             "4": {"type": "s", "rolle": "regie", "en": "Lane goes out."},
+             "5": {"type": "s", "rolle": "regie", "en": "She speaks aside."},
+             "6": {"type": "s", "rolle": "regie", "en": "She sits down."},
+             "7": {"type": "s", "rolle": "regie", "en": "He speaks."},
+             "8": {"type": "dl", "en": "Yes."}}
+        v = R.vortraege(c, "en")
+        self.assertEqual(v, {"1": {"ziel": "3", "w": "speaking languidly"}, "7": {"ziel": "8", "w": ""}})  # 5: keine Replik danach

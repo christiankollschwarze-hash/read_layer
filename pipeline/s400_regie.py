@@ -460,6 +460,12 @@ def run(werk, wer=None, regler=None, pausen=None, pron_skip=None, aussprache=Non
         autor_name = ""
 
     prod = {"sprechtext": {}, "abbildung": {}, "pause_after_ms": {}, "direction": {}, "sprache": {}}
+    vortrag = {}
+    if (data.get("meta") or {}).get("modus") == "drama" or getattr(b, "werkart", None) == "drama":
+        from pipeline import s120_regie            # 04.12.2026: Vortragsanweisungen nicht vertonen (Fish setzt sie um)
+        vortrag = s120_regie.vortraege(content, src)
+        prod["vortrag"] = {v["ziel"]: v["w"] for v in vortrag.values() if v["w"]}
+        g.metrik("vortrag", len(vortrag))
     pruef, je_sprache, ansage_out = {}, {}, {}
     z = {"knoten": 0, "erweitert": 0, "repariert": 0, "manuell": 0, "manuell_veraltet": 0}
     n_mock = 0
@@ -479,6 +485,9 @@ def run(werk, wer=None, regler=None, pausen=None, pron_skip=None, aussprache=Non
             typ = e.get("type", "s")
             prod["pause_after_ms"].setdefault(tid, {})[lg] = compute_pause_ms(e, lg, typ_tab, sz_tab)
             if typ in config.NO_AUDIO_TYPES:
+                continue
+            if tid in vortrag:                       # Drama: Vortragsanweisung -> kein Audio (in die naechste Replik)
+                prod["sprechtext"].setdefault(tid, {})[lg] = ""
                 continue
             text = str(e.get(lg) or "").strip()
             if not text:

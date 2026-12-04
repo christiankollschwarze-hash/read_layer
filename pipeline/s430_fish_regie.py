@@ -647,6 +647,7 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
                     n_llm += 1
         # Anweisungen
         man = korr.get(lg) or {}
+        vortrag = (data.get("production") or {}).get("vortrag") or {}
         n_man, lang = 0, []
         for bt in bts:
             if bt["fig"] == ERZ:
@@ -659,6 +660,11 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
             bt["moment"] = m
             bt["overlay"] = bool(e.get("vc_ziel"))      # Figur wird in 510/511 per Chatterbox-VC umgefaerbt
             bt["anweisung"] = anweisung_bauen(gh, m, wr, int(rg["overlay_plus"]) if bt["overlay"] else 0)
+            vt = vortrag.get(bt["tid"]) if bt["seg"] == 0 else None
+            if vt:                                      # 04.12.2026: Vortragsanweisung aus 400 ("speaking languidly")
+                a_ = bt["anweisung"]
+                i_ = a_.find("]")
+                bt["anweisung"] = (a_[:i_] + "; " + vt + a_[i_:]) if a_.startswith("[") and i_ > 0 else f"[{vt}] {a_}".strip()
             bt["text_fish"] = text_markieren(bt["text"], m, wr)
             mk = man.get(bt["id"])
             if mk and mk.get("h") == manifest.hash_text(bt["text"]):
