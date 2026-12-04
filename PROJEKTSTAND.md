@@ -2221,3 +2221,4 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Nächster Schritt CK: 500 komplett neu (`--neu`, je Sprache per Kommandozeile), danach Hörliste.
 - Kosten 500 am 04.12. (DE 1,82 $ statt ~0,3 $): MMS_FA im Fish-Container fiel wegen vollem GPU-Speicher (SGLang) auf CPU zurück, H100 lief ~10x länger. Fix: jobs.json fa=false, solange Whisper-Anker an ist -> kein MMS_FA im Fish-Container; Einzel-Beitrag-Blöcke (Szene.) brauchen keinen Schnitt.
 - Ausrufe geprüft: werden von Fish gesprochen (EN 32/33, DE 26/27 von Whisper gehört/Lautblock); 0,01-s-Clips stammen vom alten MMS-Schnitt.
+- Lauf 04.12. mittags (CK, CLI `--neu` je Sprache): Gate 500 AUTO für EN und DE. EN 11 auffällige Sätze (0,5 %), DE 21 (1,0 %). Fish-Audio kam komplett aus dem Modal-Volume (gleicher Blockhash -> keine neue TTS, nur Neuschnitt + Whisper); Nachvertonung EN 5 repariert / 1 offen, DE 16/16 repariert.
