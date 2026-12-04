@@ -122,6 +122,101 @@ def tempo_ok(beitraege, grenzen, ende_s):
     return schnell < TEMPO_MIN_BEITRAEGE, schnell
 
 
+# ============================================================ Whisper-Anker (04.12.2026)
+# Fish auf Modal liefert keine Wortzeiten; MMS_FA zwingt den Text auf das Audio und kann am Blockanfang verrutschen.
+# Whisper hoert, was tatsaechlich gesprochen wurde: dessen Wortzeiten verankern die Beitragsanfaenge; MMS_FA bleibt
+# fuer den Feinschnitt, solange es hoechstens ANKER_TOL_S abweicht. Zugleich Inhaltspruefung des Blocks.
+WHISPER_ANKER = os.environ.get("READLAYER_WHISPER_ANKER", "an") != "aus"
+ANKER_TOL_S = 0.6
+ANKER_TREFFER_MIN = 0.7      # Anteil Text-Woerter, die Whisper wiederfindet; darunter = Block inhaltlich zweifelhaft
+
+
+def _leise(x, a_s, b_s, sr=SR):
+    """Leisester Punkt (10-ms-Rahmen) zwischen a_s und b_s Sekunden; ohne Audio die Mitte."""
+    if x is None or b_s - a_s < 0.04:
+        return (a_s + b_s) / 2
+    a0, a1 = max(0, int(a_s * sr)), min(len(x), int(b_s * sr))
+    fr = max(1, int(0.01 * sr))
+    seg = x[a0:a1]
+    if len(seg) < 2 * fr:
+        return (a_s + b_s) / 2
+    st = fr // 2 or 1
+    e = [float(np.mean(seg[j:j + fr] ** 2)) for j in range(0, len(seg) - fr + 1, st)]
+    return (a0 + int(np.argmin(e)) * st + fr // 2) / sr
+
+
+def anker(beitraege, grenzen, whisper, x=None, tol=ANKER_TOL_S, sr=SR):
+    """Schnittgrenzen (MMS_FA) gegen Whisper-Wortzeiten pruefen. Je Grenze (Anfang Beitrag k+1): Whisper-Zeit des
+    ersten wiedergefundenen Worts; weicht MMS_FA mehr als tol ab, gilt Whisper (leisester Punkt davor).
+    -> (grenzen, {treffer: Anteil, korrigiert: n, ohne_anker: n})."""
+    import difflib
+    soll, start = [], []
+    for b in beitraege:
+        start.append(len(soll))
+        soll += [w for w in (_buchst(t) for t in _klartext(b["text"]).split()) if w]
+    ist = [(_buchst(w["w"]), float(w["a"])) for w in whisper or []]
+    ist = [w for w in ist if w[0]]
+    if not soll or not ist or not grenzen:
+        return grenzen, {"treffer": 0.0 if soll else 1.0, "korrigiert": 0, "ohne_anker": len(grenzen or [])}
+    sm = difflib.SequenceMatcher(None, soll, [w[0] for w in ist], autojunk=False)
+    zu = {}
+    for blk in sm.get_matching_blocks():
+        for i in range(blk.size):
+            zu[blk.a + i] = blk.b + i
+    treffer = len(zu) / len(soll)
+    neu, korr, ohne = list(grenzen), 0, 0
+    for k in range(len(grenzen)):
+        s0 = start[k + 1]
+        ende = start[k + 2] if k + 2 < len(start) else len(soll)
+        j = next((i for i in range(s0, min(s0 + 3, ende)) if i in zu), None)
+        if j is None:
+            ohne += 1
+            continue
+        t = ist[zu[j]][1]
+        if abs(t - grenzen[k]) > tol:
+            vor = neu[k - 1] if k else 0.0
+            neu[k] = round(max(vor, _leise(x, max(vor, t - 0.5), t, sr)), 3)
+            korr += 1
+    for j in range(1, len(neu)):
+        neu[j] = max(neu[j], neu[j - 1])
+    return neu, {"treffer": round(treffer, 3), "korrigiert": korr, "ohne_anker": ohne}
+
+
+def whisper_holen(werk, lg, erg):
+    """erg {key: (wav, woerter, info)} -> info['whisper'] = [{w,a,b}] (Modal, Whisper large-v3). Fehler -> ohne Anker."""
+    if not erg or not WHISPER_ANKER or mock.aktiv():
+        return
+    from pipeline import s520_audio_pruefung as s520
+    from pipeline import spuren as SP
+    t0 = time.time()
+    try:
+        from gpu_sprache.sprache_modal import app, woerter
+        arbeit = [{"key": k, "wav": s520._wav16(v[0]), "lg": lg} for k, v in erg.items()]
+        res = {}
+        with app.run():
+            for r in SP.modal_map(woerter, SP.modal_stuecke(arbeit)):
+                res.update(r)
+    except Exception as e:
+        print(f"[503] {lg}: Whisper-Anker nicht moeglich ({type(e).__name__}: {str(e)[:120]}) - nur MMS_FA", flush=True)
+        return
+    n = 0
+    for k, (p, _w, inf) in erg.items():
+        r = res.get(k)
+        if isinstance(r, list):
+            inf["whisper"] = r
+            n += 1
+            try:
+                with open(p[:-4] + ".json", encoding="utf-8") as f:
+                    o = json.load(f)
+                o["whisper"] = r
+                with open(p[:-4] + ".json", "w", encoding="utf-8") as f:
+                    json.dump(o, f, ensure_ascii=False)
+            except OSError:
+                pass
+    print(f"[503] {lg}: Whisper-Anker fuer {n}/{len(erg)} Bloecke ({time.time() - t0:.0f} s)", flush=True)
+    usage_log.log_gpu(werk, "500", time.time() - t0, extra={"sprache": lg, "teil": "whisper-anker"})
+
+
 def zerlegen(beitraege, x, grenzen):
     """-> {beitrags_id: (a_sample, b_sample)} im Block."""
     n = len(x)
@@ -297,12 +392,19 @@ def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage=
     return erg, ber
 
 
-def _schneiden(werk, lg, b_, wav, woerter, adir):
-    """Block -> Satz-WAVs + Spannen. -> ({tid: {pfad, spannen}}, abdeckung)."""
+def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
+    """Block -> Satz-WAVs + Spannen. -> ({tid: {pfad, spannen}}, abdeckung). whisper: Wortzeiten als Anker."""
     x = _lesen(wav)
     grenzen, abd = schnittpunkte(b_["beitraege"], woerter, x)
     if grenzen is None:
         return {}, abd
+    if whisper:
+        grenzen, an = anker(b_["beitraege"], grenzen, whisper, x)
+        if an["korrigiert"]:
+            print(f"[500] {lg}: Block {b_['ids'][0]}: {an['korrigiert']} Grenzen per Whisper korrigiert", flush=True)
+        if an["treffer"] < ANKER_TREFFER_MIN:
+            print(f"[500] {lg}: Block {b_['ids'][0]}: Whisper findet nur {an['treffer']:.0%} des Textes", flush=True)
+            abd = 0.0
     ok_t, n_schnell = tempo_ok(b_["beitraege"], grenzen, max((float(w["b"]) for w in woerter), default=0.0))
     if not ok_t:                                              # Zeitmarken unplausibel -> wie Abdeckung durchgefallen
         print(f"[500] {lg}: Block {b_['ids'][0]}: {n_schnell} Beitraege mit unmoeglichem Tempo (Zeitmarken verrutscht)", flush=True)
@@ -339,6 +441,7 @@ def vertonen(werk, lg, plan, info, m, rg, adir, units, versuche=2):
         if weg == "modal" and not mock.aktiv():
             try:
                 erg, ber = modal_stapel(werk, lg, offen, info, runde)
+                whisper_holen(werk, lg, erg)
                 plan.setdefault("modal_berichte", []).append(ber)
             except fish_motor.ModellRueckfall as e:
                 rueckfall = str(e)
@@ -363,7 +466,7 @@ def vertonen(werk, lg, plan, info, m, rg, adir, units, versuche=2):
                 continue
             p, woerter, inf = erg[b_["key"]]
             n += 1
-            saetze, abd = _schneiden(werk, lg, b_, p, woerter, adir)
+            saetze, abd = _schneiden(werk, lg, b_, p, woerter, adir, inf.get("whisper"))
             ok = ABDECKUNG[0] <= abd <= ABDECKUNG[1] or mock.aktiv()
             m.setzen(b_["key"], b_["soll"], datei=p, engine="fish", stimme=info["stimme"], fish_id=fid, weg=weg,
                      modell=f"fish-{fish_motor.MODELL}", q="mock" if mock.aktiv() else "neu", abdeckung=round(abd, 3),

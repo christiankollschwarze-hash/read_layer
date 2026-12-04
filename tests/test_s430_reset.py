@@ -43,3 +43,21 @@ class TBloecke(unittest.TestCase):
         self.assertEqual([x["ids"] for x in bl], [["1_00"], ["2_00", "3_00"]])
         bts = [b("1", "h"), b("2", "s")]                                           # Prosa: wie bisher ein Block
         self.assertEqual(len(S.bloecke_bilden(bts, 2000, 2500)), 1)
+
+
+class TAnker(unittest.TestCase):
+    def test_anker(self):
+        from pipeline import s503_vertonung_fish as F
+        bt = [{"text": "Szene."}, {"text": "Morgenzimmer in der Wohnung."}, {"text": "Hast du gehört, Lane?"}]
+        wh = [{"w": "Szene", "a": 0.1, "b": 0.6}, {"w": "Morgenzimmer", "a": 1.9, "b": 2.6},
+              {"w": "in", "a": 2.6, "b": 2.7}, {"w": "der", "a": 2.7, "b": 2.8}, {"w": "Wohnung.", "a": 2.8, "b": 3.3},
+              {"w": "Hast", "a": 4.9, "b": 5.1}, {"w": "du", "a": 5.1, "b": 5.2}, {"w": "gehört,", "a": 5.2, "b": 5.5},
+              {"w": "Lane?", "a": 5.5, "b": 5.9}]
+        g, an = F.anker(bt, [0.4, 1.0], wh)              # MMS_FA: zweite Grenze 3,9 s zu frueh
+        self.assertEqual(an["korrigiert"], 2)
+        self.assertTrue(1.3 <= g[0] <= 1.9 and 4.3 <= g[1] <= 4.9, g)
+        self.assertEqual(an["treffer"], 1.0)
+        g2, an2 = F.anker(bt, [1.7, 4.8], wh)            # passt -> unveraendert
+        self.assertEqual((g2, an2["korrigiert"]), ([1.7, 4.8], 0))
+        _, an3 = F.anker(bt, [1.7, 4.8], wh[:1])          # Whisper hoert fast nichts
+        self.assertLess(an3["treffer"], F.ANKER_TREFFER_MIN)

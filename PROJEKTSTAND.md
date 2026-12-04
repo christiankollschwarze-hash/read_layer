@@ -2189,3 +2189,9 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Befund DE: Blöcke, die mit der Überschrift "Szene" beginnen, haben verrutschte Zeitmarken in den ersten ~9 s (36–47 Buchst./s statt ~12); Audio hat dort Pausen (1,9/4,9/7,5/9,6 s), Zeitmarken nicht. Clip c001_00010_dl (0,78 s) = "Hast d." abgeschnitten. Rest des Blocks korrekt.
 - Fix (ungetestet an echtem Lauf): 503 `tempo_ok` (>=3 Beiträge >24 Buchst./s => Block gilt als "zeitmarken" durchgefallen, Retry); 430: bei Drama Überschrift mit Punkt ("Szene.").
 - Offen: Ursache im Alignment (MMS_FA) ungeklärt; Kontrolle nach Neulauf 430/500 DE (Blöcke `c00N_00001_h_00`).
+
+## 2026-12-04 – Whisper-Anker in 500/503 (Modal)
+- Fish auf Modal liefert keine Wortzeiten; Schnitt bisher nur MMS_FA. Neu: nach dem Fish-Stapel Whisper large-v3 (gpu_sprache/sprache_modal.py `woerter`, word_timestamps) je Block-Audio; 503 `anker()`: weicht eine MMS_FA-Grenze > 0,6 s von Whisper ab, gilt Whisper (leisester Punkt davor). Trefferquote < 70 % des Textes -> Block durchgefallen (Retry). Abschalten: READLAYER_WHISPER_ANKER=aus. Fehler beim Whisper-Aufruf -> wie bisher nur MMS_FA.
+- Zusätzlich 430: Drama-Überschriften als eigener Mini-Block + Punkt; 503 Tempo-Check.
+- Ungetestet im echten Lauf (Modal-Whisper-Funktion neu). Erster Test: Earnest DE 430 -> 500.
+- Idee: 520 könnte die Block-Whisper-Wörter je Satz wiederverwenden statt neu abzuhören.

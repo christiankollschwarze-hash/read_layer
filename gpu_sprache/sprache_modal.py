@@ -61,3 +61,26 @@ def pruefen(chunk: list) -> dict:
         except Exception as e:
             out[j["key"]] = {"fehler": f"{type(e).__name__}: {e}"[:200]}
     return out
+
+
+@app.function(image=image, gpu=["L4", "A10G", "T4"], timeout=3600, **REGION_KW)
+def woerter(chunk: list) -> dict:
+    """(04.12.2026) Anker fuer Stage 500/503 (Fish auf Modal liefert keine Wortzeiten): je Block-Audio die Woerter mit
+    Zeit, so wie Whisper sie hoert. Eingang je Job {key, wav (16 kHz), lg} -> {key: [{w, a, b}] | {fehler}}."""
+    import io
+    from faster_whisper import WhisperModel
+    from faster_whisper.audio import decode_audio
+    global _M
+    if _M is None:
+        _M = WhisperModel("/modell", device="cuda", compute_type="float16")
+    out = {}
+    for j in chunk:
+        try:
+            a = decode_audio(io.BytesIO(j["wav"]), sampling_rate=16000)
+            segs, _ = _M.transcribe(a, language=j["lg"], beam_size=1, word_timestamps=True,
+                                    condition_on_previous_text=False, vad_filter=False)
+            out[j["key"]] = [{"w": w.word.strip(), "a": round(float(w.start), 3), "b": round(float(w.end), 3)}
+                             for s in segs for w in (s.words or [])]
+        except Exception as e:
+            out[j["key"]] = {"fehler": f"{type(e).__name__}: {e}"[:200]}
+    return out
