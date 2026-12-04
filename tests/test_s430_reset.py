@@ -91,3 +91,20 @@ class TAbdeckung(unittest.TestCase):
         self.assertFalse(S._hat_sprechtext(d, "a", {"en": "He speaks."}, "en"))
         self.assertTrue(S._hat_sprechtext(d, "b", {"en": "Hi."}, "en"))
         self.assertTrue(S._hat_sprechtext(d, "c", {"en": "Text."}, "en"))   # ohne 400-Eintrag: Lesetext
+
+
+class TSchnittWhisper(unittest.TestCase):
+    def test_salami(self):
+        from pipeline import s503_vertonung_fish as F
+        bt = [{"id": "a", "text": "[voicing A: x] Ich weiss ganz genau was ich will."},
+              {"id": "b", "text": "[voicing B: y] Cecily, Cecily!"},
+              {"id": "c", "text": "Er hat besonderen Nachdruck auf dein Deutsch gelegt."}]
+        wh = [{"w": w, "a": a, "b": a + 0.3} for w, a in (("Ich", 0.0), ("weiß", 0.4), ("ganz", 0.8), ("genau", 1.2),
+              ("was", 1.6), ("ich", 2.0), ("will.", 2.4), ("Er", 4.0), ("hat", 4.4), ("besonderen", 4.8),
+              ("Nachdruck", 5.2), ("auf", 5.6), ("dein", 6.0), ("Deutsch", 6.4), ("gelegt.", 6.8))]
+        g, je, tr = F.schnitt_whisper(bt, wh)
+        self.assertTrue(F.nicht_gehoert(je["b"]))                  # Fish hat "Cecily, Cecily!" ausgelassen
+        self.assertFalse(F.nicht_gehoert(je["a"]) or F.nicht_gehoert(je["c"]))
+        self.assertTrue(2.7 <= g[0] <= 4.0 and g[1] >= g[0], g)    # Schnitt in der Luecke, nichts erzwungen
+        g2, _, _ = F.schnitt_whisper(bt, [])
+        self.assertIsNone(g2)                                      # ohne Whisper -> Rueckfall MMS_FA

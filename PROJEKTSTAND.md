@@ -2203,3 +2203,9 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Fish-Modal Standard-GPU nur H100 (1218f0e).
 - Monitor 500: Hörliste bei Fish nach Blöcken gruppiert, "Block neu vertonen" je Block, Hinweis: gleicher Fehler wieder -> Ursache im Text (400/430).
 - Earnest neu: 400 -> 410/420 (Freigaben) -> 430 -> 500 (EN, DE). Danach Hörliste: Rest "dauer" prüfen (vermutl. Pausen im Clip).
+
+## 2026-12-04 – Schnitt nach Whisper ("Salami")
+- 503 `schnitt_whisper`: Whisper bestimmt, was gesprochen wurde und wo; Abgleich Sprechtext (ohne Anweisungen) gegen Whisper-Wörter, unscharf für verhörte Namen. Schnitt an der ersten Stille nach dem letzten Wort eines Beitrags (Lacher/Atem vor der nächsten Replik gehen zur nächsten). Beitrag nicht gefunden -> Befund `nicht_gehoert`, Feld `gehoert` (was Whisper im Clip hörte) in Manifest + Hörliste. MMS_FA nur noch Rückfall ohne Whisper.
+- Offline am aktuellen Earnest-Lauf: DE 37 von 1568 Beiträgen nicht gehört (z. B. Miss Prism "Cecily, Cecily! …" nach "Sie ruft." von Fish ausgelassen), EN 8 von 1832.
+- Offen/nicht committet: cockpit/monitor.html (Sprachwahl 500-Start aus Kostenfreigabe) – CK entscheidet. Monitor zeigt `gehoert` noch nicht an.
+- Fish-Zeitmarken: nur gehostete API (/v1/tts/stream/with-timestamp); für Open-Source/SGLang keine Quelle gefunden.

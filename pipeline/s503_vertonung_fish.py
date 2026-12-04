@@ -185,6 +185,99 @@ def anker(beitraege, grenzen, whisper, x=None, tol=ANKER_TOL_S, sr=SR):
     return neu, {"treffer": round(treffer, 3), "korrigiert": korr, "ohne_anker": ohne}
 
 
+# ============================================================ Schnitt nach Whisper (04.12.2026, "Salami")
+# Whisper entscheidet, WAS gesprochen wurde und WO. Ein Forced Aligner (MMS_FA) muss jedes Wort irgendwo unterbringen,
+# auch wenn Fish es nicht gesprochen hat, und kennt keine Lacher; Whisper schreibt nur auf, was es hoert. Darum:
+# - Sollwoerter (Sprechtext ohne Anweisungen) und Whisper-Woerter werden der Reihe nach abgeglichen (unscharf fuer
+#   verhoerte Namen); jeder Beitrag liegt zwischen seinem ersten und letzten wiedergefundenen Wort.
+# - Geschnitten wird in der Luecke zwischen zwei Beitraegen an der ERSTEN Stille nach dem letzten Wort: was danach
+#   kommt (Lacher, Atem vor der naechsten Replik) gehoert zur naechsten Replik. Ohne Stille: leisester Punkt.
+# - Findet Whisper einen Beitrag nicht, wird nichts erzwungen: Befund "nicht_gehoert" (Ursache meist im Text).
+# MMS_FA bleibt Rueckfall, wenn keine Whisper-Woerter da sind.
+UNSCHARF_MIN = 0.6          # Aehnlichkeit fuer verhoerte Woerter (Algernon/Algernoon)
+STILLE_S = 0.08             # Mindestlaenge einer Stille als Schnittstelle
+NICHT_GEHOERT = 0.5         # Beitrag ab 4 Woertern mit weniger Treffern = nicht gehoert (kuerzere: gar kein Treffer)
+
+
+def _abgleich(soll, ist):
+    """Sollwoerter vs. Whisper-Woerter (beide normalisiert) -> {soll_idx: ist_idx}, monoton."""
+    import difflib
+    sm = difflib.SequenceMatcher(None, soll, ist, autojunk=False)
+    zu = {}
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal":
+            zu.update({i1 + k: j1 + k for k in range(i2 - i1)})
+        elif op == "replace" and i2 - i1 == j2 - j1:          # gleich viele Woerter: verhoerte Namen zulassen
+            for k in range(i2 - i1):
+                if difflib.SequenceMatcher(None, soll[i1 + k], ist[j1 + k]).ratio() >= UNSCHARF_MIN:
+                    zu[i1 + k] = j1 + k
+    return zu
+
+
+def _erste_stille(x, a_s, b_s, schwelle, sr=SR):
+    """Mitte der ersten Stille (>= STILLE_S) zwischen a_s und b_s; sonst leisester Punkt; ohne Audio die Mitte."""
+    if x is None or b_s - a_s < 0.04:
+        return (a_s + b_s) / 2
+    fr = max(1, int(0.01 * sr))
+    a0, a1 = max(0, int(a_s * sr)), min(len(x), int(b_s * sr))
+    e = [float(np.mean(x[j:j + fr] ** 2)) for j in range(a0, max(a0, a1 - fr + 1), fr)]
+    if not e:
+        return (a_s + b_s) / 2
+    n_min, lauf = max(1, int(STILLE_S / 0.01)), 0
+    for i, v in enumerate(e):
+        lauf = lauf + 1 if v <= schwelle else 0
+        if lauf >= n_min:
+            return (a0 + (i - lauf + 1 + lauf / 2) * fr) / sr
+    return (a0 + int(np.argmin(e)) * fr + fr // 2) / sr
+
+
+def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
+    """-> (grenzen [k-1] | None, je {beitrag_id: {treffer, n}}, treffer_block). None = Whisper nicht nutzbar."""
+    soll, wem = [], []
+    for k, b in enumerate(beitraege):
+        for w in _klartext(b["text"]).split():
+            n = _buchst(w)
+            if n:
+                soll.append(n)
+                wem.append(k)
+    ist = [(_buchst(w["w"]), float(w["a"]), float(w["b"])) for w in whisper or []]
+    ist = [w for w in ist if w[0]]
+    if len(soll) < ANKER_WOERTER_MIN or not ist:
+        return None, {}, None
+    zu = _abgleich(soll, [w[0] for w in ist])
+    K = len(beitraege)
+    anf, end, tr, nw = [None] * K, [None] * K, [0] * K, [0] * K
+    for i, k in enumerate(wem):
+        nw[k] += 1
+        if i in zu:
+            w = ist[zu[i]]
+            tr[k] += 1
+            anf[k] = w[1] if anf[k] is None else anf[k]
+            end[k] = w[2]
+    schwelle = 0.0
+    if x is not None and len(x):
+        fr = max(1, int(0.01 * sr))
+        en = np.array([float(np.mean(x[j:j + fr] ** 2)) for j in range(0, len(x) - fr + 1, fr)] or [0.0])
+        schwelle = 0.02 * float(np.percentile(en, 95))
+    ende_ges = float(len(x) / sr) if x is not None else max(w[2] for w in ist)
+    grenzen = []
+    for k in range(K - 1):
+        e = max([end[j] for j in range(k + 1) if end[j] is not None] or [0.0])
+        s = min([anf[j] for j in range(k + 1, K) if anf[j] is not None] or [ende_ges])
+        if s <= e:
+            g = (e + s) / 2
+        else:
+            g = _erste_stille(x, e, s, schwelle, sr)
+        grenzen.append(round(max(g, grenzen[-1] if grenzen else 0.0), 3))
+    je = {b["id"]: {"treffer": round(tr[k] / nw[k], 3) if nw[k] else 1.0, "n": nw[k]} for k, b in enumerate(beitraege)}
+    return grenzen, je, round(len(zu) / len(soll), 3)
+
+
+def nicht_gehoert(j):
+    """Beitrag gilt als nicht gesprochen: ab 4 Woertern < NICHT_GEHOERT Treffer, kuerzer gar kein Treffer."""
+    return j["n"] > 0 and (j["treffer"] < NICHT_GEHOERT if j["n"] >= 4 else j["treffer"] == 0)
+
+
 def whisper_holen(werk, lg, erg):
     """erg {key: (wav, woerter, info)} -> info['whisper'] = [{w,a,b}] (Modal, Whisper large-v3). Fehler -> ohne Anker."""
     if not erg or not WHISPER_ANKER or mock.aktiv():
@@ -396,11 +489,25 @@ def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage=
 
 
 def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
-    """Block -> Satz-WAVs + Spannen. -> ({tid: {pfad, spannen}}, abdeckung). whisper: Wortzeiten als Anker."""
+    """Block -> Satz-WAVs + Spannen. -> ({tid: {pfad, spannen, befund, gehoert}}, abdeckung).
+    whisper: Wortzeiten -> Schnitt nach Whisper (schnitt_whisper); sonst MMS_FA."""
+    whisper_alle = whisper or []
     x = _lesen(wav)
-    grenzen, abd = schnittpunkte(b_["beitraege"], woerter, x)
-    if grenzen is None:
-        return {}, abd
+    je_w = {}
+    g_w, je_w, tr_w = schnitt_whisper(b_["beitraege"], whisper, x) if whisper else (None, {}, None)
+    if g_w is not None:                                       # Whisper-Schnitt (Salami); MMS_FA nicht noetig
+        grenzen = g_w
+        abd = 1.0 if tr_w >= ANKER_TREFFER_MIN else 0.0
+        if tr_w < ANKER_TREFFER_MIN:
+            print(f"[500] {lg}: Block {b_['ids'][0]}: Whisper findet nur {tr_w:.0%} des Textes", flush=True)
+        ng = [i for i, j in je_w.items() if nicht_gehoert(j)]
+        if ng:
+            print(f"[500] {lg}: Block {b_['ids'][0]}: {len(ng)} Beitraege nicht gehoert {ng[:3]}", flush=True)
+        whisper = None                                        # kein zweiter Anker-Lauf
+    else:
+        grenzen, abd = schnittpunkte(b_["beitraege"], woerter, x)
+        if grenzen is None:
+            return {}, abd
     if whisper:
         grenzen, an = anker(b_["beitraege"], grenzen, whisper, x)
         if an["korrigiert"]:
@@ -408,7 +515,8 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
         if an["treffer"] is not None and an["treffer"] < ANKER_TREFFER_MIN:
             print(f"[500] {lg}: Block {b_['ids'][0]}: Whisper findet nur {an['treffer']:.0%} des Textes", flush=True)
             abd = 0.0
-    ok_t, n_schnell = tempo_ok(b_["beitraege"], grenzen, max((float(w["b"]) for w in woerter), default=0.0))
+    ok_t, n_schnell = (True, 0) if g_w is not None else \
+        tempo_ok(b_["beitraege"], grenzen, max((float(w["b"]) for w in woerter), default=0.0))
     if not ok_t:                                              # Zeitmarken unplausibel -> wie Abdeckung durchgefallen
         print(f"[500] {lg}: Block {b_['ids'][0]}: {n_schnell} Beitraege mit unmoeglichem Tempo (Zeitmarken verrutscht)", flush=True)
         abd = 0.0
@@ -419,7 +527,13 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
         a0, a1 = st[teil[0]["id"]][0], st[teil[-1]["id"]][1]
         pf = os.path.join(adir, f"{tid}.wav")
         _schreiben(pf, x[a0:a1])
-        out[tid] = {"pfad": pf, "dauer": round((a1 - a0) / SR, 3), "spannen": [{"id": bt["id"], "fig": bt["fig"], "a": round((st[bt["id"]][0] - a0) / SR, 3),
+        ng = any(nicht_gehoert(je_w[bt["id"]]) for bt in teil if bt["id"] in je_w)
+        gehoert = None
+        if g_w is not None and whisper_alle:
+            ta, tb = a0 / SR, a1 / SR
+            gehoert = " ".join(w["w"] for w in whisper_alle if ta - 0.05 <= float(w["a"]) < tb)
+        out[tid] = {"befund": "nicht_gehoert" if ng else None, "gehoert": gehoert,
+                    "pfad": pf, "dauer": round((a1 - a0) / SR, 3), "spannen": [{"id": bt["id"], "fig": bt["fig"], "a": round((st[bt["id"]][0] - a0) / SR, 3),
                                              "b": round((st[bt["id"]][1] - a0) / SR, 3)} for bt in teil]}
     return out, abd
 
@@ -478,9 +592,10 @@ def vertonen(werk, lg, plan, info, m, rg, adir, units, versuche=2):
                 h = manifest.hash_obj({"b": b_["soll"], "tid": tid})
                 m.setzen(f"{lg}/{tid}", h, datei=s_["pfad"], engine="fish", stimme=info["stimme"],
                          modell=f"fish-{fish_motor.MODELL}", q="mock" if mock.aktiv() else "neu",
-                         pruefung=None if ok else "zeitmarken", versuche=runde, block=b_["ids"][0],
-                         spannen=s_["spannen"], pause_ms=pause.get(tid), dauer=s_["dauer"])
-                befund[tid] = None if ok else "zeitmarken"
+                         pruefung=s_.get("befund") or (None if ok else "zeitmarken"), versuche=runde,
+                         block=b_["ids"][0], spannen=s_["spannen"], pause_ms=pause.get(tid), dauer=s_["dauer"],
+                         gehoert=s_.get("gehoert"))
+                befund[tid] = s_.get("befund") or (None if ok else "zeitmarken")
             if not ok:
                 schlecht.append(b_)
         m.speichern()
@@ -511,7 +626,7 @@ def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
         if not grund or grund == "nachklang":
             continue
         z = {"id": t, "grund": grund, "block": e.get("block"), "datei": e["datei"], "dauer": inf["dauer"],
-             "versuche": e.get("versuche"), "text": texte[t]}
+             "versuche": e.get("versuche"), "text": texte[t], "gehoert": e.get("gehoert")}
         a = ent.get(k)
         if a and a.get("datei_hash") == e.get("datei_hash"):
             angen.append(dict(z, wer=a.get("wer"), wann=a.get("wann"), grund_annahme=a.get("grund")))

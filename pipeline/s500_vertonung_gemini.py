@@ -69,7 +69,7 @@ RETRIES = 4
 PAUSE = None                 # s zwischen Gemini-Aufrufen (None = config.TTS_DELAY_SECONDS)
 UNGEPRUEFT = "ungeprueft"       # verbucht, Satzpruefung noch offen (Abbruch nach dem Vertonen)
 RANG = {None: 0, "nachklang": 1, "vorlauf": 2, "dauer": 3, "zu_lang": 3, "verschmiert": 3,
-        "nicht_ausrichtbar": 3, "clipping": 3, "zu_kurz": 4, "leer": 5}
+        "nicht_ausrichtbar": 3, "clipping": 3, "zu_kurz": 4, "nicht_gehoert": 4, "leer": 5}
 SENTINEL = {"de": "So weit, so gut.", "en": "So far, so good.", "fr": "Jusqu'ici, tout va bien.",
             "es": "Hasta aquí, todo bien.", "it": "Fin qui, tutto bene."}
 SENTINEL_ID = "__sentinel__"
