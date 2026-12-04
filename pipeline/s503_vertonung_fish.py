@@ -199,6 +199,42 @@ STILLE_S = 0.08             # Mindestlaenge einer Stille als Schnittstelle
 NICHT_GEHOERT = 0.5         # Beitrag ab 4 Woertern mit weniger Treffern = nicht gehoert (kuerzere: gar kein Treffer)
 
 
+# Ausrufe schreibt Whisper uneinheitlich (Hm/Hmm/Mm, Ah/Ahh, Oh/O): fuer den Abgleich gleichsetzen (04.12.2026)
+_AUSRUF = {}
+for _k, _vs in {"hm": ("hm", "hmm", "hmmm", "mm", "mmm", "mhm", "hum"), "ah": ("ah", "ahh", "aah", "aha"),
+                "oh": ("oh", "ohh", "o", "oo"), "ahem": ("ahem", "ehem", "hem"), "eh": ("eh", "ehm", "äh", "ähm", "uh", "um")}.items():
+    for _v in _vs:
+        _AUSRUF[_v] = _k
+
+
+def _wort(s):
+    n = _buchst(s)
+    return _AUSRUF.get(n, n)
+
+
+def _inseln(x, a_s, b_s, schwelle, sr=SR):
+    """Lautbloecke (Energie ueber Schwelle, >= 60 ms, Luecken < 80 ms verbunden) zwischen a_s und b_s -> [(a, b)] s."""
+    if x is None or b_s - a_s < 0.06:
+        return []
+    fr = max(1, int(0.01 * sr))
+    a0, a1 = max(0, int(a_s * sr)), min(len(x), int(b_s * sr))
+    st = [float(np.mean(x[j:j + fr] ** 2)) > 3 * schwelle for j in range(a0, max(a0, a1 - fr + 1), fr)]
+    out, i = [], 0
+    while i < len(st):
+        if not st[i]:
+            i += 1
+            continue
+        j, luecke = i, 0
+        while j + 1 < len(st) and (st[j + 1] or luecke < 7):
+            luecke = 0 if st[j + 1] else luecke + 1
+            j += 1
+        j -= luecke
+        if j - i + 1 >= 6:
+            out.append(((a0 + i * fr) / sr, (a0 + (j + 1) * fr) / sr))
+        i = j + 1 + luecke
+    return out
+
+
 def _abgleich(soll, ist):
     """Sollwoerter vs. Whisper-Woerter (beide normalisiert) -> {soll_idx: ist_idx}, monoton."""
     import difflib
@@ -236,11 +272,11 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
     soll, wem = [], []
     for k, b in enumerate(beitraege):
         for w in _klartext(b["text"]).split():
-            n = _buchst(w)
+            n = _wort(w)
             if n:
                 soll.append(n)
                 wem.append(k)
-    ist = [(_buchst(w["w"]), float(w["a"]), float(w["b"])) for w in whisper or []]
+    ist = [(_wort(w["w"]), float(w["a"]), float(w["b"])) for w in whisper or []]
     ist = [w for w in ist if w[0]]
     if len(soll) < ANKER_WOERTER_MIN or not ist:
         return None, {}, None
@@ -260,6 +296,24 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
         en = np.array([float(np.mean(x[j:j + fr] ** 2)) for j in range(0, len(x) - fr + 1, fr)] or [0.0])
         schwelle = 0.02 * float(np.percentile(en, 95))
     ende_ges = float(len(x) / sr) if x is not None else max(w[2] for w in ist)
+    # Kurze Beitraege ohne Treffer (Ausrufe "Oh!", "Hm!"): Lautblock in der Luecke zwischen den Nachbarn suchen
+    laut = [False] * K
+    k = 0
+    while k < K:
+        if tr[k] or nw[k] > 3:
+            k += 1
+            continue
+        j = k
+        while j + 1 < K and not tr[j + 1] and nw[j + 1] <= 3:
+            j += 1
+        e = max([end[i] for i in range(k) if end[i] is not None] or [0.0])
+        s = min([anf[i] for i in range(j + 1, K) if anf[i] is not None] or [ende_ges])
+        isl = _inseln(x, e + 0.05, s - 0.05, schwelle, sr) if s - e > 0.2 else []
+        if len(isl) >= j - k + 1:                      # je Ausruf ein Lautblock, der Reihe nach
+            for n_, i in enumerate(range(k, j + 1)):
+                anf[i], end[i] = isl[n_]
+                laut[i] = True
+        k = j + 1
     grenzen = []
     for k in range(K - 1):
         e = max([end[j] for j in range(k + 1) if end[j] is not None] or [0.0])
@@ -269,7 +323,8 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
         else:
             g = _erste_stille(x, e, s, schwelle, sr)
         grenzen.append(round(max(g, grenzen[-1] if grenzen else 0.0), 3))
-    je = {b["id"]: {"treffer": round(tr[k] / nw[k], 3) if nw[k] else 1.0, "n": nw[k]} for k, b in enumerate(beitraege)}
+    je = {b["id"]: {"treffer": 1.0 if laut[k] else (round(tr[k] / nw[k], 3) if nw[k] else 1.0), "n": nw[k],
+                    "a": anf[k], "b": end[k], "laut": laut[k]} for k, b in enumerate(beitraege)}
     return grenzen, je, round(len(zu) / len(soll), 3)
 
 
@@ -528,11 +583,14 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
         pf = os.path.join(adir, f"{tid}.wav")
         _schreiben(pf, x[a0:a1])
         ng = any(nicht_gehoert(je_w[bt["id"]]) for bt in teil if bt["id"] in je_w)
+        sp_ = [je_w[bt["id"]] for bt in teil if bt["id"] in je_w]
+        sprech = round(max(j["b"] for j in sp_) - min(j["a"] for j in sp_), 3) \
+            if sp_ and all(j.get("a") is not None and j.get("b") is not None for j in sp_) else None
         gehoert = None
         if g_w is not None and whisper_alle:
             ta, tb = a0 / SR, a1 / SR
             gehoert = " ".join(w["w"] for w in whisper_alle if ta - 0.05 <= float(w["a"]) < tb)
-        out[tid] = {"befund": "nicht_gehoert" if ng else None, "gehoert": gehoert,
+        out[tid] = {"befund": "nicht_gehoert" if ng else None, "gehoert": gehoert, "sprech": sprech,
                     "pfad": pf, "dauer": round((a1 - a0) / SR, 3), "spannen": [{"id": bt["id"], "fig": bt["fig"], "a": round((st[bt["id"]][0] - a0) / SR, 3),
                                              "b": round((st[bt["id"]][1] - a0) / SR, 3)} for bt in teil]}
     return out, abd
@@ -594,7 +652,7 @@ def vertonen(werk, lg, plan, info, m, rg, adir, units, versuche=2):
                          modell=f"fish-{fish_motor.MODELL}", q="mock" if mock.aktiv() else "neu",
                          pruefung=s_.get("befund") or (None if ok else "zeitmarken"), versuche=runde,
                          block=b_["ids"][0], spannen=s_["spannen"], pause_ms=pause.get(tid), dauer=s_["dauer"],
-                         gehoert=s_.get("gehoert"))
+                         gehoert=s_.get("gehoert"), sprech=s_.get("sprech"))
                 befund[tid] = s_.get("befund") or (None if ok else "zeitmarken")
             if not ok:
                 schlecht.append(b_)
@@ -611,8 +669,8 @@ REPARATUR_RUNDEN = 2
 
 def gehoert_im_clip(beitraege, whisper):
     """Mini-Block (ein Satz): Anteil der Sollwoerter, die Whisper hoert, und Zeitspanne erstes..letztes Wort."""
-    soll = [n for b in beitraege for n in (_buchst(w) for w in _klartext(b["text"]).split()) if n]
-    ist = [(_buchst(w["w"]), float(w["a"]), float(w["b"])) for w in whisper or []]
+    soll = [n for b in beitraege for n in (_wort(w) for w in _klartext(b["text"]).split()) if n]
+    ist = [(_wort(w["w"]), float(w["a"]), float(w["b"])) for w in whisper or []]
     ist = [w for w in ist if w[0]]
     if not soll:
         return 1.0, None
@@ -659,10 +717,15 @@ def nachvertonen(werk, lg, plan, info, m, adir, befund):
                 continue
             p, _w, inf = erg[mb["key"]]
             q, span = gehoert_im_clip(mb["beitraege"], inf.get("whisper"))
+            x = _lesen(p)
+            if (q < 0.6 or span is None) and sum(len(_klartext(b["text"]).split()) for b in mb["beitraege"]) <= 3:
+                isl = _inseln(x, 0.0, len(x) / SR, 0.02 * float(np.percentile(
+                    [float(np.mean(x[j:j + 240] ** 2)) for j in range(0, max(1, len(x) - 240), 240)] or [0.0], 95)))
+                if isl:                                  # Ausruf: Whisper schreibt ihn nicht, aber er ist hoerbar
+                    q, span = 1.0, (isl[0][0], isl[-1][1])
             if q < 0.6 or span is None:
                 noch.append(t)
                 continue
-            x = _lesen(p)
             a0, a1 = max(0, int((span[0] - 0.15) * SR)), min(len(x), int((span[1] + 0.3) * SR))
             pf = os.path.join(adir, f"{t}.wav")
             _schreiben(pf, x[a0:a1])
@@ -689,7 +752,9 @@ def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
     fehlt = [t for t in ids if not m.datei_aktuell(f"{lg}/{t}")]
     ent = (s500._json(s500.entscheidungen_pfad(werk), {}) or {}) if werk else {}
     texte = {u["id"]: u["text"] for u in units}
-    dauern = {t: float((m.get(f"{lg}/{t}") or {}).get("dauer") or 0) for t in ids if m.get(f"{lg}/{t}")}
+    # 04.12.2026: Whisper-Schnitt -> Sprechzeit (erstes..letztes gehoertes Wort) statt Cliplaenge (Pause davor)
+    dauern = {t: float((m.get(f"{lg}/{t}") or {}).get("sprech") or (m.get(f"{lg}/{t}") or {}).get("dauer") or 0)
+              for t in ids if m.get(f"{lg}/{t}")}
     q = sorted(d / max(1, len(texte[t])) for t, d in dauern.items() if d and len(texte.get(t, "")) >= 15)
     med = q[len(q) // 2] if len(q) >= 20 else None
     auff, angen = [], []
@@ -699,7 +764,8 @@ def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
         if not e or not m.datei_aktuell(k):
             continue
         inf = s500.wav_info(m._abs(e["datei"]))
-        grund = befund.get(t) or e.get("pruefung") or s500._grund_lokal(inf, texte[t], med, rg)
+        inf_p = dict(inf, dauer=e["sprech"]) if e.get("sprech") and not inf["leer"] else inf
+        grund = befund.get(t) or e.get("pruefung") or s500._grund_lokal(inf_p, texte[t], med, rg)
         if not trocken:
             e["dauer"], e["pruefung"] = inf["dauer"], grund
         if not grund or grund == "nachklang":

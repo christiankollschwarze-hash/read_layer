@@ -2217,3 +2217,5 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Anlass: Gate 400 "de: Abkuerzungen offen 1 ['c003_00355_dl']" – ohne Rückfrage nicht verständlich; Verlagskunden können nicht nachfragen.
 - Ziel: jeder Befund in allen Gates/Monitoren für sich verständlich: WAS (z. B. "2 Abkürzungen ohne Ausspracheregel: S.W., N.B."), WO (Satz im Wortlaut statt Knoten-ID), WARUM wichtig, WAS TUN (+ Sprung in den Monitor-Abschnitt).
 - Umfang: alle Befundtexte (g.pruefe/pflicht/hinweis) durchgehen; zuerst 400, 430, 500.
+- 503 Ausrufe/Satzgrenzen (04.12.2026): Ausruf-Varianten (Hm/Hmm/Mm, Ah/Ahh, Oh/O, Ahem) beim Abgleich gleichgesetzt; kurze Beiträge (≤3 Wörter) ohne Whisper-Treffer bekommen den Lautblock in der Lücke zwischen den Nachbarn (auch in der Nachvertonung). Dauerprüfung bei Whisper-Schnitt gegen die gehörte Sprechzeit (Manifest `sprech`) statt Cliplänge. Offline Earnest: nicht gehört DE 37→20, EN 8→6 (Lautblock fängt auch Zahlen, die Whisper als Ziffern schreibt). Rest geht in die Nachvertonung.
+- Nächster Schritt CK: 500 komplett neu (`--neu`, je Sprache per Kommandozeile), danach Hörliste.

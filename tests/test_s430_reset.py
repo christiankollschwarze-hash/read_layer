@@ -150,3 +150,24 @@ class TNachvertonen(unittest.TestCase):
         self.assertEqual((n, befund["t1"]), (1, None))
         self.assertEqual(m.e["de/t1"]["q"], "nachvertont")
         self.assertTrue(os.path.exists(os.path.join(d, "t1.wav")))
+
+
+class TAusruf(unittest.TestCase):
+    def test_oh_in_der_luecke(self):
+        import numpy as np
+        from pipeline import s503_vertonung_fish as F
+        sr = F.SR
+        x = np.zeros(sr * 8, dtype=np.float32)
+        def ton(a, b):
+            t = np.arange(int((b - a) * sr)) / sr
+            x[int(a * sr):int(a * sr) + len(t)] = 0.3 * np.sin(2 * np.pi * 220 * t)
+        ton(0.0, 2.5); ton(3.2, 3.6); ton(4.4, 7.5)                 # Satz A, "Oh!", Satz C
+        bt = [{"id": "a", "text": "Ich weiss ganz genau was ich will."}, {"id": "b", "text": "Oh!"},
+              {"id": "c", "text": "Er hat besonderen Nachdruck gelegt."}]
+        wh = [{"w": w, "a": a, "b": a + 0.3} for w, a in (("Ich", 0.0), ("weiß", 0.4), ("ganz", 0.8), ("genau", 1.2),
+              ("was", 1.6), ("ich", 1.9), ("will.", 2.2), ("Er", 4.4), ("hat", 4.8), ("besonderen", 5.2),
+              ("Nachdruck", 5.8), ("gelegt.", 6.6))]
+        g, je, tr = F.schnitt_whisper(bt, wh, x)
+        self.assertTrue(je["b"]["laut"] and not F.nicht_gehoert(je["b"]))
+        self.assertTrue(2.5 <= g[0] <= 3.2 and 3.6 <= g[1] <= 4.4, g)   # "Oh!" bekommt seinen Laut
+        self.assertEqual(F._wort("Hmm!"), F._wort("Hm"))
