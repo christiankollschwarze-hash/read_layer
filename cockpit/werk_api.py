@@ -3384,6 +3384,21 @@ def _m500_argv(book_id, e, wer):
     lg = e.get("lang")
     if lg is not None and lg not in audio:
         raise ValueError(f"Audiosprache {lg!r} nicht bestellt {audio}")
+    import json
+    sh = e.get("schnitt")
+    if sh:                                               # Schnitt-Monitor: Kanten eines Blocks von Hand (05.12.2026)
+        if sh.get("lg") not in audio or not _re.fullmatch(r"[\w-]+", str(sh.get("block") or "")):
+            raise ValueError("Schnitt: Sprache/Block ungueltig")
+        g = [float(x) for x in sh.get("grenzen") or []]
+        if not g or any(b_ <= a_ for a_, b_ in zip(g, g[1:])) or g[0] <= 0:
+            raise ValueError("Schnitt: Kanten muessen steigen")
+        pd_ = os.path.join(config.work_dir(book_id), "_editor")
+        os.makedirs(pd_, exist_ok=True)
+        pf = os.path.join(pd_, "500_schnitt.json")
+        with open(pf, "w", encoding="utf-8") as f:
+            json.dump({"lg": sh["lg"], "block": sh["block"], "grenzen": g}, f)
+        return [PY, "-m", "pipeline.s500_vertonung_gemini", book_id, "--wer", wer, f"--lang={sh['lg']}",
+                f"--schnitt-hand={pf}"]
     if lg:
         a.append(f"--lang={lg}")
 
@@ -3436,6 +3451,51 @@ def _m500_argv(book_id, e, wer):
     return a
 
 
+def _m500_teil(book_id, q):
+    """Schnitt-Monitor (05.12.2026): Block-Audio, Saetze, Whisper-Woerter und Kanten (von Hand, sonst automatisch)."""
+    import json
+    import re as _re
+    from pipeline import s430_fish_regie as R, s503_vertonung_fish as F
+    if q.get("art") != "schnitt":
+        raise ValueError("Teil: art=schnitt")
+    lg, block = q.get("lg") or "", q.get("block") or ""
+    if not _re.fullmatch(r"[a-z]{2}", lg) or not _re.fullmatch(r"[\w-]+", block):
+        raise ValueError("Sprache/Block ungueltig")
+    regie = (R.laden(book_id) or {}).get("sprachen", {}).get(lg) or {}
+    bts = regie.get("beitraege") or []
+    nr = next((b["block"] for b in bts if b["id"] == block), None)
+    if nr is None:
+        raise ValueError(f"Block {block} ({lg}) nicht in 430")
+    blk = [b for b in bts if b["block"] == nr]
+    wav = os.path.join(F.block_dir(book_id, lg), f"{block}.wav")
+    js = wav[:-4] + ".json"
+    if not (os.path.exists(wav) and os.path.exists(js)):
+        raise ValueError(f"Block-Audio {block} ({lg}) fehlt – erst 500 vertonen")
+    with open(js, encoding="utf-8") as f:
+        o = json.load(f)
+    man = (_m200_lesen(book_id, "500_vertonung.json") or {}).get("eintraege") or {}
+    soll = (man.get(f"{lg}/_fish/{block}") or {}).get("eingang")
+    hand = F.hand_laden(book_id).get(f"{lg}/{block}") or {}
+    grenzen = hand.get("grenzen") if hand.get("soll") == soll and len(hand.get("grenzen") or []) == len(blk) - 1 \
+        else None
+    auto = None
+    if o.get("whisper"):
+        auto, _je, _tr = F.schnitt_whisper(blk, o["whisper"], F._lesen(wav))
+    if auto is None:
+        auto = []
+    pr = {}
+    for t in {b["tid"] for b in blk}:
+        e = man.get(f"{lg}/{t}") or {}
+        pr[t] = {"pruefung": e.get("pruefung"), "q": e.get("q"), "gehoert": e.get("gehoert")}
+    return {"lg": lg, "block": block, "audio": os.path.relpath(wav, BASE).replace("\\", "/"),
+            "beitraege": [{"id": b["id"], "tid": b["tid"], "fig": b["fig"], "text": F._klartext(b["text"]),
+                           **pr.get(b["tid"], {})} for b in blk],
+            "whisper": [{"w": w["w"], "a": w["a"], "b": w["b"]} for w in o.get("whisper") or []],
+            "grenzen": grenzen or auto, "auto": auto, "hand": bool(grenzen),
+            "hand_wer": hand.get("wer") if grenzen else None, "hand_wann": hand.get("wann") if grenzen else None}
+
+
+MONITOR_TEIL["500"] = _m500_teil
 MONITOR_DATEN["500"] = _m500_daten
 MONITOR_SPEICHERN["500"] = _m500_argv
 

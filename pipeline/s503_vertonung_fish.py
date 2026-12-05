@@ -664,6 +664,35 @@ def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage=
     return erg, ber
 
 
+# ============================================================ Handschnitt (05.12.2026, Schnitt-Monitor im Cockpit)
+def hand_pfad(werk):
+    return os.path.join(config.work_dir(werk), "500_schnitt_hand.json")
+
+
+def hand_laden(werk):
+    try:
+        with open(hand_pfad(werk), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def hand_grenzen(werk, lg, b_):
+    """Von Hand gesetzte Kanten fuer diesen Block, wenn sie zum aktuellen Block-Audio passen (sonst None)."""
+    h = hand_laden(werk).get(f"{lg}/{b_['ids'][0]}") or {}
+    g = h.get("grenzen")
+    if not g or h.get("soll") != b_.get("soll") or len(g) != len(b_["beitraege"]) - 1:
+        return None
+    return [float(x) for x in g]
+
+
+def hand_setzen(werk, lg, block, soll, grenzen, wer):
+    d = hand_laden(werk)
+    d[f"{lg}/{block}"] = {"soll": soll, "grenzen": [round(float(x), 3) for x in grenzen], "wer": wer,
+                          "wann": status.jetzt()}
+    manifest.json_atomar(hand_pfad(werk), d, indent=1)
+
+
 def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None, schuetzen=()):
     """Block -> Satz-WAVs + Spannen. -> ({tid: {pfad, spannen, befund, gehoert}}, abdeckung).
     whisper: Wortzeiten -> Schnitt nach Whisper (schnitt_whisper); sonst MMS_FA."""
@@ -693,6 +722,9 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None, schuetzen=()):
         if an["treffer"] is not None and an["treffer"] < ANKER_TREFFER_MIN:
             print(f"[500] {lg}: Block {b_['ids'][0]}: Whisper findet nur {an['treffer']:.0%} des Textes", flush=True)
             abd = 0.0
+    hg = hand_grenzen(werk, lg, b_) if b_.get("soll") else None
+    if hg is not None:                                        # Handschnitt gilt (Schnitt-Monitor)
+        grenzen, abd, g_w = hg, 1.0, g_w if g_w is not None else []
     ok_t, n_schnell = (True, 0) if g_w is not None else \
         tempo_ok(b_["beitraege"], grenzen, max((float(w["b"]) for w in woerter), default=0.0))
     if not ok_t:                                              # Zeitmarken unplausibel -> wie Abdeckung durchgefallen
@@ -956,13 +988,15 @@ def _rep_wiederherstellen(werk, lg, tid, adir, m):
     return True
 
 
-def schneiden_neu(werk, lg, p, m, adir):
+def schneiden_neu(werk, lg, p, m, adir, nur_block=None):
     """--neu-schneiden (04.12.2026): vorhandene Block-WAVs + gespeicherte Whisper-Woerter frisch schneiden, ohne Fish
     und ohne neuen Whisper-Lauf. Nur aktuelle Bloecke (Blockhash passt); bereits nachvertonte Saetze bleiben, wenn der
     Neuschnitt sie wieder nicht hoert. Danach Nachvertonung fuer 'nicht_gehoert'. -> (befund, n_bloecke)."""
     befund, n = {}, 0
     bdir = block_dir(werk, lg)
     for b_ in p["bloecke"]:
+        if nur_block and b_["ids"][0] != nur_block:
+            continue
         wav = os.path.join(bdir, f"{b_['ids'][0]}.wav")
         js = wav[:-4] + ".json"
         if not (os.path.exists(wav) and os.path.exists(js)) or m.braucht_neu(b_["key"], b_["soll"]):
@@ -999,7 +1033,7 @@ def schneiden_neu(werk, lg, p, m, adir):
 
 
 def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=None, neu=False, probe=None,
-        kosten_freigeben=None, trocken=False, sprachen=None, neu_schneiden=False):
+        kosten_freigeben=None, trocken=False, sprachen=None, neu_schneiden=False, schnitt_hand=None):
     """Stage 500 fuer Sprachen mit Motor fish (aus s500.run aufgerufen, Gate g dort angelegt und vorgeprueft)."""
     from pipeline import s500_vertonung_gemini as s500
     regie = s430.laden(werk) or {}
@@ -1035,6 +1069,8 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
             p["usd"] = round((sch["usd"] + sch["kaltstart_usd"]) * float(getattr(config, "FISH_MODAL_AUFSCHLAG", 1.2))
                              if p["offen"] else 0.0, 4)
         plan[lg] = p
+    if schnitt_hand:                                     # Schnitt-Monitor: Kanten eines Blocks von Hand
+        neu_schneiden = True
     if neu_schneiden:                                   # nur schneiden: nichts neu vertonen (Nachvertonung separat)
         for p in plan.values():
             p["offen"], p["usd"] = [], 0.0
@@ -1078,7 +1114,17 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
         befund, n_bl = {}, 0
         if neu_schneiden and not trocken:
             usage_log.set_context(werk, "500", sprache=lg)
-            befund, n_bl = schneiden_neu(werk, lg, p, m, s500.audio_dir(werk, lg))
+            nb = None
+            if schnitt_hand and schnitt_hand.get("lg") == lg:
+                nb = schnitt_hand["block"]
+                b_ = next((x for x in p["bloecke"] if x["ids"][0] == nb), None)
+                if b_ is None or len(schnitt_hand["grenzen"]) != len(b_["beitraege"]) - 1:
+                    raise ValueError(f"Schnitt-Monitor: Block {nb} ({lg}) unbekannt oder Kantenzahl passt nicht")
+                hand_setzen(werk, lg, nb, b_["soll"], schnitt_hand["grenzen"], wer)
+                print(f"[503] {lg}: Block {nb}: {len(schnitt_hand['grenzen'])} Kanten von Hand ({wer})", flush=True)
+            elif schnitt_hand:
+                nb = "-"                                   # andere Sprache: nichts schneiden
+            befund, n_bl = schneiden_neu(werk, lg, p, m, s500.audio_dir(werk, lg), nur_block=nb)
         elif p["offen"] and not trocken:
             usage_log.set_context(werk, "500", sprache=lg)
             adir = s500.audio_dir(werk, lg)
@@ -1117,7 +1163,13 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
                        "fish_weg": {lg: p["weg"] for lg, p in plan.items()}})
         if plan:
             m.speichern()
-        manifest.json_atomar(os.path.join(config.work_dir(werk), "500_pruefung.json"), pruef, indent=1)
+        pp = os.path.join(config.work_dir(werk), "500_pruefung.json")
+        try:                                              # 05.12.2026: andere Sprachen nicht verlieren (--lang)
+            with open(pp, encoding="utf-8") as f:
+                alt_p = json.load(f)
+        except (OSError, ValueError):
+            alt_p = {}
+        manifest.json_atomar(pp, dict(alt_p, **pruef) if isinstance(alt_p, dict) else pruef, indent=1)
     g.entscheide(mensch_immer=bool(probe), mensch_grund=f"Probe {probe} Bloecke je Sprache – anhoeren, dann Volllauf"
                  if probe else None, schreiben=not trocken)
     g.pruef = pruef

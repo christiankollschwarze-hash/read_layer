@@ -233,3 +233,21 @@ class TPausenmitte(unittest.TestCase):
             self.assertAlmostEqual(m.e["de/t1"]["dauer"], 0.85, places=2)
         finally:
             F.block_dir = alt
+
+
+class THandschnitt(unittest.TestCase):
+    def test_hand(self):
+        import os, tempfile
+        from pipeline import s503_vertonung_fish as F
+        d = tempfile.mkdtemp()
+        alt = F.hand_pfad
+        F.hand_pfad = lambda werk: os.path.join(d, "h.json")
+        try:
+            b_ = {"ids": ["b1"], "soll": "S1", "beitraege": [{}, {}, {}]}
+            self.assertIsNone(F.hand_grenzen("w", "de", b_))
+            F.hand_setzen("w", "de", "b1", "S1", [1.0, 2.5], "ck")
+            self.assertEqual(F.hand_grenzen("w", "de", b_), [1.0, 2.5])
+            self.assertIsNone(F.hand_grenzen("w", "de", dict(b_, soll="S2")))     # neu vertont -> verfaellt
+            self.assertIsNone(F.hand_grenzen("w", "en", b_))
+        finally:
+            F.hand_pfad = alt

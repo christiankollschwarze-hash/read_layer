@@ -2506,7 +2506,7 @@ MON["500"]={
     const gr=new Map();l.forEach(x=>{const k=x.block||x.id;if(!gr.has(k))gr.set(k,[]);gr.get(k).push(x);});
     return `<div class="klein" style="margin:6px 0">Fish vertont blockweise: „Block neu vertonen“ würfelt den ganzen Abschnitt neu (gleicher Text). Kommt derselbe Fehler wieder, liegt die Ursache im Text → <a href="#${esc(M.book_id)}/400">400</a> / <a href="#${esc(M.book_id)}/430">430</a>.</div>`+kopf+
       [...gr.entries()].map(([b,xs])=>{const ids=xs.map(x=>x.id),an=ids.some(i=>n.has(i)),usd=+xs[0].usd_neu||0;
-        return `<tr class="${an?"sel":""}"><td colspan="5" style="background:var(--bg2,#f4f4f4)"><b>Block ${esc(b)}</b> · ${xs.length} ${xs.length==1?"Satz":"Sätze"} in der Liste
+        return `<tr class="${an?"sel":""}"><td colspan="5" style="background:var(--bg2,#f4f4f4)"><b>Block ${esc(b)}</b> <button onclick="SM.oeffnen('${esc(MON['500'].lg)}','${esc(b)}')">Monitor</button> · ${xs.length} ${xs.length==1?"Satz":"Sätze"} in der Liste
           · <label><input type="checkbox" ${an?"checked":""} onchange="MON['500'].tgBlock('${ids.join(",")}',this.checked)"> Block neu vertonen (~${usd.toFixed(3)} $)</label></td></tr>`+
           xs.map(x=>this.zeile(x,n,a,true)).join("");}).join("")+"</table>";},
   tgBlock(ids,an){ids=ids.split(",");const s=this.set(this.E.neu,this.lg);ids.forEach(i=>s.delete(i));if(an){s.add(ids[0]);ids.forEach(i=>this.set(this.E.an,this.lg).delete(i));}this.neuZeichnen();},
@@ -2547,7 +2547,7 @@ MON["500"]={
        <table class="kapt"><tr><th>Block</th><th>Kapitel</th><th>Sätze · Zeichen</th><th>Audio</th><th>Zeitmarken</th><th></th></tr>
        ${sp.bloecke.map(x=>`<tr class="${n.has(x.erster_satz)?"sel":""}"><td>${x.nr}<br><span class="klein">${esc(x.erste)}</span></td><td>${esc(x.kap)}</td><td>${x.saetze} · ${x.zeichen}</td>
         <td>${this.probe(x.audio)}${x.offen?'<br><span class="klein">offen</span>':""}</td><td class="klein">${x.abdeckung!=null?Math.round(100*x.abdeckung)+" %":"–"}${x.versuche?" · "+x.versuche+" Wdh.":""}</td>
-        <td class="klein">${x.erster_satz?`<label><input type="checkbox" ${n.has(x.erster_satz)?"checked":""} onchange="MON['500'].tg('neu','${x.erster_satz}',this.checked)"> Block neu vertonen</label>`:""}</td></tr>`).join("")}</table></div>`;}
+        <td class="klein">${x.datei&&!x.offen?`<button onclick="SM.oeffnen('${esc(this.lg)}','${esc(x.erste)}')">Monitor</button> `:""}${x.erster_satz?`<label><input type="checkbox" ${n.has(x.erster_satz)?"checked":""} onchange="MON['500'].tg('neu','${x.erster_satz}',this.checked)"> Block neu vertonen</label>`:""}</td></tr>`).join("")}</table></div>`;}
     h+=`<div class="box"><h2>Regler je Werk</h2>
      <div class="akt">Budget (Somnio) <input type="number" min="0" step="0.5" value="${rg("budget")}" style="width:70px" onchange="MON['500'].rg('budget',+this.value)"> $
       · auffällig ≤ <input type="number" min="0" max="100" step="0.5" value="${+(100*rg("auffaellig_max")).toFixed(2)}" style="width:60px" onchange="MON['500'].rg('auffaellig_max',+this.value/100)"> %
@@ -3818,4 +3818,87 @@ MON["190"]={
   }
 };
 start();
-</script></body></html>
+</script>
+<script>
+// ---------- Schnitt-Monitor (05.12.2026): Block-Audio mit Kanten ansehen, anhoeren (Klick/Stille an Kanten), von Hand setzen
+const SM={
+  o:null,ctx:null,buf:null,PK:null,D:null,gr:[],von0:0,fen:12,sel:-1,q:[],plan:[],spielt:false,raf:0,drag:-1,pause:null,aktK:-1,
+  FARBEN:["#ffe3e3","#e7f5ff","#ebfbee","#fff4e6","#f3f0ff","#e6fcf5","#fff9db","#f8f0fc","#edf2ff"],
+  async oeffnen(lg,block){
+    if(!this.o){const d=document.createElement("div");d.id="sm";d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none";
+      d.innerHTML=`<div style="position:absolute;inset:18px;background:#fff;border-radius:10px;overflow:auto;padding:14px 18px;font-size:14px">
+       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b id="smT" style="font-size:16px"></b>
+        <button class="haupt" onclick="SM.alle()">▶ Abspielen (Space)</button><button onclick="SM.stopp()">■</button>
+        <label class="klein">Kante hörbar <select id="smM"><option value="klick">Klick</option><option value="stille">200 ms Stille</option><option value="aus">aus</option></select></label>
+        <label class="klein">Zoom <input id="smZ" type="range" min="4" max="60" value="12" oninput="SM.fen=+this.value;SM.zeichnen()"> s</label>
+        <span style="flex:1"></span><button onclick="SM.zuAuto()">alle Kanten automatisch</button><button onclick="SM.schliessen()">Zurück ohne Speichern</button><button class="haupt" onclick="SM.speichern()">Speichern und zurück</button></div>
+       <div class="klein" id="smI" style="margin:6px 0"></div>
+       <div id="smTx" style="display:flex;flex-wrap:wrap;gap:5px;max-height:170px;overflow:auto;padding:6px;border:1px solid #ddd;border-radius:8px"></div>
+       <canvas id="smC" height="230" style="width:100%;display:block;margin-top:8px;border:1px solid #ddd;border-radius:8px"></canvas>
+       <canvas id="smO" height="30" style="width:100%;display:block;margin-top:4px;border:1px solid #ddd;border-radius:6px;cursor:pointer"></canvas>
+       <div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button id="smK" onclick="SM.umKante()" disabled>▶ um Kante ±2 s</button><button id="smR" onclick="SM.reset()" disabled>Kante automatisch</button><span id="smKi" class="klein"></span></div>
+       <div class="klein" style="margin-top:8px">Space = Pause/weiter · Linie anklicken/ziehen, ←/→ 10 ms (Shift 50 ms) · Klick in die Spur = ab dort abspielen · Klick auf einen Satz = sein Clip · Rot gestrichelt = Whisper hat den Satz nicht gehört · Orange = von Hand.</div></div>`;
+      document.body.appendChild(d);this.o=d;this.events();}
+    this.o.style.display="block";$("smT").textContent="Schnitt-Monitor · lädt …";
+    const r=await api(`/api/werk/${B()}/monitor/500/teil?art=schnitt&lg=${encodeURIComponent(lg)}&block=${encodeURIComponent(block)}`);
+    if(r.fehler){alert(r.fehler);this.schliessen();return;}
+    this.D=r;this.gr=r.grenzen.slice();this.von0=0;this.sel=-1;this.pause=null;
+    this.ctx=this.ctx||new (window.AudioContext||window.webkitAudioContext)();
+    const ab=await (await fetch(`/datei?p=${encodeURIComponent(r.audio)}`)).arrayBuffer();this.buf=await this.ctx.decodeAudioData(ab);
+    const d=this.buf.getChannelData(0),n=4000,st=Math.floor(d.length/n);this.PK=new Float32Array(n);
+    for(let i=0;i<n;i++){let m=0;for(let j=i*st;j<(i+1)*st&&j<d.length;j++){const v=Math.abs(d[j]);if(v>m)m=v;}this.PK[i]=m;}
+    $("smT").textContent=`Schnitt-Monitor · ${r.lg.toUpperCase()} · Block ${r.block}`;
+    $("smI").textContent=`${r.beitraege.length} Sätze · ${this.buf.duration.toFixed(1)} s · Kanten ${r.hand?"von Hand ("+(r.hand_wer||"")+" "+(r.hand_wann||"").slice(0,16).replace("T"," ")+")":"automatisch"}`;
+    const figs=[...new Set(r.beitraege.map(b=>b.fig))].filter(f=>f!="Erzaehler");
+    this.farbe=f=>f=="Erzaehler"?"#f1f3f5":this.FARBEN[figs.indexOf(f)%this.FARBEN.length];
+    $("smTx").innerHTML=r.beitraege.map((b,k)=>`<span class="smS" data-k="${k}" title="${esc(b.id)}${b.pruefung?" · "+esc(b.pruefung):""}" style="padding:2px 6px;border-radius:5px;cursor:pointer;font-size:13px;background:${this.farbe(b.fig)};${b.pruefung=="nicht_gehoert"?"border:1.5px dashed #c92a2a":"border:1px solid transparent"}"><b style="font-size:11px;opacity:.7">${esc(b.fig=="Erzaehler"?"Erz.":b.fig)}</b> ${esc(b.text)}</span>`).join("");
+    this.o.querySelectorAll(".smS").forEach(e=>e.onclick=()=>this.clip(+e.dataset.k));
+    this.zeichnen();this.info();},
+  G(){return [0,...this.gr,this.buf.duration];},
+  x2t(x,w){return this.von0+x/w*this.fen;},t2x(t,w){return (t-this.von0)/this.fen*w;},
+  zeichnen(){if(!this.buf)return;const cv=$("smC"),w=cv.width=cv.clientWidth,g=cv.getContext("2d"),G=this.G(),D=this.D,d=this.buf.duration,n=this.PK.length;g.clearRect(0,0,w,230);
+    D.beitraege.forEach((b,k)=>{const a=this.t2x(G[k],w),e=this.t2x(G[k+1],w);if(e<0||a>w)return;g.globalAlpha=.55;g.fillStyle=this.farbe(b.fig);g.fillRect(a,0,e-a,150);g.globalAlpha=1;g.save();g.beginPath();g.rect(a+2,0,Math.max(0,e-a-4),20);g.clip();g.fillStyle="#555";g.font="11px system-ui";g.fillText((k+1)+" "+b.text,a+4,13);g.restore();});
+    g.strokeStyle="#333";g.beginPath();for(let x=0;x<w;x++){const t=this.x2t(x,w);if(t<0||t>d)continue;const v=this.PK[Math.min(n-1,Math.floor(t/d*n))]*96;g.moveTo(x,85-v);g.lineTo(x,85+v);}g.stroke();
+    g.font="11px system-ui";let zeile=0,letzt=-99;for(const wd of D.whisper){const a=this.t2x(wd.a,w),e=this.t2x(wd.b,w);if(e<0||a>w)continue;g.fillStyle="#d0ebff";g.fillRect(a,160,Math.max(1,e-a),6);zeile=a<letzt?1-zeile:0;g.fillStyle="#333";g.fillText(wd.w,a,180+zeile*13);letzt=a+g.measureText(wd.w).width+4;}
+    g.fillStyle="#888";for(let s=Math.ceil(this.von0);s<this.von0+this.fen;s++){const x=this.t2x(s,w);g.fillRect(x,213,1,6);g.fillText(s+" s",x+2,228);}
+    this.gr.forEach((t,i)=>{const x=this.t2x(t,w);if(x<-5||x>w+5)return;const hand=Math.abs(t-(D.auto[i]??t))>0.001;g.strokeStyle=hand?"#e8590c":"#1f6feb";g.lineWidth=i==this.sel?3:1.6;g.beginPath();g.moveTo(x,0);g.lineTo(x,210);g.stroke();g.lineWidth=1;g.fillStyle=g.strokeStyle;g.fillRect(x-5,0,10,8);});
+    const p=this.spielt?this.pos():this.pause;if(p!=null){const x=this.t2x(p,w);g.fillStyle="#2b8a3e";g.fillRect(x-1,0,3,210);if(!this.spielt){g.fillText("⏸ "+p.toFixed(2)+" s – Space: weiter",x+5,205);}}
+    const ov=$("smO"),ow=ov.width=ov.clientWidth,og=ov.getContext("2d");og.clearRect(0,0,ow,30);og.fillStyle="#ccc";for(let x=0;x<ow;x++){const v=this.PK[Math.floor(x/ow*n)]*30;og.fillRect(x,(30-v)/2,1,v);}
+    og.fillStyle="rgba(31,111,235,.15)";og.fillRect(this.von0/d*ow,0,this.fen/d*ow,30);D.beitraege.forEach((b,k)=>{if(b.pruefung){og.fillStyle="#c92a2a";og.fillRect(G[k]/d*ow,0,3,30);}});},
+  pos(){const t=this.ctx.currentTime;for(const p of this.plan){if(t>=p.s&&t<p.s+p.d)return p.v+(t-p.s);}const l=this.plan[this.plan.length-1];return l?l.v+l.d:0;},
+  markiere(p){const G=this.G(),k=G.findIndex((t,i)=>i<G.length-1&&p>=t&&p<G[i+1]);if(k===this.aktK)return;this.aktK=k;
+    this.o.querySelectorAll(".smS").forEach(e=>e.style.outline=+e.dataset.k===k?"2px solid #2b8a3e":"");const e=this.o.querySelector(`.smS[data-k="${k}"]`),bx=$("smTx");
+    if(e){const o=e.offsetTop-bx.offsetTop;if(o<bx.scrollTop||o>bx.scrollTop+bx.clientHeight-30)bx.scrollTop=o-30;}},
+  stopp(){this.q.forEach(x=>{try{x.stop()}catch(e){}});this.q=[];this.spielt=false;cancelAnimationFrame(this.raf);this.zeichnen();},
+  klick(at){const o=this.ctx.createOscillator(),gn=this.ctx.createGain();o.frequency.value=2200;gn.gain.setValueAtTime(1e-4,at);gn.gain.exponentialRampToValueAtTime(.5,at+.002);gn.gain.exponentialRampToValueAtTime(1e-4,at+.012);o.connect(gn).connect(this.ctx.destination);o.start(at);o.stop(at+.02);this.q.push(o);},
+  spiele(von,bis,kanten){this.stopp();if(this.ctx.state=="suspended")this.ctx.resume();const m=$("smM").value,ks=(kanten?this.gr:[]).filter(t=>t>von&&t<bis),tl=[von,...ks,bis];let s=this.ctx.currentTime+.05;this.plan=[];
+    for(let i=0;i<tl.length-1;i++){const a=tl[i],b=tl[i+1],src=this.ctx.createBufferSource();src.buffer=this.buf;src.connect(this.ctx.destination);src.start(s,a,b-a);this.q.push(src);this.plan.push({s,v:a,d:b-a});s+=b-a;if(i<tl.length-2){if(m=="klick")this.klick(s);if(m=="stille")s+=.2;}}
+    this.spielt=true;const ende=s,tick=()=>{if(!this.spielt)return;const p=this.pos();this.markiere(p);if(p>this.von0+this.fen*.85||p<this.von0)this.von0=Math.max(0,p-this.fen*.15);this.zeichnen();if(this.ctx.currentTime>=ende){this.stopp();return;}this.raf=requestAnimationFrame(tick);};tick();},
+  alle(){const a=this.pause??this.von0;this.pause=null;this.spiele(a,this.buf.duration,true);},
+  clip(k){const G=this.G();this.von0=Math.max(0,G[k]-1);this.pause=null;this.spiele(G[k],G[k+1],false);},
+  umKante(){const t=this.gr[this.sel];this.spiele(Math.max(0,t-2),Math.min(this.buf.duration,t+2),true);},
+  reset(){this.gr[this.sel]=this.D.auto[this.sel];this.zeichnen();this.info();},
+  zuAuto(){if(confirm("Alle Kanten dieses Blocks auf automatisch zurücksetzen?")){this.gr=this.D.auto.slice();this.zeichnen();this.info();}},
+  kante(x,w){let b=-1,bd=8;this.gr.forEach((t,i)=>{const d=Math.abs(this.t2x(t,w)-x);if(d<bd){bd=d;b=i;}});return b;},
+  info(){const ok=this.sel>=0;$("smK").disabled=!ok;$("smR").disabled=!ok;if(!ok){$("smKi").textContent="Linie anklicken, um eine Kante zu wählen.";return;}
+    const a=this.D.beitraege[this.sel],b=this.D.beitraege[this.sel+1],t=this.gr[this.sel],au=this.D.auto[this.sel];
+    $("smKi").innerHTML=`Kante ${this.sel+1}: <b>${esc(a.text.slice(-30))}</b> | <b>${esc(b.text.slice(0,30))}</b> · ${t.toFixed(3)} s${au!=null&&Math.abs(t-au)>.001?` (automatisch ${au.toFixed(3)} s, ${((t-au)*1000).toFixed(0)} ms)`:""}`;},
+  events(){const cv=$("smC");
+    cv.onmousedown=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,k=this.kante(x,r.width);if(k>=0){this.sel=k;this.drag=k;this.info();this.zeichnen();}else{this.pause=null;this.spiele(this.x2t(x,r.width),this.buf.duration,true);}};
+    window.addEventListener("mousemove",e=>{if(this.drag<0)return;const r=cv.getBoundingClientRect();const t=this.x2t(e.clientX-r.left,r.width),k=this.drag,lo=k?this.gr[k-1]+.02:.02,hi=k<this.gr.length-1?this.gr[k+1]-.02:this.buf.duration-.02;this.gr[k]=Math.round(Math.min(hi,Math.max(lo,t))*1000)/1000;this.zeichnen();this.info();});
+    window.addEventListener("mouseup",()=>this.drag=-1);
+    cv.addEventListener("wheel",e=>{e.preventDefault();this.von0=Math.min(Math.max(0,this.von0+(e.deltaY+e.deltaX)/400*this.fen),this.buf.duration-this.fen);this.zeichnen();},{passive:false});
+    $("smO").onclick=e=>{const r=e.target.getBoundingClientRect();this.von0=Math.max(0,(e.clientX-r.left)/r.width*this.buf.duration-this.fen/2);this.zeichnen();};
+    window.addEventListener("keydown",e=>{if(!this.o||this.o.style.display=="none"||!this.buf)return;if(e.code=="Space"&&e.target.tagName!="INPUT"&&e.target.tagName!="TEXTAREA"){e.preventDefault();if(this.spielt){this.pause=this.pos();this.stopp();}else this.alle();}
+      if(this.sel>=0&&(e.key=="ArrowLeft"||e.key=="ArrowRight")){e.preventDefault();const d=(e.shiftKey?.05:.01)*(e.key=="ArrowLeft"?-1:1);this.gr[this.sel]=Math.round((this.gr[this.sel]+d)*1000)/1000;this.zeichnen();this.info();}
+      if(e.key=="Escape")this.schliessen();});
+    window.addEventListener("resize",()=>this.buf&&this.zeichnen());},
+  geaendert(){return this.D&&this.gr.some((t,i)=>Math.abs(t-this.D.grenzen[i])>.001);},
+  schliessen(){if(this.geaendert()&&!confirm("Änderungen verwerfen?"))return;this.stopp();this.o.style.display="none";this.buf=null;},
+  async speichern(){if(!this.geaendert()&&!confirm("Nichts geändert – Kanten trotzdem als 'von Hand' festschreiben?"))return;
+    for(let i=1;i<this.gr.length;i++)if(this.gr[i]<=this.gr[i-1]){alert("Kanten müssen aufsteigen (Kante "+(i+1)+")");return;}
+    this.stopp();const ok=await speichern({schnitt:{lg:this.D.lg,block:this.D.block,grenzen:this.gr}},"500");
+    if(ok){this.D.grenzen=this.gr.slice();this.o.style.display="none";this.buf=null;}}
+};
+</script>
+</body></html>
