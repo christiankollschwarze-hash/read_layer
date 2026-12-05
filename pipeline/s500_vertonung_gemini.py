@@ -1078,7 +1078,8 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
                 x["bei_fehler"] = "hinweis"
                 x["text"] += " [Mensch-Freigabe gilt, Audio unveraendert]"
     if not trocken:
-        m.meta.update({"je_sprache": je_sprache, "ausgabe_hash": aus_hash, "regler": rg})
+        # 05.12.2026: Lauf mit --lang ergaenzt, statt die andere Sprache zu loeschen (510 prueft je_sprache)
+        m.meta.update({"je_sprache": dict(m.meta.get("je_sprache") or {}, **je_sprache), "ausgabe_hash": aus_hash, "regler": rg})
         if plan:
             m.speichern()
         manifest.json_atomar(os.path.join(config.work_dir(werk), "500_pruefung.json"), pruef, indent=1)

@@ -1294,8 +1294,9 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
                 x["bei_fehler"] = "hinweis"
                 x["text"] += " [Mensch-Freigabe gilt, Audio unveraendert]"
     if not trocken:
-        m.meta.update({"je_sprache": je_sprache, "ausgabe_hash": aus_hash, "regler": rg, "motor": "fish",
-                       "fish_weg": {lg: p["weg"] for lg, p in plan.items()}})
+        # 05.12.2026: Lauf mit --lang ergaenzt, statt die andere Sprache zu loeschen (510 prueft je_sprache)
+        m.meta.update({"je_sprache": dict(m.meta.get("je_sprache") or {}, **je_sprache), "ausgabe_hash": aus_hash, "regler": rg, "motor": "fish",
+                       "fish_weg": dict(m.meta.get("fish_weg") or {}, **{lg: p["weg"] for lg, p in plan.items()})})
         if plan:
             m.speichern()
         pp = os.path.join(config.work_dir(werk), "500_pruefung.json")
