@@ -212,6 +212,34 @@ def _wort(s):
     return _AUSRUF.get(n, n)
 
 
+LAUTE = set(_AUSRUF.values())
+
+
+def _ist_laut(text):
+    """Beitrag besteht nur aus Ausrufen (Hm, Oh, Ah, Ahem, Aeh) -> Lautblock-Ersatz erlaubt."""
+    w = [t for t in (_wort(x) for x in _klartext(text).split()) if t]
+    return bool(w) and all(t in LAUTE for t in w)
+
+
+def _pause_nach(pegel, e, s):
+    """Ende der ersten echten Pause (< PAUSE_DB, >= PAUSE_MIN_S) ab e vor s (s); None = keine (Audio verbraucht)."""
+    if pegel is None:
+        return e
+    n = len(pegel)
+    i, i1 = max(0, int(e / 0.01)), min(n, int(s / 0.01) + 1)
+    while i < i1:
+        if pegel[i] >= PAUSE_DB:
+            i += 1
+            continue
+        b = i
+        while b < n and pegel[b] < PAUSE_DB:
+            b += 1
+        if (b - i) * 0.01 >= PAUSE_MIN_S:
+            return b * 0.01
+        i = b
+    return None
+
+
 def _inseln(x, a_s, b_s, schwelle, sr=SR):
     """Lautbloecke (Energie ueber Schwelle, >= 60 ms, Luecken < 80 ms verbunden) zwischen a_s und b_s -> [(a, b)] s."""
     if x is None or b_s - a_s < 0.06:
@@ -469,29 +497,35 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR, lg=None):
         en = np.array([float(np.mean(x[j:j + fr] ** 2)) for j in range(0, len(x) - fr + 1, fr)] or [0.0])
         schwelle = 0.02 * float(np.percentile(en, 95))
     ende_ges = float(len(x) / sr) if x is not None else max(w[2] for w in ist)
-    # Kurze Beitraege ohne Treffer (Ausrufe "Oh!", "Hm!"): Lautblock in der Luecke zwischen den Nachbarn suchen
+    # Ausrufe ohne Treffer ("Oh!", "Hm!", "Ahem!"): Lautblock in der Luecke zwischen den Nachbarn suchen.
+    # Verbrauchsregel (05.12.2026, CK): Audio des vorigen Beitrags ist verbraucht bis zur naechsten echten Pause;
+    # der Lautblock muss danach liegen. Nur echte Laute (LAUTE), normale Woerter ("Darling!") brauchen einen
+    # Whisper-Treffer -> sonst 'nicht gehoert' (Nachvertonung).
+    pegel = _pegel(x, sr) if x is not None else None
     laut = [False] * K
+    ist_laut = [_ist_laut(b["text"]) for b in beitraege]
     k = 0
     while k < K:
-        if tr[k] or nw[k] > 3:
+        if tr[k] or not ist_laut[k]:
             k += 1
             continue
         j = k
-        while j + 1 < K and not tr[j + 1] and nw[j + 1] <= 3:
+        while j + 1 < K and not tr[j + 1] and ist_laut[j + 1]:
             j += 1
         e = max([end[i] for i in range(k) if end[i] is not None] or [0.0])
         s = min([anf[i] for i in range(j + 1, K) if anf[i] is not None] or [ende_ges])
-        isl = _inseln(x, e + 0.05, s - 0.05, schwelle, sr) if s - e > 0.2 else []
-        if len(isl) >= j - k + 1:                      # je Ausruf ein Lautblock, der Reihe nach
-            for n_, i in enumerate(range(k, j + 1)):
+        start = 0.0 if e == 0.0 else _pause_nach(pegel, e, s)
+        isl = _inseln(x, start, s - 0.05, schwelle, sr) if start is not None and s - start > 0.1 else []
+        for n_, i in enumerate(range(k, j + 1)):     # je Laut ein eigener Lautblock, der Reihe nach
+            if n_ < len(isl):
                 anf[i], end[i] = isl[n_]
                 laut[i] = True
         k = j + 1
+    fuell = [str(b.get("tid", "")).endswith(s430.FUELL) for b in beitraege]
     letzt = {}
     for i, k_ in enumerate(wem):
         letzt[k_] = i
     rms, thr = _klang_rms(x, sr) if x is not None else (None, 0.0)
-    pegel = _pegel(x, sr) if x is not None else None
     grenzen = []
     for k in range(K - 1):
         e = max([end[j] for j in range(k + 1) if end[j] is not None] or [0.0])
@@ -500,7 +534,7 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR, lg=None):
         g = _grenze(x, e, s, _klartext(beitraege[k]["text"]), erkannt, rms, thr, sr, pegel,
                     grenzen[-1] if grenzen else None, erste=anf[k + 1] is None)
         grenzen.append(round(max(g, grenzen[-1] if grenzen else 0.0), 3))
-    je = {b["id"]: {"treffer": 1.0 if laut[k] else (round(tr[k] / nw[k], 3) if nw[k] else 1.0), "n": nw[k],
+    je = {b["id"]: {"treffer": 1.0 if laut[k] or fuell[k] else (round(tr[k] / nw[k], 3) if nw[k] else 1.0), "n": nw[k],
                     "a": anf[k], "b": end[k], "laut": laut[k]} for k, b in enumerate(beitraege)}
     return grenzen, je, round(len(zu) / len(soll), 3)
 

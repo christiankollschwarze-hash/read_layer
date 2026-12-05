@@ -173,6 +173,41 @@ class TAusruf(unittest.TestCase):
         self.assertEqual(F._wort("Hmm!"), F._wort("Hm"))
 
 
+class TVerbrauch(unittest.TestCase):
+    """Verbrauchsregel (05.12.2026): Echo "Darling!"/"Darling!", Fish spricht nur eines -> zweites nicht gehoert."""
+    def _block(self):
+        import numpy as np
+        from pipeline import s503_vertonung_fish as F
+        sr = F.SR
+        x = np.zeros(sr * 8, dtype=np.float32)
+        def ton(a, b):
+            t = np.arange(int((b - a) * sr)) / sr
+            x[int(a * sr):int(a * sr) + len(t)] = 0.3 * np.sin(2 * np.pi * 220 * t)
+        ton(0.0, 2.5); ton(3.0, 3.6); ton(4.4, 7.5)       # Satz A, ein "Darling" (+ Ausklang), Satz C
+        wh = [{"w": w, "a": a, "b": a + 0.3} for w, a in (("Ich", 0.0), ("weiß", 0.4), ("ganz", 0.8), ("genau", 1.2),
+              ("was", 1.6), ("ich", 1.9), ("will.", 2.2), ("Darling!", 3.0), ("Er", 4.4), ("hat", 4.8),
+              ("besonderen", 5.2), ("Nachdruck", 5.8), ("gelegt.", 6.6))]
+        return F, x, wh
+
+    def test_echo_wort_nicht_gehoert(self):
+        F, x, wh = self._block()
+        bt = [{"id": "a", "text": "Ich weiss ganz genau was ich will."}, {"id": "g", "text": "Darling!"},
+              {"id": "l", "text": "Darling!"}, {"id": "c", "text": "Er hat besonderen Nachdruck gelegt."}]
+        g, je, tr = F.schnitt_whisper(bt, wh, x)
+        self.assertFalse(je["l"]["laut"])                            # Ausklang von Gwendolen ist verbraucht
+        self.assertEqual(sum(F.nicht_gehoert(je[i]) for i in ("g", "l")), 1)
+
+    def test_laut_nur_nach_pause(self):
+        F, x, wh = self._block()
+        wh = [w for w in wh if w["w"] != "Darling!"]
+        bt = [{"id": "a", "text": "Ich weiss ganz genau was ich will."}, {"id": "o", "text": "Oh!"},
+              {"id": "h", "text": "Hm!"}, {"id": "c", "text": "Er hat besonderen Nachdruck gelegt."}]
+        g, je, tr = F.schnitt_whisper(bt, wh, x)
+        self.assertTrue(je["o"]["laut"])                             # ein Lautblock nach der Pause
+        self.assertTrue(F.nicht_gehoert(je["h"]))                    # zweiter Laut fehlt -> Nachvertonung
+        self.assertTrue(F._ist_laut("Ahem!") and not F._ist_laut("Darling!"))
+
+
 class TEinzelblock(unittest.TestCase):
     def test_szene_ohne_fa_und_whisper(self):
         import os, tempfile, numpy as np
