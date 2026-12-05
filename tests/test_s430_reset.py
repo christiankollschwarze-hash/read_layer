@@ -198,3 +198,38 @@ class TKonsonant(unittest.TestCase):
         rms, thr = F._klang_rms(x)
         g = F._grenze(x, 0.95, 1.8, "Nimm Platz.", True, rms, thr)
         self.assertTrue(1.17 <= g <= 1.8, g)                                    # Schnitt hinter dem "tz"
+
+
+class TPausenmitte(unittest.TestCase):
+    def test_mitte(self):
+        import numpy as np
+        from pipeline import s503_vertonung_fish as F
+        sr = F.SR
+        x = np.zeros(sr * 4, dtype=np.float32)
+        t = np.arange(sr * 4) / sr
+        x[:int(1.0 * sr)] = 0.3 * np.sin(2 * np.pi * 200 * t[:int(1.0 * sr)])
+        x[int(1.05 * sr):int(1.1 * sr)] = 0.3      # kurze Verschlussluecke 1.0-1.05 (zu kurz fuer Pause)
+        x[int(2.0 * sr):int(3.0 * sr)] = 0.3 * np.sin(2 * np.pi * 200 * t[:int(1.0 * sr)])
+        m = F._pausenmitte(F._pegel(x), 0.9, 2.1)
+        self.assertAlmostEqual(m, 1.55, delta=0.03)
+
+    def test_rep_wiederherstellen(self):
+        import os, json, tempfile, numpy as np
+        from pipeline import s503_vertonung_fish as F
+        d = tempfile.mkdtemp()
+        alt = F.block_dir
+        F.block_dir = lambda werk, lg: d
+        try:
+            F._schreiben(os.path.join(d, "rep_t1.wav"), np.full(F.SR * 2, 0.1, dtype=np.float32))
+            json.dump({"whisper": [{"w": "Oh!", "a": 0.5, "b": 0.9}]}, open(os.path.join(d, "rep_t1.json"), "w"))
+
+            class M:
+                def __init__(s): s.e = {"de/t1": {"eingang": "h", "q": "nachvertont", "block": "b"}}
+                def get(s, k): return s.e.get(k)
+                def setzen(s, k, h, datei=None, **kw): s.e[k] = dict(kw, eingang=h, datei=datei)
+            m = M()
+            self.assertTrue(F._rep_wiederherstellen("w", "de", "t1", d, m))
+            self.assertEqual((m.e["de/t1"]["q"], m.e["de/t1"]["eingang"]), ("nachvertont", "h"))
+            self.assertAlmostEqual(m.e["de/t1"]["dauer"], 0.85, places=2)
+        finally:
+            F.block_dir = alt

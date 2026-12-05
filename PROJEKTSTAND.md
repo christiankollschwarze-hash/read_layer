@@ -2225,3 +2225,10 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - 503 Schnitt (04.12. nachmittags): Grenze nach den bewährten Regeln – Klangende wie s520.klang() (Lücken ≤80 ms = Plosiv-Verschluss gehören zum Wort; bei nicht erkanntem letztem Wort bis zur nächsten echten Pause), Konsonanten-Nachlauf schnitt_lib._end_consonant_ms (Plosiv 70/Frikativ 120 ms), Klanganfang ≤200 ms, Schnitt im Energietal (_find_valley). Dauerprüfung entfällt, wenn Whisper den ganzen Satz im Clip hört (Manifest `voll`).
 - Neu: `--neu-schneiden` (s500 CLI): vorhandene Block-WAVs + gespeicherte Whisper-Wörter neu schneiden, ohne Fish/Whisper; nachvertonte Sätze bleiben; danach Nachvertonung für nicht_gehoert.
 - Offline-Probe DE: "Die Brighton-Linie." jetzt vollständig, "Ich bin es."/"149" 0,57 s statt 0,17/0,33 s. Bekannter Rest: Fish lässt Echo-Wiederholungen aus ("Mein Name ist Cecily Cardew." / Gwendolen "Cecily Cardew?") – Abgleich ordnet das gehörte "Cecily Cardew" der Echo-Replik zu; nicht gelöst.
+
+## 2026-12-05 – Schnitt-Monitor-Pilot, Pausenmitte-Regel, Fix nachvertonte Clips
+- Pilot `tools/schnitt_test/Schnitt-Monitor Test.html` (eigenständig, 3 Earnest-Blöcke eingebettet): Text mit Satz-Highlight, Wellenform, Schnittkanten ziehen, Klick/Stille an Kanten, Space = Pause/weiter, Export der geänderten Kanten (noch kein Speichern).
+- Messung an CK-Korrekturen (36 Kanten, DE-Block c001_01402): CK schneidet in die Mitte der Satzpause (−30 dB), alte Regel lag im Mittel 254 ms zu früh.
+- 503 neu: Schnitt = Mitte der längsten Pause (≥120 ms, < −30 dB) im Bereich der Whisper-Grenzen, voll ausgedehnt; nie in die Pause der vorigen Kante; folgt ein Satz ohne Whisper-Treffer, die erste Pause. Rückfall: Klangende/Konsonanten/Energietal. Gegen CK-Kanten: Abweichung Median 34 ms, 90 % ≤ 165 ms. Clips < 0,25 s nur noch bei von Fish ausgelassenen Sätzen (gehen in die Nachvertonung).
+- Fix: `--neu-schneiden` überschreibt nachvertonte Clips nicht mehr; fehlende/veraltete werden aus rep_<satz>.wav wiederhergestellt (lokal).
+- Offen: Pilot ins Cockpit (Monitor 500/Schnitt), Speichern handgesetzter Kanten; Echo-Fall "Cecily Cardew".

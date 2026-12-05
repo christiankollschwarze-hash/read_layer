@@ -317,11 +317,62 @@ def _klang_anfang(rms, thr, s, grenze):
     return anf
 
 
-def _grenze(x, e, s, text_vor, letztes_erkannt, rms, thr, sr=SR):
+PAUSE_DB = -30.0            # 05.12.2026: CK-Korrekturen (36 Kanten) liegen im Mittel 10 ms neben der Mitte der Pause
+PAUSE_MIN_S = 0.12          # kuerzere Stille = Plosiv-Verschluss/Wortluecke, keine Satzpause
+
+
+def _pegel(x, sr=SR):
+    """10-ms-Pegel in dB relativ zum 95-%-Pegel des Blocks."""
+    fr = max(1, int(0.01 * sr))
+    n = len(x) // fr
+    if n == 0:
+        return None
+    r = np.sqrt((np.asarray(x[:n * fr], dtype=np.float32).reshape(n, fr) ** 2).mean(1))
+    return 20 * np.log10(r / (float(np.percentile(r, 95)) + 1e-12) + 1e-9)
+
+
+def _pausenmitte(pegel, lo, hi, nach=None, erste=False):
+    """Mitte der laengsten Stille (< PAUSE_DB, >= PAUSE_MIN_S), die in [lo, hi] liegt oder hineinreicht; die Stille
+    wird voll ausgedehnt (Whisper-Zeiten sind unscharf und schneiden Pausen sonst ab). None, wenn keine."""
+    if pegel is None or hi <= lo:
+        return None
+    n = len(pegel)
+    i0, i1 = max(0, int(lo / 0.01)), min(n, int(hi / 0.01) + 1)
+    best, i = None, i0
+    while i < i1:
+        if pegel[i] >= PAUSE_DB:
+            i += 1
+            continue
+        a = i
+        while a > 0 and pegel[a - 1] < PAUSE_DB:
+            a -= 1
+        b = i
+        while b < n and pegel[b] < PAUSE_DB:
+            b += 1
+        if nach is not None and a * 0.01 <= nach:          # Pause der vorigen Kante (Ausruf dazwischen) -> naechste
+            i = b
+            continue
+        if (b - a) * 0.01 >= PAUSE_MIN_S and erste:      # naechster Beitrag ohne Whisper-Treffer: erste Pause
+            best = (a, b)
+            break
+        if best is None or b - a > best[1] - best[0]:
+            best = (a, b)
+        i = b
+    if best is None or (best[1] - best[0]) * 0.01 < PAUSE_MIN_S:
+        return None
+    return (best[0] + best[1]) / 2 * 0.01
+
+
+def _grenze(x, e, s, text_vor, letztes_erkannt, rms, thr, sr=SR, pegel=None, vor=None, erste=False):
     """Schnitt zwischen Beitrag k (Ende e) und k+1 (Anfang s): Klangende von k (bei nicht erkanntem letzten Wort bis
     zur naechsten echten Pause, z. B. Namen/Zahlen am Satzende), Konsonanten-Nachlauf, Klanganfang von k+1,
     dazwischen das Energietal."""
     from pipeline import schnitt_lib as SL
+    # 05.12.2026: Schnitt in die Mitte der Satzpause (wie CK am Ohr); Whisper-Zeiten sind unscharf -> Spielraum,
+    # auch wenn Whisper Ende und Anfang auf denselben Zeitpunkt legt; nie in die Pause der vorigen Kante
+    m_ = _pausenmitte(pegel, min(e, s) - 0.15, max(s, e + 0.3) + 0.15, vor, erste)
+    if m_ is not None:
+        return m_
     if s <= e:
         return (e + s) / 2
     e2 = _klang_ende(rms, thr, e, s if not letztes_erkannt else min(s, e + KLANG_NACH_S))
@@ -384,12 +435,14 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
     for i, k_ in enumerate(wem):
         letzt[k_] = i
     rms, thr = _klang_rms(x, sr) if x is not None else (None, 0.0)
+    pegel = _pegel(x, sr) if x is not None else None
     grenzen = []
     for k in range(K - 1):
         e = max([end[j] for j in range(k + 1) if end[j] is not None] or [0.0])
         s = min([anf[j] for j in range(k + 1, K) if anf[j] is not None] or [ende_ges])
         erkannt = laut[k] or (k in letzt and letzt[k] in zu) or nw[k] == 0
-        g = _grenze(x, e, s, _klartext(beitraege[k]["text"]), erkannt, rms, thr, sr)
+        g = _grenze(x, e, s, _klartext(beitraege[k]["text"]), erkannt, rms, thr, sr, pegel,
+                    grenzen[-1] if grenzen else None, erste=anf[k + 1] is None)
         grenzen.append(round(max(g, grenzen[-1] if grenzen else 0.0), 3))
     je = {b["id"]: {"treffer": 1.0 if laut[k] else (round(tr[k] / nw[k], 3) if nw[k] else 1.0), "n": nw[k],
                     "a": anf[k], "b": end[k], "laut": laut[k]} for k, b in enumerate(beitraege)}
@@ -611,7 +664,7 @@ def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage=
     return erg, ber
 
 
-def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
+def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None, schuetzen=()):
     """Block -> Satz-WAVs + Spannen. -> ({tid: {pfad, spannen, befund, gehoert}}, abdeckung).
     whisper: Wortzeiten -> Schnitt nach Whisper (schnitt_whisper); sonst MMS_FA."""
     whisper_alle = whisper or []
@@ -651,7 +704,8 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None):
         teil = [bt for bt in b_["beitraege"] if bt["tid"] == tid]
         a0, a1 = st[teil[0]["id"]][0], st[teil[-1]["id"]][1]
         pf = os.path.join(adir, f"{tid}.wav")
-        _schreiben(pf, x[a0:a1])
+        if tid not in schuetzen:                              # nachvertonte Clips nie ueberschreiben (05.12.2026)
+            _schreiben(pf, x[a0:a1])
         ng = any(nicht_gehoert(je_w[bt["id"]]) for bt in teil if bt["id"] in je_w)
         sp_ = [je_w[bt["id"]] for bt in teil if bt["id"] in je_w]
         sprech = round(max(j["b"] for j in sp_) - min(j["a"] for j in sp_), 3) \
@@ -880,6 +934,28 @@ def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
     return out
 
 
+def _rep_wiederherstellen(werk, lg, tid, adir, m):
+    """Nachvertonten Clip aus work/_500/<lg>/fish/rep_<tid>.wav + Whisper neu erzeugen (lokal, 0 $). -> bool."""
+    rep = os.path.join(block_dir(werk, lg), f"rep_{tid}.wav")
+    js = rep[:-4] + ".json"
+    e = m.get(f"{lg}/{tid}") or {}
+    if not (os.path.exists(rep) and os.path.exists(js) and e):
+        return False
+    with open(js, encoding="utf-8") as f:
+        o = json.load(f)
+    x = _lesen(rep)
+    w = o.get("whisper") or []
+    span = (float(w[0]["a"]), float(w[-1]["b"])) if w else (0.0, len(x) / SR)
+    a0, a1 = max(0, int((span[0] - 0.15) * SR)), min(len(x), int((span[1] + 0.3) * SR))
+    pf = os.path.join(adir, f"{tid}.wav")
+    _schreiben(pf, x[a0:a1])
+    dauer = round((a1 - a0) / SR, 3)
+    m.setzen(f"{lg}/{tid}", e.get("eingang"), datei=pf, **{k: v for k, v in e.items()
+             if k not in ("eingang", "zeit", "datei", "datei_hash", "datei_sig", "dauer")}, dauer=dauer)
+    print(f"[503] {lg}: {tid} aus Nachvertonung wiederhergestellt", flush=True)
+    return True
+
+
 def schneiden_neu(werk, lg, p, m, adir):
     """--neu-schneiden (04.12.2026): vorhandene Block-WAVs + gespeicherte Whisper-Woerter frisch schneiden, ohne Fish
     und ohne neuen Whisper-Lauf. Nur aktuelle Bloecke (Blockhash passt); bereits nachvertonte Saetze bleiben, wenn der
@@ -893,16 +969,19 @@ def schneiden_neu(werk, lg, p, m, adir):
             continue
         with open(js, encoding="utf-8") as f:
             o = json.load(f)
-        saetze, abd = _schneiden(werk, lg, b_, wav, o.get("woerter") or [], adir, o.get("whisper"))
+        schutz = {t for t in b_["tids"] if (m.get(f"{lg}/{t}") or {}).get("q") == "nachvertont"}
+        saetze, abd = _schneiden(werk, lg, b_, wav, o.get("woerter") or [], adir, o.get("whisper"), schutz)
         if not saetze:
             continue
+        for t in schutz:
+            if not m.datei_aktuell(f"{lg}/{t}"):
+                _rep_wiederherstellen(werk, lg, t, adir, m)
         n += 1
         ok = ABDECKUNG[0] <= abd <= ABDECKUNG[1]
         alt_v = (m.get(b_["key"]) or {}).get("versuche") or 0
         for tid, s_ in saetze.items():
-            alt = m.get(f"{lg}/{tid}") or {}
-            if alt.get("q") == "nachvertont" and s_.get("befund") == "nicht_gehoert":
-                befund[tid] = None                        # Nachvertonung von vorher behalten
+            if tid in schutz:
+                befund[tid] = None                        # Nachvertonung bleibt
                 continue
             h = manifest.hash_obj({"b": b_["soll"], "tid": tid})
             m.setzen(f"{lg}/{tid}", h, datei=s_["pfad"], engine="fish", stimme=p["info"]["stimme"],
