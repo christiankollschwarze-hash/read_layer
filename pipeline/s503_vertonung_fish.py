@@ -235,6 +235,40 @@ def _inseln(x, a_s, b_s, schwelle, sr=SR):
     return out
 
 
+def _ziffern_als_woerter(whisper, lg):
+    """Whisper schreibt Zahlen als Ziffern ("149", "130 .000"), der Sprechtext hat Zahlwoerter (400). Ziffern-Token
+    (auch getrennt geschriebene Tausender) -> Zahlwort-Token wie in 400 (sprechtext.zahlwort), Zeit wie das Original.
+    Ohne Sprache oder ohne Zahlwort bleibt das Token unveraendert (05.12.2026)."""
+    if not lg or not whisper:
+        return whisper or []
+    try:
+        from pipeline.sprechtext import zahlwort
+    except Exception:
+        return whisper
+    zs = []
+    for w in whisper:
+        t = str(w["w"]).strip()
+        if zs and re.fullmatch(r"[.,]\d{3}\W*", t) and re.search(r"\d\W*$", zs[-1]["w"]) and zs[-1].get("_z"):
+            zs[-1] = dict(zs[-1], w=zs[-1]["w"].rstrip(".,!?;:") + t, b=w["b"])
+            continue
+        zs.append(dict(w, _z=bool(re.search(r"\d", t))))
+    out = []
+    for w in zs:
+        if not w.pop("_z"):
+            out.append(w)
+            continue
+        ziffern = re.sub(r"[^\d]", "", w["w"])
+        try:
+            wort = zahlwort(int(ziffern), lg) if ziffern and len(ziffern) <= 9 else None
+        except Exception:
+            wort = None
+        if not wort:
+            out.append(w)
+            continue
+        out += [dict(w, w=x) for x in wort.replace(",", " ").split()]
+    return out
+
+
 def _abgleich(soll, ist):
     """Sollwoerter vs. Whisper-Woerter (beide normalisiert) -> {soll_idx: ist_idx}, monoton."""
     import difflib
@@ -384,7 +418,7 @@ def _grenze(x, e, s, text_vor, letztes_erkannt, rms, thr, sr=SR, pegel=None, vor
     return SL._find_valley(x, sr, lo, hi)
 
 
-def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
+def schnitt_whisper(beitraege, whisper, x=None, sr=SR, lg=None):
     """-> (grenzen [k-1] | None, je {beitrag_id: {treffer, n}}, treffer_block). None = Whisper nicht nutzbar."""
     soll, wem = [], []
     for k, b in enumerate(beitraege):
@@ -393,7 +427,7 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR):
             if n:
                 soll.append(n)
                 wem.append(k)
-    ist = [(_wort(w["w"]), float(w["a"]), float(w["b"])) for w in whisper or []]
+    ist = [(_wort(w["w"]), float(w["a"]), float(w["b"])) for w in _ziffern_als_woerter(whisper, lg)]
     ist = [w for w in ist if w[0]]
     if len(soll) < ANKER_WOERTER_MIN or not ist:
         return None, {}, None
@@ -699,7 +733,7 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None, schuetzen=()):
     whisper_alle = whisper or []
     x = _lesen(wav)
     je_w = {}
-    g_w, je_w, tr_w = schnitt_whisper(b_["beitraege"], whisper, x) if whisper else (None, {}, None)
+    g_w, je_w, tr_w = schnitt_whisper(b_["beitraege"], whisper, x, lg=lg) if whisper else (None, {}, None)
     if g_w is not None:                                       # Whisper-Schnitt (Salami); MMS_FA nicht noetig
         grenzen = g_w
         abd = 1.0 if tr_w >= ANKER_TREFFER_MIN else 0.0
@@ -824,10 +858,10 @@ def vertonen(werk, lg, plan, info, m, rg, adir, units, versuche=2):
 REPARATUR_RUNDEN = 2
 
 
-def gehoert_im_clip(beitraege, whisper):
+def gehoert_im_clip(beitraege, whisper, lg=None):
     """Mini-Block (ein Satz): Anteil der Sollwoerter, die Whisper hoert, und Zeitspanne erstes..letztes Wort."""
     soll = [n for b in beitraege for n in (_wort(w) for w in _klartext(b["text"]).split()) if n]
-    ist = [(_wort(w["w"]), float(w["a"]), float(w["b"])) for w in whisper or []]
+    ist = [(_wort(w["w"]), float(w["a"]), float(w["b"])) for w in _ziffern_als_woerter(whisper, lg)]
     ist = [w for w in ist if w[0]]
     if not soll:
         return 1.0, None
@@ -873,7 +907,7 @@ def nachvertonen(werk, lg, plan, info, m, adir, befund):
                 noch.append(t)
                 continue
             p, _w, inf = erg[mb["key"]]
-            q, span = gehoert_im_clip(mb["beitraege"], inf.get("whisper"))
+            q, span = gehoert_im_clip(mb["beitraege"], inf.get("whisper"), lg)
             x = _lesen(p)
             if (q < 0.6 or span is None) and sum(len(_klartext(b["text"]).split()) for b in mb["beitraege"]) <= 3:
                 isl = _inseln(x, 0.0, len(x) / SR, 0.02 * float(np.percentile(

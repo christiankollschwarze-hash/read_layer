@@ -251,3 +251,19 @@ class THandschnitt(unittest.TestCase):
             self.assertIsNone(F.hand_grenzen("w", "en", b_))
         finally:
             F.hand_pfad = alt
+
+
+class TZiffern(unittest.TestCase):
+    def test_ziffern(self):
+        from pipeline import s503_vertonung_fish as F
+        w = F._ziffern_als_woerter([{"w": "149", "a": 1.0, "b": 1.5}, {"w": "Pfund", "a": 1.6, "b": 2.0}], "de")
+        self.assertEqual([x["w"] for x in w][-1], "Pfund")
+        bt = [{"text": "one hundred and forty-nine."}]
+        q, span = F.gehoert_im_clip(bt, [{"w": "149.", "a": 0.2, "b": 0.9}], "en")
+        try:
+            import num2words  # noqa: F401  (nur mit num2words gibt es Zahlwoerter > 100)
+            self.assertEqual((q, span), (1.0, (0.2, 0.9)))
+        except ImportError:
+            pass
+        w2 = F._ziffern_als_woerter([{"w": "130", "a": 0, "b": .4}, {"w": ".000", "a": .4, "b": .8}], "de")
+        self.assertEqual(w2[0]["b"], .8)

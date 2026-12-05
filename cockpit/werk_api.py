@@ -3480,7 +3480,7 @@ def _m500_teil(book_id, q):
         else None
     auto = None
     if o.get("whisper"):
-        auto, _je, _tr = F.schnitt_whisper(blk, o["whisper"], F._lesen(wav))
+        auto, _je, _tr = F.schnitt_whisper(blk, o["whisper"], F._lesen(wav), lg=lg)
     if auto is None:
         auto = []
     pr = {}
