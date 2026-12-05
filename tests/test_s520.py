@@ -110,7 +110,8 @@ class T520(unittest.TestCase):
     def werk(self, produkte=None, engine="gemini", adapter=None, gates=("500", "510"), ohne=(), mock=()):
         b = {"book_slug": "w", "quelle": "gutenberg", "quellsprache": "en", "fassung": "modernisiert",
              "mandant": "somnio", "produkte": produkte or PROD,
-             "rechte": {"art": "gemeinfrei", "bearbeitung": True, "versichert": {"wer": "t", "wann": "x"}}}
+             "rechte": {"art": "gemeinfrei", "bearbeitung": True, "versichert": {"wer": "t", "wann": "x"}},
+             "pruefung_regler": {"stichprobe_art": "prozent"}}     # Mechanik-Tests: jeder Satz per Whisper
         self.schreib(os.path.join(self.d, "book.json"), b)
         content = {k: {"type": t, "en": q, "de": z} for k, (t, q, z) in Q.items()}
         sp = {k: {"de": z} for k, (t, q, z) in Q.items()}

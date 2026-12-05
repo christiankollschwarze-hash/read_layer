@@ -23,6 +23,7 @@ Gate:         je Sprache x Spur: Spur bestellt, Gate 500/510 frei, WAV + Manifes
 Kosten:       usage_log Stage 520 (Modal-Sekunden FA + Whisper, je Sprache); CPU 0 $.
 Regler:       book.json pruefung_regler: --tempo [LG=]F (Standard: Chatterbox Adapter-Tempo, Gemini 1,0), --vor/--nach S,
               --rand-max, --lufs, --lufs-tol, --peak-max, --fa modal|cpu, --sprache modal|cpu|aus, --stichprobe P (%),
+              --stichprobe-art stimmen|prozent (Standard stimmen: je Stimme kuerzester/mittlerer/laengster Satz),
               --cer-verdacht, --p-min, --kurz-s, --verdacht-max, --ohne-fa-max, --versuche, --nachvertonen an|aus;
               Segment-Lautheit (pipeline/lautheit.py, 27.11.2026): --segment-lautheit an|aus (Standard aus; an -> peak_max
               hoechstens -3 dBTP, CSV work/520_lautheit_<lg>_<spur>.csv), --segment-lufs (-19), --segment-kurz-s (3),
@@ -75,6 +76,9 @@ EIN, AUS = 0.01, 0.01            # Ein-/Ausblendung an den Raendern (s); Ende 10
 GAIN_MAX = 20.0                  # dB
 REGLER_STD = {"tempo": {}, "vor": 0.05, "nach": 0.12, "rand_max": 0.15, "lufs": -18.0, "lufs_tol": 1.0,
               "peak_max": -1.0, "fa": "modal", "sprache": "modal", "stichprobe": 100, "cer_verdacht": 0.35,
+              # 05.12.2026 (CK): Whisper-Sprachpruefung je Stimme nur kuerzester, mittlerer, laengster Satz
+              # ("stimmen"); "prozent" = alter Weg mit stichprobe %. 503 hoert ohnehin jeden Satz per Whisper.
+              "stichprobe_art": "stimmen",
               "p_min": 0.5, "kurz_s": 1.0, "verdacht_max": 0.02, "ohne_fa_max": 0.01, "versuche": 2,
               "nachvertonen": True,
               # AP Lautheit 27.11.2026 (pipeline/lautheit.py): Segmente vor dem Zusammenfuegen auf segment_lufs,
@@ -367,6 +371,29 @@ def urteil(r, soll, lg, rg):
     return "ok", c
 
 
+def stimmen_auswahl(soll, fig_von):
+    """Je Stimme (Figur, sonst Erzaehler) der kuerzeste, mittlere (Median) und laengste Satz -> set(tids)."""
+    gruppen = collections.defaultdict(list)
+    for t, s in soll.items():
+        if not s.get("fremd"):
+            gruppen[fig_von.get(t) or "Erzaehler"].append(t)
+    aus = set()
+    for ts in gruppen.values():
+        ts = sorted(ts, key=lambda t: (len(soll[t]["text"] or ""), t))
+        aus.update({ts[0], ts[len(ts) // 2], ts[-1]})
+    return aus
+
+
+def figur_von(m5, lg, ids):
+    """tid -> Stimme des Satzes: erste Figur (nicht Erzaehler) aus den 500-Spannen, sonst Erzaehler."""
+    out = {}
+    for t in ids:
+        sp = ((m5.get(f"{lg}/{t}") if m5 else None) or {}).get("spannen") or []
+        figs = [x.get("fig") for x in sp if x.get("fig") and x.get("fig") != "Erzaehler"]
+        out[t] = figs[0] if figs else "Erzaehler"
+    return out
+
+
 def stichprobe(tid, prozent):
     if prozent >= 100:
         return True
@@ -482,6 +509,7 @@ def _regler_gueltig(rg):
                 and 0 <= float(rg["vor"]) <= float(rg["rand_max"]) and 0 <= float(rg["nach"]) <= float(rg["rand_max"])
                 and -30 <= float(rg["lufs"]) <= -10 and 0 < float(rg["lufs_tol"]) <= 3
                 and -6 <= float(rg["peak_max"]) <= 0 and 0 <= int(rg["stichprobe"]) <= 100
+                and rg.get("stichprobe_art", "stimmen") in ("stimmen", "prozent")
                 and 0 < float(rg["cer_verdacht"]) <= 1 and 0 <= float(rg["p_min"]) <= 1
                 and 0 <= float(rg["verdacht_max"]) <= 1 and 0 <= float(rg["ohne_fa_max"]) <= 1
                 and 0 <= int(rg["versuche"]) <= 3
@@ -593,7 +621,8 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
                                                      "r": [rg["vor"], rg["nach"]], "v": VERSION, "s": SCHNITT})}
             auswahl = {t for t in ids if kap_von(t) in kap or t in saetze} if (kap or saetze) else None
             plan[(lg, spur)] = {"m": m, "ids": ids, "fehlt": fehlt, "mock": mocks, "soll": soll, "tempo": tempo,
-                                "auswahl": auswahl, "begriffe": begriffe_aussprache(data, lg, lex)}
+                                "auswahl": auswahl, "begriffe": begriffe_aussprache(data, lg, lex),
+                                "stimmen": stimmen_auswahl(soll, figur_von(q["hoerbuch"], lg, ids))}
 
     # ---- Werkzeuge vor jeder Ausgabe
     def offen_fa(p, lg, spur):
@@ -867,9 +896,11 @@ def _sprache_pruefen(werk, lg, spur, p, rg):
     if rg["sprache"] == "aus":
         return []
     jobs = []
+    nach_stimme = rg.get("stichprobe_art", "stimmen") == "stimmen"
     for t in p["soll"]:
         e = m.get(f"{spur}/{t}") or {}
-        if not e or not stichprobe(t, int(rg["stichprobe"])) or p["soll"][t].get("fremd"):
+        dabei = t in (p.get("stimmen") or ()) if nach_stimme else stichprobe(t, int(rg["stichprobe"]))
+        if not e or not dabei or p["soll"][t].get("fremd"):
             continue                                    # Fremdsatz (120 behalten): Whisper-Sprachpruefung entfaellt
         if (e.get("sprache") or {}).get("datei_hash") != e.get("datei_hash"):
             jobs.append((t, m._abs(e["datei"])))
@@ -968,6 +999,8 @@ def main(argv=None):
     ap.add_argument("--fa", choices=("modal", "cpu"))
     ap.add_argument("--sprache", choices=("modal", "cpu", "aus"))
     ap.add_argument("--nachvertonen", choices=("an", "aus"))
+    ap.add_argument("--stichprobe-art", choices=("stimmen", "prozent"),
+                    help="Whisper: je Stimme kuerzester/mittlerer/laengster Satz (Standard) oder --stichprobe %%")
     ap.add_argument("--segment-lautheit", choices=("an", "aus"))
     ap.add_argument("--master", choices=("an", "aus"))
     for k in ("segment-lufs", "segment-kurz-s", "segment-gain-max"):
@@ -990,7 +1023,7 @@ def main(argv=None):
     regler = {"tempo": tempo, "vor": a.vor, "nach": a.nach, "rand_max": a.rand_max, "lufs": a.lufs,
               "lufs_tol": a.lufs_tol, "peak_max": a.peak_max, "cer_verdacht": a.cer_verdacht, "p_min": a.p_min,
               "kurz_s": a.kurz_s, "verdacht_max": a.verdacht_max, "ohne_fa_max": a.ohne_fa_max,
-              "stichprobe": a.stichprobe, "versuche": a.versuche, "fa": a.fa, "sprache": a.sprache,
+              "stichprobe": a.stichprobe, "stichprobe_art": a.stichprobe_art, "versuche": a.versuche, "fa": a.fa, "sprache": a.sprache,
               "nachvertonen": None if a.nachvertonen is None else a.nachvertonen == "an",
               "segment_lautheit": None if a.segment_lautheit is None else a.segment_lautheit == "an",
               "master": None if a.master is None else a.master == "an",
