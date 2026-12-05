@@ -2498,7 +2498,7 @@ MON["500"]={
      <td><span class="z ${this.ART[x.art][0]}">${this.ART[x.art][1]}</span>${x.grund?`<br><span class="klein">${esc(x.grund)}</span>`:""}${x.wer?`<br><span class="klein">${esc(x.wer)} ${esc((x.wann||"").slice(0,16).replace("T"," "))}: ${esc(x.grund_annahme||"")}</span>`:""}</td>
      <td style="max-width:420px">${esc(x.sprechtext)}</td>
      <td>${this.probe(x.audio)}<br><span class="klein">${x.dauer!=null?(+x.dauer).toFixed(1)+" s":""}${x.versuche?" · "+x.versuche+" Versuche":""}</span></td>
-     <td class="klein">${fish?"":`<label><input type="checkbox" ${n.has(x.id)?"checked":""} onchange="MON['500'].tg('neu','${x.id}',this.checked)"> neu vertonen (~${(+x.usd_neu).toFixed(3)} $)</label><br>`}
+     <td class="klein">${fish&&x.block?`<button onclick="SM.oeffnen('${esc(MON['500'].lg)}','${esc(x.block)}','${esc(x.id)}')">im Monitor</button><br>`:""}${fish?"":`<label><input type="checkbox" ${n.has(x.id)?"checked":""} onchange="MON['500'].tg('neu','${x.id}',this.checked)"> neu vertonen (~${(+x.usd_neu).toFixed(3)} $)</label><br>`}
       ${x.art=="auffaellig"?`<label><input type="checkbox" ${a.has(x.id)?"checked":""} onchange="MON['500'].tg('an','${x.id}',this.checked)"> annehmen</label>`:""}</td></tr>`;},
   tabelle(l,n,a){
     const kopf=`<table class="kapt"><tr><th>Satz</th><th>Befund</th><th>Sprechtext</th><th>Audio</th><th></th></tr>`;
@@ -3824,7 +3824,7 @@ start();
 const SM={
   o:null,ctx:null,buf:null,PK:null,D:null,gr:[],von0:0,fen:12,sel:-1,q:[],plan:[],spielt:false,raf:0,drag:-1,pause:null,aktK:-1,
   FARBEN:["#ffe3e3","#e7f5ff","#ebfbee","#fff4e6","#f3f0ff","#e6fcf5","#fff9db","#f8f0fc","#edf2ff"],
-  async oeffnen(lg,block){
+  async oeffnen(lg,block,fokus){
     if(!this.o){const d=document.createElement("div");d.id="sm";d.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none";
       d.innerHTML=`<div style="position:absolute;inset:18px;background:#fff;border-radius:10px;overflow:auto;padding:14px 18px;font-size:14px">
        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b id="smT" style="font-size:16px"></b>
@@ -3837,7 +3837,7 @@ const SM={
        <canvas id="smC" height="230" style="width:100%;display:block;margin-top:8px;border:1px solid #ddd;border-radius:8px"></canvas>
        <canvas id="smO" height="30" style="width:100%;display:block;margin-top:4px;border:1px solid #ddd;border-radius:6px;cursor:pointer"></canvas>
        <div style="margin-top:8px;display:flex;gap:10px;align-items:center"><button id="smK" onclick="SM.umKante()" disabled>▶ um Kante ±2 s</button><button id="smR" onclick="SM.reset()" disabled>Kante automatisch</button><span id="smKi" class="klein"></span></div>
-       <div class="klein" style="margin-top:8px">Space = Pause/weiter · Linie anklicken/ziehen, ←/→ 10 ms (Shift 50 ms) · Klick in die Spur = ab dort abspielen · Klick auf einen Satz = sein Clip · Rot gestrichelt = Whisper hat den Satz nicht gehört · Orange = von Hand.</div></div>`;
+       <div class="klein" style="margin-top:8px">Space = Pause/weiter · Linie anklicken/ziehen, ←/→ 10 ms (Shift 50 ms) · Klick in die Spur = ab dort abspielen · Klick auf einen Satz = sein Clip · Gelb gerahmt = auffällig in der Hörliste · Rot gestrichelt = Whisper hat den Satz nicht gehört · Orange Linie = Kante von Hand.</div></div>`;
       document.body.appendChild(d);this.o=d;this.events();}
     this.o.style.display="block";$("smT").textContent="Schnitt-Monitor · lädt …";
     const r=await api(`/api/werk/${B()}/monitor/500/teil?art=schnitt&lg=${encodeURIComponent(lg)}&block=${encodeURIComponent(block)}`);
@@ -3851,20 +3851,24 @@ const SM={
     $("smI").textContent=`${r.beitraege.length} Sätze · ${this.buf.duration.toFixed(1)} s · Kanten ${r.hand?"von Hand ("+(r.hand_wer||"")+" "+(r.hand_wann||"").slice(0,16).replace("T"," ")+")":"automatisch"}`;
     const figs=[...new Set(r.beitraege.map(b=>b.fig))].filter(f=>f!="Erzaehler");
     this.farbe=f=>f=="Erzaehler"?"#f1f3f5":this.FARBEN[figs.indexOf(f)%this.FARBEN.length];
-    $("smTx").innerHTML=r.beitraege.map((b,k)=>`<span class="smS" data-k="${k}" title="${esc(b.id)}${b.pruefung?" · "+esc(b.pruefung):""}" style="padding:2px 6px;border-radius:5px;cursor:pointer;font-size:13px;background:${this.farbe(b.fig)};${b.pruefung=="nicht_gehoert"?"border:1.5px dashed #c92a2a":"border:1px solid transparent"}"><b style="font-size:11px;opacity:.7">${esc(b.fig=="Erzaehler"?"Erz.":b.fig)}</b> ${esc(b.text)}</span>`).join("");
+    $("smTx").innerHTML=r.beitraege.map((b,k)=>`<span class="smS" data-k="${k}" title="${esc(b.id)}${b.pruefung?" · "+esc(b.pruefung):""}" style="padding:2px 6px;border-radius:5px;cursor:pointer;font-size:13px;background:${this.farbe(b.fig)};${b.pruefung=="nicht_gehoert"?"border:2px dashed #c92a2a":b.pruefung?"border:2px solid #f0b400":"border:2px solid transparent"}"><b style="font-size:11px;opacity:.7">${esc(b.fig=="Erzaehler"?"Erz.":b.fig)}</b> ${esc(b.text)}</span>`).join("");
     this.o.querySelectorAll(".smS").forEach(e=>e.onclick=()=>this.clip(+e.dataset.k));
+    // 05.12.2026: markierte (auffaellige) Saetze gelb rahmen; Absprung aus der Hoerliste springt zum Satz
+    const fk=fokus?r.beitraege.findIndex(b=>b.tid==fokus):-1;
+    if(fk>=0){const G=this.G();this.von0=Math.max(0,G[fk]-1.5);this.sel=fk>0?fk-1:(this.gr.length?0:-1);
+      const e=this.o.querySelector(`.smS[data-k="${fk}"]`);if(e){e.style.boxShadow="0 0 0 3px #f0b400";e.scrollIntoView({block:"nearest"});}}
     this.zeichnen();this.info();},
   G(){return [0,...this.gr,this.buf.duration];},
   x2t(x,w){return this.von0+x/w*this.fen;},t2x(t,w){return (t-this.von0)/this.fen*w;},
   zeichnen(){if(!this.buf)return;const cv=$("smC"),w=cv.width=cv.clientWidth,g=cv.getContext("2d"),G=this.G(),D=this.D,d=this.buf.duration,n=this.PK.length;g.clearRect(0,0,w,230);
-    D.beitraege.forEach((b,k)=>{const a=this.t2x(G[k],w),e=this.t2x(G[k+1],w);if(e<0||a>w)return;g.globalAlpha=.55;g.fillStyle=this.farbe(b.fig);g.fillRect(a,0,e-a,150);g.globalAlpha=1;g.save();g.beginPath();g.rect(a+2,0,Math.max(0,e-a-4),20);g.clip();g.fillStyle="#555";g.font="11px system-ui";g.fillText((k+1)+" "+b.text,a+4,13);g.restore();});
+    D.beitraege.forEach((b,k)=>{const a=this.t2x(G[k],w),e=this.t2x(G[k+1],w);if(e<0||a>w)return;g.globalAlpha=.55;g.fillStyle=this.farbe(b.fig);g.fillRect(a,0,e-a,150);g.globalAlpha=1;if(b.pruefung){g.strokeStyle=b.pruefung=="nicht_gehoert"?"#c92a2a":"#f0b400";g.lineWidth=3;g.strokeRect(a+1.5,1.5,Math.max(0,e-a-3),147);g.lineWidth=1;}g.save();g.beginPath();g.rect(a+2,0,Math.max(0,e-a-4),20);g.clip();g.fillStyle="#555";g.font="11px system-ui";g.fillText((k+1)+" "+b.text,a+4,13);g.restore();});
     g.strokeStyle="#333";g.beginPath();for(let x=0;x<w;x++){const t=this.x2t(x,w);if(t<0||t>d)continue;const v=this.PK[Math.min(n-1,Math.floor(t/d*n))]*96;g.moveTo(x,85-v);g.lineTo(x,85+v);}g.stroke();
     g.font="11px system-ui";let zeile=0,letzt=-99;for(const wd of D.whisper){const a=this.t2x(wd.a,w),e=this.t2x(wd.b,w);if(e<0||a>w)continue;g.fillStyle="#d0ebff";g.fillRect(a,160,Math.max(1,e-a),6);zeile=a<letzt?1-zeile:0;g.fillStyle="#333";g.fillText(wd.w,a,180+zeile*13);letzt=a+g.measureText(wd.w).width+4;}
     g.fillStyle="#888";for(let s=Math.ceil(this.von0);s<this.von0+this.fen;s++){const x=this.t2x(s,w);g.fillRect(x,213,1,6);g.fillText(s+" s",x+2,228);}
     this.gr.forEach((t,i)=>{const x=this.t2x(t,w);if(x<-5||x>w+5)return;const hand=Math.abs(t-(D.auto[i]??t))>0.001;g.strokeStyle=hand?"#e8590c":"#1f6feb";g.lineWidth=i==this.sel?3:1.6;g.beginPath();g.moveTo(x,0);g.lineTo(x,210);g.stroke();g.lineWidth=1;g.fillStyle=g.strokeStyle;g.fillRect(x-5,0,10,8);});
     const p=this.spielt?this.pos():this.pause;if(p!=null){const x=this.t2x(p,w);g.fillStyle="#2b8a3e";g.fillRect(x-1,0,3,210);if(!this.spielt){g.fillText("⏸ "+p.toFixed(2)+" s – Space: weiter",x+5,205);}}
     const ov=$("smO"),ow=ov.width=ov.clientWidth,og=ov.getContext("2d");og.clearRect(0,0,ow,30);og.fillStyle="#ccc";for(let x=0;x<ow;x++){const v=this.PK[Math.floor(x/ow*n)]*30;og.fillRect(x,(30-v)/2,1,v);}
-    og.fillStyle="rgba(31,111,235,.15)";og.fillRect(this.von0/d*ow,0,this.fen/d*ow,30);D.beitraege.forEach((b,k)=>{if(b.pruefung){og.fillStyle="#c92a2a";og.fillRect(G[k]/d*ow,0,3,30);}});},
+    og.fillStyle="rgba(31,111,235,.15)";og.fillRect(this.von0/d*ow,0,this.fen/d*ow,30);D.beitraege.forEach((b,k)=>{if(b.pruefung){og.fillStyle=b.pruefung=="nicht_gehoert"?"#c92a2a":"#f0b400";og.fillRect(G[k]/d*ow,0,4,30);}});},
   pos(){const t=this.ctx.currentTime;for(const p of this.plan){if(t>=p.s&&t<p.s+p.d)return p.v+(t-p.s);}const l=this.plan[this.plan.length-1];return l?l.v+l.d:0;},
   markiere(p){const G=this.G(),k=G.findIndex((t,i)=>i<G.length-1&&p>=t&&p<G[i+1]);if(k===this.aktK)return;this.aktK=k;
     this.o.querySelectorAll(".smS").forEach(e=>e.style.outline=+e.dataset.k===k?"2px solid #2b8a3e":"");const e=this.o.querySelector(`.smS[data-k="${k}"]`),bx=$("smTx");
