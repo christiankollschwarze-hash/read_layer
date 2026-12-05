@@ -418,7 +418,7 @@ def _grenze(x, e, s, text_vor, letztes_erkannt, rms, thr, sr=SR, pegel=None, vor
     return SL._find_valley(x, sr, lo, hi)
 
 
-def _echo(zu, soll, wem, K):
+def _echo(zu, soll, wem, K, weg=()):
     """Echo (05.12.2026): Satz k endet mit Woertern, die Satz k+1 woertlich wiederholt ("Mein Name ist Cecily Cardew." /
     "Cecily Cardew?"). Fish laesst die Wiederholung oft aus; der Abgleich ordnet das einmal Gehoerte dann dem Echo
     zu. Sind die Endwoerter von k ungehoert und k+1 voll gehoert, gehoeren die Treffer zu k -> k+1 'nicht gehoert'
@@ -427,7 +427,8 @@ def _echo(zu, soll, wem, K):
     for i, k in enumerate(wem):
         idx[k].append(i)
     for k in range(K - 1):
-        a, b = idx[k], idx[k + 1]
+        k2 = k + 2 if k + 1 in weg and k + 2 < K else k + 1   # Echo-Fuellung dazwischen ueberspringen
+        a, b = idx[k], idx[k2]
         n = len(b)
         if not n or len(a) < n or not all(i in zu for i in b):
             continue
@@ -453,7 +454,7 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR, lg=None):
         return None, {}, None
     zu = _abgleich(soll, [w[0] for w in ist])
     K = len(beitraege)
-    _echo(zu, soll, wem, K)
+    _echo(zu, soll, wem, K, {k for k, b in enumerate(beitraege) if str(b.get("tid", "")).endswith(s430.FUELL)})
     anf, end, tr, nw = [None] * K, [None] * K, [0] * K, [0] * K
     for i, k in enumerate(wem):
         nw[k] += 1
@@ -788,6 +789,8 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None, schuetzen=()):
     st = zerlegen(b_["beitraege"], x, grenzen)
     out = {}
     for tid in b_["tids"]:
+        if tid.endswith(s430.FUELL):                          # Echo-Fuellung: vertont, aber kein Clip
+            continue
         teil = [bt for bt in b_["beitraege"] if bt["tid"] == tid]
         a0, a1 = st[teil[0]["id"]][0], st[teil[-1]["id"]][1]
         pf = os.path.join(adir, f"{tid}.wav")

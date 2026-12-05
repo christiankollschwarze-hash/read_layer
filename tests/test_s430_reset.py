@@ -287,3 +287,28 @@ class TEchoRahmen(unittest.TestCase):
                          "Gwendolen fragt nach:\n\n")
         self.assertEqual(F.rahmen_text([{"fig": "Jack", "text": "Yes."}], "en"), "Jack says:\n\n")
         self.assertEqual(F.rahmen_text([{"fig": F.s430.ERZ, "text": "Er geht."}], "de"), "")
+
+
+class TFuellung(unittest.TestCase):
+    def test_fuellung(self):
+        e = S.ERZ
+        bts = [{"id": "a_00", "tid": "c002_1_dl", "seg": 0, "fig": "Cecily", "text": "[voicing Cecily] Mein Name ist Cecily Cardew.", "absatz": True},
+               {"id": "b_00", "tid": "c002_2_dl", "seg": 0, "fig": "Gwendolen", "text": "Cecily Cardew?", "absatz": True},
+               {"id": "c_00", "tid": "c002_3_dl", "seg": 0, "fig": "Gwendolen", "text": "Was für ein Name!", "absatz": True}]
+        self.assertEqual(S.echo_fuellung(bts, "de"), 1)
+        self.assertEqual([b["tid"] for b in bts], ["c002_1_dl", "c002_2_dl" + S.FUELL, "c002_2_dl", "c002_3_dl"])
+        self.assertEqual((bts[1]["fig"], bts[1]["text"]), (e, "Gwendolen fragt nach:"))
+        self.assertEqual(S.echo_fuellung(bts, "de"), 0)                     # nicht doppelt
+
+    def test_schnitt_ohne_fuellclip(self):
+        import os, tempfile, numpy as np
+        from pipeline import s503_vertonung_fish as F
+        d = tempfile.mkdtemp(); wav = os.path.join(d, "b.wav")
+        F._schreiben(wav, np.full(F.SR * 3, 0.1, dtype=np.float32))
+        b_ = {"ids": ["x"], "tids": ["t1", "t2" + S.FUELL, "t2"],
+              "beitraege": [{"id": "1", "tid": "t1", "fig": "A", "text": "Hallo."},
+                            {"id": "2", "tid": "t2" + S.FUELL, "fig": S.ERZ, "text": "B fragt nach:"},
+                            {"id": "3", "tid": "t2", "fig": "B", "text": "Hallo?"}]}
+        out, abd = F._schneiden("w", "de", b_, wav, [{"w": "x", "a": 0, "b": 1}] * 0, d, None)
+        self.assertNotIn("t2" + S.FUELL, out)
+        self.assertFalse(os.path.exists(os.path.join(d, "t2" + S.FUELL + ".wav")))

@@ -219,6 +219,39 @@ ERZ_RESET = "[voicing Narrator: calm, neutral]"
 ERZ_RESET_MAX = 80
 
 
+FUELL = "~f"                 # Kennung der Echo-Fuellung (tid-Suffix): wird vertont, aber nicht als Clip gespeichert
+FUELL_TEXT = {"de": ("{f} fragt nach:", "{f} wiederholt:"), "en": ("{f} asks:", "{f} repeats:")}
+ECHO_MAX_WOERTER = 6
+
+
+def _woerter(t):
+    return [w for w in (re.sub(r"[^\w]", "", x.casefold()) for x in re.sub(r"<[^>]+>|\[[^\]]*\]", " ", t or "").split()) if w]
+
+
+def echo_fuellung(bts, lg):
+    """(05.12.2026, CK) Echo vorbeugen: wiederholt eine Replik woertlich das Ende des vorigen Beitrags ("Mein Name ist
+    Cecily Cardew." / "Cecily Cardew?"), laesst Fish sie oft aus. Davor kommt ein Erzaehlersatz ("Gwendolen fragt
+    nach:"), der mitvertont, beim Schnitt aber verworfen wird (tid-Suffix FUELL). -> Anzahl eingefuegt."""
+    if lg not in FUELL_TEXT:
+        return 0
+    n, i = 0, 1
+    while i < len(bts):
+        vor, bt = bts[i - 1], bts[i]
+        wv, wb = _woerter(vor["text"]), _woerter(bt["text"])
+        if (bt["fig"] != ERZ and bt["seg"] == 0 and 0 < len(wb) <= ECHO_MAX_WOERTER and len(wv) > len(wb)
+                and wv[-len(wb):] == wb and not vor["tid"].endswith(FUELL)):
+            frage = bt["text"].rstrip().endswith("?")
+            f = {"id": f"{bt['tid']}{FUELL}_00", "tid": f"{bt['tid']}{FUELL}", "seg": 0, "fig": ERZ,
+                 "text": FUELL_TEXT[lg][0 if frage else 1].format(f=bt["fig"]), "typ": "fuell",
+                 "absatz": bt.get("absatz", False), "anweisung": "", "block": None}
+            bts.insert(i, f)
+            bt["absatz"] = False
+            n += 1
+            i += 1
+        i += 1
+    return n
+
+
 def erzaehler_reset(bts):
     """(03.12.2026) Kurze Erzaehlersaetze (Regie 'She speaks sweetly.') direkt nach einer Figur bekommen eine neutrale
     Erzaehler-Anweisung: ohne Tag las Fish sie im Block neben [voicing Figur]-Tags nur als kurze Laute. Gilt nur
@@ -602,6 +635,9 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
                  text=f"{lg}: jede Figur mit Grundhaltung oder Freigabe 'ohne'" + (f" – fehlt: {', '.join(ohne[:4])}" if ohne else ""))
         seg_lg = {t: (v.get(lg) or {}).get("seg") for t, v in (sp420.get("saetze") or {}).items()}
         bts, bef = beitraege_bauen(data, lg, lambda t: seg_lg.get(t), cast)
+        n_fuell = echo_fuellung(bts, lg)
+        if n_fuell:
+            print(f"[430] {lg}: {n_fuell} Echo-Repliken mit Erzaehler-Fuellung (wird beim Schnitt verworfen)", flush=True)
         # Abdeckung: jeder Audio-Knoten mit Sprechtext in einem Beitrag
         soll = [t for t, e in (data.get("content") or {}).items() if isinstance(e, dict)
                 and e.get("type", "s") not in config.NO_AUDIO_TYPES
