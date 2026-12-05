@@ -26,7 +26,7 @@ Gate:         je Figur x Sprache: Hoerspiel bestellt, Gates 410/420/510/520/530 
               Mensch-Freigabe gilt bei gleichem ausgabe_hash.
 Kosten:       usage_log Stage 540 (Modal-T4-Sekunden je Sprache, ~0,03 $); Praat/CPU 0 $.
 Regler:       book.json trennung_regler: --messung modal|cpu, --ecapa-min, --redezeit-min, --nachrunde an|aus,
-              --erzaehler-s, --spur-max-s; dazu --korrektur FIGUR:LG=F[,HT]|weg --grund (Korrekturstufe manuell, auch
+              --erzaehler-s, --spur-max-s, --figur-s (Stichprobe je Figur, Standard 90 s); dazu --korrektur FIGUR:LG=F[,HT]|weg --grund (Korrekturstufe manuell, auch
               mehrfach; danach EIN Neubau 510 -> 520 -> 530), --annehmen FIGUR:LG --grund (mehrfach;
               trotz Befund, Protokoll), --neu (Messung neu),
               --lang, --trocken, --eichen LG (Regel neu eichen, nur Admin, neue Regelversion).
@@ -58,12 +58,35 @@ from pipeline import s510_hoerspiel_hybrid as s510
 from pipeline import s530_wortzeiten as s530
 from pipeline import s535_wortbruecke as s535
 
+def stichprobe_stuecke(stuecke, figur_s, n_kurz=None):
+    """Je Figur die laengsten Stuecke bis figur_s Sekunden plus n_kurz kurze (Reihenfolge wie vorher)."""
+    n_kurz = FIGUR_KURZ if n_kurz is None else n_kurz
+    je = collections.defaultdict(list)
+    for s_ in stuecke:
+        je[s_["figur"]].append(s_)
+    behalten = set()
+    for ss in je.values():
+        lang = sorted(ss, key=lambda x: (-(x["t1"] - x["t0"]), x["id"]))
+        summe = 0.0
+        for x in lang:
+            if summe >= figur_s:
+                break
+            behalten.add(x["id"])
+            summe += x["t1"] - x["t0"]
+        rest = [x for x in sorted(ss, key=lambda x: (x["t1"] - x["t0"], x["id"])) if x["id"] not in behalten]
+        behalten.update(x["id"] for x in rest[:n_kurz])
+    return [x for x in stuecke if x["id"] in behalten]
+
+
 STAGE = "540"
 VERSION = 1
 SR = 24000
 ERZ = s420.ERZ
 REGLER_STD = {"messung": "modal", "ecapa_min": None, "redezeit_min": 3.0, "nachrunde": True,
-              "erzaehler_s": 90.0, "spur_max_s": 1800.0}
+              "erzaehler_s": 90.0, "spur_max_s": 600.0, "figur_s": 90.0}
+# 05.12.2026 (CK): Stichprobe je Figur statt aller Figurenstuecke – laengste Stuecke bis figur_s Sekunden plus
+# FIGUR_KURZ kurze; der mittlere ECAPA-Abdruck aendert sich danach kaum. Kontrollspur pyannote 30 -> 10 min.
+FIGUR_KURZ = 3
 STUECK_MIN_S = 0.3          # kuerzere Figurenstuecke gehen nicht in die Messung
 ZIEL_MAX_S = 30.0           # Zielstimme: hoechstens so viel Take-Audio
 KONTROLLE_ANTEIL = 0.05     # pyannote-Sprecher zaehlt erst ab 5 % der Kontrollspur (und >= 2 s)
@@ -143,7 +166,8 @@ def _regler_gueltig(rg):
     try:
         return (rg["messung"] in ("modal", "cpu") and (rg["ecapa_min"] is None or 0 < float(rg["ecapa_min"]) < 2)
                 and 0 <= float(rg["redezeit_min"]) <= 60 and isinstance(rg["nachrunde"], bool)
-                and 10 <= float(rg["erzaehler_s"]) <= 600 and 60 <= float(rg["spur_max_s"]) <= 7200)
+                and 10 <= float(rg["erzaehler_s"]) <= 600 and 60 <= float(rg["spur_max_s"]) <= 7200
+                and 10 <= float(rg.get("figur_s", 90.0)) <= 3600)
     except (KeyError, TypeError, ValueError):
         return False
 
@@ -362,6 +386,7 @@ def plan_sprache(werk, lg, stufe, c, data, spr, m510, rg):
                               os.path.join(trennung.STIMMEN_DIR, st, "hoerprobe.wav")) if os.path.exists(x)][:1]
         ziel[f] = ws
     regel = trennung.regel()
+    stuecke = stichprobe_stuecke(stuecke, float(rg.get("figur_s", 90.0)))
     p.update(hs=hs, stuecke=stuecke, erz=erz, ziel=ziel, mocks=mocks, quellen=dict(quellen),
              fig_saetze={f: sorted(set(v)) for f, v in fig_saetze.items()},
              korr={f: _korr(ens[f]) for f in fig_saetze})
@@ -956,6 +981,7 @@ def main(argv=None):
     ap.add_argument("--redezeit-min", type=float)
     ap.add_argument("--nachrunde", choices=("an", "aus"))
     ap.add_argument("--erzaehler-s", type=float)
+    ap.add_argument("--figur-s", type=float, help="Sekunden Figurenaudio je Figur in der Messung (Standard 90)")
     ap.add_argument("--spur-max-s", type=float)
     ap.add_argument("--korrektur", metavar="FIGUR:LG=F[,HT]|weg", action="append")
     ap.add_argument("--annehmen", metavar="FIGUR:LG", action="append")
@@ -967,7 +993,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     regler = {"messung": a.messung, "ecapa_min": a.ecapa_min, "redezeit_min": a.redezeit_min,
               "nachrunde": None if a.nachrunde is None else a.nachrunde == "an", "erzaehler_s": a.erzaehler_s,
-              "spur_max_s": a.spur_max_s}
+              "spur_max_s": a.spur_max_s, "figur_s": a.figur_s}
     wer = a.wer or "pipeline"
     try:
         if a.eichen:
