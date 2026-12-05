@@ -267,3 +267,23 @@ class TZiffern(unittest.TestCase):
             pass
         w2 = F._ziffern_als_woerter([{"w": "130", "a": 0, "b": .4}, {"w": ".000", "a": .4, "b": .8}], "de")
         self.assertEqual(w2[0]["b"], .8)
+
+
+class TEchoRahmen(unittest.TestCase):
+    def test_echo(self):
+        from pipeline import s503_vertonung_fish as F
+        bt = [{"id": "a", "text": "Bitte erlauben Sie, dass ich mich vorstelle."},
+              {"id": "b", "text": "Mein Name ist Cecily Cardew."}, {"id": "c", "text": "Cecily Cardew?"},
+              {"id": "d", "text": "Was für ein sehr süßer Name!"}]
+        ws = "Bitte erlauben Sie, dass ich mich vorstelle. Mein Name ist Cecily Cardew. Was für ein sehr süßer Name.".split()
+        wh = [{"w": w, "a": i * 0.4, "b": i * 0.4 + 0.3} for i, w in enumerate(ws)]
+        g, je, tr = F.schnitt_whisper(bt, wh)
+        self.assertTrue(F.nicht_gehoert(je["c"]))                 # Echo fehlt -> Nachvertonung
+        self.assertEqual(je["b"]["treffer"], 1.0)                 # Cecilys Satz vollstaendig
+
+    def test_rahmen(self):
+        from pipeline import s503_vertonung_fish as F
+        self.assertEqual(F.rahmen_text([{"fig": "Gwendolen", "text": "[voicing x] Cecily Cardew?"}], "de"),
+                         "Gwendolen fragt nach:\n\n")
+        self.assertEqual(F.rahmen_text([{"fig": "Jack", "text": "Yes."}], "en"), "Jack says:\n\n")
+        self.assertEqual(F.rahmen_text([{"fig": F.s430.ERZ, "text": "Er geht."}], "de"), "")

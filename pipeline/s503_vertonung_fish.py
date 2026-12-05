@@ -418,6 +418,26 @@ def _grenze(x, e, s, text_vor, letztes_erkannt, rms, thr, sr=SR, pegel=None, vor
     return SL._find_valley(x, sr, lo, hi)
 
 
+def _echo(zu, soll, wem, K):
+    """Echo (05.12.2026): Satz k endet mit Woertern, die Satz k+1 woertlich wiederholt ("Mein Name ist Cecily Cardew." /
+    "Cecily Cardew?"). Fish laesst die Wiederholung oft aus; der Abgleich ordnet das einmal Gehoerte dann dem Echo
+    zu. Sind die Endwoerter von k ungehoert und k+1 voll gehoert, gehoeren die Treffer zu k -> k+1 'nicht gehoert'
+    (Nachvertonung). Aendert zu."""
+    idx = [[] for _ in range(K)]
+    for i, k in enumerate(wem):
+        idx[k].append(i)
+    for k in range(K - 1):
+        a, b = idx[k], idx[k + 1]
+        n = len(b)
+        if not n or len(a) < n or not all(i in zu for i in b):
+            continue
+        tail = a[-n:]
+        if any(i in zu for i in tail) or [soll[i] for i in tail] != [soll[i] for i in b]:
+            continue
+        for t_, e_ in zip(tail, b):
+            zu[t_] = zu.pop(e_)
+
+
 def schnitt_whisper(beitraege, whisper, x=None, sr=SR, lg=None):
     """-> (grenzen [k-1] | None, je {beitrag_id: {treffer, n}}, treffer_block). None = Whisper nicht nutzbar."""
     soll, wem = [], []
@@ -433,6 +453,7 @@ def schnitt_whisper(beitraege, whisper, x=None, sr=SR, lg=None):
         return None, {}, None
     zu = _abgleich(soll, [w[0] for w in ist])
     K = len(beitraege)
+    _echo(zu, soll, wem, K)
     anf, end, tr, nw = [None] * K, [None] * K, [0] * K, [0] * K
     for i, k in enumerate(wem):
         nw[k] += 1
@@ -872,6 +893,38 @@ def gehoert_im_clip(beitraege, whisper, lg=None):
     return len(zu) / len(soll), (ist[js[0]][1], ist[js[-1]][2])
 
 
+RAHMEN = {"de": ("{f} fragt nach:", "{f} sagt:"), "en": ("{f} asks:", "{f} says:")}
+
+
+def rahmen_text(beitraege, lg):
+    """Erzaehler-Rahmen vor einer Nachvertonung (05.12.2026, CK): gibt Fish Zusammenhang, damit kurze Zeilen und
+    Wiederholungen gesprochen und Fragen als Fragen betont werden. Wird nach der Vertonung wieder abgeschnitten."""
+    figs = [b["fig"] for b in beitraege if b.get("fig") and b["fig"] != s430.ERZ]
+    if not figs or lg not in RAHMEN:
+        return ""
+    frage = _klartext(beitraege[-1]["text"]).rstrip().endswith("?")
+    return RAHMEN[lg][0 if frage else 1].format(f=figs[0]) + "\n\n"
+
+
+def _nach_api(werk, lg, mini, info):
+    """Nachvertonung ueber die Fish-API (nur Somnio): je Schnipsel ein Aufruf, Wortzeiten von Fish (kein Whisper).
+    -> {key: (wav, woerter, info)}; Fehler -> {} (Rueckfall Modal)."""
+    try:
+        fid = info.get("fish_id") or fish_motor.fish_id(info["stimme"], lg, anlegen=True)
+    except Exception as e:
+        print(f"[503] {lg}: Fish-API nicht nutzbar ({type(e).__name__}: {str(e)[:100]}) - Modal", flush=True)
+        return {}
+    erg = {}
+    for mb in mini:
+        try:
+            p, w, inf = _vertonen_block(werk, lg, mb, fid)
+            inf = dict(inf, weg="api", whisper=w)
+            erg[mb["key"]] = (p, w, inf)
+        except Exception as e:
+            print(f"[503] {lg}: Fish-API {mb['tids'][0]}: {type(e).__name__}: {str(e)[:100]}", flush=True)
+    return erg
+
+
 def nachvertonen(werk, lg, plan, info, m, adir, befund):
     """Saetze mit Befund 'nicht_gehoert' einzeln (Mini-Block mit ihrer Anweisung) neu vertonen, per Whisper pruefen,
     bei Erfolg den Clip ersetzen. Alle Fehlstellen einer Sprache in EINEM Modal-Lauf je Runde. -> Anzahl repariert."""
@@ -889,17 +942,21 @@ def nachvertonen(werk, lg, plan, info, m, adir, befund):
             break
         mini = []
         for t in offen:
-            txt = lex(s430.block_text(nach_tid[t]))
+            txt = lex(rahmen_text(nach_tid[t], lg) + s430.block_text(nach_tid[t]))
             mini.append({"key": f"{lg}/_fish/rep_{t}", "ids": [f"rep_{t}"], "tids": [t], "beitraege": nach_tid[t],
                          "text": txt, "nr": 0, "kap": t[:4],
                          "soll": manifest.hash_obj({"t": txt, "rep": runde, "m": fish_motor.MODELL, "v": VERSION})})
-        print(f"[503] {lg}: Nachvertonung Runde {runde + 1}: {len(mini)} nicht gehoerte Saetze einzeln", flush=True)
-        try:
-            erg, _ber = modal_stapel(werk, lg, mini, info, runde=10 + runde)
-        except Exception as e:
-            print(f"[503] {lg}: Nachvertonung nicht moeglich ({type(e).__name__}: {str(e)[:120]})", flush=True)
-            break
-        whisper_holen(werk, lg, erg)
+        api = bool(plan.get("nach_api"))
+        print(f"[503] {lg}: Nachvertonung Runde {runde + 1}: {len(mini)} nicht gehoerte Saetze einzeln mit Rahmen"
+              f" ({'Fish-API' if api else 'Modal'})", flush=True)
+        erg = _nach_api(werk, lg, mini, info) if api else {}
+        if not erg:
+            try:
+                erg, _ber = modal_stapel(werk, lg, mini, info, runde=10 + runde)
+            except Exception as e:
+                print(f"[503] {lg}: Nachvertonung nicht moeglich ({type(e).__name__}: {str(e)[:120]})", flush=True)
+                break
+            whisper_holen(werk, lg, erg)
         noch = []
         for mb in mini:
             t = mb["tids"][0]
@@ -909,11 +966,15 @@ def nachvertonen(werk, lg, plan, info, m, adir, befund):
             p, _w, inf = erg[mb["key"]]
             q, span = gehoert_im_clip(mb["beitraege"], inf.get("whisper"), lg)
             x = _lesen(p)
+            if span is not None:                         # Rahmen abschneiden: Mitte der Pause vor dem Zieltext
+                mp = _pausenmitte(_pegel(x), max(0.0, span[0] - 0.8), span[0] + 0.05)
+                if mp is not None and mp < span[0]:
+                    span = (mp + 0.15, span[1])
             if (q < 0.6 or span is None) and sum(len(_klartext(b["text"]).split()) for b in mb["beitraege"]) <= 3:
                 isl = _inseln(x, 0.0, len(x) / SR, 0.02 * float(np.percentile(
                     [float(np.mean(x[j:j + 240] ** 2)) for j in range(0, max(1, len(x) - 240), 240)] or [0.0], 95)))
                 if isl:                                  # Ausruf: Whisper schreibt ihn nicht, aber er ist hoerbar
-                    q, span = 1.0, (isl[0][0], isl[-1][1])
+                    q, span = 1.0, (isl[-1][0], isl[-1][1])   # letzter Lautblock (davor ggf. der Rahmen)
             if q < 0.6 or span is None:
                 noch.append(t)
                 continue
@@ -1097,6 +1158,9 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
                          text=f"{lg}: Fish-Weg {w['weg']} ({w['grund']})" + (f" – {w['stopp']}" if w["stopp"] else "")):
             continue
         p["weg"] = w
+        # 05.12.2026: Nachvertonungs-Schnipsel bei Somnio ueber die Fish-API (kein H100-Kaltstart); Kunden/EU: Modal
+        p["nach_api"] = (getattr(b, "mandant", None) == "somnio" and not getattr(config, "EU_MODUS", False)
+                         and (getattr(b, "roh", None) or {}).get("modus") != "eu")
         if w["weg"] == "modal":
             sch = fish_motor.modal_schaetzung(p.get("gesprochen", p["zeichen"]))
             p["modal"] = sch
