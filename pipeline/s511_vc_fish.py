@@ -32,6 +32,13 @@ SR = 24000
 ERZ = "Erzaehler"
 RTF = 0.25
 LADEZEIT_S = 90
+VC_TEIL_S = 600             # 05.12.2026: je Container mind. ~10 min Dialog-Audio (sonst frisst die Ladezeit den Gewinn)
+VC_MAX_TEILE = 4            # parallele Container (gleiche Kosten, ~1/4 Laufzeit)
+
+
+def teile_zahl(dial_s):
+    """Zahl paralleler VC-Container fuer dial_s Sekunden Dialog-Audio."""
+    return max(1, min(VC_MAX_TEILE, int(round(dial_s / VC_TEIL_S))))
 
 
 def vc_dir(werk, lg):
@@ -106,7 +113,7 @@ def planen(werk, lg, stufe, c, m500, m, rg, ent, saetze, kap, neu, probe):
                                      or not os.path.exists(os.path.join(vdir, f"{s_['id']}.wav"))):
                 vc_neu.append((tid, s_))
     dial = sum(s_["b"] - s_["a"] for _, s_ in vc_neu)
-    gpu_s = dial * RTF + (LADEZEIT_S if vc_neu else 0)
+    gpu_s = dial * RTF + (LADEZEIT_S * teile_zahl(dial) if vc_neu else 0)
     usd = round(gpu_s / 3600 * float(getattr(config, "MODAL_A10G_USD_H", 1.10)), 4)
     return {"ens": ens, "korr": korr, "sel": sel, "soll": soll, "vc_soll": vc_soll, "offen": offen, "vc_neu": vc_neu,
             "ohne500": ohne500, "dial_s": round(dial, 1), "gpu_s": round(gpu_s), "usd": usd, "idx": idx}
@@ -156,8 +163,10 @@ def vc_lauf(werk, lg, p, m500):
             jobs.append({"id": s_["id"], "figur": s_["fig"], "stimme": st, "text": "", "lang": lg})
         with open(os.path.join(d, "jobs.json"), "w", encoding="utf-8") as f:
             json.dump({"werk": werk, "lang": lg, "jobs": jobs}, f, ensure_ascii=False, indent=1)
-        cmd = [sys.executable, "-m", "modal", "run", "gpu_overlay/vc_modal.py", "--paket", paket_name(werk, lg)]
-        print(f"[511] Modal-VC: {len(jobs)} Figurenbeitraege ({p['dial_s']} s Dialog)", flush=True)
+        n_t = teile_zahl(p["dial_s"])
+        cmd = [sys.executable, "-m", "modal", "run", "gpu_overlay/vc_modal.py", "--paket", paket_name(werk, lg),
+               "--teile", str(n_t)]
+        print(f"[511] Modal-VC: {len(jobs)} Figurenbeitraege ({p['dial_s']} s Dialog, {n_t} Container)", flush=True)
         from pipeline import spuren as SP
         with SP.modal_platz():
             r = subprocess.run(cmd, cwd=config.BASE_DIR)

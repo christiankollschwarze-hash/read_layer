@@ -1,7 +1,9 @@
 """READ LAYER — Chatterbox-VC fuer Stage 510 (Motor Fish, AP Fish-Regie 25.11.2026) auf Modal.
 Kern: gpu_overlay/overlay_gpu.py (ChatterboxVC, Lautheit an die Quelle). Anders als overlay_modal.py wird nur das
 eine Paket hochgeladen (als Zip), nicht der ganze Ordner gpu_overlay/.
-Aufruf (aus pipeline/s511_vc_fish.py):  py -3.11 -m modal run gpu_overlay/vc_modal.py --paket <werk>_<lg>_510
+Aufruf (aus pipeline/s511_vc_fish.py):  py -3.11 -m modal run gpu_overlay/vc_modal.py --paket <werk>_<lg>_510 [--teile N]
+Parallel (05.12.2026): --teile N verteilt die Beitraege nach Audiodauer auf N Container (vc.map); Bericht: WALL =
+Summe der GPU-Sekunden (Kosten), ZEIT = laengster Teil.
 Paket: gpu_overlay/<paket>/{jobs.json, src/<id>.wav, ref/<stimme>.wav} -> gpu_overlay/<paket>/ergebnis.zip
 (vc/<id>.wav, bericht.txt). GPU-Fallback L4 -> A10G -> L40S.
 """
@@ -55,15 +57,74 @@ def vc(paket_zip: bytes) -> bytes:
     return open("/tmp/ergebnis.zip", "rb").read()
 
 
+def teilen(jobs, gewicht, n):
+    """jobs in n zusammenhaengende Teile mit etwa gleicher Audiodauer (gewicht je job) -> [[job, ...], ...]."""
+    n = max(1, min(int(n), len(jobs)))
+    ges = sum(gewicht) or 1
+    teile, akt, summe = [], [], 0.0
+    for j, g in zip(jobs, gewicht):
+        akt.append(j)
+        summe += g
+        if len(teile) < n - 1 and summe >= ges * (len(teile) + 1) / n:
+            teile.append(akt)
+            akt = []
+    if akt:
+        teile.append(akt)
+    return teile
+
+
+def bericht_zusammen(texte):
+    """Berichte der Teil-Container -> ein Bericht. WALL = Summe (abgerechnete GPU-Sekunden), ZEIT = laengster Teil."""
+    import re
+    jobs = audio = vcs = wall = zeit = 0.0
+    gpus, rest = [], []
+    for t in texte:
+        m = re.search(r"Jobs: (\d+) \| Audio gesamt ([\d.]+) s \| VC ([\d.]+) s", t)
+        if m:
+            jobs += int(m.group(1)); audio += float(m.group(2)); vcs += float(m.group(3))
+        g = re.search(r"GPU ([^\n|]+)", t)
+        if g:
+            gpus.append(g.group(1).strip())
+        w = re.search(r"WALL ([\d.]+) s", t)
+        if w:
+            wall += float(w.group(1)); zeit = max(zeit, float(w.group(1)))
+        rest += [z for z in t.splitlines() if z.startswith(("VC ", "TTS "))]
+    kopf = (f"Jobs: {int(jobs)} | Audio gesamt {audio:.0f} s | VC {vcs:.0f} s (RTF {vcs / max(audio, 1):.2f}) | "
+            f"Teile {len(texte)} | GPU {', '.join(sorted(set(gpus))) or '?'}")
+    return "\n".join([kopf] + rest + [f"WALL {wall:.1f} s", f"ZEIT {zeit:.1f} s"]) + "\n"
+
+
 @app.local_entrypoint()
-def main(paket: str):
+def main(paket: str, teile: int = 1):
+    """(05.12.2026, CK) teile > 1: Figurenbeitraege auf mehrere Container verteilen (gleiche Kosten, kuerzere Laufzeit)."""
+    import json
     q = HIER / paket
-    bio = io.BytesIO()
-    with zipfile.ZipFile(bio, "w", zipfile.ZIP_DEFLATED) as z:
-        for p in q.rglob("*"):
-            if p.is_file() and p.name != "ergebnis.zip":
-                z.write(p, p.relative_to(q).as_posix())
-    daten = vc.remote(bio.getvalue())
+    meta = json.loads((q / "jobs.json").read_text(encoding="utf-8"))
+    jobs = meta["jobs"]
+    gew = [(q / "src" / f"{j['id']}.wav").stat().st_size if (q / "src" / f"{j['id']}.wav").exists() else 1
+           for j in jobs]
+    pakete = []
+    for tj in teilen(jobs, gew, teile):
+        bio = io.BytesIO()
+        with zipfile.ZipFile(bio, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("jobs.json", json.dumps(dict(meta, jobs=tj), ensure_ascii=False))
+            for j in tj:
+                z.write(q / "src" / f"{j['id']}.wav", f"src/{j['id']}.wav")
+            for st in sorted({j["stimme"] for j in tj}):
+                z.write(q / "ref" / f"{st}.wav", f"ref/{st}.wav")
+        pakete.append(bio.getvalue())
+    print(f"Modal-VC: {len(jobs)} Beitraege in {len(pakete)} Container(n)", flush=True)
+    erg = list(vc.map(pakete)) if len(pakete) > 1 else [vc.remote(pakete[0])]
+    out, berichte = io.BytesIO(), []
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zo:
+        for daten in erg:
+            zi = zipfile.ZipFile(io.BytesIO(daten))
+            for n in zi.namelist():
+                if n == "bericht.txt":
+                    berichte.append(zi.read(n).decode("utf-8", "replace"))
+                elif not n.endswith("/"):
+                    zo.writestr(n, zi.read(n))
+        zo.writestr("bericht.txt", bericht_zusammen(berichte) if len(berichte) > 1 else (berichte or [""])[0])
     ziel = q / "ergebnis.zip"
-    ziel.write_bytes(daten)
-    print(f"Heruntergeladen: {ziel} ({len(daten) // 1024} KB)")
+    ziel.write_bytes(out.getvalue())
+    print(f"Heruntergeladen: {ziel} ({len(out.getvalue()) // 1024} KB)")
