@@ -364,6 +364,8 @@ def urteil(r, soll, lg, rg):
     c = cer(soll, r.get("text"))
     kurz = (r.get("dauer") or 0) < float(rg["kurz_s"]) or len(_norm(soll).split()) < 3
     fremd = r.get("top") != lg and float(r.get("p") or 0) < float(rg["p_min"])
+    if fremd and c is not None and c < float(rg["cer_verdacht"]):
+        return "ok", c          # 06.12.2026: Text stimmt (englische Namen/Adressen im DE-Text) -> Spracherkennung irrt
     if fremd and not kurz:
         return "gekippt", c
     if fremd or c >= float(rg["cer_verdacht"]):
@@ -863,6 +865,14 @@ def _bauen(werk, lg, spur, p, rg, saetze, kap, neu):
             if begrenzt:
                 ges = begrenzen(ges, float(rg["peak_max"]) - 1.0)
             lu2, pk2 = lautheit(ges)
+            grenze = float(rg["peak_max"])
+            for _ in range(3):          # 06.12.2026: True Peak (Messung ebur128) sicher <= peak_max, z. B. VC-Hoerspiel
+                if pk2 <= float(rg["peak_max"]):
+                    break
+                begrenzt = True
+                grenze -= (pk2 - float(rg["peak_max"])) + 0.1
+                ges = L.tp_begrenzen(ges, grenze)
+                lu2, pk2 = lautheit(ges)
         pos, neu_e = 0, []
         for t in tids:
             y = ges[pos:pos + len(stuecke[t])]

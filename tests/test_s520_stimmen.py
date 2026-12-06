@@ -10,6 +10,14 @@ class TStimmen(unittest.TestCase):
         fig = {"a1": "Lady Bracknell", "a2": "Lady Bracknell", "f": "Lady Bracknell"}
         self.assertEqual(P.stimmen_auswahl(soll, fig), {"e0", "e2", "e4", "a1", "a2"})
 
+    def test_namen_nicht_gekippt(self):
+        from pipeline import s520_audio_pruefung as P
+        rg = P.REGLER_STD
+        r = {"text": "The Manor House, Woolton, Hertfordshire", "top": "en", "p": 0.2, "dauer": 3.0}
+        self.assertEqual(P.urteil(r, "The Manor House, Woolton, Hertfordshire.", "de", rg)[0], "ok")
+        r = {"text": "I really love you very much indeed, my dear friend", "top": "en", "p": 0.2, "dauer": 3.0}
+        self.assertEqual(P.urteil(r, "Ich liebe dich wirklich sehr, mein lieber Freund.", "de", rg)[0], "gekippt")
+
     def test_figur(self):
         from pipeline import s520_audio_pruefung as P
 

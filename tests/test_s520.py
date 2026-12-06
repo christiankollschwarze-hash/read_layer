@@ -158,7 +158,8 @@ class T520(unittest.TestCase):
                                   "de", rg)[0], "ok")
         self.assertEqual(P.urteil({"top": "en", "p": 0.1, "text": "x", "dauer": 2}, "Das Ende kam bald.", "de", rg)[0],
                          "gekippt")
-        self.assertEqual(P.urteil({"top": "en", "p": 0.1, "text": "ja", "dauer": 0.5}, "Ja.", "de", rg)[0], "verdacht")
+        self.assertEqual(P.urteil({"top": "en", "p": 0.1, "text": "ja", "dauer": 0.5}, "Ja.", "de", rg)[0], "ok")  # Text stimmt
+        self.assertEqual(P.urteil({"top": "en", "p": 0.1, "text": "yes", "dauer": 0.5}, "Ja.", "de", rg)[0], "verdacht")
         self.assertEqual(P.urteil({"fehler": "x"}, "Ja.", "de", rg)[0], "verdacht")
         self.assertEqual(P.namen(["Er sah Holmes.", "Dann kam Holmes.", "Holmes? Ja, Holmes."]), {"Holmes": 3})
 
