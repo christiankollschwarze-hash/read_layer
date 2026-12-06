@@ -111,7 +111,7 @@ class T520(unittest.TestCase):
         b = {"book_slug": "w", "quelle": "gutenberg", "quellsprache": "en", "fassung": "modernisiert",
              "mandant": "somnio", "produkte": produkte or PROD,
              "rechte": {"art": "gemeinfrei", "bearbeitung": True, "versichert": {"wer": "t", "wann": "x"}},
-             "pruefung_regler": {"stichprobe_art": "prozent"}}     # Mechanik-Tests: jeder Satz per Whisper
+             "pruefung_regler": {"stichprobe_art": "prozent", "nachvertonen": True}}     # Mechanik-Tests: jeder Satz per Whisper
         self.schreib(os.path.join(self.d, "book.json"), b)
         content = {k: {"type": t, "en": q, "de": z} for k, (t, q, z) in Q.items()}
         sp = {k: {"de": z} for k, (t, q, z) in Q.items()}
@@ -282,6 +282,14 @@ class T520(unittest.TestCase):
         self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())
         self.assertEqual(self.nv, [("hoerbuch", ["c002_00003_s"])])
         self.assertEqual(self.man()["meta"]["nachvertont"], {"hoerbuch/c002_00003_s": 1})
+
+    def test_standard_kein_neubau_nur_vorschlag(self):
+        """06.12.2026: ohne nachvertonen baut 520 nichts in 500/510 neu, der Befund nennt den Befehl."""
+        self.kippt = {"c002_00003_s": True}
+        g = self.lauf(regler={"nachvertonen": False})
+        self.assertEqual(g.ergebnis["ergebnis"], "mensch", g.bericht())
+        self.assertEqual(self.nv, [])
+        self.assertIn("--satz c002_00003_s", g.bericht())
 
     def test_gekippt_bleibt_mensch(self):
         self.kippt = {"c002_00003_s": True}

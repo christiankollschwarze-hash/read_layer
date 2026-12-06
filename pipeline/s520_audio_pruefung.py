@@ -80,7 +80,7 @@ REGLER_STD = {"tempo": {}, "vor": 0.05, "nach": 0.12, "rand_max": 0.15, "lufs": 
               # ("stimmen"); "prozent" = alter Weg mit stichprobe %. 503 hoert ohnehin jeden Satz per Whisper.
               "stichprobe_art": "stimmen",
               "p_min": 0.5, "kurz_s": 1.0, "verdacht_max": 0.02, "ohne_fa_max": 0.01, "versuche": 2,
-              "nachvertonen": True,
+              "nachvertonen": False,      # 06.12.2026 (CK): kein stiller Neubau 500/510 -> Vorschlag im Befund
               # AP Lautheit 27.11.2026 (pipeline/lautheit.py): Segmente vor dem Zusammenfuegen auf segment_lufs,
               # Kapitel-Mastering (Kompression + True-Peak-Limiter peak_max). Aus = bisheriger Weg, bitgleich.
               "segment_lautheit": False, "segment_lufs": -19.0, "segment_kurz_s": 3.0, "segment_gain_max": 10.0,
@@ -962,7 +962,11 @@ def _gate_spur(g, werk, lg, spur, p, rg, trocken, teil):
         g.hinweis(f"sprache_{lg}_{spur}", False, text=f"{pre}: Sprachpruefung aus")
     else:
         g.pruefe(f"gekippt_{lg}_{spur}", not gek, len(gek), "= 0 nach Wiederholung", "mensch", q,
-                 f"{pre}: gekippte Saetze {len(gek)}" + (f" – {', '.join(gek[:3])}" if gek else ""))
+                 f"{pre}: gekippte Saetze {len(gek)}" + (f" – {', '.join(gek[:3])}" if gek else "")
+                 + (f" – Vorschlag: in {q} neu erzeugen (py -3.11 -m "
+                    f"{'pipeline.s500_vertonung_gemini' if q == '500' else 'pipeline.s510_hoerspiel_hybrid'} <werk> "
+                    f"--lang {lg} " + " ".join(f"--satz {t}" for t in gek[:10]) + ") oder anhoeren und annehmen"
+                    if gek else ""))
         g.max(f"verdacht_{lg}_{spur}", round(len(ver) / (len(gepr) or 1), 4), float(rg["verdacht_max"]),
               ruecksprung=q)
         nm = namen(p["soll"][t]["text"] for t in ver + gek)

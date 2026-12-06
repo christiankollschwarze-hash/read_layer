@@ -128,9 +128,9 @@ class T540(unittest.TestCase):
     def f(self, t, art="audio_final"):
         return os.path.join(self.d, "fassungen", "de", art, f"{t}.wav")
 
-    def werk(self, rl=None, gates=("410", "420", "510", "520", "530"), korr510=None, ohne530=()):
+    def werk(self, rl=None, gates=("410", "420", "510", "520", "530"), korr510=None, ohne530=(), nachrunde=True):
         b = {"book_slug": "w", "quelle": "gutenberg", "quellsprache": "de", "fassung": "original",
-             "mandant": "somnio", "produkte": PROD, "trennung_regler": {"redezeit_min": 1.0},
+             "mandant": "somnio", "produkte": PROD, "trennung_regler": {"redezeit_min": 1.0, "nachrunde": nachrunde},
              "rechte": {"art": "gemeinfrei", "bearbeitung": True, "versichert": {"wer": "t", "wann": "x"}}}
         self.schreib(os.path.join(self.d, "book.json"), b)
         content = {k: {"type": t, "de": z} for k, (t, z) in Q.items()}
@@ -223,6 +223,17 @@ class T540(unittest.TestCase):
         self.assertEqual(g.ergebnis["ergebnis"], "auto")
         self.lauf(neu=True)
         self.assertEqual(self.messungen, 2)
+
+    def test_standard_nur_vorschlag(self):
+        """06.12.2026: ohne ausdrueckliche Nachrunde wird nichts neu gebaut, nur vorgeschlagen."""
+        self.werk(nachrunde=False)
+        self.modus["Hutmacher"] = "ab105"
+        g = self.lauf()
+        self.assertEqual(g.ergebnis["ergebnis"], "mensch", g.bericht())
+        self.assertEqual(len(self.kette), 0)                         # 510-530 nicht angefasst
+        f = self.aus()["figuren"]["Hutmacher"]
+        self.assertEqual(f["urteil"], "vorschlag")
+        self.assertIn("--korrektur", f["grund"])
 
     def test_nachrunde_dann_getrennt(self):
         self.modus["Hutmacher"] = "ab105"

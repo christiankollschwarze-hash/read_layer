@@ -2248,3 +2248,6 @@ Sicherung: archive/2026-10-29_62/ (PROJEKTSTAND, hybrid_einbau.py, tts_client.py
 - Regel: Freigegebene Stage ändert nur CK. Fremd-Neubau nur als Vorschlag (welche Sätze, warum, Kosten) mit Bestätigung; Sperre zentral in pipeline/status bzw. gate, nicht je Stage. Befunde bei jedem Lauf neu berechnen.
 - Danach: "Befunde verständlich". Kleinere Punkte: 520 "gekippt" nicht bei CER≈0 (englische Namen im DE-Text); Limiter Hörspiel-Kapitel sicher ≤ −1 dB; 530 Fortschrittsmeldungen; warum 510-Freigabe beim Wiederlauf mit gleichem Ergebnis nicht hielt.
 - Earnest-Zwischenstand: book.json pruefung_regler nachvertonen=false (Sicherung .bak_20261205); 500_vertonung.json meta je_sprache.en wiederhergestellt (.bak_20261205); Batch start_earnest_510_540.bat läuft 520→710 mit py -3.11.
+
+## 2026-12-06 – Schleifen raus (Arbeitspaket „Freigaben bleiben frei")
+- (1) Kein stiller Fremd-Neubau mehr: 520 `nachvertonen` Standard aus (gekippte Sätze → Befund mit Vorschlag und Befehl `--satz …` für 500/510), 540 `nachrunde` Standard aus (Urteil `vorschlag` mit Formant-Vorschlag und Befehl `--korrektur Figur:lg=F` bzw. `--annehmen`). Automatik nur noch, wenn der Regler ausdrücklich an ist. Manuelles `--korrektur` baut 510–530 wie bisher (vom Menschen ausgelöst).

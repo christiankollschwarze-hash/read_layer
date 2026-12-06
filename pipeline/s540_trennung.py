@@ -82,7 +82,7 @@ STAGE = "540"
 VERSION = 1
 SR = 24000
 ERZ = s420.ERZ
-REGLER_STD = {"messung": "modal", "ecapa_min": None, "redezeit_min": 3.0, "nachrunde": True,
+REGLER_STD = {"messung": "modal", "ecapa_min": None, "redezeit_min": 3.0, "nachrunde": False,
               "erzaehler_s": 90.0, "spur_max_s": 600.0, "figur_s": 90.0}
 # 05.12.2026 (CK): Stichprobe je Figur statt aller Figurenstuecke – laengste Stuecke bis figur_s Sekunden plus
 # FIGUR_KURZ kurze; der mittlere ECAPA-Abdruck aendert sich danach kaum. Kontrollspur pyannote 30 -> 10 min.
@@ -629,7 +629,13 @@ def auswerten(p, roh, regel, rg, nachrunden, annahmen):
         elif _stufe_weiter(ff, r) is None:
             u, grund = "grenze", f"nicht getrennt an der Natuerlichkeitsgrenze (Formant {ff})"
         elif not rg["nachrunde"]:
-            u, grund = "nachrunde_aus", f"nicht getrennt (ECAPA {ec['cosdist_erzaehler']} < {schwelle}), Nachrunde aus"
+            # 06.12.2026 (CK): keine stille Nachrunde mehr (baute 510-530 neu, Freigabe 510 verfiel) -> Vorschlag
+            neu_v = _stufe_weiter(ff, r)
+            u, grund = "vorschlag", (f"nicht getrennt (ECAPA {ec['cosdist_erzaehler']} < {schwelle}) – Vorschlag Formant "
+                                     f"{ff} -> {neu_v} ({'kleiner/heller' if r > 0 else 'groesser/dunkler'}); "
+                                     f"uebernehmen: py -3.11 -m pipeline.s540_trennung <werk> --korrektur "
+                                     f"\"{f}:{p['lg']}={neu_v}\" --grund ... (baut 510-530 fuer diese Figur neu), "
+                                     f"oder annehmen: --annehmen \"{f}:{p['lg']}\" --grund ...")
         else:
             neu = _stufe_weiter(ff, r)
             u, grund = "nachrunde", (f"nicht getrennt (ECAPA {ec['cosdist_erzaehler']} < {schwelle}) -> Formant "
