@@ -848,6 +848,12 @@ def run(werk, wer=None, regler=None, nur_lang=None, neu=False, trocken=False):
             manifest.json_atomar(pfad(werk, lg), doc, indent=1)
     n_mock = sum(p.get("mocks", 0) for p in plaene.values())
     g.mock(n_mock, ruecksprung="510")
+    # 06.12.2026: Teillauf (--lang) -> uebrige Sprachen aus ihrer Ergebnisdatei, damit der Hash zum Volllauf passt
+    for lg in s420._ziele(b):
+        if lg not in aus_hash and os.path.exists(pfad(werk, lg)):
+            alt = _json(pfad(werk, lg), {}) or {}
+            aus_hash[lg] = {f: [e["urteil"], (e.get("ecapa") or {}).get("cosdist_erzaehler"), e["stimme"],
+                                e["korrektur"]] for f, e in (alt.get("figuren") or {}).items()}
     ah = manifest.hash_obj(aus_hash)
     g.metrik("ausgabe_hash", ah)
     g.metrik("je_sprache", je)

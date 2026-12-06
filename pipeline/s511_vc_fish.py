@@ -392,7 +392,10 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
         g.pflicht("lauf", False, ruecksprung="510", text=f"VC abgebrochen – {ausfall}")
     alle = [f"{lg}/{t}" for lg, p in plan.items() for t in p["soll"]]
     g.mock(sum(1 for k in alle if (m.get(k) or {}).get("q") == "mock"), ruecksprung="510")
-    aus_hash = manifest.hash_obj({k: (m.get(k) or {}).get("datei_hash") for k in alle})
+    # 06.12.2026: Ausgabe-Hash immer ueber ALLE Hoerspiel-Sprachen (Manifest), auch bei --lang/--satz-Teillaeufen –
+    # sonst passt der Hash eines Teillaufs nie zum Volllauf und die Mensch-Freigabe 510 verfaellt (Earnest 05.12.)
+    alle_h = sorted(k for k in m.eintraege if k.split("/", 1)[0] in ziele)
+    aus_hash = manifest.hash_obj({k: (m.get(k) or {}).get("datei_hash") for k in alle_h})
     g.metrik("ausgabe_hash", aus_hash)
     g.metrik("je_sprache", je_sprache)
     st0 = status.laden(werk)["stages"].get("510") or {}

@@ -207,13 +207,19 @@ def ergebnis(book_id, stage, gate, metriken=None, gruende=None, ruecksprung=None
     with aendern(book_id) as d:
         z = _ziel(d, stage, scope)
         _signatur_sichern(z)
+        ah_alt = (z.get("metriken") or {}).get("ausgabe_hash") if isinstance(z.get("metriken"), dict) else None
         z.update(zustand=zustand, metriken=metriken or {}, hinweise=list(hinweise or []),
                  gate={"ergebnis": gate, "gruende": list(gruende or []),
                        "ruecksprung": ruecksprung, "wann": jetzt()},
                  wer=wer, wann=jetzt())
         sig = _signatur(gate, gruende, hinweise, metriken)
-        if z.get("signatur") != sig:       # Ergebnis geaendert -> Folgestages sind veraltet (Frische)
-            z.update(signatur=sig, stand=jetzt())
+        ah_neu = (metriken or {}).get("ausgabe_hash") if isinstance(metriken, dict) else None
+        # 06.12.2026 (CK, Earnest): Hat die Stage einen Ausgabe-Hash, zaehlt nur er als Ergebnisaenderung. Befundtexte,
+        # mensch/auto oder "[Freigabe gilt]" machen Folgestages nicht mehr veraltet (sonst 700: "Gate 510 neuer").
+        geaendert = (ah_neu != ah_alt) if (ah_neu is not None and ah_alt is not None) else z.get("signatur") != sig
+        z["signatur"] = sig
+        if geaendert:                      # Ergebnis geaendert -> Folgestages sind veraltet (Frische)
+            z["stand"] = jetzt()
         if scope is not None:
             _gesamt_aus_teilen(_st(d, stage))
     return zustand

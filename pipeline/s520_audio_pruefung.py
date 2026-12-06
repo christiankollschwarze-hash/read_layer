@@ -566,6 +566,7 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
         if not trocken:
             b = bestellung.feld_setzen(werk, pruefung_regler=rg)
     sp = _spuren(b)
+    sp_alle = dict(sp)
     if nur_lang:
         sp = {k: v for k, v in sp.items() if k == nur_lang}
     if nur_spur:
@@ -685,6 +686,14 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
     g.mock(n_mock, ruecksprung="500")
     alle = {f"{lg}/{spur}/{t}": (p["m"].get(f"{spur}/{t}") or {}).get("datei_hash")
             for (lg, spur), p in plan.items() for t in p["ids"]}
+    # 06.12.2026: Teillauf (--lang) -> uebrige Sprachen aus ihrem Manifest, damit der Hash zum Volllauf passt
+    for lg in sp_alle:
+        if lg in sp:
+            continue
+        mx = manifest.Manifest(werk, f"520_pruefung_{lg}", stage=STAGE)
+        for k in mx.eintraege:
+            if k.split("/", 1)[0] in sp_alle[lg]:
+                alle[f"{lg}/{k}"] = (mx.get(k) or {}).get("datei_hash")
     aus_hash = manifest.hash_obj(alle)
     g.metrik("ausgabe_hash", aus_hash)
     g.metrik("je_spur", je)

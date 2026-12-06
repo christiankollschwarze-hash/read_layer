@@ -2953,7 +2953,7 @@ MON["520"]={
 MON["540"]={
   E:null,K:[],
   URT:{ok:["frei","getrennt"],angenommen:["frei","angenommen"],zu_kurz:["mensch","zu kurz"],nachrunde:["mensch","Nachrunde"],
-       nachrunde_aus:["mensch","nicht getrennt"],grenze:["stopp","an der Grenze"],umbesetzen:["stopp","umbesetzen"]},
+       nachrunde_aus:["mensch","nicht getrennt"],vorschlag:["mensch","Vorschlag Korrektur"],grenze:["stopp","an der Grenze"],umbesetzen:["stopp","umbesetzen"]},
   leer(){return {korr:{},an:new Set(),regler:{},nr:null,neu:false,grund:""};},
   pl(p,w){return p?`<audio controls preload="none" src="/datei?p=${encodeURIComponent(p)}" style="width:${w||170}px;height:30px"></audio>`:'<span class="klein">–</span>';},
   f2(v){return v==null?"–":(+v).toFixed(3);},

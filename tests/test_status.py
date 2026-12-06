@@ -19,6 +19,19 @@ class T(unittest.TestCase):
         config.work_dir = self._orig
         self.tmp.cleanup()
 
+    def test_stand_nur_bei_neuem_ausgabe_hash(self):
+        """06.12.2026: mensch -> Freigabe -> Wiederlauf (auto, anderer Befundtext) mit gleichem Ausgabe-Hash
+        macht Folgestages nicht veraltet; neuer Hash schon."""
+        import time
+        S.ergebnis(self.w, "510", "mensch", metriken={"ausgabe_hash": "A"}, gruende=["anhoeren"])
+        st1 = S.laden(self.w)["stages"]["510"]["stand"]
+        S.entscheiden(self.w, "510", "frei", "CK", "angehoert")
+        time.sleep(1.1)
+        S.ergebnis(self.w, "510", "auto", metriken={"ausgabe_hash": "A"}, hinweise=["[Freigabe gilt]"])
+        self.assertEqual(S.laden(self.w)["stages"]["510"]["stand"], st1)
+        S.ergebnis(self.w, "510", "auto", metriken={"ausgabe_hash": "B"})
+        self.assertNotEqual(S.laden(self.w)["stages"]["510"]["stand"], st1)
+
     def test_ablauf(self):
         S.bedarf_setzen(self.w, ["080", "090", "095", "150", "200", "310"])
         self.assertEqual(S.zustand(self.w, "300"), "entfaellt")
