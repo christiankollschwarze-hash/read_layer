@@ -923,6 +923,16 @@ def _sprache_pruefen(werk, lg, spur, p, rg):
             continue                                    # Fremdsatz (120 behalten): Whisper-Sprachpruefung entfaellt
         if (e.get("sprache") or {}).get("datei_hash") != e.get("datei_hash"):
             jobs.append((t, m._abs(e["datei"])))
+    # 06.12.2026: vorhandene Whisper-Ergebnisse nach der aktuellen Regel neu bewerten (ohne neuen Whisper-Lauf)
+    neu_j = {t for t, _ in jobs}
+    for t in p["soll"]:
+        e = m.get(f"{spur}/{t}") or {}
+        sx = e.get("sprache") or {}
+        if t in neu_j or not sx or sx.get("datei_hash") != e.get("datei_hash") or sx.get("stufe") not in ("gekippt", "verdacht"):
+            continue
+        st, c = urteil({"text": sx.get("text"), "top": sx.get("top"), "p": sx.get("p"), "dauer": e.get("dauer")},
+                       p["soll"][t]["text"], lg, rg)
+        sx.update(stufe=st, cer=c)
     res = sprache(jobs, werk, lg, rg["sprache"]) if jobs else {}
     for t, _ in jobs:
         e = m.get(f"{spur}/{t}")
