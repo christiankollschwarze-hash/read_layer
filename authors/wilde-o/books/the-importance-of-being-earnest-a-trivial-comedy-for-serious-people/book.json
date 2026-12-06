@@ -166,5 +166,8 @@
     "emotion": 7,
     "tempo": 6
   },
-  "werkart": "drama"
+  "werkart": "drama",
+  "pruefung_regler": {
+    "nachvertonen": false
+  }
 }
