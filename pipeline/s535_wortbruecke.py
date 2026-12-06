@@ -47,6 +47,10 @@ _WORT = re.compile(r"[^\W_]")
 def romanisieren(w):
     """Umlaute/Akzente auf a-z von MMS_FA: ae/oe/ue -> a/o/u, sz -> ss, Akzente weg."""
     w = w.replace("\u00df", "ss")
+    # 06.12.2026: Ligaturen zerfallen bei NFKD nicht ("Lætitia" blieb ohne Wortzeit) -> ausschreiben
+    for k, v in (("\u00e6", "ae"), ("\u00c6", "ae"), ("\u0153", "oe"), ("\u0152", "oe"), ("\u00f8", "o"),
+                 ("\u00d8", "o"), ("\u0111", "d"), ("\u0142", "l")):
+        w = w.replace(k, v)
     w = unicodedata.normalize("NFKD", w)
     return "".join(c for c in w if not unicodedata.combining(c))
 
