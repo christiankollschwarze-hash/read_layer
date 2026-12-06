@@ -1165,7 +1165,7 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
     aus_hash = kern(rollen)
     g.metrik("ausgabe_hash", aus_hash)
 
-    st0 = status.laden(werk)["stages"].get(STAGE) or {}
+    st0 = status.vor_lauf(werk, STAGE)
     freigabe_gilt = (st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch"
                      and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash) \
         or ((alt or {}).get("freigabe") or {}).get("hash") == aus_hash

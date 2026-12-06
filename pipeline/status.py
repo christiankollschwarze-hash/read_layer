@@ -188,6 +188,8 @@ def start(book_id, stage, wer="pipeline", scope=None):
     stage = _norm(stage)
     with aendern(book_id) as d:
         z = _ziel(d, stage, scope)
+        if z.get("zustand") != "laeuft":   # 06.12.2026: Stand vor dem Lauf merken (Mensch-Freigabe bei gleichem Ergebnis)
+            z["vorlauf"] = {"zustand": z.get("zustand"), "gate": z.get("gate"), "metriken": z.get("metriken")}
         z.update(zustand="laeuft", wer=wer, wann=jetzt())
         if scope is None:                  # neuer Lauf: Befunde/Hinweise des Vorlaufs gelten nicht mehr
             _signatur_sichern(z)
@@ -266,6 +268,16 @@ def _signatur_sichern(z):
         return
     z["signatur"] = _signatur(g.get("ergebnis"), g.get("gruende"), z.get("hinweise"), z.get("metriken"))
     z["stand"] = z.get("stand") or g.get("wann")
+
+
+def vor_lauf(book_id, stage):
+    """Stand der Stage VOR dem laufenden Lauf ({zustand, gate, metriken}) – fuer die Pruefung, ob eine
+    Mensch-Freigabe bei gleichem Ausgabe-Hash weiter gilt. In der Kette setzt gate.vorgaenger_frei die Stage vorab
+    auf 'laeuft' (gate geloescht); ohne diesen Rueckgriff verfiel jede Freigabe beim Wiederlauf (Earnest 05./06.12.)."""
+    st = laden(book_id)["stages"].get(_norm(stage)) or {}
+    if st.get("zustand") == "laeuft" and st.get("vorlauf"):
+        return st["vorlauf"]
+    return st
 
 
 def stand(book_id, stage, d=None):

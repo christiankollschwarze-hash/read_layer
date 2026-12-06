@@ -646,7 +646,7 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
     g.metrik("ausgabe_hash", aus_hash)
     ausgabe["meta"] = {"prompt_v": PROMPT_V, "modell": rg["modell"] or config.MODELS.get("caster"), "drama": drama,
                        "regler": {k: rg[k] for k in REGLER_STD}, "je_sprache": je_sprache, "ausgabe_hash": aus_hash}
-    st0 = status.laden(werk)["stages"].get(STAGE) or {}
+    st0 = status.vor_lauf(werk, STAGE)
     if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
             and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
         for p in g.pruefungen:

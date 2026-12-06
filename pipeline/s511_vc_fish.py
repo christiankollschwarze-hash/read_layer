@@ -398,7 +398,7 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
     aus_hash = manifest.hash_obj({k: (m.get(k) or {}).get("datei_hash") for k in alle_h})
     g.metrik("ausgabe_hash", aus_hash)
     g.metrik("je_sprache", je_sprache)
-    st0 = status.laden(werk)["stages"].get("510") or {}
+    st0 = status.vor_lauf(werk, "510")
     frei_alt = st0.get("zustand") == "frei" and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash
     mensch_immer = not (frei_alt or (nachrunde and st0.get("zustand") == "frei")) and not trocken
     if frei_alt:

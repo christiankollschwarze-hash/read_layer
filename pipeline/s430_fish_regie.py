@@ -735,7 +735,7 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
     aus_hash = manifest.hash_obj({lg: [(x["id"], x["fig"], x["text"], x["anweisung"], x.get("text_fish"), x["block"])
                                        for x in v["beitraege"]] for lg, v in ausgabe["sprachen"].items()})
     g.metrik("ausgabe_hash", aus_hash)
-    st0 = status.laden(werk)["stages"].get(STAGE) or {}
+    st0 = status.vor_lauf(werk, STAGE)
     if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
             and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
         for p in g.pruefungen:

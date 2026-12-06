@@ -466,7 +466,7 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
                                   for k, v in ausgaben.items()})
     g.metrik("ausgabe_hash", aus_hash)
     g.metrik("je_spur", je)
-    st0 = status.laden(werk)["stages"].get(STAGE) or {}
+    st0 = status.vor_lauf(werk, STAGE)
     if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
             and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
         for x in g.pruefungen:

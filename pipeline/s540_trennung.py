@@ -857,7 +857,7 @@ def run(werk, wer=None, regler=None, nur_lang=None, neu=False, trocken=False):
     ah = manifest.hash_obj(aus_hash)
     g.metrik("ausgabe_hash", ah)
     g.metrik("je_sprache", je)
-    st0 = status.laden(werk)["stages"].get(STAGE) or {}
+    st0 = status.vor_lauf(werk, STAGE)
     if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
             and (st0.get("metriken") or {}).get("ausgabe_hash") == ah:
         for x in g.pruefungen:

@@ -1286,7 +1286,7 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
     aus_hash = manifest.hash_obj({k: (m.get(k) or {}).get("datei_hash") for k in alle})
     g.metrik("ausgabe_hash", aus_hash)
     g.metrik("je_sprache", je_sprache)
-    st0 = status.laden(werk)["stages"].get("500") or {}
+    st0 = status.vor_lauf(werk, "500")
     if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
             and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash and not probe:
         for x in g.pruefungen:

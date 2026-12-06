@@ -585,7 +585,7 @@ def run(werk, wer=None, regler=None, pausen=None, pron_skip=None, aussprache=Non
                      "tts_backend": getattr(config, "TTS_BACKEND", ""), "erzeugt": manifest.jetzt()}
     aus_hash = manifest.hash_obj({"p": prod, "a": ansage_out})
     g.metrik("ausgabe_hash", aus_hash)
-    st0 = status.laden(werk)["stages"].get(STAGE) or {}
+    st0 = status.vor_lauf(werk, STAGE)
     if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
             and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
         for p in g.pruefungen:

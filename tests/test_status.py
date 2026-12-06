@@ -19,6 +19,16 @@ class T(unittest.TestCase):
         config.work_dir = self._orig
         self.tmp.cleanup()
 
+    def test_vor_lauf_behaelt_freigabe(self):
+        """06.12.2026: gate.vorgaenger_frei setzt 'laeuft' – vor_lauf liefert den Stand davor (Freigabe gilt weiter)."""
+        S.ergebnis(self.w, "520", "mensch", metriken={"ausgabe_hash": "A"}, gruende=["Spitzen"])
+        S.entscheiden(self.w, "520", "frei", "CK", "ok")
+        S.start(self.w, "520")
+        v = S.vor_lauf(self.w, "520")
+        self.assertEqual((v["zustand"], v["gate"]["ergebnis"], v["metriken"]["ausgabe_hash"]), ("frei", "mensch", "A"))
+        S.start(self.w, "520")                                   # zweiter Start ueberschreibt den Vorlauf nicht
+        self.assertEqual(S.vor_lauf(self.w, "520")["zustand"], "frei")
+
     def test_stand_nur_bei_neuem_ausgabe_hash(self):
         """06.12.2026: mensch -> Freigabe -> Wiederlauf (auto, anderer Befundtext) mit gleichem Ausgabe-Hash
         macht Folgestages nicht veraltet; neuer Hash schon."""
