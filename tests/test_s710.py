@@ -544,8 +544,8 @@ class T710(unittest.TestCase):
         gs = self.lauf(ziel=Z, freigeben=True)
         self.assertEqual(Z.kennung(), "gcs:b")
         self.assertIn("werke/autor_w/manifest_de.json", Z.b.daten)
-        self.assertIn("catalog.json", Z.b.daten)
-        self.assertEqual(json.loads(Z.b.daten["catalog.json"][0])["werke"][0]["pfad"], "werke/autor_w/")
+        self.assertIn("werke/catalog.json", Z.b.daten)
+        self.assertEqual(json.loads(Z.b.daten["werke/catalog.json"][0])["werke"][0]["pfad"], "werke/autor_w/")
         self.assertEqual(Z.inventar("werke/autor_w")["werke/autor_w/cover_en.jpg"],
                          (hashlib.md5(b"\xff\xd8en").hexdigest(), 4))
         with self.assertRaises(P.KatalogKonflikt):

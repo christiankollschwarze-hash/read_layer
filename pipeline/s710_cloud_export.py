@@ -171,7 +171,9 @@ class GCS(Ziel):
         return f"users/{uid}/works/{slug}" if uid else f"werke/{werk_id}"
 
     def katalog_rel(self, uid=None):
-        return f"users/{uid}/catalog.json" if uid else "catalog.json"
+        # Oeffentlicher Katalog unter werke/ (06.12.2026): nur der Managed Folder werke/ ist oeffentlich lesbar
+        # (allUsers-Freigaben vertragen keine Bedingungen; users/ bleibt privat).
+        return f"users/{uid}/catalog.json" if uid else "werke/catalog.json"
 
     @staticmethod
     def _hex(b64):
