@@ -28,6 +28,14 @@ class T(unittest.TestCase):
         self.assertEqual((v["zustand"], v["gate"]["ergebnis"], v["metriken"]["ausgabe_hash"]), ("frei", "mensch", "A"))
         S.start(self.w, "520")                                   # zweiter Start ueberschreibt den Vorlauf nicht
         self.assertEqual(S.vor_lauf(self.w, "520")["zustand"], "frei")
+        # Lauf endet 'auto' (Freigabe gilt, gleicher Hash) -> naechster Wiederlauf: Freigabe gilt weiter
+        S.ergebnis(self.w, "520", "auto", metriken={"ausgabe_hash": "A"}, hinweise=["[Freigabe gilt]"])
+        S.start(self.w, "520")
+        self.assertEqual(S.vor_lauf(self.w, "520")["gate"]["ergebnis"], "mensch")
+        # anderes Ergebnis -> Freigabe weg
+        S.ergebnis(self.w, "520", "auto", metriken={"ausgabe_hash": "B"})
+        S.start(self.w, "520")
+        self.assertEqual(S.vor_lauf(self.w, "520")["gate"]["ergebnis"], "auto")
 
     def test_stand_nur_bei_neuem_ausgabe_hash(self):
         """06.12.2026: mensch -> Freigabe -> Wiederlauf (auto, anderer Befundtext) mit gleichem Ausgabe-Hash
