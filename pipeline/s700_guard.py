@@ -142,7 +142,10 @@ class Pruefer:
         for vs, vscope in nach:
             if vs not in self.laeuft:
                 continue
-            vw = (self._teil(vs, vscope).get("gate") or {}).get("wann")
+            vt = self._teil(vs, vscope)
+            # 06.12.2026: Frische ueber 'stand' (letzte echte Ergebnisaenderung), nicht ueber die Gate-Zeit – ein
+            # Wiederlauf mit gleichem Ergebnis (z. B. 520 nach Freigabe) machte sonst 530 scheinbar veraltet
+            vw = vt.get("stand") or (vt.get("gate") or {}).get("wann")
             if selbst and vw and vw > selbst:
                 a["befunde"].append(f"veraltet: Gate {vs}{'/' + vscope if vscope else ''} neuer ({vw[:16]}) "
                                     f"als Gate {stage} ({selbst[:16]})")

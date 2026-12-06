@@ -106,6 +106,10 @@ class T700(Basis):
         with S.aendern("w") as d:
             d["stages"]["600"]["gate"]["wann"] = "2999-01-01T00:00:00+01:00"
         g = self.lauf()["en:text:epub"]
+        self.assertNotEqual(g.ergebnis["ergebnis"], "stopp")      # nur neu gelaufen, Ergebnis gleich -> nicht veraltet
+        with S.aendern("w") as d:
+            d["stages"]["600"]["stand"] = "2999-01-01T00:00:00+01:00"   # Ergebnis wirklich geaendert
+        g = self.lauf()["en:text:epub"]
         self.assertEqual(g.ergebnis["ergebnis"], "stopp")
         self.assertIn("veraltet", " ".join(g.ergebnis["gruende"]))
         self.assertEqual(g.ergebnis["ruecksprung"], "615")
