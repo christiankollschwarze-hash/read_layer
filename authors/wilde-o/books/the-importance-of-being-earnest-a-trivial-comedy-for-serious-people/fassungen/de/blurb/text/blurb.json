@@ -1,0 +1,59 @@
+{
+  "lang": "de",
+  "snippets": [
+    {
+      "id": "koeder_02",
+      "block": "koeder",
+      "index": 2,
+      "text": "Ich sehe wirklich nichts Romantisches in einem Heiratsantrag."
+    },
+    {
+      "id": "koeder_03",
+      "block": "koeder",
+      "index": 3,
+      "text": "Es ist sehr romantisch, verliebt zu sein."
+    },
+    {
+      "id": "koeder_04",
+      "block": "koeder",
+      "index": 4,
+      "text": "Aber ein bestimmter Antrag hat nichts Romantisches an sich."
+    },
+    {
+      "id": "koeder_05",
+      "block": "koeder",
+      "index": 5,
+      "text": "Ja, man kann angenommen werden."
+    },
+    {
+      "id": "einordnung_01",
+      "block": "einordnung",
+      "index": 1,
+      "text": "Dieses Werk ist eine Komödie, deren Ton humorvoll, ironisch, witzig und satirisch ist."
+    },
+    {
+      "id": "einordnung_02",
+      "block": "einordnung",
+      "index": 2,
+      "text": "Die Handlung entfaltet sich in Algernons Wohnung in der Half-Moon Street in London sowie auf einem Landsitz mit Garten."
+    },
+    {
+      "id": "einordnung_03",
+      "block": "einordnung",
+      "index": 3,
+      "text": "Die Stimmung verbindet eleganten städtischen Witz mit spielerischer ländlicher Intrige, getragen von einer Besetzung einprägsamer Figuren."
+    },
+    {
+      "id": "autor_01",
+      "block": "autor",
+      "index": 1,
+      "text": "Oscar Wilde wurde 1854 in Dublin geboren und starb 1900."
+    },
+    {
+      "id": "autor_02",
+      "block": "autor",
+      "index": 2,
+      "text": "Zu seinen bemerkenswerten Werken gehören The Importance of Being Earnest, The Picture of Dorian Gray, The Canterville Ghost, The Soul of Man under Socialism und The Ballad of Reading Gaol."
+    }
+  ]
+}

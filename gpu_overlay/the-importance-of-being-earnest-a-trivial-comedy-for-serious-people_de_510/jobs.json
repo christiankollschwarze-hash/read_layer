@@ -1,0 +1,76 @@
+{
+ "werk": "the-importance-of-being-earnest-a-trivial-comedy-for-serious-people",
+ "lang": "de",
+ "jobs": [
+  {
+   "id": "c001_00101_dl_00",
+   "figur": "Lane",
+   "stimme": "m_tief_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c001_00425_dl_00",
+   "figur": "Algernon",
+   "stimme": "k_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c001_00945_dl_00",
+   "figur": "Gwendolen",
+   "stimme": "w_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c001_01615_dl_00",
+   "figur": "Jack",
+   "stimme": "m_mittel_08",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c002_00240_dl_00",
+   "figur": "Cecily",
+   "stimme": "w_mittel_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c002_00515_dl_00",
+   "figur": "Miss Prism",
+   "stimme": "w_mittel_07",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c002_00871_dl_00",
+   "figur": "Cecily",
+   "stimme": "w_mittel_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c002_00890_dl_00",
+   "figur": "Cecily",
+   "stimme": "w_mittel_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c002_01915_dl_00",
+   "figur": "Cecily",
+   "stimme": "w_mittel_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c003_00763_dl_00",
+   "figur": "Lady Bracknell",
+   "stimme": "w_tief_01",
+   "text": "",
+   "lang": "de"
+  }
+ ]
+}

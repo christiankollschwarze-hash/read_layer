@@ -1,0 +1,1 @@
+py -3.11 -m pipeline.status the-importance-of-being-earnest-a-trivial-comedy-for-serious-people --entscheiden 530 frei --wer CK --grund "Claude i.A.: Wortdauer EN 0,02 s = FA-Raster bei kurzen Funktionswoertern"

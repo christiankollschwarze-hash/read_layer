@@ -1,0 +1,65 @@
+{
+  "lang": "en",
+  "snippets": [
+    {
+      "id": "koeder_01",
+      "block": "koeder",
+      "index": 1,
+      "text": "ALGERNON."
+    },
+    {
+      "id": "koeder_02",
+      "block": "koeder",
+      "index": 2,
+      "text": "I really don't see anything romantic in proposing."
+    },
+    {
+      "id": "koeder_03",
+      "block": "koeder",
+      "index": 3,
+      "text": "It is very romantic to be in love."
+    },
+    {
+      "id": "koeder_04",
+      "block": "koeder",
+      "index": 4,
+      "text": "But there is nothing romantic about a definite proposal."
+    },
+    {
+      "id": "koeder_05",
+      "block": "koeder",
+      "index": 5,
+      "text": "Why, one may be accepted."
+    },
+    {
+      "id": "einordnung_01",
+      "block": "einordnung",
+      "index": 1,
+      "text": "This work is a comedy whose tone is humorous, ironic, witty, and satirical."
+    },
+    {
+      "id": "einordnung_02",
+      "block": "einordnung",
+      "index": 2,
+      "text": "The action unfolds in Algernon's flat on Half-Moon Street in London as well as on a country estate with a garden."
+    },
+    {
+      "id": "einordnung_03",
+      "block": "einordnung",
+      "index": 3,
+      "text": "The atmosphere blends elegant urban wit with playful country intrigue, carried by a cast of memorable characters."
+    },
+    {
+      "id": "autor_01",
+      "block": "autor",
+      "index": 1,
+      "text": "Oscar Wilde was born in Dublin in 1854 and died in 1900."
+    },
+    {
+      "id": "autor_02",
+      "block": "autor",
+      "index": 2,
+      "text": "His notable works include The Importance of Being Earnest, The Picture of Dorian Gray, The Canterville Ghost, The Soul of Man under Socialism, and The Ballad of Reading Gaol."
+    }
+  ]
+}
