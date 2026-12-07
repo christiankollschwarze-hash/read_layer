@@ -1,0 +1,10051 @@
+{
+ "werk": "the-thief-of-bagdad",
+ "lang": "en",
+ "jobs": [
+  {
+   "id": "c001_00095_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00106_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00107_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00114_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00115_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00116_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00117_dl_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00118_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00119_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00120_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00121_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00122_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00123_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00125_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00126_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00127_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00128_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00129_dl_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00130_dl_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00131_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00132_dl_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00133_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00134_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00135_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00140_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00141_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00142_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00143_dl_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00144_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00145_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00146_dl_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00147_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00148_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00149_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00150_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00151_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00151_dl_02",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00152_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00153_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00154_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00157_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00158_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00159_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00160_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00161_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00162_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00163_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00164_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00165_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00167_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00168_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00168_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00173_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00177_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00178_s_00",
+   "figur": "Tagi Kahn",
+   "stimme": "m_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00178_s_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00192_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00193_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00194_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00195_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00196_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00197_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00198_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00199_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00200_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00208_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00211_dl_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00212_dl_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00214_dl_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00215_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00216_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00217_s_01",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00218_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00225_dl_01",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00225_dl_05",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00226_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00226_dl_04",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00227_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00228_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00229_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00230_s_02",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00231_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00231_dl_04",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00233_dl_01",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00238_dl_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c001_00238_dl_05",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00007_vs_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00019_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00019_dl_02",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00020_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00021_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00030_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00031_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00032_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00034_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00035_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00036_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00043_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00045_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00047_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00048_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00049_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00056_s_01",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00057_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00058_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00073_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00074_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00075_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00109_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00119_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00122_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00123_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00124_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00125_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00132_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00133_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00134_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00135_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00142_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00143_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00144_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00145_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00145_dl_02",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00146_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00174_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00176_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00178_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00180_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00182_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00183_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00184_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00186_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00187_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00189_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00191_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00193_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00194_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00195_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00196_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00198_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00200_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00201_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00203_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00205_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00220_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00221_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00223_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00224_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00226_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00227_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00228_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00232_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00232_dl_02",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00233_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00234_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00235_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00236_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00236_s_02",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00237_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00238_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00239_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00243_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00243_dl_02",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00245_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00247_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00248_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00249_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00250_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00251_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00251_dl_02",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00253_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00255_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00256_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00257_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00258_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00259_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00260_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00261_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00263_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00265_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00266_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00268_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00273_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00274_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00275_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00276_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00278_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00279_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00281_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00283_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00295_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00297_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00299_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00301_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00302_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00303_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00305_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00307_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00308_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00309_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00310_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00311_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00333_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00334_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c002_00339_vs_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00002_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00008_vs_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00011_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00012_vs_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00014_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00015_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00042_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00043_s_01",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00044_vs_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00048_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00049_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00050_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00051_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00052_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00053_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00054_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00055_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00056_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00064_s_01",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00065_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00066_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00076_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00077_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00078_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00079_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00080_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00081_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00082_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00083_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00084_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00085_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00086_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00087_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00088_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00089_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00090_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00092_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00093_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00094_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00095_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00097_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00098_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00102_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00104_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00105_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00106_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00107_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00108_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00109_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00110_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00111_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00112_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00113_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00114_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00115_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00116_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00117_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00118_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00119_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00120_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00121_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00122_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00123_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00124_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00125_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00126_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00127_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00128_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00129_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00130_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00131_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00132_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00133_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00134_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00135_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00136_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00137_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00138_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00139_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00140_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00141_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00142_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00144_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00145_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00146_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00147_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00149_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00150_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00151_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00152_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00153_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00154_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00155_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00156_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00157_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00158_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00158_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00159_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00160_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00161_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00165_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00166_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00167_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00168_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00169_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00170_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00171_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00173_dl_00",
+   "figur": "Therrya",
+   "stimme": "w_tief_02",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00174_s_00",
+   "figur": "Therrya",
+   "stimme": "w_tief_02",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00175_s_00",
+   "figur": "Therrya",
+   "stimme": "w_tief_02",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00186_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00186_dl_02",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00187_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00191_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00192_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00193_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00195_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00196_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00201_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00202_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00203_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00204_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00205_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00206_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00213_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00214_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00215_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00218_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00226_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00226_dl_02",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00227_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00228_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00231_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00231_s_02",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00232_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00233_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00234_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00243_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00244_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00245_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00250_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00251_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00253_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00254_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00255_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00256_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00259_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00259_s_02",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00260_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00261_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00262_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00264_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00265_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00268_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00269_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00273_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00274_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00275_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00276_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00277_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00278_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00283_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00284_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00285_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00286_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00287_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00295_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00296_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00297_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00298_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00299_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00302_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00304_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00305_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00306_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00307_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00308_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00309_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00310_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00311_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00004_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00005_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00006_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00007_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00008_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00009_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00010_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00011_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00015_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00016_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00017_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00024_s_01",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00030_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00030_dl_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00032_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00034_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00035_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00036_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00038_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00038_dl_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00047_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00048_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00055_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00055_dl_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00056_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00060_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00061_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00063_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00065_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00067_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00069_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00070_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00071_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00073_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00074_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00076_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00078_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00090_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00091_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00092_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00093_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00094_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00095_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00096_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00097_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00098_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00099_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00100_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00101_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00102_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00166_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00168_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00170_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00172_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00174_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00175_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00176_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00178_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00179_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00180_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00184_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00184_dl_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00185_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00186_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00187_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00194_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00195_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00196_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00198_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00209_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00209_dl_02",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00210_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00211_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00212_s_01",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00213_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00214_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00222_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00223_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00224_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00225_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00226_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00227_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00228_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00229_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00230_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00231_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00232_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00233_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00233_dl_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00234_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00234_dl_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00235_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00237_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00239_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00240_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00248_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00249_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00262_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00273_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00274_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00298_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00299_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00316_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00321_dl_00",
+   "figur": "Therrya",
+   "stimme": "w_tief_02",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00322_dl_00",
+   "figur": "Therrya",
+   "stimme": "w_tief_02",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00323_dl_00",
+   "figur": "Therrya",
+   "stimme": "w_tief_02",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00324_dl_00",
+   "figur": "Therrya",
+   "stimme": "w_tief_02",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00326_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00328_dl_00",
+   "figur": "Therrya",
+   "stimme": "w_tief_02",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00332_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00332_dl_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00337_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00338_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00342_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00343_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00344_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00345_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00363_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00364_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00365_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00366_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00367_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00368_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00369_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00370_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00371_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00374_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00375_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00376_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00377_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00378_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00379_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00380_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00382_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00384_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00385_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00386_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00400_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00404_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00408_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00408_dl_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00412_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00417_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00438_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00438_dl_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00004_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00040_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00040_s_03",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00042_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00044_vs_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00045_s_01",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00046_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00047_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00048_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00049_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00049_s_02",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00050_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00051_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00052_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00053_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00054_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00055_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00056_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00057_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00058_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00059_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00060_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00061_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00062_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00063_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00064_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00065_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00066_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00067_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00068_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00069_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00080_dl_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00081_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00082_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00083_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00084_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00085_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00086_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00087_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00087_dl_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00088_dl_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00089_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00090_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00091_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00092_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00093_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00094_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00094_s_02",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00096_s_01",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00098_dl_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00098_dl_02",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00100_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00101_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00102_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00105_dl_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00106_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00107_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00108_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00109_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00110_dl_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00110_dl_02",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00112_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00113_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00113_s_02",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00114_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00115_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00116_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00117_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00118_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00119_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00120_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00121_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00122_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00123_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00124_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00125_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00126_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00127_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00128_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00129_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00130_dl_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00131_dl_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00132_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00133_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00134_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00135_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00136_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00137_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00138_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00139_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00140_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00140_s_02",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00141_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00142_s_00",
+   "figur": "Hakim Ali",
+   "stimme": "m_mittel_17",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00158_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00159_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00160_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00161_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00162_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00166_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00168_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00169_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00176_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00179_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00180_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00191_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00193_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00197_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00201_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00202_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00203_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00204_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00209_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00209_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00210_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00213_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00214_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00215_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00220_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00221_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00222_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00042_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00046_s_01",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00047_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00048_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00049_s_01",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00050_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00051_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00052_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00053_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00054_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00055_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00056_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00057_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00083_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00084_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00085_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00086_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00090_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00091_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00092_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00093_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00095_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00096_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00097_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00100_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00101_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00162_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00163_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00164_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00165_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00166_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00167_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00169_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00170_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00172_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00173_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00174_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00176_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00177_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00178_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00179_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00194_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00195_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00196_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00197_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00198_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00199_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00209_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00211_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00213_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00215_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00216_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00217_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00218_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00236_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00238_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00247_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00247_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00249_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00251_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00256_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00258_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00259_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00260_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00261_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00262_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00264_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00265_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00266_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00267_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00267_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00268_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00269_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00270_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00273_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c006_00275_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00028_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00029_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00036_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00037_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00038_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00039_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00040_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00041_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00042_s_01",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00043_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00050_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00051_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00056_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00061_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00062_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00067_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00068_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00069_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00070_s_01",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00071_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00072_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00073_s_01",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00074_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00075_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00080_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00081_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00082_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00083_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00084_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00085_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00086_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00087_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00088_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00090_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00091_s_01",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00092_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00093_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00094_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00095_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00096_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00097_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00098_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00099_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00100_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00101_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00102_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00107_s_01",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00108_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00109_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00110_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00111_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00113_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00114_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00115_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00116_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00117_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00118_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00119_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00120_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00121_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00123_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00130_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00161_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00161_dl_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00163_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00165_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00166_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00168_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00170_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00172_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00174_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00177_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00177_dl_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00179_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00181_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00183_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00185_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00186_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00192_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00193_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00194_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00195_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00196_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00197_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00198_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00199_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00201_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00202_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00204_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00206_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00207_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00207_dl_02",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00208_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00210_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00212_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00216_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00217_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00219_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00224_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00226_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00228_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00229_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00230_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00231_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00232_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00234_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00235_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00236_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00237_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00241_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00248_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00249_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00254_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00254_dl_02",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00255_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00256_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00260_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00264_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00265_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00279_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00280_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00293_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00294_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00295_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00314_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00315_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00316_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00317_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00317_dl_02",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00318_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00321_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00322_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00323_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00324_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00325_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00330_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00334_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00335_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00337_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00337_dl_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00339_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00341_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00342_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00343_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00349_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00356_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00356_s_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00358_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00362_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00363_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00364_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00365_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00367_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00369_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00372_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00374_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00375_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00376_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00377_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00378_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00379_s_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00380_s_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00381_s_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00382_s_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00382_s_02",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00384_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00385_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00387_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00388_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00390_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00391_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00393_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00394_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00396_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00398_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00399_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00403_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00403_dl_02",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00404_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00405_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00406_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00407_dl_00",
+   "figur": "Yuqluq",
+   "stimme": "m_tief_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00411_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00412_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c007_00413_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00048_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00049_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00053_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00054_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00055_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00056_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00063_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00064_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00071_s_01",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00075_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00077_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00079_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00081_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00083_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00084_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00085_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00086_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00087_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00088_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00089_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00090_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00090_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00091_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00093_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00094_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00096_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00098_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00099_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00101_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00102_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00104_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00105_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00106_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00107_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00107_s_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00108_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00109_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00109_s_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00110_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00111_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00111_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00112_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00114_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00115_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00117_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00120_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00124_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00126_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00127_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00129_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00131_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00132_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00136_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00136_s_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00137_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00138_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00139_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00140_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00141_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00142_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00143_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00144_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00146_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00147_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00148_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00149_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00150_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00151_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00151_s_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00152_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00153_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00154_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00156_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00157_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00159_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00186_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00187_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00202_s_01",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00227_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00228_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00229_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00230_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00240_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00241_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00242_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00243_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00244_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00245_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00246_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00247_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00248_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00249_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00250_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00251_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00252_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00253_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00254_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00255_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00286_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00288_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00290_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00298_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00300_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00301_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00303_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00304_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00305_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00306_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00308_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00309_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00310_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00311_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00312_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00313_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00314_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00315_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00316_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00317_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00318_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00321_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00322_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00323_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00324_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00325_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00326_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00327_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00328_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00329_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00330_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00331_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00332_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00333_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00334_qt_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00337_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00338_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00339_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00339_s_02",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00341_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00343_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00344_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00346_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00348_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00349_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00351_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00353_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00355_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00355_dl_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00357_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00359_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00360_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00361_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00362_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00363_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00364_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00365_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00366_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00368_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00371_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00372_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00373_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00375_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00377_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00377_dl_02",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00381_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00382_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00384_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00386_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00388_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00390_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00392_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c008_00394_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00008_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00009_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00010_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00011_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00012_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00013_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00014_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00015_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00016_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00017_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00018_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00019_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00020_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00028_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00032_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00033_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00034_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00035_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00036_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00036_dl_02",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00037_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00038_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00039_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00040_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00041_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00042_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00043_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00044_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00045_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00046_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00047_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00048_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00083_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00084_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00094_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00095_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00097_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00098_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00101_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00107_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00108_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00109_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00117_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00118_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00119_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00120_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00121_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00122_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00122_dl_02",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00123_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00124_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00125_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00126_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00127_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00128_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00129_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00130_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00131_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00132_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00133_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00134_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00136_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00137_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00138_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00139_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00140_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00141_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00142_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00143_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00144_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00146_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00147_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00148_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00150_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00151_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00152_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00153_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00154_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00154_dl_02",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00155_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00156_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00157_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00158_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00159_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00162_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00163_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00164_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00165_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00166_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00167_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00168_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00169_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00170_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00173_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00174_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00175_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00177_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00178_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00179_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00180_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00181_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00184_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00185_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00186_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00191_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00192_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00193_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00194_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00195_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00196_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00197_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00198_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00201_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00202_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00205_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00205_dl_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00207_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00207_dl_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00208_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00209_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00210_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00211_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00216_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00217_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00218_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00236_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00236_dl_02",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00237_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00238_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00239_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00240_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00241_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00242_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00243_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00244_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00252_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00253_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00254_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00255_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00256_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00257_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00258_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00274_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00275_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00276_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00277_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00288_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00290_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00291_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00292_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00293_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00295_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00296_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00297_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00298_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00299_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00300_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00301_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00302_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00303_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00304_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00305_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00306_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00307_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00308_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00308_dl_02",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00309_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00310_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00311_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00312_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00313_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00314_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00315_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00316_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00317_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00318_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00319_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00320_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00321_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00322_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00323_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00324_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00325_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00326_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00327_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00328_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00329_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00330_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00331_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00332_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00333_s_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00334_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00334_dl_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00335_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00336_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00338_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00339_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00341_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00342_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00343_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00361_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00362_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00363_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00364_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00370_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00380_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00380_dl_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c009_00381_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00055_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00056_s_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00058_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00257_s_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00277_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00301_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00302_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00303_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00304_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00306_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00307_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00309_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00311_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00312_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00314_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00316_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00318_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00319_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00325_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00326_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00328_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00330_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00334_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00335_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00339_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00340_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00341_s_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00343_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00344_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00345_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00346_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00347_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00348_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00348_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00349_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00350_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00351_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00358_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00359_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00360_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00361_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c010_00362_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00005_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00006_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00007_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00008_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00009_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00011_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00012_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00013_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00014_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00053_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00054_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00074_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00075_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00081_s_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00081_s_02",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00082_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00083_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00083_s_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00084_s_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00084_s_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00085_dl_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00086_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00087_s_00",
+   "figur": "Bhartari-hari Vijramukut",
+   "stimme": "m_tief_05",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00094_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00095_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00096_s_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00096_s_02",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00097_s_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00097_s_02",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00098_s_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00099_s_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00100_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00101_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00111_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00111_s_02",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00112_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00113_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00114_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00114_s_02",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00116_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00116_dl_02",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00117_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00118_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00120_dl_00",
+   "figur": "Wong K’ai",
+   "stimme": "m_mittel_13",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00122_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00123_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00124_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00125_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00126_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00127_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00130_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00131_s_01",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00132_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00137_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00138_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00148_s_01",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00149_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00150_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00156_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00157_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00158_s_01",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00159_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00160_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00161_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00161_dl_02",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00162_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00163_s_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00164_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00165_s_01",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00166_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00167_dl_00",
+   "figur": "Zobeid",
+   "stimme": "w_hoch_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00168_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00168_dl_02",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00174_s_01",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00176_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00177_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00177_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00178_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00182_s_01",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00205_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00206_dl_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00217_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00218_dl_00",
+   "figur": "Fount-in-the-Forest",
+   "stimme": "w_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00222_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00223_s_00",
+   "figur": "Cham Sheng",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00225_dl_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00226_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00227_s_00",
+   "figur": "Zemzem",
+   "stimme": "w_hoch_03",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00229_dl_00",
+   "figur": "Hassan el-Toork",
+   "stimme": "m_hoch_06",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00245_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00245_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00246_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00246_s_02",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00247_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00249_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00250_dl_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00252_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00253_s_00",
+   "figur": "Ahmed el-Bagdadi",
+   "stimme": "m_mittel_07",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00254_dl_00",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00254_dl_02",
+   "figur": "Shirzad Kemal-ud-Dowlah",
+   "stimme": "m_tief_04",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00255_dl_00",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c011_00255_dl_02",
+   "figur": "Vikramavata",
+   "stimme": "m_mittel_09",
+   "text": "",
+   "lang": "en"
+  }
+ ]
+}
