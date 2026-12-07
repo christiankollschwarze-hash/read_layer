@@ -54,3 +54,4 @@ config/demo_zugang.txt
 gpu_fish/*/
 tools/fish_pruefblock/
 tools/fish_prosodie_test/
+cache/demo_cloud/
