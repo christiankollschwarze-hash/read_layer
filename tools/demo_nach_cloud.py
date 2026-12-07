@@ -8,6 +8,8 @@ Je Werk:
   - Katalogeintrag in werke/catalog.json (pfad, status "sichtbar", herkunft "demo"); 710-Eintraege bleiben unberuehrt
 
 Aufruf:  py -3.11 tools/demo_nach_cloud.py SLUG [SLUG ...] [--bitrate 96k] [--dry]
+         py -3.11 tools/demo_nach_cloud.py --regal UID SLUG   ("Mein Regal" eines Testnutzers aus public/privat/<uid>/
+                  -> werke/_regal/<uid>/<slug>/ + werke/_regal/<uid>/katalog.json; oeffentlich, nur Testdaten)
          py -3.11 tools/demo_nach_cloud.py --alle   (alle Demo-Werke mit Audio, ohne 710-Werke)
 Braucht GOOGLE_APPLICATION_CREDENTIALS und ffmpeg im PATH.
 """
@@ -78,9 +80,9 @@ def manifest_umbauen(m, lg):
     return m
 
 
-def paket_bauen(slug, bitrate, ff, jobs):
+def paket_bauen(slug, bitrate, ff, jobs, quelle=None):
     """Lokales Paket in CACHE/<slug>: MP3 + umgebaute Manifeste + uebrige Dateien. Liefert {rel: pfad}."""
-    q = os.path.join(DEMO, slug)
+    q = quelle or os.path.join(DEMO, slug)
     z = os.path.join(CACHE, slug)
     dateien, wavs = {}, []
     for wurzel, _, files in os.walk(q):
@@ -114,8 +116,8 @@ TYPEN = {".mp3": "audio/mpeg", ".json": "application/json", ".jpg": "image/jpeg"
          ".svg": "image/svg+xml", ".epub": "application/epub+zip", ".txt": "text/plain; charset=utf-8"}
 
 
-def hochladen(bucket, werk_id, dateien, jobs, dry):
-    pre = f"werke/{werk_id}/"
+def hochladen(bucket, werk_id, dateien, jobs, dry, pre=None):
+    pre = pre or f"werke/{werk_id}/"
     da = {b.name[len(pre):]: b.size for b in bucket.list_blobs(prefix=pre)}
     offen = [(r, p) for r, p in dateien.items() if da.get(r) != os.path.getsize(p) or r.startswith("manifest_")]
     log(f"  {werk_id}: {len(offen)} von {len(dateien)} Dateien hochzuladen ({len(da)} schon im Bucket)")
@@ -141,12 +143,16 @@ def hochladen(bucket, werk_id, dateien, jobs, dry):
     return len(offen)
 
 
-def katalog_setzen(bucket, eintraege, dry):
+def katalog_setzen(bucket, eintraege, dry, pfad=KATALOG):
     from google.api_core.exceptions import PreconditionFailed
     for versuch in range(3):
-        b = bucket.blob(KATALOG)
-        b.reload()
-        kat = json.loads(b.download_as_text())
+        b = bucket.blob(pfad)
+        if b.exists():
+            b.reload()
+            kat = json.loads(b.download_as_text())
+            gen = b.generation
+        else:
+            kat, gen = {"werke": []}, 0
         werke = kat.get("werke") or []
         for e in eintraege:
             alt = next((w for w in werke if w.get("werk_id") == e["werk_id"]), None)
@@ -162,7 +168,7 @@ def katalog_setzen(bucket, eintraege, dry):
         try:
             b.cache_control = "no-cache"
             b.upload_from_string(json.dumps(kat, ensure_ascii=False, indent=1), content_type="application/json",
-                                 if_generation_match=b.generation)
+                                 if_generation_match=gen)
             log(f"  Katalog: {len(werke)} Werke")
             return
         except PreconditionFailed:
@@ -174,12 +180,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("slugs", nargs="*")
     ap.add_argument("--alle", action="store_true")
+    ap.add_argument("--regal", metavar="UID", help="Werke aus public/privat/<UID>/ nach werke/_regal/<UID>/")
     ap.add_argument("--bitrate", default="96k")
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
 
-    lokal = json.load(open(os.path.join(DEMO, "katalog.json"), encoding="utf-8"))["werke"]
+    wurzel = os.path.join(config.APP_PUBLIC, "privat", a.regal) if a.regal else DEMO
+    kat_pfad = f"werke/_regal/{a.regal}/katalog.json" if a.regal else KATALOG
+    lokal = json.load(open(os.path.join(wurzel, "katalog.json"), encoding="utf-8"))["werke"]
     nach_slug = {w["slug"]: w for w in lokal}
     if a.alle:
         a.slugs = [w["slug"] for w in lokal if w.get("audio_im_demo") and any((w.get("audio_vorhanden") or {}).values())]
@@ -192,29 +201,30 @@ def main():
     eintraege, fehler = [], []
     for slug in a.slugs:
         e = nach_slug.get(slug)
-        if not e or not os.path.isdir(os.path.join(DEMO, slug)):
-            log(f"{slug}: nicht in public/demo – uebersprungen")
+        if not e or not os.path.isdir(os.path.join(wurzel, slug)):
+            log(f"{slug}: nicht in {wurzel} – uebersprungen")
             fehler.append(slug)
             continue
-        m0 = json.load(open(os.path.join(DEMO, slug, f"manifest_{(e.get('sprachen') or ['en'])[0]}.json"), encoding="utf-8"))
+        m0 = json.load(open(os.path.join(wurzel, slug, f"manifest_{(e.get('sprachen') or ['en'])[0]}.json"), encoding="utf-8"))
         if int(m0.get("schema") or 1) >= 2:
             log(f"{slug}: 710-Paket (Schema 2) – gehoert ueber s710 in die Cloud, uebersprungen")
             continue
-        wid = werk_id_von(e)
-        log(f"== {slug} -> werke/{wid}/")
+        wid = (e.get("werk_id") or slug) if a.regal else werk_id_von(e)
+        pre = f"werke/_regal/{a.regal}/{slug}/" if a.regal else f"werke/{wid}/"
+        log(f"== {slug} -> {pre}")
         try:
-            dateien = paket_bauen(slug, a.bitrate, ff, a.jobs)
-            hochladen(bucket, wid, dateien, a.jobs * 2, a.dry)
+            dateien = paket_bauen(slug, a.bitrate, ff, a.jobs, os.path.join(wurzel, slug))
+            hochladen(bucket, wid, dateien, a.jobs * 2, a.dry, pre)
         except Exception as ex:
             log(f"  FEHLER {slug}: {ex}")
             fehler.append(slug)
             continue
-        neu = {**e, "werk_id": wid, "pfad": f"werke/{wid}/", "status": "sichtbar", "herkunft": "demo",
+        neu = {**e, "werk_id": wid, "pfad": pre, "status": "sichtbar", "herkunft": "demo",
                "audio_im_demo": True, "aktualisiert": time.strftime("%Y-%m-%dT%H:%M:%S")}
         neu.pop("epub", None)
         eintraege.append(neu)
     if eintraege:
-        katalog_setzen(bucket, eintraege, a.dry)
+        katalog_setzen(bucket, eintraege, a.dry, kat_pfad)
     log("FERTIG" + (f" – mit Fehlern: {', '.join(fehler)}" if fehler else ""))
     return 1 if fehler else 0
 

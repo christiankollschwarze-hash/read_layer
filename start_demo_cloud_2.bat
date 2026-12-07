@@ -5,4 +5,5 @@ cd /d %~dp0
 set GOOGLE_APPLICATION_CREDENTIALS=%~dp0JSON_Key\readlayercloud-103027cd453c.json
 set PYTHONIOENCODING=utf-8
 py -3.11 tools\demo_nach_cloud.py the-legend-of-sleepy-hollow
+py -3.11 tools\demo_nach_cloud.py --regal mikemustermann u-mikemustermann-peter-and-wendy
 pause
