@@ -10,7 +10,7 @@ Einmalig (CK):
      (Signieren braucht keine Leserechte; Objekt-Creator genuegt fuer PUT.)
   2. Modal-Secret:  modal secret create kuration-upload GCS_SA_JSON="$(cat key.json)" KURATION_TOKEN=<Token> GCS_BUCKET=readlayer-taella-content
   3. Deploy:        py -3.11 -m modal deploy gpu_kuration/kuration_modal.py
-     -> URL (…modal.run) in taella-app/.env.cloud:  VITE_KURATION_URL=<URL ohne /signieren>  VITE_KURATION_TOKEN=<Token>
+     -> URL (…modal.run) in taella-app/.env.cloud.local:  VITE_KURATION_URL=<URL ohne /signieren>  VITE_KURATION_TOKEN=<Token>
 Kein CORS noetig: die App spricht ueber das native Plugin (HttpURLConnection).
 """
 import modal
