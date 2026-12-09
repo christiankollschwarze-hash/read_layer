@@ -44,6 +44,9 @@ def produkt_parsen(t):
                                     "kanaele": kan.split(","), "zusatz": zus})
 
 
+ERZAEHLER_STUFE = "premium"   # Erzaehlerspur eines Hoerspiels (510-Overlay)
+
+
 def abhaengigkeiten(produkte):
     """Hoerspiel braucht die Hoerbuch-Erzaehlerspur gleicher Sprache (510-Overlay). -> (neu, ergaenzt).
     Eine Erzaehlerspur je Sprache (CK 27.11.2026): jedes bestellte Hoerbuch der Sprache genuegt; nur ohne Hoerbuch
@@ -53,8 +56,16 @@ def abhaengigkeiten(produkte):
     for p in produkte:
         if p["inhalt"] != "hoerspiel":
             continue
+        # EPUB3 (Hoerbuch nur im Kanal epub) neben einem Hoerspiel: folgt der Erzaehlerspur des Hoerspiels (premium)
+        # statt einer eigenen basic-Spur (CK 08.12.2026, Thief: doppelte Spur, 640 "zwei Engines")
+        for q in neu:
+            if (q["inhalt"] == "hoerbuch" and q["sprache"] == p["sprache"] and q.get("stufe") == "basic"
+                    and set(q["kanaele"]) <= set(bestellung.MATRIX.get(("hoerbuch", ERZAEHLER_STUFE), ()))
+                    and set(q["kanaele"]) == {"epub"}):
+                q["stufe"] = ERZAEHLER_STUFE
+                erg.append(f"{q['sprache']}:hoerbuch:basic->{ERZAEHLER_STUFE}:epub")
         if not any(q["inhalt"] == "hoerbuch" and q["sprache"] == p["sprache"] for q in neu):
-            h = bestellung.produkt_norm({"sprache": p["sprache"], "inhalt": "hoerbuch", "stufe": "premium",
+            h = bestellung.produkt_norm({"sprache": p["sprache"], "inhalt": "hoerbuch", "stufe": ERZAEHLER_STUFE,
                                          "kanaele": ["taella"]})
             neu.append(h)
             erg.append(f"{p['sprache']}:hoerbuch:premium:taella")
@@ -202,6 +213,11 @@ def run(werk, wer=None, produkte=None, default=False, modus=None):
                   text="Hoerspiel bestellt, Empfehlung: ungeeignet (" + "; ".join(eig["gruende"]) +
                        ") – bewusst bestaetigen oder Hoerbuch waehlen")
         gr.append("Hoerspiel trotz Empfehlung 'ungeeignet'")
+    nnl = sorted({f"{p['sprache']}:{p['inhalt']}:{k} ({bestellung.noch_nicht_lieferbar(p, k)})"
+                  for p in probe.produkte for k in p["kanaele"] if bestellung.noch_nicht_lieferbar(p, k)})
+    if nnl:   # bestellbar, aber noch nicht lieferbar: nur Hinweis, 700 liefert den Scope nicht aus (CK 08.12.2026)
+        g.hinweis("noch_nicht_lieferbar", False, wert=len(nnl), text="noch nicht lieferbar: " + "; ".join(nnl))
+    g.metrik("noch_nicht_lieferbar", nnl)
     if beta:
         gr.append(f"BETA in Bestellung: Klangteppich bei {len(beta)} Produkt(en) (Stage 550)")
     if probe.mandant_art != "somnio":

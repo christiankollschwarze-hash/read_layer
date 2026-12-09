@@ -171,6 +171,17 @@ class Abhaengigkeit(unittest.TestCase):
         neu, erg = P.abhaengigkeiten([hs])
         self.assertEqual(erg, ["de:hoerbuch:premium:taella"])
 
+    def test_epub3_folgt_hoerspiel_spur(self):
+        """EPUB3 (Hoerbuch nur epub) + Hoerspiel: keine eigene basic-Spur, Stufe premium (CK 08.12.2026, Thief)."""
+        hb = {"sprache": "en", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["epub"], "zusatz": []}
+        hs = {"sprache": "en", "inhalt": "hoerspiel", "stufe": "premium", "kanaele": ["taella"], "zusatz": []}
+        neu, erg = P.abhaengigkeiten([hb, hs])
+        self.assertEqual([p["stufe"] for p in neu if p["inhalt"] == "hoerbuch"], ["premium"])
+        self.assertEqual(erg, ["en:hoerbuch:basic->premium:epub"])
+        self.assertEqual(hb["stufe"], "basic")          # Eingabe unveraendert
+        neu, erg = P.abhaengigkeiten([hb])                # ohne Hoerspiel bleibt basic
+        self.assertEqual(neu[0]["stufe"], "basic")
+
     def test_hoerspiel_extern_gueltig(self):
         from pipeline import bestellung
         self.assertEqual(bestellung.produkt_fehler(bestellung.produkt_norm(

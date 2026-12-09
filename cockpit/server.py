@@ -231,7 +231,7 @@ class H(BaseHTTPRequestHandler):
             if wer:
                 q["wer"] = [wer]
             inhalt = self.rfile.read(n)
-            meta = {k: q.get(k, [""])[0] for k in ("titel", "autor", "sprache", "todesjahr")}
+            meta = {k: q.get(k, [""])[0] for k in ("titel", "autor", "sprache", "todesjahr", "rechte")}
             return self._send(200, WERK.upload(q.get("art", [""])[0], q.get("name", [""])[0], inhalt,
                                                q.get("wer", [None])[0], meta))
         try:

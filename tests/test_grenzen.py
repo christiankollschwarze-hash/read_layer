@@ -166,5 +166,14 @@ class TG(unittest.TestCase):
         finally:
             del os.environ["READLAYER_GRENZE_MODAL"]
 
+class TRam(unittest.TestCase):
+    def test_anzahl_ram(self):
+        from pipeline import spuren
+        self.assertEqual(spuren.anzahl_ram(12, 1e9, frei=4e9)[0], 2)      # 4 GB x 0,6 / 1 GB
+        self.assertEqual(spuren.anzahl_ram(12, 1e6, frei=4e9), (12, None))
+        self.assertEqual(spuren.anzahl_ram(12, 9e9, frei=4e9)[0], 1)      # mindestens 1
+        self.assertEqual(spuren.anzahl_ram(12, 1e9, frei=0), (12, None))   # unbekannt -> unveraendert
+
+
 if __name__ == "__main__":
     unittest.main()

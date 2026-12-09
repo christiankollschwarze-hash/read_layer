@@ -63,10 +63,23 @@ MATRIX = {
     ("text", None): ("taella", "epub"),
     ("hook", None): ("taella",),
     ("hoerbuch", "basic"): ("taella", "epub", "extern"),
-    ("hoerbuch", "premium"): ("taella", "extern"),   # Extern nur Plattformen mit Gemini-Audio (Gate 700/710)
+    ("hoerbuch", "premium"): ("taella", "epub", "extern"),   # Gemini-Audio nur in GEMINI_AUDIO_KANAELE (Gate 700/710,
+                                                              # nur bei echtem Gemini); epub seit 08.12.2026 (EPUB3 folgt
+                                                              # der Hoerspiel-Erzaehlerspur, keine zweite basic-Spur)
     ("hoerspiel", "premium"): ("taella", "extern"),   # extern bestellbar (CK 28.11.2026); Export-Fassung baut
-    ("hoerspiel", "drama"): ("taella", "extern"),     # die Pipeline spaeter (700 stoppt den Scope bis dahin)
+    ("hoerspiel", "drama"): ("taella", "extern"),     # die Pipeline spaeter (700: Scope "noch nicht lieferbar")
 }
+
+# Bestellbar, aber noch nicht lieferbar (CK 08.12.2026, "kein Buergeramt"): kein Stopp, 095 kennzeichnet, 700 setzt den
+# Scope auf 'entfaellt' mit Hinweis. (inhalt, kanal) -> Klartext.
+NOCH_NICHT_LIEFERBAR = {
+    ("hoerspiel", "extern"): "Hörspiel-Export für Plattformen baut die Pipeline noch nicht",
+}
+
+
+def noch_nicht_lieferbar(p, kanal):
+    """Klartext, wenn Produkt p im Kanal bestellbar, aber noch nicht lieferbar ist; sonst None."""
+    return NOCH_NICHT_LIEFERBAR.get((p.get("inhalt"), kanal))
 
 
 def sprachliste():

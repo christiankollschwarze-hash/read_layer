@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p archive/2026-11-27_lautheit)",
+      "Bash(cp pipeline/s520_audio_pruefung.py config/config.py tests/test_s520.py archive/2026-11-27_lautheit/)",
+      "Bash(py -3.11 -)",
+      "Bash(python -)",
+      "Bash(py -3.11 -m unittest test_lautheit)",
+      "Bash(py -3.11 -m unittest test_s520 test_s510)",
+      "Bash(time py -3.11 tools/lautheit_test.py le-comte-de-monte-cristo-1-1 --kapitel c002,c003,c004)",
+      "Bash(py -3.11 tools/lautheit_test.py le-comte-de-monte-cristo-1-1 --kapitel c002)",
+      "Bash(py -3.11 tools/lautheit_test.py le-comte-de-monte-cristo-1-1 --kapitel c003,c004)"
+    ]
+  }
+}

@@ -58,6 +58,12 @@ class T(unittest.TestCase):
         self.assertFalse(M.pruefen("u-test", "override", "anna")[0])
         self.assertTrue(M.pruefen("u-test", "override", "CK")[0])
 
+    def test_ohne_wer_hinweis(self):
+        """08.12.2026: Direktaufruf ohne --wer -> Meldung mit Hinweis auf --wer."""
+        ok, grund = M.pruefen("u-test", "entscheiden", None)
+        if not ok and M.nutzer(None) == "pipeline":
+            self.assertIn("--wer", grund)
+
     def test_verlag_und_imprint(self):
         self.buch({"quellsprache": "en", "mandant": "verlag:hanser"})
         self.assertTrue(M.pruefen("u-test", "lauf", "hanser")[0])

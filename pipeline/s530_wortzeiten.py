@@ -240,7 +240,8 @@ def fa_zeiten(jobs, werk, lg, art):
         return {}
     t0 = time.time()
     out = s510.zeiten(jobs, werk, lg, art)
-    if art == "modal":
+    from pipeline import spuren as SP
+    if art == "modal" and not SP.lokal(len(jobs)):
         usage_log.log_gpu(werk, STAGE, time.time() - t0, extra={"sprache": lg, "teil": "fa"})
     return out
 
@@ -388,6 +389,23 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
     korr = _json(korr_pfad(werk), {}) or {}
     korr_alt = len(korr)
     pruef, je, ausgaben = {}, {}, {}
+    # 08.12.2026 (CK): FA fuer ALLE Sprachen x Spuren in einem Lauf (eine Modal-Sitzung statt je Spur)
+    zeit_alle = {}
+    if not trocken:
+        alle = [(f"{lg}|{spur}|{t}", p["soll"][t]["wav"], [x["w"] for x in p["soll"][t]["laut"]])
+                for (lg, spur), p in plan.items() for t in p["offen"] if p["soll"][t]["laut"]]
+        if alle:
+            t0 = time.time()
+            from pipeline import spuren as SP
+            print(f"[530] FA ({rg['fa']}) fuer {len(alle)} Saetze ueber "
+                  f"{len({k.rsplit('|', 1)[0] for k, _, _ in alle})} Spur(en) in einem Lauf, erwartet "
+                  f"~{SP.modal_schaetzung(len(alle), 'fa')} min (inkl. Anlauf) ...", flush=True)
+            z = fa_zeiten(alle, werk, "alle", rg["fa"])
+            for k, _, _ in alle:
+                lg_, spur_, t_ = k.split("|", 2)
+                zeit_alle.setdefault((lg_, spur_), {})[t_] = z.get(k)
+            print(f"[530] FA fertig ({(time.time() - t0) / 60:.1f} min)", flush=True)
+            g.metrik("buendel", {"fa_saetze": len(alle), "fa_min": round((time.time() - t0) / 60, 2)})
     for (lg, spur), p in plan.items():
         soll = p["soll"]
         if trocken:
@@ -396,8 +414,7 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
                       text=f"{lg}/{spur}: {len(p['ids']) - len(p['fehlt'])}/{len(p['ids'])} Saetze mit aktueller "
                            f"Endfassung 520; zu messen {len(p['offen'])}")
             continue
-        jobs = [(t, soll[t]["wav"], [x["w"] for x in soll[t]["laut"]]) for t in p["offen"] if soll[t]["laut"]]
-        zeit = fa_zeiten(jobs, werk, lg, rg["fa"]) if jobs else {}
+        zeit = zeit_alle.get((lg, spur)) or {}
         erg = {t: auswerten(soll[t], zeit.get(t), rg, rg["fa"]) for t in p["offen"]}
         wdh = [t for t, r in erg.items() if set(r["info"]["befund"]) & set(AUFFAELLIG) and soll[t]["laut"]]
         if wdh and rg["fa"] == "modal" and rg.get("wiederholen"):

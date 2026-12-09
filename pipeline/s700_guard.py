@@ -14,7 +14,9 @@ Wirkungsweise: Einmal je Werk ueber alle Produkte der Bestellung (book.json). Je
                Hoerbuch Premium / Hoerspiel (Gemini-Audio) nur an Kanaele aus config.GEMINI_AUDIO_KANAELE.
                Alles gruen -> auto; Mandant verlag -> immer Mensch (Endabnahme, gilt bei gleichem ausgabe_hash);
                sonst Stopp mit Ruecksprung auf die Stage des Befunds. Regler: Produkt/Kanal einzeln zurueckhalten
-               (Teil 'entfaellt', Rest wird ausgeliefert); sonst nur Admin-Override (pipeline.status --override).
+               (Teil 'entfaellt', Rest wird ausgeliefert; Hinweis, kein Stopp). Bestellbar, aber noch nicht
+               lieferbar (bestellung.NOCH_NICHT_LIEFERBAR, z. B. Hoerspiel extern) -> Teil 'entfaellt' mit Hinweis.
+               Gemini-Kanalregel nur bei echtem Gemini-Audio (fish_motor.engine). Sonst Admin-Override.
 Komponenten:   pipeline/s700_guard.py
 Eingang:       book.json (Bestellung, quellsprache, Mandant), status.json (Gates aller bestellten Stages), Manifeste/
                Ausgaben work/330, 340, 530, 535, 520_pruefung_<lg>, 600, 615_cover_final, 620_epub, 640_teaser,
@@ -42,6 +44,15 @@ AUDIO = ("hoerbuch", "hoerspiel")
 
 def gemini_kanaele():
     return tuple(getattr(config, "GEMINI_AUDIO_KANAELE", ("taella",)))
+
+
+def gemini_audio(b, p):
+    """True nur bei echtem Gemini-Audio (CK 08.12.2026): Engine der Stufe laut fish_motor (Motor fish -> jede Stufe
+    Fish, kein Gemini). Basic ist nie Gemini."""
+    if p.get("inhalt") not in AUDIO or p.get("stufe") not in ("premium", "drama"):
+        return False
+    from pipeline import fish_motor
+    return fish_motor.engine(getattr(b, "roh", None) or {}, p["sprache"], p["stufe"]) == "gemini"
 
 
 def pfad(werk):
@@ -519,10 +530,6 @@ def artefakte(pr, p, kanal):
         out += [pr.endfassung(lg, "hoerbuch"), pr.cover(lg, "quadrat")]
         if stufe == "basic":
             out.append(pr.hoerbuch(lg, "extern"))
-        if inh == "hoerspiel":   # bestellbar seit 28.11.2026, Export-Fassung noch nicht gebaut -> Scope bleibt zu
-            a = pr._art("650", f"hoerspiel_extern_{lg}", scope=lg, datei=f"work/650_hoerbuch_{lg}.json")
-            a["befunde"].append("Hoerspiel-Export (extern) baut die Pipeline noch nicht")
-            out.append(pr._gate(a))
     return out
 
 
@@ -550,8 +557,22 @@ def run(werk, wer=None, trocken=False):
 
     for sc, p, kanal in scopes(b):
         g = gate.Gate(werk, STAGE, scope=sc, ruecksprung="700", wer=wer)
+        nnl = bestellung.noch_nicht_lieferbar(p, kanal)
+        if nnl:   # bestellbar, Pipeline kann es noch nicht: Hinweis, Scope entfaellt, kein Stopp (CK 08.12.2026)
+            g.hinweis("noch_nicht_lieferbar", False, text=f"noch nicht lieferbar: {nnl}")
+            g.entscheide(schreiben=False)
+            g.ergebnis["ergebnis"] = "nicht_lieferbar"
+            if not trocken:
+                status.entfaellt(werk, STAGE, f"noch nicht lieferbar: {nnl}", wer=wer, scope=sc)
+            produkte[sc] = {"sprache": p["sprache"], "inhalt": p["inhalt"], "stufe": p["stufe"], "kanal": kanal,
+                            "ergebnis": "nicht_lieferbar", "zurueckgehalten": halt.get(sc), "liefern": False,
+                            "noch_nicht_lieferbar": nnl, "gruende": [], "hinweise": g.ergebnis["hinweise"],
+                            "ruecksprung": None, "ausgabe_hash": None, "artefakte": []}
+            g.zurueckgehalten = True
+            gates.append(g)
+            continue
         arts = artefakte(pr, p, kanal)
-        if p["inhalt"] in AUDIO and p["stufe"] in ("premium", "drama"):
+        if gemini_audio(b, p):   # nur echtes Gemini-Audio; Ruecksprung 095 = Bestellung wirklich unmoeglich
             g.pflicht("gemini_kanal", kanal in gemini_kanaele(), ruecksprung="095",
                       text=f"Gemini-Audio ({p['inhalt']} {p['stufe']}) im Kanal {kanal} "
                            f"{'zugelassen' if kanal in gemini_kanaele() else 'nicht zugelassen'} "
@@ -574,7 +595,11 @@ def run(werk, wer=None, trocken=False):
             and (alt.get("metriken") or {}).get("ausgabe_hash") == ausgabe_hash
         h = halt.get(sc)
         if h:
-            e = g.entscheide(schreiben=False)
+            # Zurueckhalten = bewusste Entscheidung: kein Stopp, Befunde nur als Hinweis (CK 08.12.2026)
+            g.entscheide(schreiben=False)
+            g.ergebnis["hinweise"] = g.ergebnis["gruende"] + g.ergebnis["hinweise"]
+            g.ergebnis["gruende"], g.ergebnis["ruecksprung"] = [], None
+            e = g.ergebnis["ergebnis"] = "zurueckgehalten"
             if not trocken:
                 status.entfaellt(werk, STAGE, f"zurueckgehalten von {h.get('wer')}: {h.get('grund')}", wer=wer,
                                  scope=sc)
@@ -664,7 +689,7 @@ def main(argv=None):
         print(e)
         return e.exit_code
     for g in gates:
-        print(g.bericht() + ("  [zurueckgehalten]" if getattr(g, "zurueckgehalten", False) else ""))
+        print(g.bericht())
     return gate.EXIT[gate.gesamt([g.ergebnis["ergebnis"] for g in gates
                                   if not getattr(g, "zurueckgehalten", False)] or ["auto"])]
 

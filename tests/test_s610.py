@@ -321,5 +321,24 @@ def base64_1x1():
                             "JRU5ErkJggg==")
 
 
+class T610Diagnose(unittest.TestCase):
+    def test_leere_antwort_mit_grund(self):
+        """08.12.2026: leere Gemini-Antwort -> finishReason/promptFeedback im Versuch, 6 Anlaeufe."""
+        alt = (P._api, P.time.sleep, P.usage_log.log, getattr(config, "GEMINI_API_KEY", None), config.RUN_MODE)
+        config.GEMINI_API_KEY, config.RUN_MODE = "x", "live"
+        P.time.sleep = lambda s: None
+        P.usage_log.log = lambda *a, **k: None
+        P._api = lambda prompt, model, key: (None, None, "", {}, {"finishReason": "OTHER"})
+        try:
+            v = []
+            with self.assertRaises(P.NurText):
+                P.generieren("p", "m", v)
+        finally:
+            P._api, P.time.sleep, P.usage_log.log, config.GEMINI_API_KEY, config.RUN_MODE = alt
+        self.assertEqual(len(v), P.VERSUCHE_TEXT)
+        self.assertEqual(P.VERSUCHE_TEXT, 6)
+        self.assertEqual((v[0]["ergebnis"], v[0]["diagnose"]["finishReason"]), ("leer", "OTHER"))
+
+
 if __name__ == "__main__":
     unittest.main()

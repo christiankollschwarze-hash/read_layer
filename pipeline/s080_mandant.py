@@ -112,6 +112,9 @@ def pruefen(werk, aktion, wer=None, b=None, reg=None):
     wer = nutzer(wer)
     r = rolle(wer, reg)
     if not r:
+        if wer == "pipeline":   # Direktaufruf ohne --wer (CK 08.12.2026): Hinweis statt nur "ohne Rolle"
+            return False, (f"Aufruf ohne --wer: '{aktion}' braucht einen Nutzer mit Rolle – bitte --wer NAME "
+                           f"angeben (z. B. --wer CK) oder im Cockpit ausloesen (config/rollen.json)")
         return False, f"Nutzer {wer!r} ohne Rolle (config/rollen.json)"
     if r == "admin":
         return True, f"{wer}: admin"

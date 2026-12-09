@@ -43,7 +43,8 @@ IMG_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:
 BG_COLOR = getattr(config, "COVER_BG", "#faf8f4")
 COVER_ASPECT = "2:3"
 COVER_SIZE = "2K"
-VERSUCHE_TEXT = 4
+VERSUCHE_TEXT = 6       # 08.12.2026 (CK): 4 -> 6, Gemini lieferte zeitweise leere Antworten (Thief)
+PAUSE_S = 5             # Pause vor Anlauf i+1 = i x PAUSE_S (vorher i x 2 s)
 SCHWELLEN = {"breite_min": 1000, "format_tol": 0.02, "delta_e_max": 5.0, "ocr_woerter_max": 0,
              "motiv_hoehe_min": 0.60, "zentrum_tol": 0.10, "linien_min": 0.01, "linien_max": 0.25}
 ENDUNGEN = ("png", "jpg")
@@ -201,13 +202,17 @@ def _api(prompt, model, api_key):
     if r.status_code != 200:
         raise RuntimeError(f"Bild-API {r.status_code}: {r.text[:300]}")
     js = r.json()
-    parts = ((js.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+    kand = (js.get("candidates") or [{}])[0]
+    # 08.12.2026: Grund mitschreiben, warum kein Bild kam (finishReason / promptFeedback.blockReason)
+    diag = {k: v for k, v in {"finishReason": kand.get("finishReason"), "finishMessage": kand.get("finishMessage"),
+                              "promptFeedback": js.get("promptFeedback")}.items() if v}
+    parts = (kand.get("content") or {}).get("parts") or []
     for p in parts:
         inline = p.get("inlineData") or p.get("inline_data")
         if inline and inline.get("data"):
-            return base64.b64decode(inline["data"]), inline.get("mimeType", "image/png"), "", js.get("usageMetadata")
+            return base64.b64decode(inline["data"]), inline.get("mimeType", "image/png"), "", js.get("usageMetadata"), diag
     text = " ".join(p.get("text", "") for p in parts if p.get("text")).strip()
-    return None, None, text, js.get("usageMetadata")
+    return None, None, text, js.get("usageMetadata"), diag
 
 
 def mock_bild():
@@ -250,23 +255,28 @@ def generieren(prompt, model, versuche):
     last = ""
     for i in range(1, VERSUCHE_TEXT + 1):
         try:
-            data, mime, text, usage = _api(prompt, model, api_key)
+            res = _api(prompt, model, api_key)
+            data, mime, text, usage = res[:4]
+            diag = res[4] if len(res) > 4 else {}
         except RuntimeError as e:
             versuche.append({"nr": len(versuche) + 1, "ergebnis": "fehler", "text": str(e)[:300],
                              "zeit": manifest.jetzt()})
             if i == VERSUCHE_TEXT:
                 raise
-            time.sleep(i * 2)
+            time.sleep(i * PAUSE_S)
             continue
         usage_log.log(model, "gemini", usage, {"task": "cover", "versuch": len(versuche) + 1})
         if data:
             versuche.append({"nr": len(versuche) + 1, "ergebnis": "bild", "mime": mime, "bytes": len(data),
                              "zeit": manifest.jetzt()})
             return data, mime
-        last = text
-        versuche.append({"nr": len(versuche) + 1, "ergebnis": "nur_text", "text": text[:300],
-                         "zeit": manifest.jetzt()})
-        time.sleep(i * 2)
+        last = text or (f"(leer; {diag})" if diag else "")
+        versuche.append({"nr": len(versuche) + 1, "ergebnis": "nur_text" if text else "leer", "text": text[:300],
+                         **({"diagnose": diag} if diag else {}), "zeit": manifest.jetzt()})
+        print(f"[610] Anlauf {i}/{VERSUCHE_TEXT}: kein Bild ({'Text' if text else 'leer'}"
+              f"{', ' + str(diag)[:160] if diag else ''})", flush=True)
+        if i < VERSUCHE_TEXT:
+            time.sleep(i * PAUSE_S)
     raise NurText(last[:500] or "(leer)")
 
 

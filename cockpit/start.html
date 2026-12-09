@@ -63,7 +63,9 @@ async function zeigeTab(t){
        <label>Todesjahr <input id="m_todesjahr" size="5" placeholder="z. B. 1910"></label><br>
        <label>Sprache* <select id="m_sprache">${sprachen.map(l=>`<option>${l}</option>`).join("")}</select></label>
        <p class="klein">Neuanlage über Stage 100 (Eingangsart „user_txt“): die TXT wird zur raw.txt, danach wie Gutenberg (110 Wikidata, 120 Kapitel). Ohne Todesjahr fragt Stage 100 nach dem PD-Nachweis. Datei in UTF-8.</p></div>`:
-     `<p class="klein">Neuanlage über Stage 150 (ePub-Import), Besitzer: ${esc(wer)}.</p>`)+
+     `<div class="formular"><label>Rechte* <select id="m_rechte"><option value="">– bitte wählen –</option><option value="gemeinfrei">gemeinfrei (Public Domain)</option><option value="eigene">eigenes Werk</option><option value="lizenz">Lizenz vorhanden</option><option value="verlag">Verlagsrecht</option></select></label>
+       <label><input type="checkbox" id="m_versichert"> Ich versichere, dass diese Rechte bestehen</label></div>
+       <p class="klein">Neuanlage über Stage 150 (ePub-Import), Besitzer: ${esc(wer)}. Die Rechte-Versicherung wird gleich in Stage 090 eingetragen (wer/wann).</p>`)+
      `<div class="drop" id="drop">${txt?"TXT":"EPUB"}-Datei hierher ziehen oder <input type="file" id="datei" accept="${txt?".txt":".epub"}"></div>
      <div id="up"></div>`;
     const d=$("drop");
@@ -88,6 +90,9 @@ async function hochladen(file,art){
   if(art=="txt"){const m={titel:$("m_titel").value.trim(),autor:$("m_autor").value.trim(),todesjahr:$("m_todesjahr").value.trim(),sprache:$("m_sprache").value};
     if(!m.titel){$("up").innerHTML=`<p class="err">Titel fehlt</p>`;return;}
     meta=Object.entries(m).map(([k,v])=>`&${k}=${encodeURIComponent(v)}`).join("");}
+  if(art=="epub"){const r=$("m_rechte").value;
+    if(!r||!$("m_versichert").checked){$("up").innerHTML=`<p class="err">Rechte wählen und versichern (Pflicht)</p>`;return;}
+    meta=`&rechte=${encodeURIComponent(r)}`;}
   const r=await api(`/api/upload?art=${art}&name=${encodeURIComponent(file.name)}&wer=${encodeURIComponent(wer)}${meta}`,{method:"POST",body:file});
   if(!r.ok){$("up").innerHTML=`<p class="err">${esc(r.fehler)}</p>`;return;}
   pollUpload();

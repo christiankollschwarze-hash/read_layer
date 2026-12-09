@@ -141,7 +141,7 @@ def bedarf(b, roh=None):
         s.add("550")
     if taella:
         s.add("640")
-    if any(p["inhalt"] == "hoerbuch" and p["stufe"] == "basic" and ({"extern", "epub"} & set(p["kanaele"]))
+    if any(p["inhalt"] == "hoerbuch" and ("epub" in p["kanaele"] or (p["stufe"] == "basic" and "extern" in p["kanaele"]))
            for p in P):
         s.add("650")
     if any("epub" in p["kanaele"] and p["sprache"] == q for p in P):

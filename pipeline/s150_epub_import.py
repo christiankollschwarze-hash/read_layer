@@ -783,7 +783,7 @@ def _quelle_sichern(pfad, ordner):
 
 
 def neu_anlegen(epub_path, user, titel=None, autor=None, sprache=None, force=False, mandant=None, wer=None,
-                opt=None):
+                opt=None, rechte=None):
     """Neuanlage aus einer ePub-Datei (TAELLA-Upload) + Gate 150. Index erst nach erfolgreichem Einlesen.
     Rueckgabe (book_id, ergebnis)."""
     from pipeline import s080_mandant
@@ -815,8 +815,13 @@ def neu_anlegen(epub_path, user, titel=None, autor=None, sprache=None, force=Fal
     idx = config._load_index()                  # Befund: Index erst nach erfolgreichem Einlesen
     idx.setdefault("books", {})[book_id] = f"user:{uid}"
     config._save_index(idx)
+    if rechte:      # Cockpit-Import mit Rechte-/PD-Feld (CK 08.12.2026): Versicherung gleich in 090 setzen
+        from pipeline import s090_eingang
+        e90 = s090_eingang.run(book_id, wer=wer, versichern=rechte)
+        print(f"[150] Rechte '{rechte}' versichert von {s080_mandant.nutzer(wer)} (Gate 090: {e90})")
     e = _gate(book_id, book_id, bdir, s080_mandant.nutzer(wer))
-    print(f"\nWeiter: python -m pipeline.s090_eingang {book_id} --versichern eigene ; python run.py {book_id}")
+    if not rechte:
+        print(f"\nWeiter: python -m pipeline.s090_eingang {book_id} --versichern eigene ; python run.py {book_id}")
     return book_id, e
 
 
@@ -838,6 +843,8 @@ def main(argv=None):
     ap.add_argument("--cover", choices=("epub", "neu"), help="Cover uebernehmen oder neu (TAELLA-Standard)")
     ap.add_argument("--epub", help="Quell-ePub fuer Neueinlesen (sonst <werk>/quelle/<datei>)")
     ap.add_argument("--force", action="store_true", help="Neu einlesen (leert den Kapitelordner)")
+    ap.add_argument("--rechte", choices=("gemeinfrei", "eigene", "lizenz", "verlag"),
+                    help="Neuanlage: Rechte versichern (setzt 090 --versichern ART mit --wer)")
     a = ap.parse_args(argv)
     jn = lambda v: None if v is None else v == "ja"
     try:
@@ -849,7 +856,8 @@ def main(argv=None):
                 opt["fussnoten"] = jn(a.fussnoten)
             if a.cover:
                 opt["cover"] = a.cover
-            _, e = neu_anlegen(a.ziel, a.user or "user", a.titel, a.autor, a.sprache, a.force, a.mandant, a.wer, opt)
+            _, e = neu_anlegen(a.ziel, a.user or "user", a.titel, a.autor, a.sprache, a.force, a.mandant, a.wer, opt,
+                               rechte=a.rechte)
             return 0 if e is None else gate.EXIT[e]
         e = run(a.ziel, a.wer, a.force, a.titel, a.autor, a.sprache, a.behalten, a.entfernen,
                 jn(a.bilder), jn(a.fussnoten), a.cover, a.epub)

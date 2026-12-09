@@ -66,7 +66,10 @@ class T(unittest.TestCase):
         n = B.produkt_norm
         self.assertEqual(B.produkt_fehler(n({"sprache": "de", "inhalt": "text", "kanaele": ["taella"]})), [])
         self.assertTrue(B.produkt_fehler(n({"sprache": "de", "inhalt": "text", "kanaele": ["extern"]})))
-        self.assertTrue(B.produkt_fehler(n({"sprache": "de", "inhalt": "hoerbuch", "stufe": "premium",
+        # EPUB3 premium erlaubt seit 08.12.2026 (folgt der Hoerspiel-Erzaehlerspur); Drama-Hoerbuch gibt es nicht
+        self.assertEqual(B.produkt_fehler(n({"sprache": "de", "inhalt": "hoerbuch", "stufe": "premium",
+                                             "kanaele": ["epub"]})), [])
+        self.assertTrue(B.produkt_fehler(n({"sprache": "de", "inhalt": "hoerbuch", "stufe": "drama",
                                             "kanaele": ["epub"]})))
         self.assertTrue(B.produkt_fehler(n({"sprache": "de", "inhalt": "hoerspiel", "stufe": "basic",
                                             "kanaele": ["taella"]})))

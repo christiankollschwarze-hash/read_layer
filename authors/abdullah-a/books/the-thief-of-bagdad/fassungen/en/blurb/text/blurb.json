@@ -1,0 +1,41 @@
+{
+  "lang": "en",
+  "snippets": [
+    {
+      "id": "koeder_01",
+      "block": "koeder",
+      "index": 1,
+      "text": "In the Orient’s motley, twisted annals the tale of Ahmed el-Bagdadi’s—“the Thief of Bagdad,” as he is called in the ancient records—search for happiness, which is by the same token the tale of his adventures and exploits and love, has assumed in the course of time the character of something homeric, something epic and fabulous, something close-woven to the golden loom of the desert in both pattern and sweep of romance."
+    },
+    {
+      "id": "einordnung_01",
+      "block": "einordnung",
+      "index": 1,
+      "text": "This audiobook is an adventure told in a fabulous, episodic style, rich with oriental embellishment and humor."
+    },
+    {
+      "id": "einordnung_02",
+      "block": "einordnung",
+      "index": 2,
+      "text": "Its settings shift from the festive squares and bazaars of Bagdad to a jungle in Hindustan, evoking a mythic, long-past Orient."
+    },
+    {
+      "id": "einordnung_03",
+      "block": "einordnung",
+      "index": 3,
+      "text": "The mood is playful and wondrous, carried by trickster escapades and a quest for a magical crystal."
+    },
+    {
+      "id": "autor_01",
+      "block": "autor",
+      "index": 1,
+      "text": "Achmed Abdullah was born in 1881 and died in 1945."
+    },
+    {
+      "id": "autor_02",
+      "block": "autor",
+      "index": 2,
+      "text": "He was born in Yalta."
+    }
+  ]
+}

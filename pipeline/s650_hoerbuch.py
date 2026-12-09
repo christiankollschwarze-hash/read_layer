@@ -98,7 +98,8 @@ def profil_werte(ents, name):
 def profile_fuer(b, lg):
     out = []
     for name in ("epub", "extern"):
-        if any(p["inhalt"] == "hoerbuch" and p.get("stufe") == "basic" and name in p["kanaele"]
+        # epub: jede Stufe (EPUB3 folgt der Hoerspiel-Erzaehlerspur, 08.12.2026); extern weiter nur basic
+        if any(p["inhalt"] == "hoerbuch" and (name == "epub" or p.get("stufe") == "basic") and name in p["kanaele"]
                for p in b.produkte_fuer(sprache=lg)):
             out.append(name)
     return out
@@ -120,6 +121,9 @@ def gruppen(units):
             k, inhalt = kap_von(u["id"]), True
         out.setdefault(k, []).append(u)
     return list(out.items())
+
+
+RAM_JE_SAMPLE = 40   # Bytes je Sample und Kapitel-Job (Teile + y0 + Teppich + normiert + Messkopien, float32/64)
 
 
 def zusammensetzen(teile, kopf, schluss):
@@ -393,7 +397,18 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
             return je_p, nn
 
         jobs_k = list(enumerate(grp, 1))
-        erg_k, sp_info = SP.parallel(werk, STAGE, jobs_k, kapitel_job, 1 if trocken else SP.anzahl(stage=STAGE),
+        # Parallelzahl an Kapitellaenge/RAM koppeln (08.12.2026): Bedarf je Job ~ RAM_JE_SAMPLE x Samples des
+        # laengsten Kapitels (Samples ~ WAV-Bytes / 2, PCM16)
+        def _wav_bytes(us):
+            ps = [(quelle.get(u["id"]) or (None,))[0] for u in us]
+            return sum(os.path.getsize(p_) for p_ in ps if p_ and os.path.exists(p_))
+        n_sp = 1 if trocken else SP.anzahl(stage=STAGE)
+        if n_sp > 1 and jobs_k:
+            n_sp, ram_grund = SP.anzahl_ram(n_sp, max(_wav_bytes(us) for _, (_, us) in jobs_k) / 2 * RAM_JE_SAMPLE)
+            if ram_grund:
+                print(f"[650] {lg}: {ram_grund}")
+                g.metrik(f"spuren_ram_{lg}", ram_grund)
+        erg_k, sp_info = SP.parallel(werk, STAGE, jobs_k, kapitel_job, n_sp,
                                      einheit="Kapitel", fortschritt_an=not trocken, text=False)
         SP.metriken(g, sp_info)
         for (i, (kid, us)), (je_p, nn) in zip(jobs_k, erg_k):        # Pruefung in fester Reihenfolge

@@ -45,11 +45,12 @@ class T710(unittest.TestCase):
         self.tmp.cleanup()
 
     # ------------------------------------------------------------ Werk
-    def werk(self, w="w", produkte=PRODUKTE, mandant="somnio", g700="auto"):
+    def werk(self, w="w", produkte=PRODUKTE, mandant="somnio", g700="auto", motor=None):
         d = os.path.join(self.r, w)
         dump({"book_slug": w, "quelle": "gutenberg", "gutenberg_id": 1, "quellsprache": "en", "fassung": "original",
               "mandant": mandant, "produkte": produkte, "rechte": RECHTE, "titel_original": "The Tale",
-              "fassungen": [{"sprache": "de", "titel": "Die Geschichte", "titel_quelle": "110"}]},
+              "fassungen": [{"sprache": "de", "titel": "Die Geschichte", "titel_quelle": "110"}],
+              **({"audio_motor": motor} if motor else {})},
              os.path.join(d, "book.json"))
         content = {"c001_00001_h": {"type": "h", "en": "Chapter One", "de": "Kapitel eins"},
                    "c001_00002_s": {"type": "s", "en": "One dollar.", "de": "Ein Dollar."},
@@ -439,7 +440,7 @@ class T710(unittest.TestCase):
     def test_extern_premium_gemini_regel(self):
         from pipeline import s410_casting
         self.werk(produkte=PRODUKTE + [{"sprache": "de", "inhalt": "hoerbuch", "stufe": "premium",
-                                        "kanaele": ["extern"]}])
+                                        "kanaele": ["extern"]}], motor="gemini")
         self.extern_vorstufen()
         alt = s410_casting.stimme
         s410_casting.stimme = lambda w, lg, *a, **k: "kore"
@@ -460,9 +461,27 @@ class T710(unittest.TestCase):
         finally:
             s410_casting.stimme = alt
             if alt_k is None:
-                del config.GEMINI_AUDIO_KANAELE
+                config.__dict__.pop("GEMINI_AUDIO_KANAELE", None)
             else:
                 config.GEMINI_AUDIO_KANAELE = alt_k
+
+    def test_extern_premium_fish_ohne_gemini_regel(self):
+        """Motor fish: Premium-Audio ist kein Gemini -> keine Gemini-Regel, alle Plattformen zulaessig."""
+        from pipeline import s410_casting
+        self.werk(produkte=PRODUKTE + [{"sprache": "de", "inhalt": "hoerbuch", "stufe": "premium",
+                                        "kanaele": ["extern"]}])
+        self.extern_vorstufen()
+        alt = s410_casting.stimme
+        s410_casting.stimme = lambda w, lg, *a, **k: "kore"
+        try:
+            g = self.lauf()["de:extern"]
+            self.assertNotIn("gemini_regel", [p["name"] for p in g.fehler()], g.bericht())
+            m = json.load(open(os.path.join(self.r, "w", "fassungen", "de", "extern_paket", "metadaten.json"),
+                               encoding="utf-8"))
+            self.assertFalse(m["gemini_audio"])
+            self.assertTrue(m["plattformen"]["acx"]["zulaessig"])
+        finally:
+            s410_casting.stimme = alt
 
     def test_kanal_filter_und_unbekannt(self):
         self.werk(produkte=PRODUKTE + [{"sprache": "en", "inhalt": "text", "kanaele": ["epub"]}])

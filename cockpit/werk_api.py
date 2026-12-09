@@ -720,6 +720,11 @@ def upload(art, dateiname, inhalt, wer, meta=None):
         vorher = set(werke())
         if art == "epub":
             argv = [PY, "-m", "pipeline.s150_epub_import", pfad, "--user", wer.lower(), "--wer", wer]
+            r_ = (meta.get("rechte") or "").strip()
+            if r_:                                   # Rechte-/PD-Feld (CK 08.12.2026) -> 090 Versicherung
+                if r_ not in bestellung.RECHTE_ARTEN:
+                    raise ValueError(f"Rechteart {r_!r} ungueltig")
+                argv.append(f"--rechte={r_}")
         else:
             argv = [PY, os.path.join("tools", "s100_anlegen.py"), "--txt", pfad, f"--titel={meta['titel'].strip()}",
                     f"--autor={(meta.get('autor') or '').strip()}", f"--sprache={meta['sprache']}", "--wer", wer]
@@ -3390,8 +3395,9 @@ def _m500_argv(book_id, e, wer):
         if sh.get("lg") not in audio or not _re.fullmatch(r"[\w-]+", str(sh.get("block") or "")):
             raise ValueError("Schnitt: Sprache/Block ungueltig")
         g = [float(x) for x in sh.get("grenzen") or []]
-        if not g or any(b_ <= a_ for a_, b_ in zip(g, g[1:])) or g[0] <= 0:
-            raise ValueError("Schnitt: Kanten muessen steigen")
+        # gleiche Kanten erlaubt (stummer Satz, Laenge 0 – Thief Satz 33/34 "Zobeid repeats:", CK 08.12.2026)
+        if not g or any(b_ < a_ for a_, b_ in zip(g, g[1:])) or g[0] <= 0:
+            raise ValueError("Schnitt: Kanten duerfen nicht fallen")
         pd_ = os.path.join(config.work_dir(book_id), "_editor")
         os.makedirs(pd_, exist_ok=True)
         pf = os.path.join(pd_, "500_schnitt.json")

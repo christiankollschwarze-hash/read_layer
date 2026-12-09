@@ -223,9 +223,15 @@ def zeiten_modal(jobs, werk, lg):
 
 
 def zeiten(jobs, werk, lg, art):
-    """jobs [(key, wav, woerter)] -> {key: [(t0, t1)|None je Wort]}; Modal mit CPU-Rueckfall."""
+    """jobs [(key, wav, woerter)] -> {key: [(t0, t1)|None je Wort]}; Modal mit CPU-Rueckfall.
+    Kleinlaeufe (< spuren.lokal_unter(), Standard 20 Saetze; Teaser, Nachrunden) lokal auf CPU statt Kaltstart
+    (CK 08.12.2026, wie die Sprachpruefung)."""
     if not jobs:
         return {}
+    from pipeline import spuren as SP
+    if art == "modal" and SP.lokal(len(jobs)):
+        print(f"[FA] {len(jobs)} Saetze lokal (CPU, unter {SP.lokal_unter()}) statt Modal-Kaltstart", flush=True)
+        art = "cpu"
     if art == "modal":
         try:
             return zeiten_modal(jobs, werk, lg)

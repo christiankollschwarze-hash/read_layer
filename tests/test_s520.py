@@ -67,22 +67,25 @@ class T520(unittest.TestCase):
     # ---------------------------------------------------------- Attrappen
     def fa(self, jobs, werk, lg, art):
         out = {}
-        for key, p, w in jobs:
+        for voll, p, w in jobs:
+            key = voll.rsplit("|", 1)[-1]                 # 08.12.2026: Buendel-Schluessel "lg|spur|tid"
             self.fa_jobs.append(key)
             d = dauer(p) - VOR - NACH
             n = len(w) or 1
-            out[key] = [None] * len(w) if key in self.fa_leer else \
+            out[voll] = [None] * len(w) if key in self.fa_leer else \
                 [(VOR + i * d / n, VOR + (i + 1) * d / n) for i in range(len(w))]
         return out
 
     def whisper(self, jobs, werk, lg, art):
         out = {}
-        for key, p in jobs:
+        for j in jobs:
+            voll, l2 = j[0], (j[2] if len(j) > 2 else lg)   # 08.12.2026: Buendel mit Sprache je Eintrag
+            key = voll.rsplit("|", 1)[-1]
             self.wh_jobs.append(key)
             if self.kippt.get(key):
-                out[key] = {"top": "en", "p": 0.05, "text": Q[key][1], "dauer": 2.0}
+                out[voll] = {"top": "en", "p": 0.05, "text": Q[key][1], "dauer": 2.0}
             else:
-                out[key] = {"top": lg, "p": 0.98, "text": Q[key][2], "dauer": 2.0}
+                out[voll] = {"top": l2, "p": 0.98, "text": Q[key][2], "dauer": 2.0}
         return out
 
     def nachvertonen(self, werk, spur, lg, ids, wer):
@@ -242,6 +245,48 @@ class T520(unittest.TestCase):
                                                     "hoerspiel/c002"})
         self.assertEqual(len(self.wh_jobs), len(Q) + len(FIG))
         self.assertTrue(os.path.exists(self.a("c001_00002_s")))                  # Rohfassung bleibt
+
+    def test_buendel_ein_fa_ein_whisper_aufruf(self):
+        """08.12.2026: FA und Whisper je EIN Aufruf fuer alle Spuren (ein Container-Start je Phase)."""
+        aufrufe = {"fa": 0, "wh": 0}
+        fa0, wh0 = P.fa_zeiten, P.sprache
+
+        def fa(*a):
+            aufrufe["fa"] += 1
+            return fa0(*a)
+
+        def wh(*a):
+            aufrufe["wh"] += 1
+            return wh0(*a)
+        P.fa_zeiten, P.sprache = fa, wh
+        try:
+            g = self.lauf()
+        finally:
+            P.fa_zeiten, P.sprache = fa0, wh0
+        self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())
+        self.assertEqual(aufrufe, {"fa": 1, "wh": 1})
+        b = g.metriken["buendel"]
+        self.assertEqual(len(self.fa_jobs) + b["fa_uebernommen"], len(Q) + len(FIG))
+        self.assertEqual(b["fa_saetze"], len(self.fa_jobs))
+
+    def test_hoerspiel_uebernimmt_fa_bei_gleicher_dauer(self):
+        """|Dauer Hoerspiel - Hoerbuch| <= fa_uebernahme_ms -> Raender aus dem Hoerbuch, keine eigene FA."""
+        t = FIG[-1]
+        wav(self.h(t), dauer(self.a(t)) - VOR - NACH + 0.02, seed=77)
+        m = manifest.Manifest("w", "510_overlay", stage="510")
+        m.setzen(f"de/{t}", "h2", datei=self.h(t), q="neu")
+        m.speichern()
+        g = self.lauf()
+        self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())
+        self.assertEqual(self.fa_jobs.count(t), 1)                               # nur Hoerbuch ausgerichtet
+        m = self.man()["eintraege"]
+        self.assertEqual(m[f"hoerspiel/{t}"]["fa_quelle"], "hoerbuch")
+        self.assertEqual(m[f"hoerspiel/{t}"]["w"], m[f"hoerbuch/{t}"]["w"])
+        self.assertGreaterEqual(g.metriken["buendel"]["fa_uebernommen"], 1)
+        # Regler 0 = immer neu ausrichten
+        self.fa_jobs.clear()
+        g = self.lauf(regler={"fa_uebernahme_ms": 0}, neu=True)
+        self.assertEqual(self.fa_jobs.count(t), 2)
 
     def test_wiederlauf_nichts_neu_dann_geaenderte_wav(self):
         self.lauf()
@@ -437,6 +482,25 @@ class T520(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):
             rc = P.main(["w", "--wer", "test", "--trocken", "--spur", "hoerbuch"])
         self.assertEqual(rc, 0)
+
+
+class TBegrenzen(unittest.TestCase):
+    def test_blockweise_gleich_alt(self):
+        """Speicherschonender Begrenzer (08.12.2026) = bisherige Fassung, auch ueber Blockgrenzen."""
+        import numpy as np
+        from pipeline import s520_audio_pruefung as P5
+        rng = np.random.default_rng(3)
+        for n in (0, 1, 50, P5.SR * 2 + 7, P5.SR * 7):
+            y = (rng.standard_normal(n) * 0.3).astype(np.float32)
+            if n:
+                y[rng.integers(0, n, max(1, n // 3000))] = 1.5
+            for sp in (None, np.abs(y)):
+                a, b = P5._begrenzen_alt(y, -1.0, spitzen=sp), P5.begrenzen(y, -1.0, spitzen=sp, block_s=1.0)
+                self.assertEqual(len(a), len(b))
+                if n:
+                    self.assertLess(float(np.max(np.abs(a - b))), 1e-6)
+        y = np.full(100, 0.1, np.float32)
+        self.assertIs(P5.begrenzen(y, -1.0), y)          # ohne Spitze unveraendert
 
 
 if __name__ == "__main__":

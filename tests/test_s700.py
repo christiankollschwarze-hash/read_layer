@@ -38,10 +38,11 @@ class Basis(unittest.TestCase):
 
 
 class T700(Basis):
-    def werk(self, w="w", produkte=TEXT_EPUB, mandant="somnio"):
+    def werk(self, w="w", produkte=TEXT_EPUB, mandant="somnio", motor=None):
         d = os.path.join(self.r, w)
         dump({"book_slug": w, "quelle": "gutenberg", "gutenberg_id": 1, "quellsprache": "en", "fassung": "original",
-              "mandant": mandant, "produkte": produkte, "rechte": RECHTE}, os.path.join(d, "book.json"))
+              "mandant": mandant, "produkte": produkte, "rechte": RECHTE,
+              **({"audio_motor": motor} if motor else {})}, os.path.join(d, "book.json"))
         os.makedirs(os.path.join(d, "work", "modernized"), exist_ok=True)
         S.ergebnis(w, "190", "auto", wer="test")
         k = {"blurb": {"koeder": [], "einordnung": [{"en": "A quiet tale."}], "autor": []}, "vermerke": {}, "meta": {"genre": "novel", "ton": "ruhig"}}
@@ -124,7 +125,7 @@ class T700(Basis):
 
     def test_premium_extern_zurueckhalten_und_liefern(self):
         self.werk(produkte=TEXT_EPUB + [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "premium",
-                                         "kanaele": ["extern"]}])
+                                         "kanaele": ["extern"]}], motor="gemini")
         gs = self.lauf()
         self.assertEqual(gs["en:text:epub"].ergebnis["ergebnis"], "auto")
         g = gs["en:hoerbuch-premium:extern"]
@@ -140,11 +141,35 @@ class T700(Basis):
         self.assertEqual(S.zustand("w", "700", scope="en:hoerbuch-premium:extern"), "entfaellt")
         x = self.guard()
         self.assertFalse(x["produkte"]["en:hoerbuch-premium:extern"]["liefern"])
+        # zurueckhalten = Hinweis, kein Stopp (CK 08.12.2026)
+        self.assertEqual(x["produkte"]["en:hoerbuch-premium:extern"]["ergebnis"], "zurueckgehalten")
+        self.assertEqual(x["produkte"]["en:hoerbuch-premium:extern"]["gruende"], [])
+        self.assertIn("nicht zugelassen", " ".join(x["produkte"]["en:hoerbuch-premium:extern"]["hinweise"]))
         self.assertEqual(x["ergebnis"], "auto")
         self.assertEqual(P.lieferbar("w"), ["en:text:epub"])
         P.liefern("w", "en:hoerbuch-premium:extern", "CK")
         self.lauf()
         self.assertEqual(S.zustand("w", "700"), "stopp")
+
+    def test_fish_premium_extern_ohne_gemini_regel(self):
+        """Motor fish (Standard): Premium ist kein Gemini-Audio -> keine Kanalpruefung (CK 08.12.2026)."""
+        self.werk(produkte=TEXT_EPUB + [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "premium",
+                                         "kanaele": ["extern"]}])
+        g = self.lauf()["en:hoerbuch-premium:extern"]
+        self.assertNotIn("gemini_kanal", [p["name"] for p in g.pruefungen])
+        self.assertNotIn("nicht zugelassen", " ".join(g.ergebnis["gruende"]))
+
+    def test_hoerspiel_extern_noch_nicht_lieferbar(self):
+        """Hoerspiel extern: Hinweis + entfaellt, Gesamt-Gate nicht blockiert, Ruecksprung nicht 095."""
+        self.werk(produkte=TEXT_EPUB + [{"sprache": "en", "inhalt": "hoerspiel", "stufe": "premium",
+                                         "kanaele": ["extern"]}])
+        g = self.lauf()["en:hoerspiel-premium:extern"]
+        self.assertEqual(g.ergebnis["ergebnis"], "nicht_lieferbar")
+        self.assertIn("noch nicht lieferbar", " ".join(g.ergebnis["hinweise"]))
+        self.assertEqual(S.zustand("w", "700", scope="en:hoerspiel-premium:extern"), "entfaellt")
+        x = self.guard()
+        self.assertFalse(x["produkte"]["en:hoerspiel-premium:extern"]["liefern"])
+        self.assertNotIn("en:hoerspiel-premium:extern", P.lieferbar("w"))
 
     def test_monitor_700(self):
         from cockpit import werk_api as W

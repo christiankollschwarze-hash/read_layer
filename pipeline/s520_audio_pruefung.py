@@ -22,7 +22,9 @@ Gate:         je Sprache x Spur: Spur bestellt, Gate 500/510 frei, WAV + Manifes
               gleichem ausgabe_hash.
 Kosten:       usage_log Stage 520 (Modal-Sekunden FA + Whisper, je Sprache); CPU 0 $.
 Regler:       book.json pruefung_regler: --tempo [LG=]F (Standard: Chatterbox Adapter-Tempo, Gemini 1,0), --vor/--nach S,
-              --rand-max, --lufs, --lufs-tol, --peak-max, --fa modal|cpu, --sprache modal|cpu|aus, --stichprobe P (%),
+              --rand-max, --lufs, --lufs-tol, --peak-max, --fa modal|cpu, --fa-uebernahme-ms (50; Hoerspiel uebernimmt
+              FA-Raender des Hoerbuch-Satzes bei |Dauer-Differenz| <= ms), Buendel: FA und Whisper je Lauf EINMAL fuer
+              alle Sprachen x Spuren (08.12.2026), Kleinlaeufe < 20 Saetze lokal (spuren.lokal_unter), --sprache modal|cpu|aus, --stichprobe P (%),
               --stichprobe-art stimmen|prozent (Standard stimmen: je Stimme kuerzester/mittlerer/laengster Satz),
               --cer-verdacht, --p-min, --kurz-s, --verdacht-max, --ohne-fa-max, --versuche, --nachvertonen an|aus;
               Segment-Lautheit (pipeline/lautheit.py, 27.11.2026): --segment-lautheit an|aus (Standard aus; an -> peak_max
@@ -81,6 +83,9 @@ REGLER_STD = {"tempo": {}, "vor": 0.05, "nach": 0.12, "rand_max": 0.15, "lufs": 
               "stichprobe_art": "stimmen",
               "p_min": 0.5, "kurz_s": 1.0, "verdacht_max": 0.02, "ohne_fa_max": 0.01, "versuche": 2,
               "nachvertonen": False,      # 06.12.2026 (CK): kein stiller Neubau 500/510 -> Vorschlag im Befund
+              # 08.12.2026 (CK): Hoerspiel-Satz uebernimmt die FA-Raender des Hoerbuch-Satzes, wenn die Roh-WAVs
+              # hoechstens so viele ms auseinander liegen (0 = immer neu ausrichten)
+              "fa_uebernahme_ms": 50,
               # AP Lautheit 27.11.2026 (pipeline/lautheit.py): Segmente vor dem Zusammenfuegen auf segment_lufs,
               # Kapitel-Mastering (Kompression + True-Peak-Limiter peak_max). Aus = bisheriger Weg, bitgleich.
               "segment_lautheit": False, "segment_lufs": -19.0, "segment_kurz_s": 3.0, "segment_gain_max": 10.0,
@@ -166,10 +171,43 @@ def lautheit(y):
     return f(i), f(p)
 
 
-def begrenzen(y, grenze_db, halb_ms=2.0, spitzen=None):
+def begrenzen(y, grenze_db, halb_ms=2.0, spitzen=None, block_s=30.0):
     """Spitzenbegrenzer: Verstaerkung je Sample <= grenze/|y|, gegen Nachbarn (Minimum +-2w) und geglaettet
     (Mittel +-w) – an jeder Spitze bleibt die Verstaerkung <= noetig, ohne harte Spruenge.
-    spitzen: optional |Spitze| je Sample (z. B. True Peak aus lautheit.true_peaks) statt |y|."""
+    spitzen: optional |Spitze| je Sample (z. B. True Peak aus lautheit.true_peaks) statt |y|.
+    Speicherschonend (08.12.2026, Thief 650 ArrayMemoryError): float32, scipy minimum_filter1d/uniform_filter1d,
+    blockweise (block_s) mit Rand 3w – Ergebnis wie am Stueck; Bloecke ohne Spitze bleiben unberuehrt."""
+    try:
+        from scipy import ndimage as _ndi
+    except ImportError:                       # ohne scipy (z. B. schlankes Modal-Image): bisherige Fassung
+        return _begrenzen_alt(y, grenze_db, halb_ms, spitzen)
+    lim = 10 ** (grenze_db / 20)
+    n = len(y)
+    if not n:
+        return y
+    w = max(1, int(halb_ms / 1000 * SR))
+    rand, B = 3 * w, max(1, int(block_s * SR))
+    quelle = y if spitzen is None else spitzen
+    out = None
+    for s0 in range(0, n, B):
+        s1 = min(n, s0 + B)
+        lo, hi = max(0, s0 - rand), min(n, s1 + rand)
+        a = np.asarray(quelle[lo:hi], np.float32)
+        a = np.abs(a) if spitzen is None else a
+        if not len(a) or a.max() <= lim:
+            continue
+        g = np.minimum(np.float32(1.0), np.float32(lim) / np.maximum(a, np.float32(1e-9))).astype(np.float32)
+        del a
+        gm = _ndi.minimum_filter1d(g, size=4 * w + 1, mode="constant", cval=1.0)
+        gs = _ndi.uniform_filter1d(gm, size=2 * w + 1, mode="constant", cval=1.0)
+        if out is None:
+            out = np.asarray(y, np.float32).copy()
+        out[s0:s1] = np.asarray(y[s0:s1], np.float32) * gs[s0 - lo:s1 - lo]
+    return y if out is None else out
+
+
+def _begrenzen_alt(y, grenze_db, halb_ms=2.0, spitzen=None):
+    """Bisherige Fassung (bis 08.12.2026) – nur fuer den Vergleichstest."""
     lim = 10 ** (grenze_db / 20)
     a = np.abs(y) if spitzen is None else np.asarray(spitzen, np.float32)
     if not len(y) or a.max() <= lim:
@@ -274,7 +312,8 @@ def fa_zeiten(jobs, werk, lg, art):
     print(f"[520] Raender {lg}: Ausrichtung (FA, {art}) fuer {len(jobs)} Saetze ...", flush=True)
     out = s510.zeiten(jobs, werk, lg, art)
     print(f"[520] Raender {lg}: Ausrichtung fertig ({(time.time() - t0) / 60:.1f} min)", flush=True)
-    if art == "modal":
+    from pipeline import spuren as SP
+    if art == "modal" and not SP.lokal(len(jobs)):
         usage_log.log_gpu(werk, STAGE, time.time() - t0, extra={"sprache": lg, "teil": "fa"})
     return out
 
@@ -292,12 +331,17 @@ def _wav16(p):
     return b.getvalue()
 
 
+def _job_lg(j, lg):
+    """Whisper-Job (key, wav) oder (key, wav, lg) -> (key, wav, lg)."""
+    return (j[0], j[1], j[2] if len(j) > 2 else lg)
+
+
 def sprache_cpu(jobs, lg):
     from faster_whisper import WhisperModel
     m = WhisperModel(WHISPER_CPU, device="cpu", compute_type="int8")
     out = {}
-    for key, p in jobs:
-        out[key] = _whisper(m, io.BytesIO(_wav16(p)), lg)
+    for key, p, l2 in (_job_lg(j, lg) for j in jobs):
+        out[key] = _whisper(m, io.BytesIO(_wav16(p)), l2)
     return out
 
 
@@ -318,12 +362,13 @@ def _whisper(m, quelle, lg):
 def sprache_modal(jobs, werk, lg):
     from gpu_sprache.sprache_modal import app, pruefen
     t0 = time.time()
-    arbeit = [{"key": k, "wav": _wav16(p), "lg": lg} for k, p in jobs]
+    arbeit = [{"key": k, "wav": _wav16(p), "lg": l2} for k, p, l2 in (_job_lg(j, lg) for j in jobs)]
     out = {}
     with app.run():
         from pipeline import spuren as SP              # Modal-Grenze (10 Jobs, alle Stages)
         stuecke = SP.modal_stuecke(arbeit)
-        print(f"[520] Whisper {lg} auf Modal: {len(arbeit)} Saetze in {len(stuecke)} Aufrufen ...", flush=True)
+        print(f"[520] Whisper {lg} auf Modal: {len(arbeit)} Saetze "
+              f"({', '.join(sorted({a['lg'] for a in arbeit}))}) in {len(stuecke)} Aufrufen ...", flush=True)
         for res in SP.modal_map(pruefen, stuecke):
             out.update(res)
     print(f"[520] Whisper {lg} fertig ({(time.time() - t0) / 60:.1f} min)", flush=True)
@@ -335,6 +380,10 @@ def sprache(jobs, werk, lg, art):
     """jobs [(key, wav)] -> {key: {top, p, text, dauer} | {fehler}}; Modal mit CPU-Rueckfall."""
     if not jobs:
         return {}
+    from pipeline import spuren as SP
+    if art == "modal" and SP.lokal(len(jobs)):
+        print(f"[520] Whisper {lg}: {len(jobs)} Saetze lokal (CPU, unter {SP.lokal_unter()})", flush=True)
+        art = "cpu"
     if art == "modal":
         try:
             return sprache_modal(jobs, werk, lg)
@@ -514,7 +563,7 @@ def _regler_gueltig(rg):
                 and rg.get("stichprobe_art", "stimmen") in ("stimmen", "prozent")
                 and 0 < float(rg["cer_verdacht"]) <= 1 and 0 <= float(rg["p_min"]) <= 1
                 and 0 <= float(rg["verdacht_max"]) <= 1 and 0 <= float(rg["ohne_fa_max"]) <= 1
-                and 0 <= int(rg["versuche"]) <= 3
+                and 0 <= int(rg["versuche"]) <= 3 and 0 <= float(rg.get("fa_uebernahme_ms", 50)) <= 500
                 and isinstance(rg["segment_lautheit"], bool) and isinstance(rg["master"], bool)
                 and -30 <= float(rg["segment_lufs"]) <= -10 and 0.5 <= float(rg["segment_kurz_s"]) <= 10
                 and 0 <= float(rg["segment_gain_max"]) <= 20)
@@ -645,6 +694,19 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
     # ---- Bauen + Pruefen, gekippte Saetze bis rg['versuche'] x neu in 500/510
     hoer, je = {}, {}
     nachvertont = collections.defaultdict(set)
+    # 08.12.2026 (CK): ein Container-Start je Phase – FA fuer alle Spuren, dann Bauen (lokal), dann Whisper fuer alle
+    buendel = {}
+    if not trocken:
+        fa_v, fa_q, fa_info = _fa_buendel(werk, plan, rg, saetze, neu)
+        buendel.update(fa_info)
+        for (lg, spur), p in plan.items():
+            _bauen(werk, lg, spur, p, rg, saetze, kap, neu, fa_vorab=fa_v.get((lg, spur)) or {},
+                   fa_quelle=fa_q.get((lg, spur)))
+        t_w = time.time()
+        sp_v = _sprache_buendel(werk, plan, rg)
+        buendel["whisper_saetze"] = sum(len(v) for v in sp_v.values())
+        buendel["whisper_min"] = round((time.time() - t_w) / 60, 2)
+        g.metrik("buendel", buendel)
     for (lg, spur), p in plan.items():
         if trocken:
             nfa = len(offen_fa(p, lg, spur))
@@ -654,10 +716,12 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
                       text=f"{lg}/{spur}: {len(p['ids']) - len(p['fehlt'])}/{len(p['ids'])} Saetze mit aktueller "
                            f"Roh-WAV ({QUELLE[spur]}); FA offen {nfa}; Tempo {p['tempo']}")
             continue
-        runde = 0
+        runde, erst = 0, True
         while True:
-            _bauen(werk, lg, spur, p, rg, saetze, kap, neu)
-            gek = _sprache_pruefen(werk, lg, spur, p, rg)
+            if not erst or p.pop("neu_quellen", False):   # Nachrunde bzw. Quellen nach Hoerbuch-Nachvertonung neu
+                _bauen(werk, lg, spur, p, rg, saetze, kap, neu)
+            erst = False
+            gek = _sprache_pruefen(werk, lg, spur, p, rg, res_vorab=sp_v.get((lg, spur)))
             n_vt = p["m"].meta.setdefault("nachvertont", {})
             wieder = sorted(t for t in gek if n_vt.get(f"{spur}/{t}", 0) < int(rg["versuche"]))
             if not (wieder and rg.get("nachvertonen") and runde < int(rg["versuche"])):
@@ -680,6 +744,7 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
                 if betr:
                     nachvertonen(werk, "hoerspiel", lg, betr, wer)
                     _soll_neu(plan[(lg, "hoerspiel")], _quellen(werk)["hoerspiel"], lg, rg)
+                    plan[(lg, "hoerspiel")]["neu_quellen"] = True
         je[f"{lg}/{spur}"] = {"saetze": len(p["ids"]), "tempo": p["tempo"],
                               "nachvertont": len(nachvertont[(lg, spur)])}
     for (lg, spur), p in plan.items():
@@ -798,18 +863,90 @@ def segment_report(k, tids, sp_info, stuecke, info, ges, tempo, rg):
     return L.report_zeilen(k, segs, sp_info["kal"], rg)
 
 
-def _bauen(werk, lg, spur, p, rg, saetze, kap, neu):
-    """FA fuer offene Saetze, dann je betroffenem Kapitel: schneiden, Tempo, Lautheit -> Endfassung."""
-    m, soll, tempo = p["m"], p["soll"], p["tempo"]
-    zd = final_dir(werk, lg, spur)
-    # FA-Raender
-    jobs = []
-    for t, s in soll.items():
+def _fa_jobs(p, spur, saetze, neu):
+    """Offene FA-Saetze einer Spur: [(tid, roh_wav, woerter)]."""
+    m, jobs = p["m"], []
+    for t, s in p["soll"].items():
         e = m.get(f"{spur}/{t}") or {}
         if neu or t in saetze or e.get("fa_hash") != s["fa"]:
             jobs.append((t, s["quelle"], s510.woerter(s["text"])))
-    zeit = fa_zeiten(jobs, werk, lg, rg["fa"]) if jobs else {}
-    fa = {t: raender(zeit.get(t)) for t, _, _ in jobs}
+    return jobs
+
+
+def _wav_dauer(p):
+    try:
+        with wave.open(p, "rb") as w:
+            return w.getnframes() / float(w.getframerate() or SR)
+    except (OSError, wave.Error, EOFError):
+        return None
+
+
+def _fa_buendel(werk, plan, rg, saetze, neu):
+    """FA fuer ALLE Sprachen x Spuren in einem Lauf (eine Modal-Sitzung statt je Spur; CK 08.12.2026).
+    Hoerspiel-Saetze uebernehmen die Raender des Hoerbuch-Satzes, wenn |Dauer Hoerspiel - Hoerbuch| <= fa_uebernahme_ms.
+    -> ({(lg, spur): {tid: (w0, w1) | None}}, {(lg, spur): {tid: 'hoerbuch'}}, info)."""
+    tol = float(rg.get("fa_uebernahme_ms", 50) or 0) / 1000.0
+    alle, uebern = [], {}
+    for (lg, spur), p in plan.items():
+        jobs = _fa_jobs(p, spur, saetze, neu)
+        pb = plan.get((lg, "hoerbuch")) if spur == "hoerspiel" else None
+        for t, q, w in jobs:
+            if pb and tol > 0 and t in pb["soll"]:
+                d1, d2 = _wav_dauer(q), _wav_dauer(pb["soll"][t]["quelle"])
+                if d1 is not None and d2 is not None and abs(d1 - d2) <= tol:
+                    uebern.setdefault((lg, spur), {})[t] = (q, w)
+                    continue
+            alle.append((f"{lg}|{spur}|{t}", q, w))
+    out = {k: {} for k in plan}
+    t0 = time.time()
+    if alle:
+        from pipeline import spuren as _SP
+        print(f"[520] FA-Buendel: {len(alle)} Saetze ueber "
+              f"{len({k.rsplit('|', 1)[0] for k, _, _ in alle})} Spur(en) in einem Lauf, erwartet "
+              f"~{_SP.modal_schaetzung(len(alle), 'fa')} min "
+              f"(inkl. Anlauf)", flush=True)
+        zeit = fa_zeiten(alle, werk, "alle", rg["fa"])
+        for k, _, _ in alle:
+            lg, spur, t = k.split("|", 2)
+            out[(lg, spur)][t] = raender(zeit.get(k))
+    # Uebernahme aus dem Hoerbuch (neu ausgerichtet oder aktuell im Manifest)
+    quelle, nach = {}, []
+    for (lg, spur), xs in uebern.items():
+        pb = plan[(lg, "hoerbuch")]
+        for t, (q, w) in xs.items():
+            if t in out[(lg, "hoerbuch")]:
+                r = out[(lg, "hoerbuch")][t]
+            else:
+                e = pb["m"].get(f"hoerbuch/{t}") or {}
+                r = tuple(e["w"]) if e.get("w") and e.get("fa_hash") == pb["soll"][t]["fa"] else None
+            if r:
+                out[(lg, spur)][t] = r
+                quelle.setdefault((lg, spur), {})[t] = "hoerbuch"
+            else:
+                nach.append((f"{lg}|{spur}|{t}", q, w))
+    if nach:                                       # Hoerbuch ohne Raender -> diese Hoerspiel-Saetze selbst ausrichten
+        zeit = fa_zeiten(nach, werk, "alle", rg["fa"])
+        for k, _, _ in nach:
+            lg, spur, t = k.split("|", 2)
+            out[(lg, spur)][t] = raender(zeit.get(k))
+    info = {"fa_saetze": len(alle) + len(nach), "fa_uebernommen": sum(len(v) for v in quelle.values()),
+            "fa_min": round((time.time() - t0) / 60, 2)}
+    return out, quelle, info
+
+
+def _bauen(werk, lg, spur, p, rg, saetze, kap, neu, fa_vorab=None, fa_quelle=None):
+    """FA fuer offene Saetze, dann je betroffenem Kapitel: schneiden, Tempo, Lautheit -> Endfassung.
+    fa_vorab {tid: raender}: Ergebnis aus _fa_buendel (dann keine eigene Ausrichtung)."""
+    m, soll, tempo = p["m"], p["soll"], p["tempo"]
+    zd = final_dir(werk, lg, spur)
+    fa_quelle = fa_quelle or {}
+    # FA-Raender
+    jobs = _fa_jobs(p, spur, saetze, neu)
+    if fa_vorab is None:
+        zeit = fa_zeiten(jobs, werk, lg, rg["fa"]) if jobs else {}
+        fa = {t: raender(zeit.get(t)) for t, _, _ in jobs}
+    else:
+        fa = {t: fa_vorab.get(t) for t, _, _ in jobs}
     # Kapitel
     kapitel = collections.OrderedDict()
     for t in p["ids"]:
@@ -883,9 +1020,11 @@ def _bauen(werk, lg, spur, p, rg, saetze, kap, neu):
         with m_sperre:
             for t, z, dauer in neu_e:
                 alt_e = m.get(f"{spur}/{t}") or {}
+                fq = fa_quelle.get(t) if t in fa else (alt_e.get("fa_quelle") if alt_e.get("fa_hash") == soll[t]["fa"]
+                                                       else None)
                 m.setzen(f"{spur}/{t}", soll[t]["ein"], datei=z, fa_hash=soll[t]["fa"], w=info[t]["w"],
                          rand=info[t]["rand"], tempo=tempo, quelle_hash=soll[t]["q_hash"], kapitel=k,
-                         dauer=dauer, sprache=alt_e.get("sprache"))
+                         dauer=dauer, sprache=alt_e.get("sprache"), **({"fa_quelle": fq} if fq else {}))
             km[f"{spur}/{k}"] = {"hash": kh, "lufs_vor": round(lu, 2), "gain_db": round(gain, 2), "begrenzt": begrenzt,
                                  "lufs": round(lu2, 2), "peak": round(pk2, 2), "saetze": len(tids)}
             if seg_meta:
@@ -909,8 +1048,46 @@ def _bauen(werk, lg, spur, p, rg, saetze, kap, neu):
     m.speichern()
 
 
-def _sprache_pruefen(werk, lg, spur, p, rg):
-    """Whisper je Endfassung (nur neue Datei-Hashes, Stichprobe); -> gekippte tids."""
+def _sprache_jobs(p, spur, rg):
+    """Whisper-Jobs einer Spur: [(tid, endfassung)] – nur neue Datei-Hashes, Stichprobe, ohne Fremdsaetze."""
+    m, jobs = p["m"], []
+    nach_stimme = rg.get("stichprobe_art", "stimmen") == "stimmen"
+    for t in p["soll"]:
+        e = m.get(f"{spur}/{t}") or {}
+        dabei = t in (p.get("stimmen") or ()) if nach_stimme else stichprobe(t, int(rg["stichprobe"]))
+        if not e or not dabei or p["soll"][t].get("fremd"):
+            continue
+        if (e.get("sprache") or {}).get("datei_hash") != e.get("datei_hash"):
+            jobs.append((t, m._abs(e["datei"])))
+    return jobs
+
+
+def _sprache_buendel(werk, plan, rg):
+    """Whisper fuer ALLE Sprachen x Spuren in einem Lauf (CK 08.12.2026). -> {(lg, spur): {tid: (datei_hash, r)}}."""
+    if rg["sprache"] == "aus":
+        return {}
+    alle, hs = [], {}
+    for (lg, spur), p in plan.items():
+        for t, pf in _sprache_jobs(p, spur, rg):
+            k = f"{lg}|{spur}|{t}"
+            alle.append((k, pf, lg))
+            hs[k] = (p["m"].get(f"{spur}/{t}") or {}).get("datei_hash")
+    if not alle:
+        return {}
+    from pipeline import spuren as SP
+    print(f"[520] Whisper-Buendel: {len(alle)} Saetze, erwartet ~{SP.modal_schaetzung(len(alle), 'whisper')} min "
+          f"(inkl. Anlauf)", flush=True)
+    res = sprache(alle, werk, "alle", rg["sprache"])      # eine Sitzung, Sprache je Eintrag
+    out = {}
+    for k, _, _ in alle:
+        lg, spur, t = k.split("|", 2)
+        out.setdefault((lg, spur), {})[t] = (hs[k], res.get(k) or {"fehler": "kein Ergebnis"})
+    return out
+
+
+def _sprache_pruefen(werk, lg, spur, p, rg, res_vorab=None):
+    """Whisper je Endfassung (nur neue Datei-Hashes, Stichprobe); -> gekippte tids.
+    res_vorab {tid: (datei_hash, ergebnis)} aus _sprache_buendel – gilt nur bei gleichem Datei-Hash."""
     m = p["m"]
     if rg["sprache"] == "aus":
         return []
@@ -933,7 +1110,14 @@ def _sprache_pruefen(werk, lg, spur, p, rg):
         st, c = urteil({"text": sx.get("text"), "top": sx.get("top"), "p": sx.get("p"), "dauer": e.get("dauer")},
                        p["soll"][t]["text"], lg, rg)
         sx.update(stufe=st, cer=c)
-    res = sprache(jobs, werk, lg, rg["sprache"]) if jobs else {}
+    res = {}
+    for t, _ in jobs:
+        dh, r = (res_vorab or {}).get(t) or (None, None)
+        if r is not None and dh == (m.get(f"{spur}/{t}") or {}).get("datei_hash"):
+            res[t] = r
+    rest = [(t, pf) for t, pf in jobs if t not in res]
+    if rest:
+        res.update(sprache(rest, werk, lg, rg["sprache"]))
     for t, _ in jobs:
         e = m.get(f"{spur}/{t}")
         r = res.get(t) or {"fehler": "kein Ergebnis"}
@@ -1025,7 +1209,7 @@ def main(argv=None):
     ap.add_argument("--wer")
     ap.add_argument("--tempo", action="append", metavar="[LG=]F")
     for k in ("vor", "nach", "rand-max", "lufs", "lufs-tol", "peak-max", "cer-verdacht", "p-min", "kurz-s",
-              "verdacht-max", "ohne-fa-max"):
+              "verdacht-max", "ohne-fa-max", "fa-uebernahme-ms"):
         ap.add_argument(f"--{k}", type=float)
     for k in ("stichprobe", "versuche"):
         ap.add_argument(f"--{k}", type=int)
@@ -1056,6 +1240,7 @@ def main(argv=None):
     regler = {"tempo": tempo, "vor": a.vor, "nach": a.nach, "rand_max": a.rand_max, "lufs": a.lufs,
               "lufs_tol": a.lufs_tol, "peak_max": a.peak_max, "cer_verdacht": a.cer_verdacht, "p_min": a.p_min,
               "kurz_s": a.kurz_s, "verdacht_max": a.verdacht_max, "ohne_fa_max": a.ohne_fa_max,
+              "fa_uebernahme_ms": a.fa_uebernahme_ms,
               "stichprobe": a.stichprobe, "stichprobe_art": a.stichprobe_art, "versuche": a.versuche, "fa": a.fa, "sprache": a.sprache,
               "nachvertonen": None if a.nachvertonen is None else a.nachvertonen == "an",
               "segment_lautheit": None if a.segment_lautheit is None else a.segment_lautheit == "an",

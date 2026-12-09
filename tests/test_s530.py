@@ -63,7 +63,8 @@ class T530(unittest.TestCase):
     # ---------------------------------------------------------- Attrappen
     def fa(self, jobs, werk, lg, art):
         out = {}
-        for key, p, w in jobs:
+        for voll, p, w in jobs:
+            key = voll.rsplit("|", 1)[-1]          # 08.12.2026: gebuendelt "lg|spur|tid"
             self.jobs.append((key, art))
             with wave.open(p) as f:
                 d = f.getnframes() / f.getframerate()
@@ -71,7 +72,7 @@ class T530(unittest.TestCase):
                 d += 1.0
             n = len(w) or 1
             leer = key in self.leer if art == "modal" else key in self.cpu_leer
-            out[key] = [None] * len(w) if leer else [(0.1 + i * (d - 0.2) / n, 0.1 + (i + 1) * (d - 0.2) / n)
+            out[voll] = [None] * len(w) if leer else [(0.1 + i * (d - 0.2) / n, 0.1 + (i + 1) * (d - 0.2) / n)
                                                      for i in range(len(w))]
         return out
 

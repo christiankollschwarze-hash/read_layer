@@ -211,6 +211,41 @@ class T640(unittest.TestCase):
         self.assertEqual(st, {"en": "Charon", "de": "G-herr_a"})
         self.assertEqual(self.man("a")["meta"]["en"]["quelle"], "casting")
 
+    def test_zwei_stufen_hoechster_erzaehler_statt_stopp(self):
+        """basic + premium ohne Fish: Erzaehler der hoechsten Stufe (premium, Gemini) statt Stopp (CK 08.12.2026)."""
+        from pipeline import bestellung
+        prod = [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["epub"]},
+                {"sprache": "en", "inhalt": "hoerspiel", "stufe": "premium", "kanaele": ["taella"]}]
+        self.werk("z", produkte=prod)
+        S.ergebnis("z", "410", "auto", wer="test")
+        self.casting("z", "en", "premium")
+        b = bestellung.lesen("z")
+        info, fe, rs = P.stimme_waehlen("z", b, "en", {}, None, {})
+        self.assertIsNone(fe)
+        self.assertEqual((info["engine"], info["stufe"], info["stimme"]), ("gemini", "premium", "erz_x"))
+        # Regler uebersteuert weiter
+        self.casting("z", "en", "basic", stimme=s410.CB_STANDARD, gid=None)
+        info, fe, rs = P.stimme_waehlen("z", b, "en", {}, None, {"engine": {"en": "chatterbox"}})
+        self.assertEqual((info["engine"], info["stufe"]), ("chatterbox", "basic"), fe)
+
+    def test_fish_werk_vor_engine_wahl(self):
+        """Fish-Werk: Fish-Erzaehler der hoechsten Stufe, keine Engine-Wahl zwischen basic/premium."""
+        from pipeline import bestellung, fish_motor
+        prod = [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["epub"]},
+                {"sprache": "en", "inhalt": "hoerspiel", "stufe": "premium", "kanaele": ["taella"]}]
+        self.werk("f", produkte=prod)
+        S.ergebnis("f", "410", "auto", wer="test")
+        self.casting("f", "en", "premium")
+        config.AUDIO_MOTOR_STANDARD = "fish"
+        alt = fish_motor.fish_id
+        fish_motor.fish_id = lambda st, lg, anlegen=False: f"F-{st}"
+        try:
+            info, fe, rs = P.stimme_waehlen("f", bestellung.lesen("f"), "en", {}, None, {})
+        finally:
+            fish_motor.fish_id = alt
+        self.assertIsNone(fe)
+        self.assertEqual((info["engine"], info["stufe"], info["fish_id"]), ("fish", "premium", "F-erz_x"))
+
     def test_chatterbox_basic(self):
         prod = [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella"]}]
         self.werk("c", produkte=prod)

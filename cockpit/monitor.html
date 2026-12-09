@@ -1686,7 +1686,7 @@ MON["095"]={
     {g:"i",id:"text",n:"Text"},{g:"i",id:"hb",n:"Hörbuch"},{g:"i",id:"hs",n:"Hörspiel"},{g:"i",id:"teppich",n:"Klangteppich",t:"Ambient-Klang unter den Szenen (Beta). Bei Hörspiel nur dort; sonst im Hörbuch (extern fest eingemischt)"},
     {g:"i",id:"hook",n:"Hook",t:"Köder-Zitat aus dem Teaser (Kurz-Teaser)"},{g:"i",id:"teaser",n:"Teaser",t:"automatisch mit der TÆLLA App"},
     {g:"e",id:"epub",n:"EPUB"},{g:"e",id:"epub3",n:"EPUB3",t:"mit Hörbuch-Audio"},{g:"e",id:"ab",n:"Audio-Book"},
-    {g:"e",id:"hsx",n:"Hörspiel (ext.)",t:"Export-Fassung folgt in der Produktion"}],
+    {g:"e",id:"hsx",n:"Hörspiel (ext.) – noch nicht lieferbar",t:"Bestellbar, aber die Pipeline baut den Plattform-Export noch nicht: 700 liefert ihn nicht aus (kein Stopp), der Rest schon."}],
   HBK:{hb:"taella",epub3:"epub",ab:"extern"},HSK:{hs:"taella",hsx:"extern"},
   // Kostenposten aus P.angebot -> erste bestellte Zeile der Liste (sonst Grundpaket)
   POSTEN:{klangteppich:["teppich"],anker:["text","hb","hs"],wortzeiten:["hb","hs"],vertonung:["hb","epub3","ab","hs","hsx"],hoerspiel:["hs","hsx"]},
@@ -1823,7 +1823,7 @@ MON["095"]={
     else if(id=="text"||id=="epub"){const k=id=="text"?"taella":"epub";e.text=an?e.text.filter(x=>x!=k):[...e.text,k];}
     else if(this.HBK[id]){const k=this.HBK[id];
       if(an){e.hb.kan=e.hb.kan.filter(x=>x!=k);if(!e.hb.kan.length)e.hb.stufe="";}
-      else{if(!e.hb.stufe){e.hb.stufe="basic";e.hb.kan=[];}
+      else{if(!e.hb.stufe){e.hb.stufe=e.hs.stufe&&this.erlaubt("hoerbuch","premium").includes(k)?"premium":"basic";e.hb.kan=[];}   // EPUB3 neben Hörspiel: dieselbe Erzählerspur (CK 08.12.2026)
         if(!this.erlaubt("hoerbuch",e.hb.stufe).includes(k))e.hb.stufe="basic";   // z. B. EPUB3 bei ergänzter Premium-Spur
         e.hb.kan.push(k);}}
     else if(this.HSK[id]){const k=this.HSK[id];
@@ -3900,7 +3900,7 @@ const SM={
   geaendert(){return this.D&&this.gr.some((t,i)=>Math.abs(t-this.D.grenzen[i])>.001);},
   schliessen(){if(this.geaendert()&&!confirm("Änderungen verwerfen?"))return;this.stopp();this.o.style.display="none";this.buf=null;},
   async speichern(){if(!this.geaendert()&&!confirm("Nichts geändert – Kanten trotzdem als 'von Hand' festschreiben?"))return;
-    for(let i=1;i<this.gr.length;i++)if(this.gr[i]<=this.gr[i-1]){alert("Kanten müssen aufsteigen (Kante "+(i+1)+")");return;}
+    for(let i=1;i<this.gr.length;i++)if(this.gr[i]<this.gr[i-1]){alert("Kanten dürfen nicht fallen (Kante "+(i+1)+"); gleiche Kanten = stummer Satz");return;}
     this.stopp();const ok=await speichern({schnitt:{lg:this.D.lg,block:this.D.block,grenzen:this.gr}},"500");
     if(ok){this.D.grenzen=this.gr.slice();this.o.style.display="none";this.buf=null;}}
 };

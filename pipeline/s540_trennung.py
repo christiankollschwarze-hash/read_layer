@@ -459,6 +459,10 @@ def gpu_messen(paket, art):
     shutil.rmtree(erg, ignore_errors=True)
     os.makedirs(erg)
     t0 = time.time()
+    if art == "modal" and paket in _VORAB:              # aus messen_buendel (eine Sitzung fuer alle Sprachen)
+        daten, sek = _VORAB.pop(paket)
+        zipfile.ZipFile(io.BytesIO(daten)).extractall(erg)
+        return erg, sek
     if art == "modal":
         sys.path.insert(0, os.path.join(ROOT, "gpu_messung"))
         import messung_modal as mm
@@ -488,11 +492,42 @@ def _ergebnis_lesen(erg, man):
     return emb, diar
 
 
-def messen(werk, lg, p, rg):
-    """Paket bauen, Praat lokal, ECAPA/pyannote; Ergebnis bleibt unter work/_540/<lg>/paket/."""
+_VORAB = {}   # paket_dir -> (ergebnis.zip bytes, Sekunden-Anteil) aus messen_buendel
+
+
+def vorbereiten(werk, lg, p, rg):
+    """Paket bauen + Praat lokal -> (paket_dir, man, praat, ref)."""
     d = os.path.join(arbeit_dir(werk, lg), "paket")
     man, praat, ref = paket_bauen(p, d, rg)
     manifest.json_atomar(os.path.join(d, "praat.json"), praat, indent=1)
+    return d, man, praat, ref
+
+
+def messen_buendel(werk, auftraege, rg):
+    """CK 08.12.2026: alle Sprachen in EINER Modal-Sitzung messen (messung_modal.messen nimmt eine Paketliste).
+    auftraege {lg: p} -> {lg: vorbereitet}; Ergebnisse liegen in _VORAB fuer gpu_messen. Fehler -> leer (Einzelweg)."""
+    if rg["messung"] != "modal" or len(auftraege) < 2:
+        return {}
+    vb = {lg: vorbereiten(werk, lg, p, rg) for lg, p in auftraege.items()}
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "gpu_messung"))
+        import messung_modal as mm
+        from pipeline import spuren as SP
+        t0 = time.time()
+        print(f"[540] Messung Modal fuer {', '.join(sorted(vb))} in einem Lauf ...", flush=True)
+        with SP.modal_platz():
+            daten = mm.messen([v[0] for v in vb.values()])
+        sek = (time.time() - t0) / len(vb)
+        for v in vb.values():
+            _VORAB[v[0]] = (daten[v[0]], sek)
+    except Exception as ex:
+        print(f"[540] Buendel-Messung nicht moeglich ({type(ex).__name__}: {str(ex)[:120]}) -> je Sprache")
+    return vb
+
+
+def messen(werk, lg, p, rg, vorbereitet=None):
+    """Paket bauen, Praat lokal, ECAPA/pyannote; Ergebnis bleibt unter work/_540/<lg>/paket/."""
+    d, man, praat, ref = vorbereitet or vorbereiten(werk, lg, p, rg)
     erg, sek = gpu_messen(d, rg["messung"])
     if rg["messung"] == "modal":
         usage_log.log_gpu(werk, STAGE, sek, gpu="T4", extra={"sprache": lg})
@@ -743,10 +778,13 @@ def run(werk, wer=None, regler=None, nur_lang=None, neu=False, trocken=False):
         spr = (_json(sp, {}) or {}).get("saetze") or {}
         c = s410.laden(werk)
         m510 = manifest.Manifest(werk, "510_overlay", stage="510")
-        for lg, stufe in sorted(ziele.items()):
-            if durchgang and lg not in nachrunde_lg:
-                continue
-            p = plan_sprache(werk, lg, stufe, c, data, spr, m510, rg)
+        lgs = [lg for lg in sorted(ziele) if not (durchgang and lg not in nachrunde_lg)]
+        plan_d = {lg: plan_sprache(werk, lg, ziele[lg], c, data, spr, m510, rg) for lg in lgs}
+        vorab_roh = {lg: (None if neu and not durchgang else messung_laden(werk, lg, p)) for lg, p in plan_d.items()
+                     if not p["fehler"] and not (mock.aktiv() or trocken)}
+        vb = messen_buendel(werk, {lg: plan_d[lg] for lg, r in vorab_roh.items() if r is None}, rg)
+        for lg in lgs:
+            p = plan_d[lg]
             plaene[lg] = p
             if p["fehler"]:
                 ergebnisse[lg] = None
@@ -754,7 +792,7 @@ def run(werk, wer=None, regler=None, nur_lang=None, neu=False, trocken=False):
             if mock.aktiv() or trocken:
                 ergebnisse[lg] = mock_auswertung(p) if mock.aktiv() else None
                 continue
-            roh = None if neu and not durchgang else messung_laden(werk, lg, p)
+            roh = vorab_roh.get(lg)
             fehler = None
             for versuch in (1, 2):
                 if roh is not None:
@@ -762,7 +800,7 @@ def run(werk, wer=None, regler=None, nur_lang=None, neu=False, trocken=False):
                 try:
                     print(f"[540] {lg}: Messung {rg['messung']} ({len(p['stuecke'])} Figurenstuecke, "
                           f"{len(p['erz'])} Erzaehlersaetze, Versuch {versuch})")
-                    roh = messen(werk, lg, p, rg)
+                    roh = messen(werk, lg, p, rg, vorbereitet=vb.pop(lg, None) if versuch == 1 else None)
                 except Exception as ex:                       # Modal/pyannote/Praat
                     fehler = f"{type(ex).__name__}: {str(ex)[:200]}"
                     print(f"[540] {lg}: Messfehler {fehler}")

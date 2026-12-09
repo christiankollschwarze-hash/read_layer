@@ -92,7 +92,8 @@ def extern_plan(werk, b, lg, prod, plan):
     from pipeline import s080_mandant, s410_casting, s615_cover_final as s615, s700_guard, status
     stt = status.laden(werk)
     stufen = sorted({x.get("stufe") or "basic" for _, x in prod})
-    gem = [s for s in stufen if s in GEMINI_STUFEN]
+    # nur echtes Gemini-Audio (Engine laut fish_motor; Fish-Premium ist kein Gemini, CK 08.12.2026)
+    gem = sorted({x.get("stufe") for _, x in prod if s700_guard.gemini_audio(b, dict(x, sprache=x.get("sprache") or lg))})
     pl = plattformen()
     if gem and "extern" not in s700_guard.gemini_kanaele():
         plan.befunde.append(("gemini_regel", f"Stufe {', '.join(gem)} (Gemini-Audio) nicht an Kanal extern "

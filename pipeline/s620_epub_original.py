@@ -87,13 +87,13 @@ def _frei(werk, stage, scope=None, d=None):
 
 # ------------------------------------------------------------ Bestellung
 def varianten(b, stage):
-    """[(lg, variante)] laut Bestellung: Text bei Text/EPUB, Audio bei Hoerbuch Basic/EPUB."""
+    """[(lg, variante)] laut Bestellung: Text bei Text/EPUB, Audio bei Hoerbuch/EPUB (jede Stufe)."""
     lgs = [b.quellsprache] if stage == STAGE_Q else list(b.zielsprachen)
     out = []
     for lg in lgs:
         if b.hat(sprache=lg, inhalt="text", kanal="epub"):
             out.append((lg, "text"))
-        if b.hat(sprache=lg, inhalt="hoerbuch", stufe="basic", kanal="epub"):
+        if b.hat(sprache=lg, inhalt="hoerbuch", kanal="epub"):   # jede Stufe (EPUB3 premium seit 08.12.2026)
             out.append((lg, "audio"))
     return out
 

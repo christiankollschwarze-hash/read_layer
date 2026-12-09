@@ -39,6 +39,71 @@ def anzahl(roh=None, feld=None, wert=None, stage=None):
     return STANDARD
 
 
+def lokal_unter():
+    """Kleinlaeufe unter dieser Satzzahl laufen lokal auf CPU statt Modal (Kaltstart ~3-4 min). config.MODAL_LOKAL_UNTER,
+    Standard 20 (CK 08.12.2026: 'unter 20 -> lokal' wie die Sprachpruefung 640); 0 = immer Modal."""
+    try:
+        return max(0, int(getattr(config, "MODAL_LOKAL_UNTER", 20)))
+    except (TypeError, ValueError):
+        return 20
+
+
+def lokal(n):
+    return 0 < n < lokal_unter()
+
+
+# Container-Sekunden je Satz (gemessen Thief 07.12.2026: FA 3220 Saetze 9,1 min, Whisper ~45 Saetze ~5 min fast nur
+# Anlauf) und fester Aufschlag fuer Anlauf/Hochfahren (Image, Modell laden) – CK 08.12.2026
+MODAL_S_JE_SATZ = {"fa": 1.0, "whisper": 1.5}
+MODAL_ANLAUF_S = 240
+
+
+def modal_schaetzung(n, art, plaetze=None):
+    """Erwartete Minuten fuer n Saetze einer Modal-Phase: Anlauf (config.MODAL_ANLAUF_S) + n x s/Satz / Plaetze.
+    Kleinlauf lokal -> nur n x s/Satz (CPU-Wert grob x 3)."""
+    s_je = float((getattr(config, "MODAL_S_JE_SATZ", None) or MODAL_S_JE_SATZ).get(art, 1.0))
+    if lokal(n):
+        return round(n * s_je * 3 / 60, 1)
+    p = max(1, int(plaetze or min(len(modal_stuecke(list(range(n)))) or 1, 10)))
+    return round((float(getattr(config, "MODAL_ANLAUF_S", MODAL_ANLAUF_S)) + n * s_je / p) / 60, 1)
+
+
+def ram_frei():
+    """Freier Arbeitsspeicher in Bytes (Windows GlobalMemoryStatusEx, Linux /proc/meminfo); unbekannt -> None."""
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class _MS(ctypes.Structure):
+                _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                            ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                            ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                            ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                            ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+            m = _MS()
+            m.dwLength = ctypes.sizeof(_MS)
+            return int(m.ullAvailPhys) if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)) else None
+        with open("/proc/meminfo") as f:
+            for z in f:
+                if z.startswith("MemAvailable:"):
+                    return int(z.split()[1]) * 1024
+    except Exception:
+        return None
+    return None
+
+
+def anzahl_ram(n, bytes_je_job, anteil=0.6, frei=None):
+    """Spurenzahl n gedeckelt auf den freien RAM (CK 08.12.2026, Thief 650 ArrayMemoryError):
+    floor(frei * anteil / bytes_je_job), mindestens 1. -> (n, grund oder None)."""
+    frei = ram_frei() if frei is None else frei
+    if not frei or not bytes_je_job:
+        return n, None
+    k = max(1, int(frei * anteil // bytes_je_job))
+    if k >= n:
+        return n, None
+    return k, f"RAM: {frei / 1e9:.1f} GB frei, ~{bytes_je_job / 1e9:.2f} GB je Job -> {k} statt {n} Spuren"
+
+
 def parallel(werk, stage, jobs, fn, n, einheit="Kapitel", gewicht=None, fortschritt_an=True, text=True):
     """-> (Ergebnisse in Reihenfolge der jobs, info). gewicht: Liste je Job (z. B. Zeichen) fuer die Schaetzung."""
     jobs = list(jobs)

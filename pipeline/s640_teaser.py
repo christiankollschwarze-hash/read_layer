@@ -186,6 +186,15 @@ def genre_geschlecht(meta, autor_json):
     return std, f"{gr}"
 
 
+STUFEN_RANG = ("basic", "premium", "drama")
+
+
+def hoechste_stufe(stufen):
+    """Hoechste bestellte Audio-Stufe (drama > premium > basic); unbekannte zaehlen nicht."""
+    bek = [s for s in stufen if s in STUFEN_RANG]
+    return max(bek, key=STUFEN_RANG.index) if bek else None
+
+
 def stimme_waehlen(werk, b, lg, meta, autor_json, rg):
     """-> (info | None, fehler, ruecksprung). info: stimme, engine, gemini_id, referenz, adapter, quelle, grund."""
     from pipeline import s410_casting as s410
@@ -193,20 +202,31 @@ def stimme_waehlen(werk, b, lg, meta, autor_json, rg):
     stufen = s500._stufen(b).get(lg) or []
     manuell = (rg.get("stimme") or {}).get(lg)
     if stufen:
-        engine, stufe, fe = s500.engine_waehlen(stufen, (rg.get("engine") or {}).get(lg))
+        # Teaser = immer Erzaehlerstimme je Sprache (CK 08.12.2026). Erst Fish-Werk pruefen (dann Fish, egal welche
+        # Stufen), sonst Erzaehler der hoechsten Audio-Stufe statt Stopp "zwei Engines"; Regler --engine uebersteuert.
+        from pipeline import fish_motor
+        vorgabe = (rg.get("engine") or {}).get(lg)
+        ist_fish = not vorgabe and fish_motor.motor(b.roh, lg) == "fish"  # Fish-Werk: Fish-Erzaehler (26.11.2026)
+        stufe = hoechste_stufe(stufen)
+        if vorgabe == "fish":
+            engine, fe = "fish", None
+        elif vorgabe:
+            engine, stufe, fe = s500.engine_waehlen(stufen, vorgabe)
+        elif ist_fish:
+            engine, fe = "fish", None
+        else:
+            engine, fe = (s500.ENGINE.get(stufe), None) if stufe else (None, f"keine Audio-Stufe ({', '.join(stufen)})")
         if fe:
-            return None, fe + " (Regler --engine LG=...)", "640"
+            return None, fe, "640"
         c = s410.laden(werk)
         if not s410.freigegeben(c):
             return None, "casting.json nicht freigegeben", "410"
-        from pipeline import fish_motor
-        ist_fish = fish_motor.motor(b.roh, lg) == "fish"  # Fish-Werk: Teaser mit der Fish-Erzaehlerstimme (26.11.2026)
-        info, fe = s500.stimme(c, lg, stufe, "fish" if ist_fish else engine)
+        info, fe = s500.stimme(c, lg, stufe, engine)
         if fe:
             return None, fe, "410"
-        info.update(engine=engine, stufe=stufe, quelle="casting", grund=f"Erzaehler des Werks ({stufe})")
-        if ist_fish:
-            info["engine"] = "fish"
+        info.update(engine=engine, stufe=stufe, quelle="casting",
+                    grund=f"Erzaehler des Werks ({stufe}{', Fish-Werk' if ist_fish else ''})")
+        if engine == "fish":
             try:
                 info["fish_id"] = fish_motor.fish_id(info["stimme"], lg, anlegen=True)
             except Exception as e:
@@ -697,7 +717,7 @@ def main(argv=None):
     ap.add_argument("--wer")
     ap.add_argument("--stimme", action="append", metavar="LG=NAME|weg", help="Stimme je Sprache manuell")
     ap.add_argument("--stil", action="append", metavar="LG|*=TEXT|weg", help="Gemini-Stil (Standard aus meta.ton)")
-    ap.add_argument("--engine", action="append", metavar="LG=gemini|chatterbox")
+    ap.add_argument("--engine", action="append", metavar="LG=gemini|chatterbox|fish")
     ap.add_argument("--tempo", action="append", metavar="LG|*=F")
     ap.add_argument("--aussprache", choices=["an", "aus"], help="Aussprachehinweis Autor")
     ap.add_argument("--fa", choices=["modal", "cpu"])
@@ -733,8 +753,8 @@ def main(argv=None):
                                ("tempo", a.tempo, True)):
             p = paare(xs, name, zahl)
             if p:
-                if name == "engine" and any(v not in (None, "gemini", "chatterbox") for v in p.values()):
-                    raise ValueError("--engine gemini|chatterbox")
+                if name == "engine" and any(v not in (None, "gemini", "chatterbox", "fish") for v in p.values()):
+                    raise ValueError("--engine gemini|chatterbox|fish")
                 aend[name] = p
         for name, v in (("aussprache", a.aussprache), ("fa", a.fa), ("sprache", a.sprachpruefung)):
             if v:
