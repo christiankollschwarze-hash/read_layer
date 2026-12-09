@@ -3,7 +3,7 @@ Funktion:     Zerlegt jeden Satz mit woertlicher Rede je Hoerspiel-Sprache REGEL
               (pipeline/redetrennung: innen = Figur, aussen = Erzaehler, Rede ueber mehrere Saetze mit Zustand je
               Kapitel) und laesst das Modell nur noch entscheiden, WER ein Redestueck spricht – Auswahl nur aus der
               Figurentabelle 210 (Aliasse aufgeloest auf die id). Danach Lektorat-Tor (Mensch) vor dem Casting 410.
-Wirkungsweise: Je Kapitel x Hoerspiel-Sprache: Saetze mit Rede + Nachbarn als Kontext, DeepSeek (Rolle caster,
+Wirkungsweise: Je Kapitel x Hoerspiel-Sprache: Saetze mit Rede + Nachbarn als Kontext, Gemini 3.8 Flash (Rolle caster,
               Regler --modell) in Teilen a --teil Redesaetzen; Ausgangssprache als Referenzzeile. Kaputte/fehlende
               Antworten oder unbekannte Figur -> 1x einzeln neu (mit Kontext), danach Rueckfall Erzaehler (gezaehlt).
               Checkpoint work/ckpt/420/<kap>__<lg>.json mit Hash je Satz: geaenderter Satz -> neu zugeordnet.

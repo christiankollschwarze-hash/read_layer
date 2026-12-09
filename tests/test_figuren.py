@@ -182,3 +182,29 @@ class TExport(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TRegieModell(unittest.TestCase):
+    """CK 09.12.2026: Regie-Aufgaben (Denkarbeit vor der Produktion) auf Gemini 3.8 Flash, EU-Modus weicht aus."""
+
+    def test_regie_aufgaben_gemini_produktion_deepseek(self):
+        from config import config as C
+        for t in ("profiler", "caster", "ssml"):
+            self.assertEqual(C.MODELS[t], "gemini-3.8-flash", t)
+        for t in ("tagger", "translator", "pretranslator", "validator", "aligner"):
+            self.assertTrue(C.MODELS[t].startswith("deepseek"), t)
+
+    def test_eu_modus_weicht_aus(self):
+        from unittest import mock as M
+        from pipeline import api_layer, eu_modus
+        gesehen = []
+
+        def fang(model, werk=None):
+            gesehen.append(model)
+            raise RuntimeError("stopp")
+        for eu, task, soll in ((True, "caster", "deepseek-flash"), (False, "caster", "gemini-3.8-flash"),
+                               (True, "translator", "deepseek-flash")):
+            with M.patch.object(eu_modus, "aktiv", return_value=eu), M.patch.object(eu_modus, "text_modell", fang):
+                with self.assertRaises(RuntimeError):
+                    api_layer._live_response(task, "x")
+            self.assertEqual(gesehen[-1], soll, (eu, task))

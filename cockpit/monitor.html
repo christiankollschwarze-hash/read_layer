@@ -2469,7 +2469,7 @@ MON["430"]={
     if(!this.kap||!sp.kapitel.some(k=>k.kap==this.kap))this.kap=(sp.kapitel[0]||{}).kap;
     const wr=d.werk_regler;
     let h=`<div class="box"><h2>1 Anzeigen</h2>
-     ${!d.vorhanden?'<div class="klein err">Noch keine Fish-Regie – 430 laufen lassen (DeepSeek, Cent-Betrag).</div>':""}
+     ${!d.vorhanden?'<div class="klein err">Noch keine Fish-Regie – 430 laufen lassen (Gemini 3.8 Flash, Cent-Betrag).</div>':""}
      <div class="feld">
       <span>Werk</span><span>${L.map(lg=>`<button class="${lg==this.lg?"haupt":""}" onclick="MON['430'].wechsel('${lg}')">${esc(lg)} · ${d.sprachen[lg].art=="hoerbuch"?"Hörbuch · "+(d.sprachen[lg].mit_anweisung||0)+" Erzähler-Anweisungen":d.sprachen[lg].kapitel.reduce((a,k)=>a+k.figuren,0)+" Figurenbeiträge"}</button>`).join(" ")}${d.datum?" · Stand "+esc(d.datum.slice(0,16).replace("T"," ")):""}</span>
       <span>Vertonung</span><span>${sp.bloecke} Blöcke · ${(sp.zeichen||0).toLocaleString("de-DE")} Zeichen · Fish-API ~${(+sp.usd_500).toFixed(2)} $ (Stage 500)</span>

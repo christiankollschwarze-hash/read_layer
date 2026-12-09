@@ -1993,7 +1993,7 @@ def _m210_daten(book_id):
     modell = info.get("modell") or config.MODELS.get("profiler")
     return {"sprache": src, "ziele": ziele, "vorhanden": bool(prof), "herkunft_profil": info.get("herkunft"),
             "modell": modell, "standard_modell": config.MODELS.get("profiler"),
-            "modelle": [m for m in getattr(config, "PREISE", {}) if m.startswith("deepseek")],
+            "modelle": [m for m in getattr(config, "PREISE", {}) if m.startswith(("deepseek", "gemini")) and "tts" not in m and "image" not in m],
             "zeichen": len(text), "kosten_neu": round(P.kosten_schaetzen(len(text), modell), 3),
             "style": prof.get("style") or {}, "voice_note_fest": roh.get("voice_note_fest"),
             "figuren": figuren, "figur_min": P.FIGUR_MIN, "glossar": glossar,

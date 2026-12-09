@@ -242,14 +242,21 @@ def eigene_rechte(book_id):
 DEEPSEEK_MAX_OUT = 64000   # Obergrenze max_tokens fuer DeepSeek (17.10.2026: 16000 schnitt das Profil von Peter Pan ab; v4 erlaubt bis 384k)
 # CK 26.11.2026: alle DeepSeek-Textaufgaben auf "deepseek-flash" (= V4.1-Flash-1017, Preisliste 26.11.: 0,30/0,006/1,20 $,
 # Nebenzeit halb). Alt: v4-pro fuer profiler/pretranslator/translator/caster/modernizer. "deepseek-v4-flash" ist abgekuendigt.
+# CK 09.12.2026: "Regie" = Denkarbeit vor der Produktion (Buchverstaendnis, Figuren, Casting, Sprecherzuordnung,
+# Ausdrucks-/Regieanweisungen, Klangteppich-Planung) auf Gemini 3.8 Flash; Produktion (Tagging, Uebersetzung,
+# Pruefung, Alignment, Modernisierung) bleibt DeepSeek. EU-Modus: Regie-Aufgaben weichen auf REGIE_MODELL_EU aus.
+REGIE_MODELL = "gemini-3.8-flash"
+REGIE_AUFGABEN = ("profiler", "caster", "ssml")
+REGIE_MODELL_EU = "deepseek-flash"      # im EU-Modus -> Mistral EU (eu_modus.text_modell)
+REGIE_DENK_BUDGET = 4096                # Gemini-Denkbudget je Aufruf, wenn der Aufrufer keins setzt (kommt zu max_tokens dazu)
 MODELS = {
     "tagger":        "deepseek-flash",      # Stage 50: Segmentierung (12.10.2026, vorher gemini-2.5-flash-lite)
-    "profiler":      "deepseek-flash",       # Stage 51: Buch-Profil (12.10.2026, vorher gemini-2.5-pro)
+    "profiler":      "gemini-3.8-flash",     # 210 Profil/Figuren, 600 Klappentext (Regie, CK 09.12.2026; vorher deepseek-flash)
     "pretranslator": "deepseek-flash",       # Stage 02: Kontext-Vooruebersetzung
     "translator":    "deepseek-flash",       # Stage 03: Satzgenaue Uebersetzung
     "backtranslator": "deepseek-flash",     # Stage 330: Rueckuebersetzung (02.11.2026, vorher translator = pro; CK)
     "validator":     "deepseek-flash",      # Stage 55: Pruefung (12.10.2026, vorher gemini-2.5-flash = Kostenfalle durch Denk-Token)
-    "ssml":          "deepseek-flash",      # Stage 56: Audio-Regie (12.10.2026, vorher gemini-2.5-flash)
+    "ssml":          "gemini-3.8-flash",    # Stage 56: Audio-Regie (Regie, CK 09.12.2026; vorher deepseek-flash)
     "tts":           "gemini-3.8-flash-tts",   # Stage 40/58: Sprachsynthese (08.10.2026, vorher gemini-2.5-pro-tts)
                                                # Alternative billiger: "gemini-3.8-flash-lite-tts"
     "aligner":       "deepseek-flash",      # Stage 54a: Wort/Phrasen-Alignment (reasoning-frei, robustes JSON)
@@ -336,7 +343,7 @@ FISH_MODELL = "drama-3"
 AUDIO_MOTOR_STANDARD = "fish"
 FISH_USD_JE_MIO_BYTES = 15.0
 # AP Fish-Modal 25.11.2026: Weiche fish_weg api|modal|auto (book.json, Standard auto), Self-Hosting gpu_fish/fish_modal.py
-FISH_REGIE_PARALLEL = 5          # 430: Kapitel gleichzeitig bei DeepSeek (Momente)
+FISH_REGIE_PARALLEL = 5          # 430: Kapitel gleichzeitig (Momente)
 FISH_MODAL_FREI = True           # CK-Freigabe 25.11.2026 (Pruefblock + Prosodietest SGLang-Omni = fish-speech hoerbar gleich)
 FISH_MODAL_AB_ZEICHEN = 60000    # auto: Zeichen je Sprache (Bloecke inkl. Anweisungen) >= Schwelle -> modal (~1 Audiostunde)
 FISH_MODAL_GPU = "H100"          # Preisannahme (gpu_fish: READLAYER_FISH_GPU, Standard H100,L40S)
@@ -565,7 +572,7 @@ config = _sys.modules[__name__]
 # ============================================================
 # Register aller designten Stimmen (Samenbank), werkuebergreifend.
 STIMMEN_DIR = os.path.join(BASE_DIR, "stimmen_archiv")
-MODELS["caster"] = MODELS["profiler"]          # Figuren-Steckbriefe + Stage 57b (seit 12.10.2026 DeepSeek)
+MODELS["caster"] = REGIE_MODELL                # 410 Casting, 420 Sprecher, 430 Fish-Regie, 550 Klangteppich (CK 09.12.2026)
 CASTING_AKTIV = False          # True = Stage 57 fuer ALLE Werke; sonst nur book.json besetzung_modus
 CASTING_AUTO_DESIGN = False    # True = fehlende Stimmen im Pipeline-Lauf automatisch designen
 CASTING_SCHWELLE = 70          # Mindest-Passung (0-100) fuer Wiederverwendung aus dem Archiv

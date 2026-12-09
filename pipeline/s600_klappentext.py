@@ -26,7 +26,7 @@ Gate:         je Sprache Pflicht: Bloecke vollstaendig (Erzeugen 3 Bloecke, Auto
               User-ePub -> immer Mensch; Mandant verlag -> immer Mensch, Klappentext fehlt -> Stopp (150).
               Quelltext fehlt, Gate 190 bzw. 330 nicht frei -> Stopp. Mock im Live-Lauf -> Stopp.
               Mensch-Freigabe gilt bei gleichem ausgabe_hash.
-Kosten:       usage_log Stage 600 (2 Aufrufe deepseek, ~0,3 ct je Werk).
+Kosten:       usage_log Stage 600 (2 Aufrufe MODELS profiler = Gemini 3.8 Flash seit 09.12.2026).
 Regler:       --modus uebernehmen|erzeugen, --modell, --neu, --koeder TEXT (Passage im Werktext waehlen),
               --genre WERT, --geschlecht weiblich|maennlich|unklar, --ersetzen BLOCK:I:LG=TEXT (Satz manuell),
               --block-neu BLOCK (Block neu erzeugen), --laenge-max 1200 (je Werk, book.json klappentext_regler),
@@ -227,7 +227,7 @@ def _llm(werk, system, prompt, schema, modell=None):
     if modell:
         config.MODELS["profiler"] = modell
     try:
-        roh = api_layer.call_model("profiler", voll, temperature=0.3, max_tokens=16000)
+        roh = api_layer.call_model("profiler", voll, temperature=0.3, max_tokens=16000, json=True)
     finally:
         config.MODELS["profiler"] = alt
     if not roh:

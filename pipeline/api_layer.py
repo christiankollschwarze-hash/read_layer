@@ -151,6 +151,8 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
     # EU-Modus (28.11.2026, pipeline/eu_modus.py): DeepSeek -> dasselbe Modell bei Mistral (EU-Endpunkt), US-Anbieter gesperrt.
     # "mistral/<id>" = Fremdmodell ueber die Mistral-API auch ausserhalb des EU-Modus.
     from pipeline import eu_modus
+    if task in getattr(config, "REGIE_AUFGABEN", ()) and model.startswith(("gemini", "or/")) and eu_modus.aktiv():
+        model = getattr(config, "REGIE_MODELL_EU", "deepseek-flash")      # Regie im EU-Modus (09.12.2026)
     model, eu = eu_modus.text_modell(model)
     ueber_mistral = eu or model.startswith(("mistral/", "mistral-", "magistral-", "ministral-"))
     if model.startswith("mistral/"):
@@ -264,6 +266,10 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
         if not config.GEMINI_API_KEY:
             raise EnvironmentError("GEMINI_API_KEY fehlt (live-Modus).")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        denk = kwargs.get("denk_budget")
+        if denk is None and task in getattr(config, "REGIE_AUFGABEN", ()):
+            denk = getattr(config, "REGIE_DENK_BUDGET", None)              # Regie: Denken nicht auf Kosten der Antwort
+        aus = int(kwargs.get("max_tokens", 65000)) + (int(denk) if denk and kwargs.get("max_tokens") else 0)
         datenfluss.vermerken("gemini", url, task, model, len(prompt))
         resp = _post_robust(
             url,
@@ -275,17 +281,21 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
                 "contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": dict({
                     "temperature": kwargs.get("temperature", 0.1),
-                    "maxOutputTokens": kwargs.get("max_tokens", 65000),
+                    "maxOutputTokens": min(aus, 65536),
                 }, **({"responseMimeType": "application/json"} if kwargs.get("json") else {}),
-                   **({"thinkingConfig": {"thinkingBudget": int(kwargs["denk_budget"])}}
-                      if kwargs.get("denk_budget") else {})),   # 09.12.2026 Figurentabelle 210
+                   **({"thinkingConfig": {"thinkingBudget": int(denk)}} if denk else {})),   # 09.12.2026
             },
         )
         resp.raise_for_status()
         js = resp.json()
         from pipeline import usage_log
         usage_log.log(model, "gemini", js.get("usageMetadata"), {"task": task})
-        return js["candidates"][0]["content"]["parts"][0]["text"].strip()
+        kand = (js.get("candidates") or [{}])[0]
+        if isinstance(kwargs.get("info"), dict):       # wie DeepSeek: stop | length (abgeschnitten)
+            fr = kand.get("finishReason")
+            kwargs["info"]["finish_reason"] = {"STOP": "stop", "MAX_TOKENS": "length"}.get(fr, fr)
+        teile = (kand.get("content") or {}).get("parts") or []
+        return "".join(t.get("text", "") for t in teile if not t.get("thought")).strip()
 
     raise ValueError(f"Unbekanntes Modell: {model}")
 

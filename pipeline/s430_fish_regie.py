@@ -3,7 +3,7 @@ Funktion:     Redebeitraege je Hoerspiel-Sprache mit Motor Fish: die Erzaehlerst
               (Fish Drama 3), Stage 510 tapeziert danach die Figurenstimmen per Chatterbox-VC. Je Beitrag
               {id, tid, seg, fig, text, anweisung, block}; Anweisung = "[<Grundhaltung>; <Moment>]" (+ nonverbal-Tag)
               nur vor Figurensegmenten, Erzaehler (und Statisten/unbekannte Sprecher) ohne Tag.
-Moment:       Interpreter-Schema mit festem Vokabular (LLM DeepSeek, kein Freitext): stimmung ∈ {ruhig, gespannt,
+Moment:       Interpreter-Schema mit festem Vokabular (LLM Gemini 3.8 Flash, kein Freitext): stimmung ∈ {ruhig, gespannt,
               heiter, duester, dramatisch}, intensitaet 1–3, nonverbal ∈ {—, lachen, seufzen, gaehnen, staunen},
               optional betonung (ein Wort) und vortrag ∈ {normal, fluestern, leise}. Feste Tabelle auf Fish-Sprache:
               Intensitaet = Verstaerker (slightly / – / very; Werk-Regler emotion verschiebt die Stufe), nonverbal =
@@ -25,7 +25,7 @@ Gate:         Hoerspiel mit Motor Fish bestellt, Gate 400/410/420 frei, Casting 
               Freigabe "ohne" -> sonst Mensch; unbekannte Sprecher -> Erzaehler + Hinweis; Segmente veraltet
               (Sprechtext nach 420 geaendert) -> ganzer Satz Erzaehler + Hinweis; Moment ungueltig -> ohne Moment + Hinweis.
               Mensch-Freigabe gilt bei gleichem ausgabe_hash. Tags zaehlen nicht in Laengenpruefungen (400).
-Kosten:       usage_log Stage 430 (DeepSeek, Cent-Bereich je Werk).
+Kosten:       usage_log Stage 430 (Gemini 3.8 Flash seit 09.12.2026, config.MODELS["caster"]; Cent-Bereich je Werk).
 Regler:       book.json fish_regler: --block-min 2000, --block-max 2500, --anweisung-max 200, --modell,
               overlay_plus 1 (Figuren mit vc_ziel: Intensitaet +1, VC in 511 glaettet; 0 = aus);
               dazu --anweisung LG/ID=TEXT (manuell, '-' = weg), --kapitel, --neu, --trocken.
@@ -384,9 +384,16 @@ LINES:
 {zeilen}"""
 
 
+def modell_waehlen(rg_modell=None, werk=None):
+    """Regie-Engine: Regler (fish_regler.modell) > config.MODELS["caster"] (seit 09.12.2026 Gemini 3.8 Flash;
+    EU-Modus weicht in api_layer auf config.REGIE_MODELL_EU aus)."""
+    return rg_modell or config.MODELS["caster"]
+
+
 def _llm(prompt, modell=None):
-    p = api_layer.parse_json(api_layer.call_model("caster", prompt, temperature=0.1, max_tokens=8000,
-                                                  modell=modell or None))
+    m = modell or modell_waehlen()
+    p = api_layer.parse_json(api_layer.call_model("caster", prompt, temperature=0.1, max_tokens=8000, modell=m,
+                                                  json=True))
     if not isinstance(p, dict):
         raise ValueError("Antwort ist kein JSON-Objekt")
     return p
@@ -595,6 +602,8 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
     arten = {lg: art(b, lg) for lg in zl}
     g.metrik("arten", arten)
     ok = g.pflicht("regler", _regler_gueltig(rg), wert=rg, text="Regler im Bereich") and ok
+    rg = dict(rg, modell=modell_waehlen(rg.get("modell"), werk))      # wirksame Regie-Engine (Hash, Aufrufe)
+    g.metrik("modell", rg["modell"])
     for v in ("400", "410") + (("420",) if "hoerspiel" in arten.values() else ()):
         z = status.zustand(werk, v)
         if trocken:

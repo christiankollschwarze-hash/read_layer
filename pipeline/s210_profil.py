@@ -1,7 +1,7 @@
 """STAGE 210 — Profil (Umbau Phase 2, GATE_KATALOG.md Zeile 210, 02.11.2026)
 Funktion:     Buchprofil: Stil (+ voice_note), Figuren (Uebersetzung je Zielsprache, Aussprache), Unuebersetztes,
               Glossar je Zielsprache, Redewendungen. Haengt unter meta.profile, Content bleibt unberuehrt.
-Wirkungsweise: Ganzer Text in einem DeepSeek-Aufruf (config.MODELS profiler). Rohantwort als Checkpoint
+Wirkungsweise: Ganzer Text in einem LLM-Aufruf (config.MODELS profiler = Gemini 3.8 Flash seit 09.12.2026). Rohantwort als Checkpoint
               work/ckpt/210/profil__-.json (Eingang = Quelltext + Zielsprachen + Grenzen); Neulauf ohne Aenderung 0 $.
               Danach kostenlos: Kappung, feste Eintraege aus book.json (glossar_fest, figuren_fest, voice_note_fest),
               Reihen-Erbe (reihen/<reihe>/reihe_profil.json, ab Teil 2 fest).
@@ -15,7 +15,7 @@ Gate:         5 Bereiche vorhanden, Glossar je bestellter Zielsprache (Stopp); A
               Teil >= 2: Namensvariante (Aehnlichkeit >= 0,8 zu bekannter Figur) -> Mensch; Hoerspiel bestellt -> immer Mensch;
               Figuren ohne Aussprache -> Hinweis (an 400); Mock im Live-Lauf -> Stopp.
               Mensch-Freigabe bleibt bei unveraenderter Ausgabe (ausgabe_hash) gueltig.
-Kosten:       deepseek-v4-pro, ein Aufruf je Werk (nur bei geaendertem Eingang oder --neu).
+Kosten:       MODELS profiler (Gemini 3.8 Flash), ein Aufruf je Werk (nur bei geaendertem Eingang oder --neu).
 Regler:       --modell, --neu, --glossar BEGRIFF:lg=WERT[,lg=WERT], --glossar-weg BEGRIFF,
               --figur NAME:feld=WERT[,feld=WERT] (feld = Zielsprache, pronunciation, tts_<lg>), --figur-weg NAME,
               --unuebersetzt-weg BEGRIFF (fester Glossar-Eintrag entfernt den Begriff ebenfalls aus Unuebersetztem),

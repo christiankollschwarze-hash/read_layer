@@ -9,7 +9,7 @@ Zulieferer:   s400 Regie (work/400_regie.json, Gate 400 frei), 420 Figuren-Lekto
               stimmen_archiv, reihen/<reihe>/reihe_casting.json, Bestellung 095 (Sprache × Inhalt × Stufe)
 Abnehmer:     s430, s500/502 (Stimme), s510, s540 (Korrekturstufe), s615 (Sprecherzeile), s640 (Teaser-Erzaehler),
               s650/s710 (Metadaten)
-Kosten:       usage_log Stage 410: Steckbriefe 1 LLM-Aufruf (MODELS caster, deepseek-v4-pro), wiederverwendet bei
+Kosten:       usage_log Stage 410: Steckbriefe 1 LLM-Aufruf (MODELS caster, Gemini 3.8 Flash seit 09.12.2026), wiederverwendet bei
               gleichem Eingang; Voice Design (Stueckpreis) nur mit --design.
 
 Engine aus Stufe: basic → Chatterbox (Referenz-Audio klon_<lg> + freigegebener LoRA-Adapter aus config.LORA_ADAPTER),
