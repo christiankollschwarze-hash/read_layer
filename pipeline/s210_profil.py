@@ -629,8 +629,8 @@ def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, 
               text=f"Glossar je Zielsprache {ziele}: Luecken {len(glo_luecke)}" + (f" {glo_luecke[:5]}" if glo_luecke else ""))
     g.pruefe("vollstaendig", not gerettet, wert=gerettet, schwelle="nicht gerettet", bei_fehler="mensch",
              text="Antwort vollstaendig" if not gerettet else "Antwort abgeschnitten, nur gerettet (auch nach Wiederholung)")
-    figuren = prof.get("characters") or {}
-    treffer = {n: figur_treffer(n, text) for n in figuren}
+    fig_prof = prof.get("characters") or {}
+    treffer = {n: figur_treffer(n, text) for n in fig_prof}
     selten = {n: t for n, t in treffer.items() if t < FIGUR_MIN}
     g.pruefe("figuren_im_text", not selten, wert=len(selten), schwelle=f">= {FIGUR_MIN}x", bei_fehler="mensch",
              text=f"Figuren im Text >= {FIGUR_MIN}x" + (f"; seltener: {list(selten.items())[:8]}" if selten else ""))
@@ -647,7 +647,7 @@ def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, 
                   text=f"Figurenliste gekappt: {fig_voll}" if fig_voll else "Figurenliste unter Grenze")
     g.hinweis("kappung_listen", not rest_voll, wert=rest_voll or None,
               text=f"Listen gekappt: {rest_voll} (Grenze im Monitor 210)" if rest_voll else "Listen unter Grenze")
-    ohne_ausspr = [n for n, v in figuren.items() if not (isinstance(v, dict) and (v.get("pronunciation") or "").strip())]
+    ohne_ausspr = [n for n, v in fig_prof.items() if not (isinstance(v, dict) and (v.get("pronunciation") or "").strip())]
     g.hinweis("aussprache", not ohne_ausspr, wert=len(ohne_ausspr),
               text=f"Figuren ohne Aussprache: {len(ohne_ausspr)}" + (f" {ohne_ausspr[:5]}" if ohne_ausspr else "") + " (an 400)")
     from pipeline import s195_teilung
@@ -664,7 +664,7 @@ def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, 
                   if varianten else "keine"))
         g.hinweis("neue_figuren", True, wert=len(neue_fig), text=f"neue Figuren ggue. Reihe: {neue_fig[:8]}")
     g.mock(1 if mock.ist_obj(roh) else 0, ruecksprung="210")
-    g.metrik("figuren", len(figuren))
+    g.metrik("figuren", len(fig_prof))
     for k in BEREICHE[1:]:
         g.metrik(k, len(prof.get(k) or {}))
 

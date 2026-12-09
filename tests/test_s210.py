@@ -173,6 +173,15 @@ class T210(unittest.TestCase):
         p = next(p for p in g.pruefungen if p["name"] == "kappung")
         self.assertEqual((p["ok"], p["bei_fehler"]), (False, "mensch"))
 
+    def test_hoerspiel_figurentabelle_ohne_fehler(self):
+        """09.12.2026 Christmas Carol: lokale Variable 'figuren' verdeckte das Modul -> Stopp 'cannot access local'."""
+        self.werk("w", produkte=[{"sprache": "en", "inhalt": "hoerspiel", "stufe": "premium", "kanaele": ["taella"]}])
+        g = self.lauf()
+        namen = [p["name"] for p in g.pruefungen]
+        self.assertIn("figurentabelle", namen, g.bericht())
+        self.assertNotEqual(g.ergebnis["ergebnis"], "stopp", g.bericht())
+        self.assertNotIn("cannot access", g.bericht())
+
     def test_hoerspiel_immer_mensch(self):
         self.werk("w", produkte=[{"sprache": "en", "inhalt": "hoerspiel", "stufe": "premium", "kanaele": ["taella"]},
                                  {"sprache": "en", "inhalt": "hoerbuch", "stufe": "premium", "kanaele": ["taella"]}])
