@@ -37,7 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
-from pipeline import api_layer, bestellung, gate, manifest, mock, status
+from pipeline import api_layer, bestellung, figuren, gate, manifest, mock, status
 
 STAGE = "210"
 BEREICHE = ("style", "characters", "untranslated", "glossary", "idioms")
@@ -397,6 +397,70 @@ def _teilung_abgelehnt(werk):
 
 
 # ============================================================
+# FIGURENTABELLE (AP Figuren-Lektorat 09.12.2026)
+# ============================================================
+
+def figuren_kern(tab):
+    """Teil der Figurentabelle, der die Freigabe 210 bestimmt."""
+    return [(f["id"], f["name"], sorted(f.get("aliase") or []), f.get("spricht")) for f in (tab or {}).get("figuren") or []]
+
+
+def _mock_figuren(prof):
+    return {"figuren": [{"name": n, "aliase": [], "geschlecht": (v or {}).get("gender") if isinstance(v, dict) else "n",
+                         "spricht": True, "anzeige": {}} for n, v in (prof.get("characters") or {}).items()],
+            "mehrdeutig": []}
+
+
+def figurentabelle(werk, data, text, src, ziele, b, prof, ck, neu, modell, trocken, teil, reihe):
+    """-> (wirksame Tabelle | None, info {modell, llm, gerettet, fehler}). Rohtabelle: work/210_figuren.json."""
+    sprachen = sorted({src} | set(ziele))
+    m, _eu = figuren.modell_waehlen(werk, modell)
+    h = manifest.hash_obj([text, sprachen, figuren.PROMPT_V, m])
+    info = {"modell": m, "llm": 0}
+    if trocken:
+        t = figuren.laden(werk)
+        return t, dict(info, herkunft="bestand")
+    daten = None if neu else ck.lesen("figuren", None, h)
+    if daten is None:
+        if config.RUN_MODE == "mock":
+            roh, gi = _mock_figuren(prof), {"gerettet": False, "modell": "mock"}
+        else:
+            usage_log_ctx(werk)
+            try:
+                roh, gi = figuren.llm(text, sprachen, werk, modell, (data.get("meta") or {}).get("title", ""),
+                                      (data.get("meta") or {}).get("author", ""))
+                info["llm"] = 1
+            except Exception as ex:                 # Profil bleibt gueltig; Gate 210 -> Mensch, Tabelle fehlt
+                return figuren.laden(werk), dict(info, fehler=f"{type(ex).__name__}: {str(ex)[:160]}")
+        daten = {"roh": roh, "gerettet": gi.get("gerettet"), "modell": gi.get("modell")}
+        ck.schreiben("figuren", None, h, daten)
+    alt = figuren.roh_laden(werk) or {}
+    bekannte = list(alt.get("figuren") or [])
+    if teil >= 2 and reihe:
+        bekannte = figuren.reihe_figuren(reihe) + bekannte
+    tab = figuren.normalisieren(daten["roh"], bekannte)
+    tab.update(schema=figuren.SCHEMA, werk=werk, datum=status.jetzt(), modell=daten.get("modell"), eingang=h,
+               sprachen=sprachen, gerettet=bool(daten.get("gerettet")))
+    manifest.json_atomar(figuren.pfad(werk), tab, indent=1)
+    if teil >= 2 and reihe:                      # harte Anzeigenamen der Reihe erben
+        fest = figuren.fest_laden(werk)
+        neu_fest = False
+        for rf in figuren.reihe_figuren(reihe):
+            for lg, n in (rf.get("anzeige_fest") or {}).items():
+                if any(f["id"] == rf["id"] for f in tab["figuren"]) and lg not in (fest["anzeige"].get(rf["id"]) or {}):
+                    fest["anzeige"].setdefault(rf["id"], {})[lg] = {"name": n, "wer": "reihe", "wann": status.jetzt()}
+                    neu_fest = True
+        if neu_fest:
+            figuren.fest_speichern(werk, fest)
+    return figuren.laden(werk), dict(info, gerettet=bool(daten.get("gerettet")))
+
+
+def usage_log_ctx(werk):
+    from pipeline import usage_log
+    usage_log.set_context(werk, STAGE)
+
+
+# ============================================================
 # LAUF
 # ============================================================
 
@@ -449,7 +513,8 @@ def regler_schreiben(werk, b, glossar=None, glossar_weg=None, figur=None, figur_
 
 
 def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, figur=None, figur_weg=None,
-        voice_note=None, grenze=None, reihe_erbe=None, trocken=False, uebernehmen=False, unuebersetzt_weg=None):
+        voice_note=None, grenze=None, reihe_erbe=None, trocken=False, uebernehmen=False, unuebersetzt_weg=None,
+        figuren_neu=False, figuren_modell=None, figuren_an=False):
     wer = wer or "pipeline"
     g = gate.Gate(werk, STAGE, ruecksprung="210", wer=wer)
     d = status.laden(werk)
@@ -531,6 +596,30 @@ def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, 
             g.metrik("neue_figuren", len(neue_fig))
     prof = feste_eintraege(prof, b.roh)
 
+    # Figurentabelle mit Aliassen (AP Figuren-Lektorat 09.12.2026): ganzes Buch, ein Aufruf, nur bei Hoerspiel
+    hoerspiel = bool(b.produkte_fuer(inhalt="hoerspiel"))
+    fig_tab, fig_info = None, {}
+    if hoerspiel or figuren_an:
+        fig_tab, fig_info = figurentabelle(werk, data, text, src, ziele, b, prof, ck, neu or figuren_neu,
+                                           figuren_modell, trocken, teil if erbe else 0, reihe)
+        n_llm += fig_info.get("llm", 0)
+        ok_tab = bool(fig_tab and fig_tab.get("figuren"))
+        g.pruefe("figurentabelle", ok_tab, wert=len((fig_tab or {}).get("figuren") or []), bei_fehler="mensch",
+                 ruecksprung="210", text="Figurentabelle mit Aliassen: " + (
+                     f"{len(fig_tab['figuren'])} Figuren, davon {sum(1 for f in fig_tab['figuren'] if f.get('spricht'))} "
+                     f"sprechen ({fig_info.get('modell')})" if ok_tab else f"fehlt ({fig_info.get('fehler') or 'leer'})"))
+        if ok_tab:
+            g.pruefe("figurentabelle_vollstaendig", not fig_info.get("gerettet"), bei_fehler="mensch",
+                     text="Figurentabelle vollstaendig" if not fig_info.get("gerettet") else
+                     "Figurentabelle abgeschnitten (nur gerettet) -> 210 --figuren-neu")
+            mehr = fig_tab.get("mehrdeutig") or []
+            g.hinweis("mehrdeutig", not mehr, wert=len(mehr), text="mehrdeutige Aliasse: " + "; ".join(
+                f"{m['alias']} ({'/'.join(m['kandidaten'][:3])})" for m in mehr[:6]) + " (Lektorat 420)")
+            idx_f = figuren.Index.aus(fig_tab)
+            ohne = [n for n in (prof.get("characters") or {}) if not idx_f.kandidaten(n)]
+            g.hinweis("profil_figuren", not ohne, wert=ohne[:10],
+                      text=f"Profil-Figuren ohne Eintrag in der Figurentabelle: {', '.join(ohne[:8])}")
+
     # Pruefungen
     fehlt = [k for k in BEREICHE if not isinstance(prof.get(k), dict)]
     g.pflicht("bereiche", not fehlt, wert=fehlt or None, text="5 Bereiche vorhanden" + (f", fehlt: {fehlt}" if fehlt else ""))
@@ -547,7 +636,6 @@ def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, 
              text=f"Figuren im Text >= {FIGUR_MIN}x" + (f"; seltener: {list(selten.items())[:8]}" if selten else ""))
     # Kappung (CK 09.11.2026): Figurenliste steuert das Casting -> Mensch nur bei bestelltem Hoerspiel;
     # Glossar/Unuebersetztes/Redewendungen nur Hinweis (Luecken fallen in 310/400 auf)
-    hoerspiel = bool(b.produkte_fuer(inhalt="hoerspiel"))
     fig_voll = {k: v for k, v in voll.items() if k == "characters"}
     rest_voll = {k: v for k, v in voll.items() if k != "characters"}
     if hoerspiel:
@@ -582,7 +670,7 @@ def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, 
 
     data["meta"]["profile"] = prof
     data["meta"]["profil_info"] = {"modell": modell_eff, "eingang": h, "herkunft": herkunft}
-    aus_hash = manifest.hash_obj(prof)
+    aus_hash = manifest.hash_obj([prof, figuren_kern(fig_tab)] if fig_tab else prof)
     g.metrik("ausgabe_hash", aus_hash)
     st = d["stages"].get(STAGE) or {}
     freigegeben = st.get("zustand") == "frei" and (st.get("gate") or {}).get("ergebnis") == "mensch" \
@@ -602,6 +690,8 @@ def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, 
                      schreiben=not trocken)
     if e == "auto" and erbe and not trocken and teil >= 1:
         g.metrik("reihe_neu", reihe_schreiben(reihe, prof, teil, werk))
+        if fig_tab:
+            figuren.reihe_aktualisieren(werk)
     g.pruef = pruef
     return g
 
@@ -624,12 +714,16 @@ def main(argv=None):
     ap.add_argument("--mit-reihe", action="store_true", help="Reihen-Erbe wieder einschalten")
     ap.add_argument("--uebernehmen", action="store_true", help="vorhandene 210_profil.json als Rohergebnis nutzen (ohne LLM)")
     ap.add_argument("--trocken", action="store_true", help="Probe: vorhandenes Profil pruefen, nichts schreiben, kein LLM")
+    ap.add_argument("--figuren-neu", action="store_true", help="Figurentabelle neu erzeugen (LLM)")
+    ap.add_argument("--figuren-modell", help="Modell fuer die Figurentabelle (Standard gemini-3.8-flash)")
+    ap.add_argument("--figuren", action="store_true", help="Figurentabelle auch ohne Hoerspiel-Bestellung")
     a = ap.parse_args(argv)
     grenze = dict(x.split("=", 1) for x in a.grenze or [])
     erbe = False if a.ohne_reihe else (True if a.mit_reihe else None)
     try:
         g = run(a.werk, a.wer, a.modell, a.neu, a.glossar, a.glossar_weg, a.figur, a.figur_weg, a.voice_note,
-                grenze, erbe, a.trocken, a.uebernehmen, a.unuebersetzt_weg)
+                grenze, erbe, a.trocken, a.uebernehmen, a.unuebersetzt_weg, a.figuren_neu, a.figuren_modell,
+                a.figuren)
     except gate.GateHalt as e:
         print(e)
         return e.exit_code

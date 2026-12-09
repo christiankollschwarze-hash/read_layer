@@ -2262,143 +2262,198 @@ MON["410"]={
   }
 };
 MON["420"]={
-  E:null,lg:null,fa:"befund",fk:"",fs:"",seite:0,N:20,T:{},ed:null,
-  AN:{unsicher:["mensch","unsicher"],rueckfall:["stopp","Rückfall"],inkonsistent:["mensch","inkonsistent zur Ausgangssprache"],
-      manuell:["frei","manuell"],veraltet:["mensch","Korrektur veraltet"],ohne_segmente:["","Rede ohne Segmente"]},
-  FARBEN:["#c0392b","#2471a3","#7d3c98","#1e8449","#b9770e","#a04000","#117a65","#6c3483","#2e4053","#922b21","#1f618d","#7e5109"],
-  leer(){return {seg:{},weg:new Set(),satz:new Set(),kapitel:new Set(),regler:{},drama:null,vorfilter:null,neu:false};},
+  // Figuren-Lektorat (AP 09.12.2026): Lesetext je Kapitel, Segmente farbig je Figur, Begleitsatz grau; Figurenleiste;
+  // Eingriffe: Sprecher je Segment (optional alle gleichen Fälle im Kapitel), zusammenlegen/aufteilen, nur erwähnt,
+  // Anzeigename wählen/hart setzen. Ablage 420_korrekturen.json / 210_figuren_fest.json (Neulauf überschreibt nicht).
+  E:null,lg:null,fa:"lesen",kap:"",seite:0,N:30,T:{},K:{},pop:null,
+  FARBEN:["#c0392b","#2471a3","#7d3c98","#1e8449","#b9770e","#a04000","#117a65","#6c3483","#2e4053","#922b21","#1f618d","#7e5109","#196f3d","#884ea0","#ca6f1e","#5d6d7e"],
+  FILTER:{pruefen:"Kennung prüfen",mehrdeutig:"mehrdeutige Aliasse",wechsel:"Wechsel ohne Redeeinleitung",unsicher:"unsicher",
+          rueckfall:"Rückfall (Figur unbekannt)",widerspruch:"Segment ≠ Anführungszeichen",nur_erwaehnt:"Rede bei „nur erwähnt“",manuell:"von Hand gesetzt"},
+  QUELLE:{fest:"hart gesetzt",vorschlag:"Vorschlag",name:"Name"},
+  leer(){return {seg:{},weg:new Set(),satz:new Set(),kapitel:new Set(),regler:{},drama:null,neu:false,anzeige:{},zusammen:{},spricht:{},aufteilen:[]};},
   S(lg){return this.E.seg[lg]=this.E.seg[lg]||{};},
-  farbe(s){const sp=M.daten.sprachen[this.lg];const i=sp.besetzung.findIndex(x=>x.figur==s);return s=="Erzaehler"||i<=0?"var(--ink-3)":this.FARBEN[(i-1)%this.FARBEN.length];},
-  name(s){const x=M.daten.sprachen[this.lg].besetzung.find(b=>b.figur==s);return x?(x.name&&x.name!=x.figur&&x.figur!="Erzaehler"?`${x.figur} (${x.name})`:x.name||x.figur):s;},
-  zeilen(seg){return (seg||[]).map(x=>`<div class="dz"><span class="dsp" style="color:${this.farbe(x.s)}">${esc(x.s=="Erzaehler"?"Erzähler":x.s)}${x.u?' <span class="z mensch" title="unsicher"></span>':""}</span><span style="color:${x.s=="Erzaehler"?"inherit":this.farbe(x.s)}">${esc(x.t)}</span></div>`).join("");},
+  fig(id){return (M.daten.figuren||[]).find(f=>f.id==id);},
+  farbe(id){if(!id||id=="Erzaehler")return "var(--ink-3)";const i=(M.daten.figuren||[]).findIndex(f=>f.id==id);return i<0?"#888":this.FARBEN[i%this.FARBEN.length];},
+  anz(id){if(!id||id=="Erzaehler")return "Erzähler";const v=(this.E.anzeige[id]||{})[this.lg];if(v!=null)return v||(this.fig(id)||{}).name||id;const f=this.fig(id);return f?(f.anzeige[this.lg]||f.name):id;},
+  sid(x){return x.s=="Erzaehler"?"Erzaehler":(x.f||x.s);},
   html(d){
     if(!this.E)this.E=this.leer();
     const L=Object.keys(d.sprachen);
     if(!this.lg||!L.includes(this.lg))this.lg=L[0];
     const E=this.E,ki=(M.stage.kosten||{}).usd,sp=d.sprachen[this.lg];
-    if(!sp)return `<div class="box"><h2>1 Anzeigen</h2><div class="klein err">Kein Hörspiel bestellt – 420 entfällt.</div></div>`;
-    const js=d.je_sprache[this.lg]||{},rg=k=>E.regler[k]??d.regler[k];
-    const quote=(n,m)=>m?(100*n/m).toFixed(1)+" %":"–";
-    const fig=js.mit_rede?sp.befunde.filter(x=>x.sprecher.length).length:0;
+    if(!sp)return `<div class="box"><h2>1 Anzeigen</h2><div class="klein err">Kein Hörspiel bestellt – Lektorat entfällt (Hörbuch nur Erzähler).</div></div>`;
+    if(!this.kap)this.kap=(sp.befunde[0]||{}).kapitel||d.kapitel[0]||"";
+    const js=d.je_sprache[this.lg]||{},z=sp.zaehler,rg=k=>E.regler[k]??d.regler[k];
     const dot=ok=>`<span class="dot" style="background:var(--s-${ok?"frei":"mensch"})"></span>`;
-    const kand=js.kandidaten||sp.befunde.length;
-    return `<div class="box"><h2>1 Anzeigen</h2>
-     ${d.regie_fehlt?'<div class="klein err">400_regie.json fehlt.</div>':""}${!d.casting_frei?'<div class="klein err">Casting nicht freigegeben – zuerst <a href="#'+esc(M.book_id)+'/410">410</a>.</div>':""}
-     ${!d.vorhanden?'<div class="klein err">Noch keine Zuordnung – 420 laufen lassen (~'+Object.values(d.sprachen).reduce((a,s)=>a+s.kosten_neu,0).toFixed(3)+' $ Schätzung nach Lauf genauer).</div>':""}
-     <div class="klein">Hinweis: Im Hörspiel bedeutet ein Zuordnungsfehler eine <b>falsche Stimme</b> (mit Motor Fish spielt der Erzähler die falsche Figur, 510 setzt die falsche Figurenstimme ein).</div>
+    const n_rede=sp.befunde.filter(x=>x.sprecher.length).length;
+    let h=`<div class="box"><h2>1 Anzeigen · Figuren-Lektorat</h2>
+     ${d.regie_fehlt?'<div class="klein err">400_regie.json fehlt.</div>':""}
+     ${!d.figurentabelle?'<div class="klein err">Keine Figurentabelle – zuerst <a href="#'+esc(M.book_id)+'/210">210</a> laufen lassen (Figuren mit Aliassen über das ganze Buch).</div>':""}
+     ${!d.vorhanden||d.schema<2?'<div class="klein err">Noch keine Zuordnung nach neuem Verfahren – 420 laufen lassen (~'+Object.values(d.sprachen).reduce((a,s)=>a+s.kosten_neu,0).toFixed(3)+' $).</div>':""}
+     <div class="klein">Schnitt nach Anführungszeichen (innen Figur, außen Erzähler); das Modell wählt nur die Figur aus der Tabelle. Danach Lektorat (hier), dann Casting <a href="#${esc(M.book_id)}/410">410</a> nur für Figuren, die nach dem Lektorat sprechen.</div>
      <div class="feld">
-      <span>Werk</span><span>Hörspiel ${esc(Object.entries(d.ziele).map(([l,s])=>l+" ("+s+")").join(", "))} · Ausgangssprache ${esc(d.quelle)} · Modus ${d.drama?"<b>Drama</b> (Sprecher am Knoten, kein LLM)":"Prosa (LLM "+esc(d.modell)+")"}${d.datum?" · Stand "+esc(d.datum.slice(0,16).replace("T"," ")):""}</span>
-      <span>Kosten</span><span>Ist ${ki!=null?ki.toFixed(4)+" $":"–"} · alles neu ${this.lg} ~${sp.kosten_neu.toFixed(3)} $ · je Satz ~${sp.kosten_satz.toFixed(4)} $ · Sprecher/Schnitt von Hand 0 $</span>
-      <span>Sprache</span><span>${L.map(z=>{const s=d.sprachen[z],n=s.befunde.filter(x=>x.arten.some(a=>a!="manuell")).length,g=Object.keys(this.S(z)).length;
-        return `<button class="${z==this.lg?"haupt":""}" onclick="MON['420'].wechsel('${z}')">${esc(z)} · ${s.mit_rede} Sätze mit Rede · ${n} Befunde${g?" · "+g+" geändert":""}</button>`;}).join(" ")}</span></div></div>
-    <div class="box"><h2>Hörspiel ${esc(this.lg)}</h2><div class="feld">
+      <span>Werk</span><span>Hörspiel ${esc(Object.entries(d.ziele).map(([l,s])=>l+" ("+s+")").join(", "))} · Ausgangssprache ${esc(d.quelle)} · ${d.drama?"<b>Drama</b> (Sprecher am Knoten)":"Prosa (Modell "+esc(d.modell)+")"} · Figurentabelle ${esc(d.figuren_modell||"–")}${d.datum?" · Stand "+esc(d.datum.slice(0,16).replace("T"," ")):""}</span>
+      <span>Kosten</span><span>Ist ${ki!=null?ki.toFixed(4)+" $":"–"} · alles neu ${esc(this.lg)} ~${sp.kosten_neu.toFixed(3)} $ · Eingriffe von Hand 0 $</span>
+      <span>Sprache</span><span>${L.map(l=>`<button class="${l==this.lg?"haupt":""}" onclick="MON['420'].wechsel('${l}')">${esc(l)} · ${d.sprachen[l].befunde.filter(x=>x.sprecher.length).length} Sätze mit Figur</button>`).join(" ")}</span>
       <span>Prüfungen</span><span><table class="kapt">
-       <tr><td>${dot(!js.rueckfaelle||js.rueckfaelle/kand<=d.regler.rueckfall_max)}</td><td>Rückfälle auf Erzähler</td><td>${js.rueckfaelle??sp.zaehler.rueckfall} (${quote(js.rueckfaelle??sp.zaehler.rueckfall,kand)})</td><td class="klein">≤ ${(100*d.regler.rueckfall_max).toFixed(1)} %</td></tr>
-       <tr><td>${dot(!fig||(js.unsicher??sp.zaehler.unsicher)/fig<=d.regler.unsicher_max)}</td><td>unsicher (Sätze mit Figur)</td><td>${js.unsicher??sp.zaehler.unsicher} (${quote(js.unsicher??sp.zaehler.unsicher,fig)})</td><td class="klein">≤ ${(100*d.regler.unsicher_max).toFixed(1)} %</td></tr>
-       <tr><td>${dot(js.konsistenz==null||js.konsistenz>=d.regler.konsistenz_min)}</td><td>Konsistenz zur Ausgangssprache</td><td>${js.konsistenz==null?(sp.referenz?"–":"nicht messbar (Hörspiel in Ausgangssprache)"):(100*js.konsistenz).toFixed(1)+" %"}</td><td class="klein">≥ ${(100*d.regler.konsistenz_min).toFixed(1)} %</td></tr>
-       <tr><td>${dot(!sp.zaehler.veraltet)}</td><td>Korrekturen veraltet</td><td>${sp.zaehler.veraltet}</td><td class="klein">Hinweis</td></tr>
-       <tr><td>${dot(!sp.zaehler.ohne_segmente)}</td><td>Rede-Sätze ohne Segmente (ganz Erzähler)</td><td>${sp.zaehler.ohne_segmente}</td><td class="klein">Hinweis</td></tr>
-       <tr><td></td><td>manuell korrigiert</td><td>${sp.zaehler.manuell}</td><td class="klein">gilt als geprüft</td></tr></table></span>
-      <span>Besetzung</span><span>${sp.besetzung.map((b,i)=>`<span class="chip" style="border-color:${this.farbe(b.figur)};color:${this.farbe(b.figur)}" onclick="MON['420'].fsi(${i})">${esc(this.name(b.figur))}${b.rolle=="statist"?" · Statist":""} · ${sp.segmente[b.figur]||0}</span>`).join("")}
-       ${Object.keys(sp.unbekannt||{}).length?`<br><span class="err">Genannt, aber nicht besetzt (→ Erzähler): ${Object.entries(sp.unbekannt).map(([n,k])=>esc(n)+" "+k+"×").join(", ")}</span> <span class="klein">→ Figur in <a href="#${esc(M.book_id)}/210">210</a> ergänzen, in <a href="#${esc(M.book_id)}/410">410</a> besetzen, dann Sätze neu zuordnen.</span>`:""}
-       <br><span class="klein">Zahl = Segmente. Anklicken filtert. Figur fehlt in der Besetzung → <a href="#${esc(M.book_id)}/410">410</a>.</span></span></div></div>
-    <div class="box"><h2>2 Bearbeiten · Drehbuch ${esc(this.lg)} <span class="klein" id="n420"></span></h2>
-     <div class="akt">Anzeige <select onchange="MON['420'].fa=this.value;MON['420'].seite=0;MON['420'].liste()">
-       <option value="befund" ${this.fa=="befund"?"selected":""}>nur Befunde</option><option value="alle" ${this.fa=="alle"?"selected":""}>alle Sätze mit Rede</option>
-       ${Object.entries(this.AN).map(([k,v])=>`<option value="${k}" ${this.fa==k?"selected":""}>${v[1]}</option>`).join("")}</select>
-      Kapitel <select onchange="MON['420'].fk=this.value;MON['420'].seite=0;MON['420'].liste()"><option value="">alle</option>${[...new Set(sp.befunde.map(x=>x.kapitel))].sort().map(k=>`<option ${this.fk==k?"selected":""}>${k}</option>`).join("")}</select>
-      Sprecher <select onchange="MON['420'].fs=this.value;MON['420'].seite=0;MON['420'].liste()"><option value="">alle</option>${sp.besetzung.filter(b=>b.figur!="Erzaehler").map(b=>`<option value="${esc(b.figur)}" ${this.fs==b.figur?"selected":""}>${esc(b.figur)}</option>`).join("")}</select>
-      <span id="seiten420"></span></div>
-     <div class="klein">„bearbeiten“: Sprecher je Segment wählen; ein Wort anklicken setzt/entfernt davor einen Schnitt. Rechts die Ausgangssprache zum Vergleich.</div>
-     <div id="bl420"></div>
-     <div class="akt" style="margin-top:8px">Kapitel neu zuordnen (kostet): ${[...new Set(sp.befunde.map(x=>x.kapitel))].sort().map(k=>`<span class="chip ${E.kapitel.has(k)?"":"weg"}" onclick="MON['420'].kap('${k}')">${k}</span>`).join("")||'<span class="klein">–</span>'}</div></div>
+       <tr><td>${dot(!z.nur_erwaehnt)}</td><td>Rede bei Figur „nur erwähnt“</td><td>${z.nur_erwaehnt}</td><td class="klein">Stopp</td></tr>
+       <tr><td>${dot(!z.widerspruch)}</td><td>Segment widerspricht den Anführungszeichen</td><td>${z.widerspruch}</td><td class="klein">Mensch</td></tr>
+       <tr><td>${dot(!(js.rueckfaelle))}</td><td>Rückfall (Figur nicht in Tabelle)</td><td>${z.rueckfall}</td><td class="klein">≤ ${(100*d.regler.rueckfall_max).toFixed(1)} %</td></tr>
+       <tr><td>${dot(!n_rede||z.unsicher/n_rede<=d.regler.unsicher_max)}</td><td>unsicher</td><td>${z.unsicher}</td><td class="klein">≤ ${(100*d.regler.unsicher_max).toFixed(1)} %</td></tr>
+       <tr><td>${dot(!z.pruefen)}</td><td>Kennung prüfen (Zitat im Zitat, Brief, ohne Zeichen …)</td><td>${z.pruefen}</td><td class="klein">Hinweis</td></tr>
+       <tr><td>${dot(!z.mehrdeutig)}</td><td>Sätze mit mehrdeutigem Alias</td><td>${z.mehrdeutig}</td><td class="klein">Hinweis</td></tr>
+       <tr><td>${dot(!z.wechsel)}</td><td>Sprecherwechsel ohne Redeeinleitung</td><td>${z.wechsel}</td><td class="klein">Hinweis</td></tr>
+       <tr><td></td><td>von Hand gesetzt</td><td>${z.manuell}</td><td class="klein">gilt als geprüft</td></tr></table></span></div></div>`;
+    h+=this.leiste(d,sp);
+    h+=`<div class="box"><h2>2 Lektorat · Lesetext ${esc(this.lg)} <span class="klein" id="n420"></span></h2>
+     <div class="akt">Ansicht <select onchange="MON['420'].fa=this.value;MON['420'].seite=0;MON['420'].neuZeichnen()">
+       <option value="lesen" ${this.fa=="lesen"?"selected":""}>Kapitel lesen</option>
+       ${Object.entries(this.FILTER).map(([k,v])=>`<option value="${k}" ${this.fa==k?"selected":""}>${v} (${sp.zaehler[k]||0})</option>`).join("")}
+       <optgroup label="eine Figur">${(d.figuren||[]).filter(f=>sp.saetze[f.id]).map(f=>`<option value="f:${esc(f.id)}" ${this.fa=="f:"+f.id?"selected":""}>${esc(this.anz(f.id))} (${sp.saetze[f.id]})</option>`).join("")}</optgroup></select>
+      ${this.fa=="lesen"?`Kapitel <select onchange="MON['420'].kap=this.value;MON['420'].neuZeichnen()">${d.kapitel.map(k=>`<option ${k==this.kap?"selected":""}>${k}</option>`).join("")}</select>
+       <button onclick="MON['420'].blaettern(-1)">‹</button><button onclick="MON['420'].blaettern(1)">›</button>`:'<span id="seiten420"></span>'}</div>
+     <div class="klein">Segment anklicken: Sprecher wählen (auch „alle gleichen Fälle im Kapitel“). <span style="color:var(--ink-3)">Grau</span> = Erzähler/Begleitsatz; unterstrichen = Kennung prüfen; ? = unsicher.</div>
+     <div id="bl420" style="line-height:1.7;max-width:980px"></div>
+     <div class="akt" style="margin-top:8px">Kapitel neu zuordnen (kostet): ${d.kapitel.map(k=>`<span class="chip ${E.kapitel.has(k)?"":"weg"}" onclick="MON['420'].kapNeu('${k}')">${k}</span>`).join("")}</div></div>
     <div class="box"><h2>Regler je Werk</h2>
      <div class="akt">Rückfälle ≤ <input type="number" min="0" max="100" step="0.5" value="${+(100*rg("rueckfall_max")).toFixed(2)}" style="width:60px" onchange="MON['420'].rg('rueckfall_max',+this.value/100)"> %
       · unsicher ≤ <input type="number" min="0" max="100" step="0.5" value="${+(100*rg("unsicher_max")).toFixed(2)}" style="width:60px" onchange="MON['420'].rg('unsicher_max',+this.value/100)"> %
-      · Konsistenz ≥ <input type="number" min="0" max="100" step="0.5" value="${+(100*rg("konsistenz_min")).toFixed(2)}" style="width:60px" onchange="MON['420'].rg('konsistenz_min',+this.value/100)"> %</div>
+      · Konsistenz zwischen Hörspiel-Sprachen ≥ <input type="number" min="0" max="100" step="0.5" value="${+(100*rg("konsistenz_min")).toFixed(2)}" style="width:60px" onchange="MON['420'].rg('konsistenz_min',+this.value/100)"> %</div>
      <div class="akt">Drama-Modus <select onchange="MON['420'].E.drama=this.value==(M.daten.drama_regler==null?'auto':M.daten.drama_regler?'an':'aus')?null:this.value;MON['420'].zf()">${["auto","an","aus"].map(v=>`<option ${(E.drama??(d.drama_regler==null?"auto":d.drama_regler?"an":"aus"))==v?"selected":""}>${v}</option>`).join("")}</select>
-      · <label><input type="checkbox" ${(E.vorfilter??d.regler.vorfilter)?"checked":""} onchange="MON['420'].E.vorfilter=this.checked==M.daten.regler.vorfilter?null:this.checked;MON['420'].zf()"> Vorfilter (nur Absätze mit Rede-Spur)</label>
-      · <label><input type="checkbox" ${E.neu?"checked":""} onchange="MON['420'].E.neu=this.checked;MON['420'].zf()"> alles neu zuordnen</label> <span class="klein">~${Object.values(d.sprachen).reduce((a,s)=>a+s.kosten_neu,0).toFixed(3)} $</span></div>
-     <div class="klein">Standard: Rückfälle ${100*d.standard.rueckfall_max} %, unsicher ${100*d.standard.unsicher_max} %, Konsistenz ${100*d.standard.konsistenz_min} %, Drama auto (aus 400), Vorfilter an. Modell und Teilgröße nicht im Monitor.</div></div>
+      · <label><input type="checkbox" ${E.neu?"checked":""} onchange="MON['420'].E.neu=this.checked;MON['420'].zf()"> alles neu zuordnen</label> <span class="klein">~${Object.values(d.sprachen).reduce((a,s)=>a+s.kosten_neu,0).toFixed(3)} $</span></div></div>
     <div class="box"><h2>3 Speichern · 4 Freigeben</h2>
      <div class="akt"><button class="haupt" onclick="MON['420'].los(false)">Übernehmen und 420 neu prüfen</button>
       <button onclick="MON['420'].los(true)">Probe (schreibt nichts)</button> <span id="zf420" class="klein"></span></div>
-     <div class="klein">Von Hand gesetzte Segmente gelten als geprüft (420_korrekturen.json), bis sich der Satz in 400 ändert. Eine Mensch-Freigabe gilt, solange die Zuordnung gleich bleibt. Rücksprung: Figur fehlt → <a href="#${esc(M.book_id)}/410">410</a>; Satzgrenze falsch → <a href="#${esc(M.book_id)}/200">200</a>; Sprechtext falsch → <a href="#${esc(M.book_id)}/400">400</a>.</div></div>`;
+     <div class="klein">Sprecher von Hand: 420_korrekturen.json (gilt, bis sich der Satz in 400 ändert). Figuren-Eingriffe (Anzeigename, zusammenlegen, aufteilen, nur erwähnt): 210_figuren_fest.json mit Protokoll – überstehen jeden Neulauf und gelten für Übersetzung und Folgeteile der Reihe. Freigabe hier = Lektorat-Tor; danach Casting <a href="#${esc(M.book_id)}/410">410</a>.</div>
+     ${(d.protokoll||[]).length?`<details class="klein"><summary>Protokoll Figuren (${d.protokoll.length})</summary>${d.protokoll.slice().reverse().map(p=>`<div>${esc((p.wann||"").slice(0,16).replace("T"," "))} · ${esc(p.wer)} · ${esc(p.aktion)} ${esc(JSON.stringify(Object.fromEntries(Object.entries(p).filter(([k])=>!["wann","wer","aktion"].includes(k)))))}</div>`).join("")}</details>`:""}</div>`;
+    return h;
+  },
+  leiste(d,sp){
+    const E=this.E,figs=(d.figuren||[]).slice().sort((a,b)=>(sp.saetze[b.id]||0)-(sp.saetze[a.id]||0)||(b.spricht-a.spricht));
+    const ziele=figs.filter(f=>!E.zusammen[f.id]);
+    return `<div class="box"><h2>Figuren (${figs.length}) · ${esc(this.lg)}</h2>
+     <table class="kapt"><tr><th></th><th>Figur · Aliasse</th><th>Sätze</th><th>Anteil</th><th>Anzeigename ${esc(this.lg)}</th><th>spricht</th><th>dieselbe wie</th><th></th></tr>
+     ${figs.map(f=>{const n=sp.saetze[f.id]||0,an=E.anzeige[f.id]&&E.anzeige[f.id][this.lg]!=null,q=f.anzeige_quelle[this.lg],
+        opts=[...new Set([f.anzeige[this.lg],f.vorschlag[this.lg],f.name,...f.aliase].filter(Boolean))],cur=this.anz(f.id),
+        spr=E.spricht[f.id]??f.spricht;
+       return `<tr style="vertical-align:top;${E.zusammen[f.id]?"opacity:.5":""}"><td><span class="dot" style="background:${this.farbe(f.id)}"></span></td>
+        <td><a href="javascript:MON['420'].fa='f:${esc(f.id)}';MON['420'].seite=0;MON['420'].neuZeichnen()"><b>${esc(f.name)}</b></a> <span class="klein">${esc(f.id)}${f.rolle?" · "+esc(f.rolle):""}</span>
+         <br><span class="klein" title="${esc(f.beleg)}">${f.aliase.slice(0,8).map(esc).join(" · ")}${f.aliase.length>8?" …":""}${f.verwechslung.length?' <span class="err">≠ '+f.verwechslung.map(esc).join(", ")+"</span>":""}</span></td>
+        <td>${n}</td><td>${sp.anteil[f.id]!=null?sp.anteil[f.id]+" %":"–"}</td>
+        <td><select onchange="MON['420'].anzWahl('${esc(f.id)}',this.value)">${opts.map(o=>`<option ${o==cur?"selected":""}>${esc(o)}</option>`).join("")}<option value="\u0000frei">frei eingeben …</option>${f.anzeige_fest[this.lg]?'<option value="\u0000weg">harte Setzung entfernen</option>':""}</select>
+         <br><span class="klein">${an?"<b>geändert</b>":esc(this.QUELLE[q]||q)}${f.anzeige_fest[this.lg]?" · "+esc(f.anzeige_fest[this.lg].wer)+" "+esc((f.anzeige_fest[this.lg].wann||"").slice(0,10)):""}</span></td>
+        <td><label class="klein"><input type="checkbox" ${spr?"checked":""} onchange="MON['420'].spr('${esc(f.id)}',this.checked)"> ${spr?"spricht":"nur erwähnt"}</label></td>
+        <td><select onchange="MON['420'].zus('${esc(f.id)}',this.value)"><option value="">–</option>${ziele.filter(g=>g.id!=f.id).map(g=>`<option value="${esc(g.id)}" ${E.zusammen[f.id]==g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select></td>
+        <td><button onclick="MON['420'].teilen('${esc(f.id)}')">aufteilen</button></td></tr>`;}).join("")}</table>
+     ${E.aufteilen.length?`<div class="klein">Vorgemerkt aufteilen: ${E.aufteilen.map(x=>esc(x.name)+" ← "+esc(x.id)+(x.aliase.length?" ("+x.aliase.map(esc).join(", ")+")":"")).join("; ")}</div>`:""}
+     ${(d.mehrdeutig||[]).length?`<div class="klein"><b>Mehrdeutige Aliasse:</b> ${d.mehrdeutig.map(m=>`„${esc(m.alias)}“ → ${m.kandidaten.map(k=>esc((this.fig(k)||{}).name||k)).join(" / ")}${m.regel?" <i>("+esc(m.regel)+")</i>":""}`).join("; ")}</div>`:""}
+     <div class="klein">Zusammenlegen: Name und Aliasse wandern zur Zielfigur. Aufteilen: neue Figur mit den gewählten Aliassen. „nur erwähnt“: Figur spricht nie (Rede bei ihr → Stopp). Anzeigename: was Hörer neben der Rede lesen (Export/App), nie Stimme.</div></div>`;
   },
   danach(){this.liste();this.zf();},
   neuZeichnen(){$("inhalt").innerHTML=this.html(M.daten);this.danach();},
-  fsi(i){const f=M.daten.sprachen[this.lg].besetzung[i].figur;this.fs=this.fs==f||f=="Erzaehler"?"":f;this.neuZeichnen();},
-  wechsel(lg){this.lg=lg;this.fk="";this.fs="";this.seite=0;this.ed=null;this.T={};this.neuZeichnen();},
-  gefiltert(){const sp=M.daten.sprachen[this.lg];
-    return sp.befunde.filter(x=>(this.fa=="alle"?x.q:this.fa=="befund"?x.arten.some(a=>a!="manuell")||this.S(this.lg)[x.id]:x.arten.includes(this.fa))
-      &&(!this.fk||x.kapitel==this.fk)&&(!this.fs||x.sprecher.includes(this.fs)));},
+  wechsel(lg){this.lg=lg;this.seite=0;this.T={};this.K={};this.pop=null;this.neuZeichnen();},
+  blaettern(r){const k=M.daten.kapitel,i=k.indexOf(this.kap)+r;if(i>=0&&i<k.length){this.kap=k[i];this.neuZeichnen();}},
+  gefiltert(){const sp=M.daten.sprachen[this.lg],f=this.fa;
+    return sp.befunde.filter(x=>f.startsWith("f:")?x.sprecher.includes(f.slice(2)):x.arten.includes(f));},
   async liste(){
+    const el=$("bl420");if(!el)return;
+    if(this.fa=="lesen"){const k=this.lg+"/"+this.kap;
+      if(!this.K[k]){el.innerHTML='<div class="klein">lädt …</div>';
+        const r=await api(`/api/werk/${B()}/monitor/420/teil?lang=${this.lg}&kap=${this.kap}`);
+        if(r.fehler){el.innerHTML=`<span class="err">${esc(r.fehler)}</span>`;return;}
+        this.K[k]=r.saetze;for(const t of r.saetze)if(t.typ!="p"&&t.typ!="h")this.T[t.id]=t;}
+      $("n420").textContent=`(${this.kap})`;this.zeichne();return;}
     const l=this.gefiltert(),N=this.N,ns=Math.max(1,Math.ceil(l.length/N));
     if(this.seite>=ns)this.seite=ns-1;
-    $("n420").textContent=`(${l.length} von ${M.daten.sprachen[this.lg].befunde.length})`;
-    $("seiten420").innerHTML=ns>1?`<button onclick="MON['420'].seite--;MON['420'].liste()" ${this.seite?"":"disabled"}>‹</button> Seite ${this.seite+1}/${ns} <button onclick="MON['420'].seite++;MON['420'].liste()" ${this.seite<ns-1?"":"disabled"}>›</button>`:"";
+    $("n420").textContent=`(${l.length} Sätze)`;
+    const si=$("seiten420");if(si)si.innerHTML=ns>1?`<button onclick="MON['420'].seite--;MON['420'].liste()" ${this.seite?"":"disabled"}>‹</button> Seite ${this.seite+1}/${ns} <button onclick="MON['420'].seite++;MON['420'].liste()" ${this.seite<ns-1?"":"disabled"}>›</button>`:"";
     const s=l.slice(this.seite*N,this.seite*N+N),fehlt=s.filter(x=>!this.T[x.id]).map(x=>x.id);
-    if(!s.length){$("bl420").innerHTML='<div class="klein">keine Sätze</div>';return;}
-    if(fehlt.length){$("bl420").innerHTML='<div class="klein">lädt …</div>';
+    if(!s.length){el.innerHTML='<div class="klein">keine Sätze</div>';return;}
+    if(fehlt.length){el.innerHTML='<div class="klein">lädt …</div>';
       const r=await api(`/api/werk/${B()}/monitor/420/teil?lang=${this.lg}&ids=${fehlt.join(",")}`);
-      if(r.fehler){$("bl420").innerHTML=`<span class="err">${esc(r.fehler)}</span>`;return;}
+      if(r.fehler){el.innerHTML=`<span class="err">${esc(r.fehler)}</span>`;return;}
       for(const t of r.saetze)this.T[t.id]=t;}
     this.zeichne(s);
   },
-  zeichne(s){
-    s=s||this.gefiltert().slice(this.seite*this.N,this.seite*this.N+this.N);
-    const S=this.S(this.lg),sp=M.daten.sprachen[this.lg],E=this.E;
-    $("bl420").innerHTML=s.map(x=>{const t=this.T[x.id];if(!t)return "";
-      const neu=S[x.id],weg=E.weg.has(x.id),ed=this.ed&&this.ed.tid==x.id;
-      return `<div class="d420 ${neu||weg||E.satz.has(x.id)?"geaendert":""}"><div class="kopf340"><b class="klein">${esc(x.id)}</b><span class="klein">${esc(t.typ||"")}${t.q?" · "+esc(t.q):""}${t.sprecher_drama?" · Rolle "+esc(t.sprecher_drama):""}</span>
-        ${x.arten.map(a=>`<span class="z ${(this.AN[a]||["mensch"])[0]}">${esc((this.AN[a]||[0,a])[1])}</span>`).join(" ")}${t.rf?` <span class="klein err">${t.unbekannt.length?"nicht besetzt: "+esc(t.unbekannt.join(", ")):esc(t.rf)}</span>`:""}
-        <span style="margin-left:auto"></span>
-        ${ed?"":`<button onclick="MON['420'].bearb('${x.id}')">bearbeiten</button>`}
-        <label class="klein"><input type="checkbox" ${E.satz.has(x.id)?"checked":""} onchange="MON['420'].sz('${x.id}',this.checked)"> neu zuordnen (~${sp.kosten_satz.toFixed(4)} $)</label>
-        ${t.korrektur?`<label class="klein"><input type="checkbox" ${weg?"checked":""} onchange="MON['420'].wg('${x.id}',this.checked)"> Korrektur entfernen</label>`:""}</div>
-       <div class="zw200" style="grid-template-columns:3fr 2fr"><div style="border:0">${ed?this.editor(t):neu?this.zeilen(neu)+'<button onclick="MON[\'420\'].verwerfen(\''+x.id+'\')">verwerfen</button>':this.zeilen(t.seg)}</div>
-        <div style="border:0" class="klein">${t.ref?this.zeilen(t.ref):t.ref_text?esc(t.ref_text):""}</div></div></div>`;}).join("");
+  segs(t){return this.S(this.lg)[t.id]||t.seg;},
+  satz(t){
+    const seg=this.segs(t),neu=!!this.S(this.lg)[t.id];
+    if(!seg)return `<span title="${esc(t.id)}">${esc(t.text)}</span> `;
+    const hatFig=seg.some(x=>x.s!="Erzaehler");
+    return `<span class="${neu?"geaendert":""}" style="${neu?"background:color-mix(in srgb,var(--s-mensch) 12%,transparent)":""}" title="${esc(t.id)}${t.pruefen&&t.pruefen.length?" · prüfen: "+esc(t.pruefen.join(", ")):""}">`+seg.map((x,i)=>{
+      const id=this.sid(x),erz=id=="Erzaehler",c=this.farbe(id),pr=x.p||(t.pruefen||[]).length;
+      return `<span onclick="MON['420'].auf('${t.id}',${i},event)" style="cursor:pointer;${erz?(hatFig?"color:var(--ink-3)":""):"color:"+c+";font-weight:500"};${pr?"text-decoration:underline dotted":""}">${erz||i==0||this.sid(seg[i-1])!=id?`<sup style="font-size:10px;color:${c}">${erz?(hatFig?"":"E"):esc(this.anz(id))}</sup>`:""}${esc(x.t)}${x.u?'<sup class="err">?</sup>':""}</span>`;}).join("")+"</span> ";
   },
-  bearb(tid){const t=this.T[tid],seg=this.S(this.lg)[tid]||t.seg,tok=[],spk={};
-    seg.forEach((g,k)=>{const m=g.t.match(/\s*\S+\s*/g)||[g.t];m.forEach((w,j)=>{if(j==0)spk[tok.length]=g.s;tok.push({t:w,s:g.s});});});
-    this.ed={tid,tok,spk};this.zeichne();},
-  editor(t){const ed=this.ed,sp=M.daten.sprachen[this.lg],starts=Object.keys(ed.spk).map(Number).sort((a,b)=>a-b);
-    let h="";starts.forEach((st,k)=>{const bis=k+1<starts.length?starts[k+1]:ed.tok.length,s=ed.spk[st];
-      h+=`<div class="dz"><select class="dsp" style="color:${this.farbe(s)}" onchange="MON['420'].spr(${st},this.value)">${sp.besetzung.map(b=>`<option value="${esc(b.figur)}" ${b.figur==s?"selected":""}>${esc(b.figur=="Erzaehler"?"Erzähler":b.figur)}</option>`).join("")}</select>
-       <span>${ed.tok.slice(st,bis).map((w,j)=>`<span class="w" title="${st+j?"Schnitt davor setzen/entfernen":""}" onclick="MON['420'].schnitt(${st+j})">${j==0&&st>0?'<span class="trenn">✂</span>':""}${esc(w.t)}</span>`).join("")}</span></div>`;});
-    return h+`<div class="akt"><button class="haupt" onclick="MON['420'].fertig()">vormerken</button> <button onclick="MON['420'].ed=null;MON['420'].zeichne()">abbrechen</button></div>`;},
-  schnitt(i){if(!i)return;const ed=this.ed;if(i in ed.spk)delete ed.spk[i];else ed.spk[i]=ed.tok[i].s;this.zeichne();},
-  spr(st,v){this.ed.spk[st]=v;this.zeichne();},
-  fertig(){const ed=this.ed,starts=Object.keys(ed.spk).map(Number).sort((a,b)=>a-b),seg=[];
-    starts.forEach((st,k)=>{const bis=k+1<starts.length?starts[k+1]:ed.tok.length;const t=ed.tok.slice(st,bis).map(w=>w.t).join("");
-      if(seg.length&&seg[seg.length-1].s==ed.spk[st])seg[seg.length-1].t+=t;else seg.push({t,s:ed.spk[st]});});
-    const alt=this.T[ed.tid].seg.map(x=>x.t+"|"+x.s).join("¦"),neu=seg.map(x=>x.t+"|"+x.s).join("¦");
-    if(alt==neu)delete this.S(this.lg)[ed.tid];else this.S(this.lg)[ed.tid]=seg;
-    this.ed=null;this.zeichne();this.zf();},
-  verwerfen(tid){delete this.S(this.lg)[tid];this.zeichne();this.zf();},
+  zeichne(s){
+    const el=$("bl420");if(!el)return;
+    if(this.fa=="lesen"){const l=this.K[this.lg+"/"+this.kap]||[];let h="<p>";
+      for(const t of l){if(t.typ=="p"){h+="</p><p>";continue;}if(t.typ=="h"){h+=`</p><h3>${esc(t.text)}</h3><p>`;continue;}h+=this.satz(this.T[t.id]||t);}
+      el.innerHTML=h+"</p>"+this.popHtml();return;}
+    s=s||this.gefiltert().slice(this.seite*this.N,this.seite*this.N+this.N);
+    const sp=M.daten.sprachen[this.lg];
+    el.innerHTML=s.map(x=>{const t=this.T[x.id];if(!t)return "";
+      return `<div class="d420"><div class="kopf340"><b class="klein">${esc(x.id)}</b> ${x.arten.map(a=>`<span class="z mensch">${esc(this.FILTER[a]||a)}</span>`).join(" ")}
+        ${t.unbekannt&&t.unbekannt.length?`<span class="klein err">genannt, nicht in Tabelle: ${esc(t.unbekannt.join(", "))}</span>`:""}
+        <span style="margin-left:auto"></span><label class="klein"><input type="checkbox" ${this.E.satz.has(x.id)?"checked":""} onchange="MON['420'].sz('${x.id}',this.checked)"> neu zuordnen (~${sp.kosten_satz.toFixed(4)} $)</label>
+        ${t.korrektur?`<label class="klein"><input type="checkbox" ${this.E.weg.has(x.id)?"checked":""} onchange="MON['420'].wg('${x.id}',this.checked)"> Korrektur entfernen</label>`:""}</div>
+       <div class="zw200" style="grid-template-columns:3fr 2fr"><div style="border:0">${this.satz(t)}</div><div style="border:0" class="klein">${esc(t.ref_text||"")}</div></div></div>`;}).join("")+this.popHtml();
+  },
+  auf(tid,i,ev){this.pop={tid,i};this.zeichne();ev&&ev.stopPropagation();},
+  popHtml(){if(!this.pop)return "";const t=this.T[this.pop.tid];if(!t)return "";const seg=this.segs(t),x=seg[this.pop.i],alt=this.sid(x);
+    const figs=(M.daten.figuren||[]).filter(f=>(this.E.spricht[f.id]??f.spricht)&&!this.E.zusammen[f.id]);
+    return `<div class="box" style="position:sticky;bottom:8px;border:2px solid ${this.farbe(alt)};background:var(--bg,#fff)">
+      <div class="klein"><b>${esc(t.id)}</b> · Segment ${this.pop.i+1}: „${esc(x.t.trim().slice(0,140))}“</div>
+      <div class="akt">Sprecher <select id="pop420">${[["Erzaehler","Erzähler (Begleitsatz/kein Sprecher)"],...figs.map(f=>[f.id,this.anz(f.id)+(this.anz(f.id)!=f.name?" · "+f.name:"")])].map(([v,n])=>`<option value="${esc(v)}" ${v==alt?"selected":""}>${esc(n)}</option>`).join("")}</select>
+       ${this.fa=="lesen"&&alt!="Erzaehler"?`<label class="klein"><input type="checkbox" id="popalle420"> alle gleichen Fälle im Kapitel (bisher ${esc(this.anz(alt))})</label>`:""}
+       <button class="haupt" onclick="MON['420'].setzen()">vormerken</button> <button onclick="MON['420'].pop=null;MON['420'].zeichne()">schließen</button>
+       ${this.S(this.lg)[t.id]?`<button onclick="MON['420'].verwerfen('${t.id}')">Änderung verwerfen</button>`:""}</div></div>`;},
+  setzen(){const p=this.pop,neu=$("pop420").value,alle=$("popalle420")&&$("popalle420").checked;
+    const t=this.T[p.tid],alt=this.sid(this.segs(t)[p.i]);
+    const ziel=alle?(this.K[this.lg+"/"+this.kap]||[]).filter(x=>x.seg).map(x=>this.T[x.id]||x):[t];
+    for(const s of ziel){const seg=(this.segs(s)||[]).map(x=>({t:x.t,s:this.sid(x)}));let ge=false;
+      seg.forEach((x,i)=>{if((s===t&&i==p.i)||(alle&&x.s==alt&&x.s!="Erzaehler")){x.s=neu;ge=true;}});
+      if(!ge)continue;
+      const orig=(s.seg||[]).map(x=>x.t+"|"+this.sid(x)).join("¦"),jetzt=seg.map(x=>x.t+"|"+x.s).join("¦");
+      if(orig==jetzt)delete this.S(this.lg)[s.id];else this.S(this.lg)[s.id]=seg;}
+    this.pop=null;this.zeichne();this.zf();},
+  verwerfen(tid){delete this.S(this.lg)[tid];this.pop=null;this.zeichne();this.zf();},
+  anzWahl(id,v){const A=this.E.anzeige[id]=this.E.anzeige[id]||{},f=this.fig(id);
+    if(v=="\u0000frei"){const n=prompt(`Anzeigename (${this.lg}) für ${f.name}:`,this.anz(id));if(n==null){this.neuZeichnen();return;}v=n.trim();}
+    else if(v=="\u0000weg"){A[this.lg]="";this.neuZeichnen();this.zf();return;}
+    if(v==f.anzeige[this.lg]&&f.anzeige_quelle[this.lg]=="fest")delete A[this.lg];else A[this.lg]=v;
+    if(!Object.keys(A).length)delete this.E.anzeige[id];this.neuZeichnen();this.zf();},
+  spr(id,v){const f=this.fig(id);if(v==f.spricht)delete this.E.spricht[id];else this.E.spricht[id]=v;this.neuZeichnen();this.zf();},
+  zus(id,ziel){if(ziel)this.E.zusammen[id]=ziel;else delete this.E.zusammen[id];this.neuZeichnen();this.zf();},
+  teilen(id){const f=this.fig(id);const name=prompt(`Neue Figur aus „${f.name}“ – Name:`);if(!name||!name.trim())return;
+    const al=prompt(`Aliasse, die zur neuen Figur wandern (Komma-getrennt; vorhanden: ${f.aliase.join(", ")}):`,"")||"";
+    this.E.aufteilen.push({id,name:name.trim(),aliase:al.split(",").map(s=>s.trim()).filter(Boolean)});this.neuZeichnen();this.zf();},
   sz(tid,an){an?this.E.satz.add(tid):this.E.satz.delete(tid);this.zf();},
   wg(tid,an){an?this.E.weg.add(tid):this.E.weg.delete(tid);this.zf();},
-  kap(k){const E=this.E;E.kapitel.has(k)?E.kapitel.delete(k):E.kapitel.add(k);this.neuZeichnen();},
+  kapNeu(k){const E=this.E;E.kapitel.has(k)?E.kapitel.delete(k):E.kapitel.add(k);this.neuZeichnen();},
   rg(k,v){if(Math.abs(v-M.daten.regler[k])<1e-9)delete this.E.regler[k];else this.E.regler[k]=+v.toFixed(4);this.zf();},
   zf(){const E=this.E,t=[];
     for(const [lg,S] of Object.entries(E.seg)){const n=Object.keys(S).length;if(n)t.push(`${lg}: ${n} Sätze von Hand`);}
+    const na=Object.values(E.anzeige).reduce((a,x)=>a+Object.keys(x).length,0);if(na)t.push(na+" Anzeigename(n)");
+    if(Object.keys(E.zusammen).length)t.push(Object.keys(E.zusammen).length+" zusammenlegen");
+    if(E.aufteilen.length)t.push(E.aufteilen.length+" aufteilen");if(Object.keys(E.spricht).length)t.push(Object.keys(E.spricht).length+"× spricht/nur erwähnt");
     if(E.weg.size)t.push(E.weg.size+" Korrektur(en) entfernen");if(E.satz.size)t.push(E.satz.size+" Sätze neu");
     if(E.kapitel.size)t.push("Kapitel neu: "+[...E.kapitel].join(", "));
-    for(const [k,v] of Object.entries(E.regler))t.push(k+" "+v);if(E.drama)t.push("Drama "+E.drama);
-    if(E.vorfilter!=null)t.push("Vorfilter "+(E.vorfilter?"an":"aus"));if(E.neu)t.push("alles neu");
+    for(const [k,v] of Object.entries(E.regler))t.push(k+" "+v);if(E.drama)t.push("Drama "+E.drama);if(E.neu)t.push("alles neu");
     const el=$("zf420");if(el)el.textContent=t.join(" · ");},
   los(trocken){
     const E=this.E,d=M.daten,e={};
     const mit=Object.entries(E.seg).filter(([,S])=>Object.keys(S).length).map(([lg])=>lg);
-    if(mit.length>1||(mit.length&&E.weg.size&&mit[0]!=this.lg)){alert("Korrekturen in mehreren Sprachen: bitte je Sprache einzeln übernehmen.");return;}
+    if(mit.length>1){alert("Sprecher-Korrekturen in mehreren Sprachen: bitte je Sprache einzeln übernehmen.");return;}
     if(mit.length||E.weg.size){e.lang=mit[0]||this.lg;if(mit.length)e.segmente=E.seg[mit[0]];if(E.weg.size)e.korrektur_weg=[...E.weg];}
-    if(trocken&&(e.segmente||e.korrektur_weg)){alert("Korrekturen werden sofort geschrieben – Probe nur für Regler.");return;}
+    if(Object.keys(E.anzeige).length)e.anzeige=E.anzeige;if(Object.keys(E.zusammen).length)e.zusammen=E.zusammen;
+    if(Object.keys(E.spricht).length)e.spricht=E.spricht;if(E.aufteilen.length)e.aufteilen=E.aufteilen;
+    if(trocken&&(e.segmente||e.korrektur_weg||e.anzeige||e.zusammen||e.spricht||e.aufteilen)){alert("Eingriffe werden sofort geschrieben – Probe nur für Regler.");return;}
     if(E.satz.size)e.satz=[...E.satz];if(E.kapitel.size)e.kapitel=[...E.kapitel];Object.assign(e,E.regler);
-    if(E.drama)e.drama=E.drama;if(E.vorfilter!=null)e.vorfilter=E.vorfilter;if(E.neu)e.neu=true;if(trocken)e.trocken=true;
+    if(E.drama)e.drama=E.drama;if(E.neu)e.neu=true;if(trocken)e.trocken=true;
     const kost=E.neu?Object.values(d.sprachen).reduce((a,s)=>a+s.kosten_neu,0):E.satz.size*d.sprachen[this.lg].kosten_satz;
     if(!trocken&&(E.neu||E.satz.size||E.kapitel.size)&&!confirm(`Neu zuordnen kostet im Live-Modus (Schätzung ~${kost.toFixed(3)} $${E.kapitel.size?" + Kapitel":""}). Weiter?`))return;
     if(!trocken&&!Object.keys(e).length&&!confirm("Nichts geändert – 420 nur neu prüfen?"))return;
-    speichern(e).then(ok=>{if(ok&&!trocken){this.E=this.leer();this.T={};this.ed=null;}});
+    speichern(e).then(ok=>{if(ok&&!trocken){this.E=this.leer();this.T={};this.K={};this.pop=null;}});
   }
 };
 MON["430"]={

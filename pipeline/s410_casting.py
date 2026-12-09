@@ -3,9 +3,11 @@ Funktion:     Besetzt je Audiosprache × Stufe den Erzaehler (jedes Hoerbuch) un
               Einzige Ablage work/casting.json (Stimme, Gemini-ID bzw. Chatterbox-Referenz, Modell, LoRA-Adapter,
               Trennung/Korrektur je Rolle × Sprache); book.json haelt nur den Verweis "casting".
 Komponenten:  pipeline/s410_casting.py, voice_registry (Archiv, Passung, Design), trennung (Abstand D, Korrektur)
-Zulieferer:   s400 Regie (work/400_regie.json, Gate 400 frei), Profil 210 (meta.profile.characters, style.voice_note),
+Zulieferer:   s400 Regie (work/400_regie.json, Gate 400 frei), 420 Figuren-Lektorat (Hoerspiel: sprechende Figuren und
+              Dialoganteil aus work/420_sprecher.json, Gate 420 frei; seit 09.12.2026 laeuft 420 VOR 410),
+              Profil 210 (meta.profile.characters, style.voice_note),
               stimmen_archiv, reihen/<reihe>/reihe_casting.json, Bestellung 095 (Sprache × Inhalt × Stufe)
-Abnehmer:     s420, s500/502 (Stimme), s510, s540 (Korrekturstufe), s615 (Sprecherzeile), s640 (Teaser-Erzaehler),
+Abnehmer:     s430, s500/502 (Stimme), s510, s540 (Korrekturstufe), s615 (Sprecherzeile), s640 (Teaser-Erzaehler),
               s650/s710 (Metadaten)
 Kosten:       usage_log Stage 410: Steckbriefe 1 LLM-Aufruf (MODELS caster, deepseek-v4-pro), wiederverwendet bei
               gleichem Eingang; Voice Design (Stueckpreis) nur mit --design.
@@ -618,7 +620,7 @@ def _ensemble(ctx, lg, st, engine, erz, gesperrt, ensemble):
             continue
         merk = vr.normalisieren(f.get("merkmale"))
         prof = ((ctx.data.get("meta") or {}).get("profile") or {}).get("characters") or {}
-        name_lg = (prof.get(name_f) or {}).get(lg) or name_f
+        name_lg = (getattr(ctx, "anzeige", {}) or {}).get((name_f, lg)) or (prof.get(name_f) or {}).get(lg) or name_f
         meta = {"gewicht": f.get("gewicht"), "anteil": anteil, "kurz": f.get("kurz"), "name_lg": name_lg}
         stimme_, quelle, extra = None, None, {}
         fest = _fest(ctx, lg, st, name_f)
@@ -1001,6 +1003,33 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
                 profil = (json.load(f).get("meta") or {}).get("profile") or profil
             data.setdefault("meta", {})["profile"] = profil
     figuren = list((profil.get("characters") or {}).keys()) if hoerspiel else []
+    # AP Figuren-Lektorat (09.12.2026): Ensemble = Figuren, die nach dem Lektorat (420) sprechen;
+    # Dialoganteil gemessen aus dem korrigierten 420 statt vom LLM geschaetzt. Altwerke ohne 420 Schema 2: Profil.
+    anteil_420, anzeige_420 = {}, {}
+    if hoerspiel:
+        from pipeline import s420_sprecher as s420
+        z420 = status.zustand(werk, "420")
+        if trocken:
+            g.hinweis("gate_420", z420 in status.FREI, text=f"Gate 420 (Lektorat): {z420}")
+        elif not g.pflicht("gate_420", z420 in status.FREI, wert=z420, ruecksprung="420",
+                           text=f"Gate 420 frei – Figuren-Lektorat abgeschlossen ({z420})"):
+            g.entscheide(schreiben=True)
+            return g
+        a420 = s420.laden(werk) or {}
+        if a420.get("schema", 1) >= 2:
+            zeichen = {}
+            for v in (a420.get("saetze") or {}).values():
+                for lg_, r in v.items():
+                    for x in r.get("seg") or []:
+                        if x.get("s") and x["s"] != s420.ERZ:
+                            zeichen[x["s"]] = zeichen.get(x["s"], 0) + len(x.get("t") or "")
+            ges = sum(zeichen.values()) or 1
+            figuren = [n for n, _z in sorted(zeichen.items(), key=lambda x: -x[1])]
+            anteil_420 = {n: round(100 * z / ges, 2) for n, z in zeichen.items()}
+            for lg_, sp in (a420.get("sprachen") or {}).items():
+                for x in sp.get("figuren") or []:
+                    anzeige_420[(x["figur"], lg_)] = x.get("name") or x["figur"]
+            g.metrik("figuren_aus_420", len(figuren))
     voice_note = (profil.get("style") or {}).get("voice_note") or ""
 
     # --- Steckbriefe (LLM ergaenzt nur Stimm-Merkmale; wiederverwendet bei gleichem Eingang)
@@ -1038,6 +1067,14 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
     g.pruefe("steckbrief_vollstaendig", not sb.get("_gerettet"), bei_fehler="mensch", ruecksprung="410",
              text="Steckbrief-JSON vollstaendig (nicht nur gerettet, nach 1x neu)")
     figuren_sb, fremd, fehlend = _abgleich(sb, figuren) if hoerspiel else ({}, [], [])
+    for n, f in figuren_sb.items():                # gemessener Dialoganteil aus 420 schlaegt die LLM-Schaetzung
+        if n in anteil_420:
+            f["dialog_anteil_prozent"] = anteil_420[n]
+            f["anteil_quelle"] = "420"
+    if hoerspiel and anteil_420:                   # Figuren ohne Steckbrief bekommen einen minimalen Eintrag
+        for n in fehlend:
+            figuren_sb[n] = {"name": n, "gewicht": "neben" if anteil_420.get(n, 0) >= float(rg["min_anteil"]) else "statist",
+                             "dialog_anteil_prozent": anteil_420.get(n, 0), "anteil_quelle": "420", "merkmale": {}}
     if hoerspiel:
         g.hinweis("figuren_fremd", not fremd, wert=fremd[:10],
                   text=f"Steckbrief-Figuren nicht in 210: {len(fremd)} ({', '.join(fremd[:5])}) – ignoriert")
@@ -1064,6 +1101,7 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
     vr.SCHWELLE_PASST, vr.MIN_F0_ABSTAND = float(rg["schwelle"]), float(rg["f0_abstand"])
     try:
         ctx = _Ctx(werk, data, roh, rg, sb, figuren_sb, ich, fest, reihe, design and not mock.aktiv(), src, _standard())
+        ctx.anzeige = anzeige_420
         rollen = plan_bauen(ctx, ziele)
     finally:
         vr.SCHWELLE_PASST, vr.MIN_F0_ABSTAND = alt_g

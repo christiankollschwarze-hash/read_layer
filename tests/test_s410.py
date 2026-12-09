@@ -106,7 +106,7 @@ class T410(unittest.TestCase):
         P.VC_QUELLEN = self.alt_vc
         self.tmp.cleanup()
 
-    def werk(self, produkte=None, extra=None, gates=("400",)):
+    def werk(self, produkte=None, extra=None, gates=("400", "420")):   # 420 (Lektorat) vor 410 seit 09.12.2026
         b = {"book_slug": "w", "quelle": "gutenberg", "quellsprache": "en", "fassung": "modernisiert",
              "mandant": "somnio", "titel_original": "The House",
              "produkte": produkte or [{"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella"]}],
@@ -197,6 +197,31 @@ class T410(unittest.TestCase):
         self.assertEqual(self.n_llm, 1)
         g = self.lauf()                                           # Wiederholung: kein LLM, gleich
         self.assertEqual((g.ergebnis["ergebnis"], self.n_llm), ("auto", 1))
+
+    def test_lektorat_vor_casting(self):
+        """AP Figuren-Lektorat (09.12.2026): 420 vor 410; Ensemble = Figuren, die nach dem Lektorat sprechen,
+        Dialoganteil gemessen aus 420, Anzeigename als name_lg."""
+        self.werk(produkte=self.HS, gates=("400",))
+        S.zuruecksetzen("w", "420", "test", "Lektorat offen")
+        g = self.lauf()
+        self.assertEqual((g.ergebnis["ergebnis"], g.ergebnis["ruecksprung"]), ("stopp", "420"))
+        S.ergebnis("w", "420", "auto", wer="test")
+        seg = lambda s, f, t: {"t": t, "s": s, "f": f}
+        a = {"schema": 2, "sprachen": {"en": {"figuren": [{"figur": "Alice", "name": "Alice L.", "id": "alice"},
+                                                         {"figur": "Hatter", "name": "Hatter", "id": "hatter"}]}},
+             "saetze": {"c001_00003_dl": {"en": {"seg": [seg("Hatter", "hatter", "x" * 30), seg("Erzaehler", None, "y")]}},
+                        "c001_00004_dl": {"en": {"seg": [seg("Alice", "alice", "x" * 70)]}}}}
+        with open(os.path.join(self.d, "work", "420_sprecher.json"), "w", encoding="utf-8") as f:
+            json.dump(a, f)
+        g = self.lauf()
+        self.assertNotEqual(g.ergebnis["ergebnis"], "stopp", g.bericht())
+        self.assertEqual(g.metriken["figuren_aus_420"], 2)
+        bs = P.laden("w")["rollen"]["en"]["premium"]
+        alle = {e["figur"]: e for e in bs["ensemble"] + bs["statisten"]}
+        self.assertNotIn("Cat", alle)                              # spricht nach dem Lektorat nicht
+        self.assertEqual(alle["Alice"].get("anteil"), 70.0)
+        if alle["Alice"].get("name_lg"):
+            self.assertEqual(alle["Alice"]["name_lg"], "Alice L.")
 
     def test_hoerspiel_immer_mensch_dann_freigabe(self):
         self.werk(produkte=self.HS)

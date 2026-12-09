@@ -34,8 +34,8 @@ VORGAENGER = {
     "330": ["320"],
     "340": ["330"],
     "400": ["330"],
-    "410": ["400"],
-    "420": ["410"],
+    "420": ["400", "210"],   # Figuren-Lektorat vor dem Casting (AP 09.12.2026): 210 Figurentabelle -> 420 -> 410
+    "410": ["400", "420"],   # 420 entfaellt ohne Hoerspiel -> nur 400
     "430": ["420", "410"],   # Fish-Regie (nur Hoerspiel mit Motor Fish)
     "500": ["400", "410", "430"],
     "510": ["500", "420"],

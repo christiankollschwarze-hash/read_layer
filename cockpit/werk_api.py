@@ -3118,18 +3118,18 @@ MONITOR_DATEN["410"] = _m410_daten
 MONITOR_SPEICHERN["410"] = _m410_argv
 
 
-# ---- 420 Sprecher (Steckbrief GATE_MONITORE 420: Befundliste als Drehbuch; Sprecher je Segment, Schnittmarken;
-#      Satz/Kapitel neu zuordnen; Regler je Werk)
+# ---- 420 Figuren-Lektorat (AP 09.12.2026; vorher Drehbuch-Monitor): Lesetext je Kapitel, Segmente farbig je Figur,
+#      Begleitsatz grau; Figurenleiste mit Saetzen/Anteil/Anzeigename; Eingriffe Sprecher je Segment (auch alle
+#      gleichen Faelle im Kapitel), Figuren zusammenlegen/aufteilen, "nur erwaehnt", Anzeigename waehlen/hart setzen.
 def _m420_basis(book_id):
-    from pipeline import s420_sprecher as P, s410_casting as C
+    from pipeline import s420_sprecher as P
     b = bestellung.lesen(book_id)
     data = _m200_lesen(book_id, "400_regie.json") or {}
     content = data.get("content") or {}
     sprech = (data.get("production") or {}).get("sprechtext") or {}
     src = b.quellsprache or config.SOURCE_LANGUAGE
     ziele = P._ziele(b)
-    c = C.laden(book_id)
-    return b, data, content, sprech, src, ziele, c
+    return b, data, content, sprech, src, ziele
 
 
 def _m420_text(content, sprech, tid, lg):
@@ -3137,132 +3137,192 @@ def _m420_text(content, sprech, tid, lg):
     return v if v is not None else str((content.get(tid) or {}).get(lg) or "")
 
 
-def _m420_frei(c):
-    from pipeline import s410_casting as C
-    return C.freigegeben(c)
+def _m420_figuren(book_id, lg_liste):
+    from pipeline import figuren as F
+    tab = F.laden(book_id) or {}
+    fest = F.fest_laden(book_id) if tab else {}
+    out = []
+    for f in tab.get("figuren") or []:
+        hart = (fest.get("anzeige") or {}).get(f["id"]) or {}
+        out.append({"id": f["id"], "name": f["name"], "aliase": f.get("aliase") or [], "spricht": bool(f.get("spricht")),
+                    "geschlecht": f.get("geschlecht"), "rolle": f.get("rolle") or "", "beleg": f.get("beleg") or "",
+                    "verwechslung": f.get("verwechslung") or [], "zusammengelegt": f.get("zusammengelegt") or [],
+                    "herkunft": f.get("herkunft") or "210",
+                    "anzeige": {lg: F.anzeige(f, lg) for lg in lg_liste},
+                    "anzeige_quelle": {lg: F.anzeige_von(f, lg, hart)[1] for lg in lg_liste},
+                    "anzeige_fest": {lg: v for lg, v in hart.items()},
+                    "vorschlag": f.get("anzeige_vorschlag") or {}})
+    return tab, out, (fest.get("protokoll") or [])[-20:]
 
 
 def _m420_daten(book_id):
-    from pipeline import s420_sprecher as P
-    b, data, content, sprech, src, ziele, c = _m420_basis(book_id)
+    from pipeline import s420_sprecher as P, figuren as F
+    b, data, content, sprech, src, ziele = _m420_basis(book_id)
     rg = P._regler(b.roh or {})
     aus = P.laden(book_id) or {}
     saetze = aus.get("saetze") or {}
     korr = P._json(P.korr_pfad(book_id), {}) or {}
     drama = rg["drama"] if rg["drama"] is not None else (data.get("meta") or {}).get("modus") == "drama"
+    tab, figs, proto = _m420_figuren(book_id, sorted(ziele))
+    idx = F.Index.aus(tab)
+    mehr = [m["alias"] for m in tab.get("mehrdeutig") or []]
+    mehr_re = re.compile("|".join(r"(?<!\w)" + re.escape(a) + r"(?!\w)" for a in mehr), re.I) if mehr else None
+    pruef = _m200_lesen(book_id, "420_pruefung.json") or {}
+    widers = {lg: {x["id"] for x in (pruef.get(lg) or {}).get("widerspruch") or []} for lg in ziele}
     sprachen = {}
     for lg, stufe in sorted(ziele.items()):
-        cast = P.besetzung(c, lg, stufe) or []
-        ref_lg = src if src != lg else None
-        befunde, zeichen, stat, fremd = [], 0, {}, {}
-        ids = set(t for t, v in saetze.items() if lg in v) | set(korr.get(lg) or {})
-        for t, e in content.items():                      # Rede-Spur (dl/qt mit Zeichen) ohne Segmente
-            if isinstance(e, dict) and e.get("type") in ("dl", "qt") and any(ch in P.ZEICHEN for ch in _m420_text(content, sprech, t, lg)):
-                ids.add(t)
-        for t in sorted(ids):
-            r = (saetze.get(t) or {}).get(lg)
+        befunde, anteil, saetze_n, zeichen, vorher = [], {}, {}, 0, None
+        for t in sorted(t for t, v in saetze.items() if lg in v):
+            r = saetze[t][lg]
+            seg = r.get("seg") or []
+            fids = [x.get("f") or (idx.id(x["s"]) if x["s"] != P.ERZ else None) for x in seg]
+            spr = sorted({i for i in fids if i})
             arten = []
-            if r:
-                seg = r.get("seg") or []
-                if any(x.get("u") for x in seg):
-                    arten.append("unsicher")
-                if r.get("rf"):
-                    arten.append("rueckfall")
-                if r.get("ref") is not None and not r.get("rf") and P._figuren(seg) != P._figuren(r["ref"]):
-                    arten.append("inkonsistent")
-                if r.get("q") == "manuell":
-                    arten.append("manuell")
-                for x in seg:
-                    stat[x["s"]] = stat.get(x["s"], 0) + 1
-                for n in r.get("unbekannt") or []:
-                    fremd[n] = fremd.get(n, 0) + 1
-                zeichen += len(_m420_text(content, sprech, t, lg))
-                spr = sorted(P._figuren(seg))
-            else:
-                spr = []
-                if t not in (korr.get(lg) or {}):
-                    arten.append("ohne_segmente")
-            if t in (korr.get(lg) or {}) and not (r and r.get("q") == "manuell"):
-                arten.append("veraltet")
-            befunde.append({"id": t, "kapitel": t[:4], "arten": arten, "sprecher": spr, "q": (r or {}).get("q")})
-        n_mit = sum(1 for x in befunde if x["q"])
-        sprachen[lg] = {"stufe": stufe, "referenz": ref_lg,
-                        "besetzung": [{"figur": P.ERZ, "name": "Erzähler", "rolle": "erzaehler"}] + cast,
-                        "befunde": befunde, "mit_rede": n_mit,
-                        "unbekannt": dict(sorted(fremd.items(), key=lambda x: -x[1])), "segmente": dict(sorted(stat.items(), key=lambda x: -x[1])),
+            if any(x.get("u") for x in seg):
+                arten.append("unsicher")
+            if r.get("rf"):
+                arten.append("rueckfall")
+            if r.get("pruefen") or any(x.get("p") for x in seg):
+                arten.append("pruefen")
+            if r.get("q") == "manuell":
+                arten.append("manuell")
+            if t in widers.get(lg, set()):
+                arten.append("widerspruch")
+            if any(i and not (idx.figuren.get(i) or {}).get("spricht", True) for i in fids):
+                arten.append("nur_erwaehnt")
+            text = _m420_text(content, sprech, t, lg)
+            ref = str((content.get(t) or {}).get(src) or "") if src != lg else ""
+            if mehr_re and spr and (mehr_re.search(text) or (ref and mehr_re.search(ref))):
+                arten.append("mehrdeutig")
+            begleit = any(x["s"] == P.ERZ and re.search(r"\w", x["t"]) for x in seg)
+            if spr and not begleit and vorher and set(spr) != set(vorher) and t[:4] == (befunde[-1]["id"][:4] if befunde else ""):
+                arten.append("wechsel")
+            if spr:
+                vorher = spr
+            for x, i in zip(seg, fids):
+                if i:
+                    anteil[i] = anteil.get(i, 0) + len(x["t"])
+            for i in spr:
+                saetze_n[i] = saetze_n.get(i, 0) + 1
+            zeichen += len(text)
+            befunde.append({"id": t, "kapitel": t[:4], "arten": arten, "sprecher": spr, "q": r.get("q")})
+        ges = sum(anteil.values()) or 1
+        n_rede = sum(1 for x in befunde if x["sprecher"])
+        sprachen[lg] = {"stufe": stufe, "referenz": src if src != lg else None, "befunde": befunde,
+                        "saetze": saetze_n, "anteil": {k: round(100 * v / ges, 1) for k, v in anteil.items()},
                         "zaehler": {a: sum(1 for x in befunde if a in x["arten"]) for a in
-                                    ("unsicher", "rueckfall", "inkonsistent", "manuell", "veraltet", "ohne_segmente")},
-                        "kosten_neu": round(P.kosten_schaetzen(zeichen, n_mit, 1, rg["modell"], rg["teil"]), 4),
-                        "kosten_satz": round(P.kosten_schaetzen(zeichen / n_mit, 1, 1, rg["modell"], 1), 5) if n_mit else 0.0}
+                                    ("unsicher", "rueckfall", "pruefen", "mehrdeutig", "wechsel", "widerspruch",
+                                     "nur_erwaehnt", "manuell")},
+                        "korrekturen": sorted(k for k in (korr.get(lg) or {})),
+                        "kosten_neu": round(P.kosten_schaetzen(zeichen, n_rede, 1, rg["modell"], rg["teil"]), 4),
+                        "kosten_satz": round(P.kosten_schaetzen(zeichen / n_rede, 1, 1, rg["modell"], 1), 5) if n_rede else 0.0}
+    kap = []
+    for t in content:
+        if t[:4] not in kap:
+            kap.append(t[:4])
     meta = aus.get("meta") or {}
-    return {"vorhanden": bool(aus), "regie_fehlt": not data, "ziele": ziele, "quelle": src,
-            "casting_frei": bool(c) and _m420_frei(c),
-            "drama": drama, "drama_regler": rg["drama"], "modell": rg["modell"] or config.MODELS.get("caster"),
-            "regler": {k: rg[k] for k in ("vorfilter", "rueckfall_max", "unsicher_max", "konsistenz_min")},
-            "standard": {k: P.REGLER_STD[k] for k in ("vorfilter", "rueckfall_max", "unsicher_max", "konsistenz_min")},
+    return {"vorhanden": bool(aus), "schema": aus.get("schema", 1), "regie_fehlt": not data, "ziele": ziele,
+            "quelle": src, "drama": drama, "drama_regler": rg["drama"], "modell": rg["modell"] or config.MODELS.get("caster"),
+            "regler": {k: rg[k] for k in ("rueckfall_max", "unsicher_max", "konsistenz_min")},
+            "standard": {k: P.REGLER_STD[k] for k in ("rueckfall_max", "unsicher_max", "konsistenz_min")},
+            "figurentabelle": bool(tab.get("figuren")), "figuren": figs, "mehrdeutig": tab.get("mehrdeutig") or [],
+            "figuren_modell": tab.get("modell"), "protokoll": proto, "kapitel": kap,
             "je_sprache": meta.get("je_sprache") or {}, "datum": aus.get("datum"), "sprachen": sprachen}
 
 
 def _m420_teil(book_id, q):
-    """?lang=LG&ids=a,b -> je Satz Zieltext, Segmente (Ziel/Referenz), Herkunft, Korrektur."""
-    from pipeline import s420_sprecher as P
-    b, data, content, sprech, src, ziele, c = _m420_basis(book_id)
+    """?lang=LG&kap=c001 (ganzes Kapitel als Lesetext) bzw. &ids=a,b -> Saetze mit Typ, Text, Segmenten, Referenz."""
+    from pipeline import s420_sprecher as P, figuren as F
+    b, data, content, sprech, src, ziele = _m420_basis(book_id)
     lg = q.get("lang") or ""
     if lg not in ziele:
         raise ValueError(f"Hoerspiel-Sprache {lg!r} nicht bestellt")
-    ids = [x for x in (q.get("ids") or "").split(",") if x][:60]
     saetze = (P.laden(book_id) or {}).get("saetze") or {}
     korr = (P._json(P.korr_pfad(book_id), {}) or {}).get(lg) or {}
-    ref_lg = src if src != lg else None
+    idx = F.Index.aus(F.laden(book_id) or {})
+    kap = q.get("kap") or ""
+    if kap:
+        if not re.fullmatch(r"c\d{3}", kap):
+            raise ValueError("Kapitel cNNN")
+        ids = [t for t in content if t.startswith(kap)]
+    else:
+        ids = [x for x in (q.get("ids") or "").split(",") if x in content][:80]
     out = []
     for t in ids:
         e = content.get(t) or {}
+        typ = e.get("type")
+        if typ in ("p", "h") and kap:
+            out.append({"id": t, "typ": typ, "text": str(e.get(lg) or "") if typ == "h" else ""})
+            continue
+        if typ not in P.TYPEN:
+            continue
         r = (saetze.get(t) or {}).get(lg) or {}
         text = _m420_text(content, sprech, t, lg)
-        out.append({"id": t, "typ": e.get("type"), "text": text, "seg": r.get("seg") or [{"t": text, "s": P.ERZ}],
-                    "hat_seg": bool(r), "q": r.get("q"), "rf": r.get("rf"), "ref": r.get("ref"),
-                    "unbekannt": r.get("unbekannt") or [],
-                    "ref_text": str(e.get(ref_lg) or "") if ref_lg else "", "korrektur": t in korr,
-                    "sprecher_drama": e.get("sprecher")})
+        seg = [dict(x, f=x.get("f") or (idx.id(x["s"]) if x["s"] != P.ERZ else None)) for x in r.get("seg") or []]
+        out.append({"id": t, "typ": typ, "text": text, "seg": seg or None, "q": r.get("q"), "rf": r.get("rf"),
+                    "pruefen": r.get("pruefen") or [], "unbekannt": r.get("unbekannt") or [],
+                    "ref_text": str(e.get(src) or "") if src != lg else "", "korrektur": t in korr})
     return {"saetze": out}
 
 
 def _m420_argv(book_id, e, wer):
     import json as _j
-    import re as _re
-    from pipeline import s420_sprecher as P
-    b, data, content, sprech, src, ziele, c = _m420_basis(book_id)
+    from pipeline import s420_sprecher as P, figuren as F
+    b, data, content, sprech, src, ziele = _m420_basis(book_id)
     a = [PY, "-m", "pipeline.s420_sprecher", book_id, "--wer", wer]
+    idx = F.Index.aus(F.laden(book_id) or {})
+    ids_ok = lambda i: i in idx.figuren or i in idx.umleitung
+    # Figuren-Eingriffe (210_figuren_fest.json, gelten auch fuer Folgeteile der Reihe)
+    for fid, je in (e.get("anzeige") or {}).items():
+        if not ids_ok(fid):
+            raise ValueError(f"Figur {fid!r} unbekannt")
+        for lg, name in (je or {}).items():
+            if not re.fullmatch(r"[a-z]{2}", lg) or len(str(name or "")) > 80:
+                raise ValueError("Anzeigename: Sprache aa, Name <= 80 Zeichen")
+            a.append(f"--anzeige={fid}:{lg}={str(name or '').strip()}")
+    for weg, ziel in (e.get("zusammen") or {}).items():
+        if not ids_ok(weg) or not ids_ok(ziel) or weg == ziel:
+            raise ValueError(f"Zusammenlegen {weg!r} -> {ziel!r} ungueltig")
+        a.append(f"--zusammen={weg}={ziel}")
+    for x in e.get("aufteilen") or []:
+        fid, name = x.get("id"), str(x.get("name") or "").strip()
+        al = [str(s).strip() for s in x.get("aliase") or [] if str(s).strip() and "|" not in str(s)]
+        if not ids_ok(fid) or not name or ":" in name:
+            raise ValueError("Aufteilen: Figur und Name (ohne ':') noetig")
+        a.append(f"--aufteilen={fid}={name}:{'|'.join(al)}")
+    for fid, v in (e.get("spricht") or {}).items():
+        if not ids_ok(fid):
+            raise ValueError(f"Figur {fid!r} unbekannt")
+        a.append(f"--{'spricht' if v else 'nur-erwaehnt'}={fid}")
     seg, weg = e.get("segmente") or {}, e.get("korrektur_weg") or []
     if seg or weg:
         lg = e.get("lang")
         if lg not in ziele:
             raise ValueError(f"Hoerspiel-Sprache {lg!r} nicht bestellt {sorted(ziele)}")
         a.append(f"--lang={lg}")
-        erlaubt = {x["figur"] for x in (P.besetzung(c, lg, ziele[lg]) or [])} | {P.ERZ}
         for t, l in seg.items():
-            if not _re.fullmatch(r"c\d+_\d+_[a-z]+", t) or t not in content:
+            if not re.fullmatch(r"c\d+_\d+_[a-z]+", t) or t not in content:
                 raise ValueError(f"Satz-ID {t!r} unbekannt")
             l = [{"t": str(x.get("t") or ""), "s": str(x.get("s") or "")} for x in l or []]
             if not l or any(not x["t"].strip() for x in l):
                 raise ValueError(f"{t}: leeres Segment")
-            fremd = sorted({x["s"] for x in l} - erlaubt)
+            fremd = sorted({x["s"] for x in l if x["s"] != P.ERZ and not ids_ok(x["s"])})
             if fremd:
-                raise ValueError(f"{t}: Sprecher nicht in der Besetzung: {', '.join(fremd)}")
+                raise ValueError(f"{t}: Sprecher nicht in der Figurentabelle: {', '.join(fremd)}")
             if not P.rekonstruiert(l, _m420_text(content, sprech, t, lg)):
                 raise ValueError(f"{t}: Segmente ergeben nicht den Satz")
             a.append(f"--segmente={t}={_j.dumps(l, ensure_ascii=False)}")
         for t in weg:
             a.append(f"--korrektur-weg={t}")
-        if e.get("trocken"):
-            raise ValueError("Korrekturen werden sofort geschrieben – Probe ohne Korrekturen")
+    if e.get("trocken") and (seg or weg or e.get("anzeige") or e.get("zusammen") or e.get("aufteilen") or e.get("spricht")):
+        raise ValueError("Korrekturen werden sofort geschrieben – Probe nur fuer Regler")
     for t in e.get("satz") or []:
         if t not in content:
             raise ValueError(f"Satz-ID {t!r} unbekannt")
         a.append(f"--satz={t}")
     kap = [k for k in e.get("kapitel") or [] if k]
     if kap:
-        if any(not _re.fullmatch(r"c\d{3}", k) for k in kap):
+        if any(not re.fullmatch(r"c\d{3}", k) for k in kap):
             raise ValueError("Kapitel cNNN")
         a.append("--kapitel=" + ",".join(kap))
     for k, flag in (("rueckfall_max", "--rueckfall-max"), ("unsicher_max", "--unsicher-max"),
@@ -3276,8 +3336,6 @@ def _m420_argv(book_id, e, wer):
         if e["drama"] not in ("an", "aus", "auto"):
             raise ValueError("drama an|aus|auto")
         a.append(f"--drama={e['drama']}")
-    if e.get("vorfilter") is not None:
-        a.append(f"--vorfilter={'an' if e['vorfilter'] else 'aus'}")
     if e.get("neu"):
         a.append("--neu")
     if e.get("trocken"):

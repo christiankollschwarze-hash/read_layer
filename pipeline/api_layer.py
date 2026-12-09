@@ -273,10 +273,12 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
             },
             json={
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {
+                "generationConfig": dict({
                     "temperature": kwargs.get("temperature", 0.1),
                     "maxOutputTokens": kwargs.get("max_tokens", 65000),
-                },
+                }, **({"responseMimeType": "application/json"} if kwargs.get("json") else {}),
+                   **({"thinkingConfig": {"thinkingBudget": int(kwargs["denk_budget"])}}
+                      if kwargs.get("denk_budget") else {})),   # 09.12.2026 Figurentabelle 210
             },
         )
         resp.raise_for_status()

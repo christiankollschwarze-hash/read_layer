@@ -366,8 +366,23 @@ class Daten:
         from pipeline import s500_vertonung_gemini as s500
         return [u["id"] for u in s500.einheiten(self.d400, lg)[0] if u["typ"] != "ansage"]
 
-    def geschlecht(self):
-        """{Figur: m|w|n} aus casting.json (Steckbriefe 410), Rueckfall Profil 210 (gender)."""
+    def geschlecht(self, lg=None):
+        """{Figur: m|w|n} aus casting.json (Steckbriefe 410), Rueckfall Profil 210 (gender); mit lg auch unter dem
+        Anzeigenamen (App faerbt nach dem angezeigten Namen)."""
+        out = self._geschlecht_roh()
+        if lg:
+            from pipeline import figuren
+            tab = figuren.laden(self.werk) or {}
+            for f in tab.get("figuren") or []:
+                g = out.get(f["name"]) or (f.get("geschlecht") if f.get("geschlecht") in ("m", "w") else None)
+                if g:
+                    out.setdefault(f["name"], g)
+            for k, v in self.anzeige(lg).items():
+                if k in out:
+                    out.setdefault(v, out[k])
+        return out
+
+    def _geschlecht_roh(self):
         out = {}
         for f in ((self.casting.get("steckbriefe") or {}).get("figuren") or []):
             g = str(((f.get("merkmale") or {}).get("geschlecht")) or "").lower()[:1]
@@ -383,15 +398,49 @@ class Daten:
                 out.setdefault(n, g)
         return out
 
-    def hoerspiel_sprecher(self, lg, tids):
+    def anzeige(self, lg):
+        """{kanonischer Figurenname | id: Anzeigename} je Sprache (AP Figuren-Lektorat 09.12.2026): Export und App
+        zeigen ausschliesslich den Anzeigenamen (hart gesetzt > Vorschlag 210 > Name), nie den Rohnamen aus 420."""
+        out = {}
+        for x in ((self.d420.get("sprachen") or {}).get(lg) or {}).get("figuren") or []:
+            if x.get("figur"):
+                out[x["figur"]] = x.get("name") or x["figur"]
+                if x.get("id"):
+                    out[x["id"]] = out[x["figur"]]
+        if not out:
+            from pipeline import figuren
+            for f in (figuren.laden(self.werk) or {}).get("figuren") or []:
+                out[f["name"]] = out[f["id"]] = figuren.anzeige(f, lg)
+        return out
+
+    def hoerspiel_segmente(self, lg, tids):
+        """{tag: [{a, e, s}]} je Segment: a/e = Anteil am Satz (0..1, nach Zeichen des Sprechtexts), s = Anzeigename
+        der Figur bzw. null (Erzaehler). Nur Saetze mit Figurenrede."""
+        an = self.anzeige(lg)
         out = {}
         saetze = self.d420.get("saetze") or {}
         for t in tids:
-            for seg in ((saetze.get(t) or {}).get(lg) or {}).get("seg") or []:
-                s = seg.get("s")
-                if s and s.lower() not in ERZ_NAMEN:
-                    out[t] = s
-                    break
+            seg = ((saetze.get(t) or {}).get(lg) or {}).get("seg") or []
+            if not any(x.get("s") and x["s"].lower() not in ERZ_NAMEN for x in seg):
+                continue
+            ges = sum(len(x.get("t") or "") for x in seg) or 1
+            pos, liste = 0, []
+            for x in seg:
+                n = len(x.get("t") or "")
+                s = x.get("s")
+                fig = None if (not s or s.lower() in ERZ_NAMEN) else an.get(x.get("f")) or an.get(s) or s
+                liste.append({"a": round(pos / ges, 4), "e": round((pos + n) / ges, 4), "s": fig})
+                pos += n
+            out[t] = liste
+        return out
+
+    def hoerspiel_sprecher(self, lg, tids):
+        """Altfeld je Satz: Anzeigename der ersten Figur (App vor Segment-Anzeige)."""
+        out = {}
+        for t, liste in self.hoerspiel_segmente(lg, tids).items():
+            s = next((x["s"] for x in liste if x["s"]), None)
+            if s:
+                out[t] = s
         return out
 
 
@@ -640,7 +689,8 @@ def paket(D, lg, inhalte, werk_id, bitrate, titel, autor):
          "audio_count": n_audio,
          "hoerspiel": bool(hs_rel), "hoerspiel_saetze": sorted(hs_rel),
          "hoerspiel_sprecher": D.hoerspiel_sprecher(lg, sorted(hs_rel)) if hs_rel else {},
-         "sprecher_geschlecht": D.geschlecht(),
+         "hoerspiel_segmente": D.hoerspiel_segmente(lg, sorted(hs_rel)) if hs_rel else {},
+         "sprecher_geschlecht": D.geschlecht(lg),
          "dateien": {"cover": f"cover_{lg}.jpg" if f"cover_{lg}.jpg" in P.dateien else None,
                      "blurb": "blurb.json",
                      "wordtimes": f"wordtimes_{lg}.json" if hb else None,
