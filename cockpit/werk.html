@@ -2,6 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><title>TÆLLA Labs – Einzeltitel</title>
 <link rel="stylesheet" href="/vendor/taella.css"><script src="/vendor/marke.js" defer></script><script src="/vendor/hilfe.js"></script>
 <style>
+.kur-p{border-bottom:1px solid var(--line);padding:6px 2px}.kur-p.erl{color:var(--ink-3)}.kur-p .satz{margin:2px 0}.kur-p select,.kur-p input[type=text]{font:inherit}
 main{display:grid;grid-template-columns:minmax(560px,1.4fr) 1fr;gap:16px}
 .st{border-bottom:1px solid var(--line)}
 .st>.kopf{display:grid;grid-template-columns:44px 1fr 100px 70px 70px;gap:8px;padding:8px 4px;cursor:pointer;align-items:center}
@@ -45,6 +46,7 @@ div.akt input[type=text]{min-width:220px}
  </section>
  <section>
   <div class="box"><h2>Lauf</h2><div id="laufknoepfe" class="akt"></div><div id="laufinfo" class="klein"></div><pre id="log">–</pre></div>
+  <div class="box"><h2>Kuration <span class="klein" id="kurZahl"></span></h2><div id="kuration"><span class="klein">noch nicht geladen</span></div></div>
   <div class="box"><h2>Protokoll</h2><div id="protokoll"></div></div>
   <div class="box"><h2>Archiv</h2><div id="archiv" class="akt"></div></div>
   <div class="box"><h2>Datenfluss</h2><div id="datenfluss"><button onclick="datenflussZeigen()">Bericht anzeigen</button> <span class="klein">wohin Werkdaten übermittelt wurden (Anbieter, Land, Zweck)</span></div></div>
@@ -124,7 +126,48 @@ async function laden(){
   const id=$("werk").value.trim();if(!id)return;location.hash=encodeURIComponent(id);
   const d=await api(`/api/werk/${encodeURIComponent(id)}?wer=${encodeURIComponent($("wer").value)}`);
   if(d.fehler){$("kopf").innerHTML=`<span class="err">${esc(d.fehler)}</span>`;$("stages").innerHTML="";return;}
-  W=d;zeichnen();laufZeigen(d.lauf);letzteFarbe=d.ampel.farbe;ampelZeigen(d.ampel);
+  W=d;zeichnen();laufZeigen(d.lauf);letzteFarbe=d.ampel.farbe;ampelZeigen(d.ampel);kurLaden(false);
+}
+
+// ---- Kuration: Mock-up + App zusammengefuehrt (AP Kuration Android)
+let KUR=null;
+async function kurLaden(abgleich){
+  if(!W)return;const id=encodeURIComponent(W.book_id);
+  $("kuration").innerHTML='<span class="klein">'+(abgleich?"hole aus dem Bucket und transkribiere …":"lade …")+'</span>';
+  let hinweis="";
+  if(abgleich){const r=await api(`/api/werk/${id}/kuration`,{aktion:"abgleich",wer:$("wer").value});KUR=r.liste;
+    const b=r.bucket||{},w=r.whisper||{};
+    hinweis=`<div class="klein">Bucket: ${b.fehler?`<span class="err">${esc(b.fehler)}</span>`:`${b.neu||0} neu`+((b.fehler||[]).length?"":"")} · Transkription: ${w.fehler?`<span class="err">${esc(w.fehler)}</span>`:esc(w.hinweis||((w.transkribiert||0)+" neu"))}</div>`;
+  }else KUR=await api(`/api/werk/${id}/kuration`);
+  kurZeigen(hinweis);
+}
+function kurZeile(p){
+  const erl=p.status=="erledigt",dat=encodeURIComponent;
+  const kats=Object.entries(KUR.kategorien).map(([k,n])=>`<option value="${esc(k)}" ${k==p.kategorie?"selected":""}>${esc(n)}</option>`).join("");
+  return `<div class="kur-p ${erl?"erl":""}">
+   <label><input type="checkbox" ${erl?"checked":""} onchange="kurSetzen('${esc(p.id)}',{status:this.checked?'erledigt':'offen'})"> <b>${esc(p.tag_id||"–")}</b>
+   <span class="klein">${esc(p.sprache)} · ${esc(p.art)} · ${esc(p.quelle)}${p.sekunde!=null?" · "+p.sekunde+" s":""}</span></label>
+   <div class="satz">${esc(p.text)}</div>
+   ${p.notiz?`<div>Notiz: ${esc(p.notiz)}</div>`:""}
+   ${p.notiz_vorschlag?`<div class="klein">Aufnahme (Transkript, Vorschlag): <i>${esc(p.notiz_vorschlag)}</i> <a href="#" onclick="kurSetzen('${esc(p.id)}',{notiz:${esc(JSON.stringify(p.notiz_vorschlag))}});return false">als Notiz übernehmen</a></div>`:""}
+   <div class="klein">
+    Kategorie <select onchange="kurSetzen('${esc(p.id)}',{kategorie:this.value})">${kats}</select>
+    ${p.hoerprobe?`Satz <audio controls preload="none" src="/datei?p=${dat(p.hoerprobe)}" style="height:24px;vertical-align:middle"></audio>`:""}
+    ${p.aufnahme?`Aufnahme <audio controls preload="none" src="/datei?p=${dat(p.aufnahme)}" style="height:24px;vertical-align:middle"></audio>`:""}
+   </div></div>`;
+}
+function kurZeigen(hinweis){
+  const d=KUR;if(!d)return;$("kurZahl").textContent=`offen ${d.offen} · erledigt ${d.erledigt}`;
+  const grp=(erl)=>{const g={};d.posten.filter(p=>(p.status=="erledigt")==erl).forEach(p=>(g[p.kategorie_name]=g[p.kategorie_name]||[]).push(p));
+    return Object.entries(g).map(([k,ps])=>`<h3>${esc(k)} (${ps.length})</h3>`+ps.map(kurZeile).join("")).join("")||'<span class="klein">nichts</span>';};
+  const id=encodeURIComponent(W.book_id);
+  $("kuration").innerHTML=`${hinweis||""}<div><button onclick="kurLaden(true)">Abgleich (Bucket + Transkription)</button>
+   <a href="/api/werk/${id}/kuration.md" target="_blank">Markdown</a> · <a href="/api/werk/${id}/kuration.docx">Word</a></div>
+   <h3>Offen</h3>${grp(false)}<details><summary>Erledigt (${d.erledigt})</summary>${grp(true)}</details>`;
+}
+async function kurSetzen(id,felder){
+  await api(`/api/werk/${encodeURIComponent(W.book_id)}/kuration`,{aktion:"setzen",id,wer:$("wer").value,...felder});
+  KUR=await api(`/api/werk/${encodeURIComponent(W.book_id)}/kuration`);kurZeigen();
 }
 // Mitlaufende Stages (CK 28.11.2026): für Kurator/Verlag ausgeblendet, Prüfergebnis erscheint bei der Zielstage.
 // Admin: Schalter „mitlaufende zeigen“ oder /werk?alle.

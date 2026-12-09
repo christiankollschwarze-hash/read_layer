@@ -26,6 +26,7 @@ sys.path.insert(0, BASE)
 from cockpit import werk_api as WERK  # noqa: E402
 from cockpit import anmeldung as ANM  # noqa: E402
 from cockpit import kunde_api as KUNDE  # noqa: E402
+from cockpit import kuration_sync as KUR  # noqa: E402
 from pipeline import s080_mandant  # noqa: E402
 
 PORT = 8765
@@ -157,6 +158,16 @@ class H(BaseHTTPRequestHandler):
                 t = self._teil(u.path)
                 if len(t) == 2 and t[1] == "ampel":
                     return self._send(200, WERK.ampel(t[0]))
+                if len(t) == 2 and t[1] == "kuration":
+                    return self._send(200, KUR.todo(t[0]))
+                if len(t) == 2 and t[1] == "kuration.md":
+                    return self._send(200, KUR.markdown(t[0]), "text/markdown; charset=utf-8")
+                if len(t) == 2 and t[1] == "kuration.docx":
+                    pf = os.path.join(KUR._work(t[0]), "kuration_liste.docx")
+                    if not KUR.word(t[0], pf):
+                        return self._send(404, {"fehler": "python-docx nicht installiert – Markdown-Export nutzen"})
+                    with open(pf, "rb") as f:
+                        return self._send(200, f.read(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
                 if len(t) == 2 and t[1] == "lauf":
                     return self._send(200, WERK.LAEUFE.state(t[0]))
                 if len(t) == 2 and t[1] == "datenfluss":
@@ -261,6 +272,13 @@ class H(BaseHTTPRequestHandler):
                                                                 bool(data.get("bestaetigt"))))
                     if was == "wiederherstellen":
                         return self._send(200, WERK.wiederherstellen(w, data.get("wer"), data.get("grund")))
+                    if was == "kuration":
+                        if data.get("aktion") == "abgleich":
+                            return self._send(200, KUR.abgleich(w, bool(data.get("transkription", True))))
+                        if data.get("aktion") == "setzen":
+                            return self._send(200, KUR.setzen(w, data.get("id"), data.get("status"), data.get("kategorie"),
+                                                              data.get("notiz"), data.get("wer")))
+                        return self._send(400, {"fehler": "aktion"})
                     if was == "stop":
                         return self._send(200, {"ok": WERK.LAEUFE.stop(w)})
             return self._send(404, {"fehler": "unbekannt (altes Cockpit eingemottet)"})
