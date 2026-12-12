@@ -1,5 +1,17 @@
 # PROJEKTSTAND — Read Layer
 
+## Werk-Übersicht in den Monitor überführt, werk.html entfällt (12.12.2026, CK: „Ja, überführen")
+
+- Eine Oberfläche: Werkwahl (start.html) → Monitor. `#<book-id>` springt zum nächsten offenen Schritt (alles frei oder archiviert → Werk-Ansicht), `/werk` leitet auf `/monitor` um (302, `#…` bleibt erhalten). Sicherung `archive/2026-12-12_werk_in_monitor/` (u. a. werk.html).
+- Neu `cockpit/vendor/werkansicht.js`:
+  - Eintrag „Werk" oben in der Stage-Leiste (`#<book-id>/werk`): Bestellung, nächster Schritt, Kosten je Stage, nicht bestellte Stages, Protokoll, anderes Werk öffnen, Kuration, Datenfluss, Archiv.
+  - Stage-Kopf „Ausnahme und Details" (eingeklappt): zurücksetzen, Override, Entscheidung je Teil, Regler (095/410/615/710), Prüfwerte, Manifeste. Ganze Stage freigeben/anhalten nur noch im Kasten „Entscheidung nötig".
+  - Laufsteuerung im Log-Fenster: Kette fortsetzen, ab Rücksprung, ab hier/nur diese (Auswahl), „Lauf stoppen" mit Rückfrage; Fortschritt aller laufenden Stages.
+- Kopfleiste: Zähler über alle Werke, Klick springt reihum. Selbst gestoppter Lauf heißt „abgebrochen" statt „Fehler" (nach Cockpit-Neustart aus dem Log weiter „Fehler (Exit 1)").
+- Geprüft: alle 25 Monitore von WotW ohne Skriptfehler, archiviertes Werk, Rolle Verlag (keine Laufknöpfe/kein Override), Stoppen an einem Wegwerf-Lauf; Zurücksetzen/Override/Regler/Archivieren nur als abgefangene Anfrage, nicht an echten Werken ausgelöst.
+- Cockpit-Server neu starten (server.py/werk_api.py geändert). Bilder: `archive/2026-12-12_werk_in_monitor/nachher_werk.png`, `nachher_stage.png`.
+
+
 ## Cockpit-Grundlayout: Stage-Leiste links, Log rechts (12.12.2026, CK: AP „Cockpit-Grundlayout")
 
 - Nur Gerüst, Monitore/Befundtexte/Gates unverändert. Sicherung `archive/2026-12-12_layout/` (monitor.html, werk.html, werk_api.py + Screenshots). `claude/PROMPT_cockpit_layout.md` lag nicht im Repo, gearbeitet nach der Kopie im Startprompt.
@@ -8,6 +20,7 @@
 - Rechts: Stage, Status, Laufzeit, Log mit Auto-Scroll (aus beim Hochscrollen, Knopf „ans Ende"), einklappbar (localStorage `logAuf`). Unter 1200 px: Log startet eingeklappt und liegt ausgeklappt über dem Inhalt, Leiste nur Nummern mit Tooltip. Breite Tabellen scrollen im Kasten waagerecht.
 - Letzter Lauf nach Cockpit-Neustart: `werk_api.Laeufe.letzter()` liest die jüngste Datei aus cockpit/logs; dafür schreibt jeder Cockpit-Lauf am Ende `[cockpit] Ende: Exit N` ins Log. Ältere Logs ohne diese Zeile zeigen „Ergebnis nicht im Log". server.py `/lauf` nutzt ebenfalls `letzter`.
 - Geprüft an the-yellow-wallpaper (Testserver 8767): Klick wechselt Monitor, Log zeigt letzten Lauf, 190 neu geprüft (09:01, Log läuft mit, Ergebnis Stopp „Gate 120 nicht frei (mensch)" – ersetzt den vorigen 190-Befund Textabweichung 3,37 %, bis 120 entschieden und 190 neu gelaufen ist). Alle 25 Monitore von WotW bei 1600/1366 px auf Breite geprüft. tests/test_cockpit_werk.py 14 grün (neu `test_letzter_lauf_aus_logdatei`).
+- Nachtrag 12.12. (CK): Symbole in der Kopfleiste wie in der Claude-App – links blendet die Stage-Leiste, rechts das Log ganz aus/ein (ersetzt „einklappen" und den schmalen Log-Streifen). Beides gemerkt (localStorage `leisteAuf`, `logAuf`; unter 1200 px startet das Log zu). Bei ausgeblendetem Log zeigt ein Punkt am Symbol den Zustand des Laufs. Nur geruest.js/geruest.css; Bild `archive/2026-12-12_layout/ausgeblendet_monitor.png`.
 - Cockpit-Server neu starten (server.py/werk_api.py geändert).
 
 | vorher | nachher |

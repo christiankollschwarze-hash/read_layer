@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><title>TÆLLA Labs – Gate-Monitor</title>
 <script src="/vendor/codemirror6.min.js"></script>
-<link rel="stylesheet" href="/vendor/taella.css"><link rel="stylesheet" href="/vendor/geruest.css"><script src="/vendor/marke.js" defer></script><script src="/vendor/hilfe.js"></script><script src="/vendor/geruest.js"></script>
+<link rel="stylesheet" href="/vendor/taella.css"><link rel="stylesheet" href="/vendor/geruest.css"><script src="/vendor/marke.js" defer></script><script src="/vendor/hilfe.js"></script><script src="/vendor/geruest.js"></script><script src="/vendor/werkansicht.js"></script>
 <style>
 main{max-width:1200px;margin:0 auto}
 #editor{border:1px solid var(--line-2);border-radius:var(--r-s);height:460px;overflow:hidden}#editor .cm-editor{height:100%}
@@ -113,13 +113,13 @@ label.wahl.an{border-color:var(--ink);background:var(--tint)}
 .fsbar.k{width:80px;height:7px;margin-left:6px}
 </style></head><body>
 <header>
- <a class="marke" href="/"></a><span class="seitentitel">Gate-Monitor</span>
+ <a class="marke" href="/"></a><span class="seitentitel">Monitor</span>
  <span id="kopfwerk"></span>
  <div class="ampel a-ruhe" id="ampel"><span class="dot"></span><span id="ampeltext">–</span></div>
- <span style="margin-left:auto"></span>
+ <span id="global" style="margin-left:auto"></span>
  <label id="alleL" class="klein" style="display:none" title="Nur Admin: mitlaufende Stages zur Fehlersuche einblenden (auch per URL /monitor?alle)"><input type="checkbox" id="alle" onchange="sessionStorage.setItem('alleStages',this.checked?'1':'');laden()"> mitlaufende Stages</label>
  Nutzer <select id="wer" onchange="sessionStorage.setItem('wer',this.value);laden()"></select>
- <a id="zurueck" href="/werk">← Werkansicht</a>
+ <a href="/">← Werkwahl</a>
 </header>
 <div class="geruest">
 <nav class="leiste" aria-label="Stages"><div id="kette"></div></nav>
@@ -157,18 +157,19 @@ async function start(){
 // Ungespeicherte Editor-Aenderungen (100 Rohtext, 120 Text-Editor) nicht still verwerfen (28.11.2026)
 function ungesichert(){if(ED&&edGeaendert)return "Der Rohtext im Editor ist geändert und noch nicht gespeichert.";
   if(M&&M.stage&&M.stage.stage=="120"&&MON["120"]&&MON["120"].teGeaendert())return `Vergleich 120: Kapitel ${MON["120"].TE.k} ist geändert und noch nicht gespeichert.`;return "";}
+let ladeNr=0;
 async function laden(){
-  const z=ziel();if(!z.id){$("gate").innerHTML="Aufruf: /monitor#&lt;book-id&gt;/&lt;stage&gt;";return;}
-  if(!z.stage){const w=await api(`/api/werk/${encodeURIComponent(z.id)}`);const n=w.naechster||{};location.hash=`${z.id}/${n.monitor||n.stage||"100"}`;return;}
+  const nr=++ladeNr,z=ziel();if(!z.id){$("gate").innerHTML="Aufruf: /monitor#&lt;book-id&gt;/&lt;stage&gt;";return;}
+  if(!z.stage){const w=await api(`/api/werk/${encodeURIComponent(z.id)}`);if(nr!=ladeNr)return;const n=!(w.archiv||{}).archiviert&&w.naechster||{};
+    location.replace(`#${encodeURIComponent(z.id)}/${n.monitor||n.stage||"werk"}`);return;}   // Einstieg: nächster offener Schritt, sonst Werk-Ansicht
+  if(z.stage=="werk")return werkLaden(z.id,nr);
   const d=await api(`/api/werk/${encodeURIComponent(z.id)}/monitor/${z.stage}?wer=${encodeURIComponent($("wer").value)}`);
+  if(nr!=ladeNr)return;                                                             // inzwischen weitergeklickt
+  document.body.classList.remove("werkansicht");
   if(d.fehler){$("gate").innerHTML=`<span class="err">${esc(d.fehler)}</span>`;return;}
-  M=d;$("zurueck").href="/werk#"+encodeURIComponent(d.book_id);
-  $("alleL").style.display=d.rolle=="admin"?"":"none";$("alle").checked=alleZeigen();
-  if(d.stage.mitlaufend_in&&!alleZeigen()){location.hash=`${z.id}/${d.stage.mitlaufend_in}`;return;}   // ausgeblendet -> Zielstage
-  $("kopfwerk").innerHTML=`<b>${esc(d.titel)}</b> <span class="klein">${esc(d.book_id)}</span>`;
-  stageLeiste(d.kette,{book_id:d.book_id,aktiv:d.stage.stage,alle:alleZeigen(),halt:mitHalt});
-  document.title=`${d.stage.stage} ${d.stage.name} – ${d.book_id}`;
-  LAUF=d.lauf||null;ampelZeigen(d.ampel);gateZeigen();
+  M=d;
+  if(d.stage.mitlaufend_in&&!alleZeigen()){location.replace(`#${encodeURIComponent(z.id)}/${d.stage.mitlaufend_in}`);return;}   // ausgeblendet -> Zielstage
+  rahmenZeigen(d.stage.stage);gateZeigen();
   const mon=MON[d.stage.stage];
   $("schritt0").innerHTML=mon&&mon.naechster&&d.daten?"":naechsterStandard();
   {const ml=mitlaufHtml(),mh=mitHalt(d.stage.stage).length;$("mitlauf0").innerHTML=mh?ml:"";$("mitlauf1").innerHTML=mh?"":ml;}
@@ -178,10 +179,29 @@ async function laden(){
   ergebnisLaden();
   laufZeigen(d.lauf);
 }
+// Kopfleiste, Stage-Leiste, Ampel – gemeinsam für Stage-Monitor und Werk-Ansicht
+function rahmenZeigen(aktiv){
+  const d=M;
+  $("alleL").style.display=d.rolle=="admin"?"":"none";$("alle").checked=alleZeigen();
+  $("kopfwerk").innerHTML=`<b>${esc(d.titel)}</b> <span class="klein">${esc(d.book_id)}</span>`;
+  stageLeiste(d.kette,{book_id:d.book_id,aktiv,alle:alleZeigen(),halt:mitHalt});
+  LAUF=d.lauf||null;ampelZeigen(d.ampel);
+}
+// Werk-Ansicht (#<book-id>/werk, 12.12.2026, vorher werk.html): M ohne Stage; Inhalt in vendor/werkansicht.js
+async function werkLaden(id,nr){
+  const d=await api(`/api/werk/${encodeURIComponent(id)}?wer=${encodeURIComponent($("wer").value)}`);
+  if(nr!=ladeNr)return;
+  document.body.classList.add("werkansicht");
+  for(const x of ["gate","mitlauf0","schritt0","inhalt","mitlauf1","freigabe2"])$(x).innerHTML="";
+  if(d.fehler){$("inhalt").innerHTML=`<div class="box err">${esc(d.fehler)}</div>`;return;}
+  M={...d,stage:null,daten:null,mitlaeufer:[],kette:d.stages.filter(s=>s.bestellt).map(s=>({...s,veraltet:!!(s.veraltet.length||s.fehlende_teile.length)}))};
+  rahmenZeigen("werk");werkansichtZeigen();laufZeigen(d.lauf);
+}
 // ---------- Rahmen: Gate-Kopf (Zustand, Befunde, Rücksprung, Ausnahme)
 let LAUF=null;   // aktiver Lauf des Werks (Gate-Kopf zeigt dann "läuft" statt alter Befunde)
 function laufCmd(l){const c=Array.isArray(l.cmd)?l.cmd.join(" "):String(l.cmd||"");const m=c.match(/pipeline\.s(\d{3})_\w+|run\.py\s+\S+(.*)$/);return m?(m[1]?"Stage "+m[1]:"run.py"+(m[2]||"")):c.slice(0,80);}
 function gateZeigen(){
+  if(!M.stage)return;                                                               // Werk-Ansicht: kein Stage-Kopf
   const s=M.stage,r=M.rechte;
   const rs=s.ruecksprung_ziele||[];
   if(LAUF&&LAUF.laeuft){
@@ -204,6 +224,7 @@ function gateZeigen(){
   }
   h+=kn.length?`<div class="akt">${kn.join("")}</div>`:"";
   if(s.zustand=="mensch"&&r.entscheiden.ok)h+=freigabeHtml("1");
+  h+=stageDetails(s);
   $("gate").innerHTML=h;
   const f2=$("freigabe2");if(f2)f2.innerHTML=s.zustand=="mensch"&&r.entscheiden.ok?`<div class="box">${freigabeHtml("2")}</div>`:"";
 }
@@ -394,9 +415,9 @@ function jsonKnoten(v,k,offen){
   return det;
 }
 // ---------- Lauf
-async function laufLos(modus,von){
-  if(!confirm(`run.py ${M.book_id} ${modus}${von?" "+von:""}${M.run_mode=="live"?"  [LIVE – kann kosten]":""}?`))return;
-  const r=await api(`/api/werk/${B()}/lauf`,{modus,von,wer:$("wer").value});
+async function laufLos(modus,von,live){
+  if(!confirm(`run.py ${M.book_id} ${modus}${von?" "+von:""}${live||M.run_mode=="live"?"  [LIVE – kann kosten]":""}?`))return;
+  const r=await api(`/api/werk/${B()}/lauf`,{modus,von,live:!!live,wer:$("wer").value});
   if(!r.ok)alert(r.fehler);else laufZeigen(r.lauf);
 }
 function pruefen(){laufLos("nur",M.stage.stage);}
@@ -412,7 +433,7 @@ function laufZeigen(l){
   clearTimeout(poll);
   const vorher=!!(LAUF&&LAUF.laeuft);LAUF=l||null;
   if(M&&vorher!=!!(l&&l.laeuft))gateZeigen();
-  logFenster(l,{kette:M&&M.kette,ampel:window._ampel});
+  logFenster(l,{kette:M&&M.kette,ampel:window._ampel});laufKnoepfe();
   if(!l)return;
   if(l.laeuft){sahLaufen=true;poll=setTimeout(async()=>laufZeigen(await api(`/api/werk/${B()}/lauf`)),1500);}
   else if(sahLaufen){sahLaufen=false;laden();}
@@ -424,10 +445,29 @@ function fsHtml(f,kompakt){
   return `<span class="fsbar${kompakt?" k":""}" title="${f.erledigt}/${f.gesamt} ${esc(f.einheit)}"><span style="width:${p.toFixed(1)}%"></span></span> <span class="klein">${f.erledigt.toLocaleString("de-DE")}/${f.gesamt.toLocaleString("de-DE")} ${esc(f.einheit)} · Rest ${dauerTxt(f.rest_s)}${f.fertig_um?" · fertig ~"+esc(f.fertig_um):""}`+
    (kompakt?"":` · ${f.spuren} Spuren · läuft ${dauerTxt(f.lauf_s)}${f.erwartet_s!=null?` · Erwartung beim Start ${dauerTxt(f.erwartet_s)} (fertig ~${esc(f.erwartet_fertig)})`:" · keine Erwartung (erster Lauf)"}`)+`</span>`;
 }
-function fsGate(){const el=$("fsgate");if(!el||!M||!window._ampel)return;
+function fsGate(){
+  $("logfs").innerHTML=((window._ampel||{}).laufend||[]).filter(l=>l.fortschritt).map(l=>`<div><b class="klein">${esc(l.stage)}</b> ${fsHtml(l.fortschritt,true)}</div>`).join("");   // Log-Fenster: alle laufenden Stages
+  const el=$("fsgate");if(!el||!M||!M.stage||!window._ampel)return;
   const x=(window._ampel.laufend||[]).find(l=>l.stage==M.stage.stage&&l.fortschritt);el.innerHTML=x?fsHtml(x.fortschritt):"";}
-function ampelZeigen(a){if(!a)return;window._ampel=a;$("ampel").className="ampel a-"+a.farbe+(a.blink?" blink":"");$("ampeltext").textContent=a.text;fsGate();}
-async function ampelPoll(){try{if(M)ampelZeigen(await api(`/api/werk/${B()}/ampel`));}catch(e){}setTimeout(ampelPoll,4000);}
+function ampelZeigen(a){if(!a)return;window._ampel=a;$("ampel").className="ampel a-"+a.farbe+(a.blink?" blink":"");$("ampeltext").textContent=a.text;
+  $("ampel").title=a.still_s!=null&&a.farbe!="ruhe"?`letzte Aktivität vor ${a.still_s<120?a.still_s+" s":Math.round(a.still_s/60)+" min"}`:"";
+  document.title=({produktion:"▶ ",stockt:"⏸ ",angehalten:"■ ",fehler:"✖ ",handlung:"! "}[a.farbe]||"")+(M.stage?`${M.stage.stage} ${M.stage.name} – `:"")+M.book_id;fsGate();}
+async function ampelPoll(){
+  try{
+    if(M){const id=M.book_id,alt=(window._ampel||{}).farbe,a=await api(`/api/werk/${B()}/ampel`);
+      if(M.book_id==id){ampelZeigen(a);if(!M.stage&&alt!=a.farbe)laden();}}         // Werk-Ansicht: Zustandswechsel -> neu laden
+    globalZeigen(await api("/api/ampel"));
+  }catch(e){}
+  setTimeout(ampelPoll,4000);
+}
+// Zähler über alle Werke (Kopfleiste); Klick springt reihum zum nächsten Werk mit diesem Zustand
+let GLOBAL={werke:[]};
+function globalZeigen(g){
+  GLOBAL=g;const nm={fehler:"Fehler",angehalten:"angehalten",handlung:"warten auf dich",stockt:"stockt",produktion:"läuft"};
+  $("global").innerHTML=Object.entries(g.anzahl).filter(([f,n])=>n&&nm[f]).map(([f,n])=>
+    `<button class="g ${f}" title="${esc("Alle Werke – "+nm[f]+":\n"+g.werke.filter(w=>w.farbe==f).map(w=>w.book_id+": "+w.text).join("\n"))}" onclick="springe('${f}')"><span class="dot ${f}"></span>${n}<span class="wort"> ${nm[f]}</span></button>`).join("");
+}
+function springe(f){const L=GLOBAL.werke.filter(w=>w.farbe==f),i=L.findIndex(w=>M&&w.book_id==M.book_id);if(L.length)location.hash=encodeURIComponent(L[(i+1)%L.length].book_id);}
 
 // ---------- Baustein Text-Editor (CodeMirror 6, lokal)
 async function editorAuf(el,url){
@@ -1796,7 +1836,7 @@ MON["095"]={
       ${karte("eu","EU-Modus","Alle Daten bleiben in der EU: Texte über Mistral (Frankreich, EU-Rechenzentrum – dasselbe Sprachmodell), Rechenjobs bei Modal in der EU-Region. Keine Google-Stimmen (Vertonung mit Fish), Cover hochladen statt erzeugen. Kosten: Text je nach Uhrzeit gleich bis etwa doppelt (wenige Cent), Rechenjobs ca. +15 %.")}
       ${w=="eu"&&!m.modal_eu?'<div class="err klein">Achtung: Die Modal-Region ist noch nicht auf EU umgestellt – Audio-Stages halten im EU-Modus an, bis sie umgestellt ist.</div>':""}
       ${m.global?'<div class="klein">Hinweis: Der EU-Modus ist zentral für alle Werke eingeschaltet; „Standard“ nimmt dieses Werk aus.</div>':""}
-      <div class="klein" style="margin-top:6px">Bisher übermittelt: ${df.aufrufe?`${df.aufrufe.toLocaleString("de-DE")} Aufrufe an ${df.anbieter.map(esc).join(", ")}${df.nur_eu?' <span class="z frei">nur EU</span>':""}`:"noch nichts"} · <a href="/werk#${encodeURIComponent(M.book_id)}" title="Datenfluss-Bericht in der Werkansicht">Datenfluss-Bericht</a></div>
+      <div class="klein" style="margin-top:6px">Bisher übermittelt: ${df.aufrufe?`${df.aufrufe.toLocaleString("de-DE")} Aufrufe an ${df.anbieter.map(esc).join(", ")}${df.nur_eu?' <span class="z frei">nur EU</span>':""}`:"noch nichts"} · <a href="#${encodeURIComponent(M.book_id)}/werk" title="Datenfluss-Bericht in der Werk-Ansicht">Datenfluss-Bericht</a></div>
       ${w!=m.wert?`<div class="akt"><button class="haupt" onclick="MON['095'].modusSpeichern()">Modus übernehmen: ${w=="eu"?"EU-Modus":"Standard"}</button> <button onclick="MON['095'].MW=null;MON['095'].neuZeichnen()">abbrechen</button></div>`:""}
     </div>`;},
   modusSpeichern(){const w=this.MW;if(!w)return;

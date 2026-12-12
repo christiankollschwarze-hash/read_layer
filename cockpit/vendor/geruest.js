@@ -1,4 +1,4 @@
-// TÆLLA Labs Cockpit – Grundgerüst (12.12.2026), gemeinsam für monitor.html und werk.html:
+// TÆLLA Labs Cockpit – Grundgerüst (12.12.2026), Rahmen von monitor.html:
 //   geruestBauen()            füllt #laufbox (Log-Fenster) und misst die Kopfleiste
 //   stageLeiste(kette, opt)   füllt #kette (Stage-Leiste links)
 //   logFenster(lauf, opt)     füllt #laufinfo und #log (Log rechts); Abfrage-Takt bleibt in laufZeigen() der Seite
@@ -8,35 +8,41 @@
   const schmal=matchMedia("(max-width:1200px)");
   let amEnde=true,lauf=null;                       // amEnde: Auto-Scroll an; lauf: Start des gezeigten Laufs
 
-  // ---------- Log ein-/ausklappen (breit: gemerkt; schmal: startet immer eingeklappt)
-  function gemerkt(){try{return localStorage.getItem("logAuf")!=="0";}catch(e){return true;}}
-  function klappen(auf){document.body.classList.toggle("log-zu",!auf);if(auf&&amEnde)ansEnde();}
-  window.logKlappen=function(auf){
-    if(!schmal.matches){try{localStorage.setItem("logAuf",auf?"1":"0");}catch(e){}}
-    klappen(auf);
-  };
+  // ---------- Leiste und Log ein-/ausblenden über die Symbole in der Kopfleiste (gemerkt; schmal startet das Log zu)
+  function gemerkt(k){try{return localStorage.getItem(k)!=="0";}catch(e){return true;}}
+  function merken(k,auf){try{localStorage.setItem(k,auf?"1":"0");}catch(e){}}
+  function zeigen(id,klasse,auf,was){
+    document.body.classList.toggle(klasse,!auf);
+    const b=$(id),t=`${was} ${auf?"ausblenden":"einblenden"}`;b.title=t;b.setAttribute("aria-label",t);b.setAttribute("aria-expanded",auf);
+  }
+  function leiste(auf){zeigen("knopfleiste","leiste-zu",auf,"Stage-Leiste");}
+  function klappen(auf){zeigen("knopflog","log-zu",auf,"Log");if(auf&&amEnde)ansEnde();}
+  window.leisteKlappen=function(auf){merken("leisteAuf",auf);leiste(auf);};
+  window.logKlappen=function(auf){if(!schmal.matches)merken("logAuf",auf);klappen(auf);};
+  const symbol=x=>`<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M${x} 7v6"/></svg>`;
   function ansEnde(){const p=$("log");p.scrollTop=p.scrollHeight;amEnde=true;$("logende").hidden=true;}
   window.logAnsEnde=ansEnde;
 
   window.geruestBauen=function(){
-    $("laufbox").innerHTML=`<button class="logauf" onclick="logKlappen(true)" title="Log ausklappen" aria-label="Log ausklappen"><span class="dot" id="logpunkt"></span><span class="wort">Log</span></button>
-     <div class="logkopf"><h2>Log</h2><button onclick="logKlappen(false)" title="Log einklappen">einklappen</button></div>
-     <div id="laufinfo"><div class="klein">kein Lauf</div></div><pre id="log">–</pre>
+    $("laufbox").innerHTML=`<h2>Log</h2>
+     <div id="laufknoepfe"></div><div id="laufinfo"><div class="klein">kein Lauf</div></div><div id="logfs"></div><pre id="log">–</pre>
      <button class="logende" id="logende" onclick="logAnsEnde()" hidden>↓ ans Ende</button>`;
+    const kopf=document.querySelector("header");
+    kopf.insertAdjacentHTML("afterbegin",`<button class="fenster" id="knopfleiste" onclick="leisteKlappen(document.body.classList.contains('leiste-zu'))">${symbol(6)}</button>`);
+    kopf.insertAdjacentHTML("beforeend",`<button class="fenster" id="knopflog" onclick="logKlappen(document.body.classList.contains('log-zu'))">${symbol(14)}<span class="dot" id="logpunkt"></span></button>`);
     const p=$("log");
     p.addEventListener("scroll",()=>{if(!p.clientHeight)return;                     // eingeklappt: nichts merken
       amEnde=p.scrollHeight-p.scrollTop-p.clientHeight<12;$("logende").hidden=amEnde;});
-    klappen(!schmal.matches&&gemerkt());
-    schmal.addEventListener("change",()=>klappen(!schmal.matches&&gemerkt()));
-    const kopf=document.querySelector("header");
+    leiste(gemerkt("leisteAuf"));klappen(!schmal.matches&&gemerkt("logAuf"));
+    schmal.addEventListener("change",()=>klappen(!schmal.matches&&gemerkt("logAuf")));
     const messen=()=>document.documentElement.style.setProperty("--kopf",kopf.offsetHeight+"px");
     messen();new ResizeObserver(messen).observe(kopf);
   };
 
-  // ---------- Stage-Leiste. opt: book_id, aktiv, alle (mitlaufende zeigen), halt(stage) -> wartende Mitläufer, basis (Seite)
+  // ---------- Stage-Leiste. opt: book_id, aktiv (Stage oder „werk“), alle (mitlaufende zeigen), halt(stage) -> wartende Mitläufer
   window.stageLeiste=function(kette,opt){
-    const L=kette.filter(k=>!k.mitlaufend_in||opt.alle),da=new Set(L.map(k=>k.stage)),basis=opt.basis||"";
-    const ziel=k=>k.mitlaufend_in||k.nachbar,link=st=>`${basis}#${esc(opt.book_id)}/${esc(st)}`;
+    const L=kette.filter(k=>!k.mitlaufend_in||opt.alle),da=new Set(L.map(k=>k.stage));
+    const ziel=k=>k.mitlaufend_in||k.nachbar,link=st=>`#${esc(opt.book_id)}/${esc(st)}`;
     const zeile=k=>{
       const ver=ziel(k),akt=k.stage==opt.aktiv?"akt":"",text=`<span class="nr">${esc(k.stage)}.</span><span class="name">${esc(k.name)}${k.veraltet?" ↻":""}</span>`;
       const alt=k.veraltet?" – veraltet, neu laufen lassen":"";
@@ -45,7 +51,7 @@
       return `<a class="${esc(zu)} ${akt} ${k.veraltet?"veraltet":""}" title="${esc(k.stage)} ${esc(k.name)}: ${esc(k.zustand)}${h.length?" – automatische Prüfung wartet: "+h.map(m=>esc(m.name)).join(", "):""}${alt}" href="${link(k.stage)}">${text}</a>`;
     };
     // Mitläufer direkt unter ihrer Nachbar-Stage; fehlt diese in der Leiste, an ihrer eigenen Stelle
-    $("kette").innerHTML=L.filter(k=>!da.has(ziel(k))).map(k=>zeile(k)+L.filter(m=>ziel(m)==k.stage).map(zeile).join("")).join("");
+    $("kette").innerHTML=`<a class="werk ${opt.aktiv=="werk"?"akt":""}" title="Bestellung, Kosten, Protokoll, Kuration, Datenfluss, Archiv" href="${link("werk")}">Werk</a>`+L.filter(k=>!da.has(ziel(k))).map(k=>zeile(k)+L.filter(m=>ziel(m)==k.stage).map(zeile).join("")).join("");
     const a=$("kette").querySelector(".akt"),n=$("kette").closest(".leiste");
     if(a&&n){const r=a.getBoundingClientRect(),b=n.getBoundingClientRect();
       if(r.top<b.top||r.bottom>b.bottom)n.scrollTop+=r.top-b.top-b.height/2;}
@@ -67,8 +73,8 @@
   window.logFenster=function(l,opt){
     const p=$("log"),punkt=$("logpunkt");
     if(!l){$("laufinfo").innerHTML=`<div class="klein">kein Lauf</div>`;p.textContent="–";punkt.className="dot";lauf=null;amEnde=true;$("logende").hidden=true;return;}
-    const art=l.laeuft?"laeuft":l.deutung||"offen";
-    const wort={laeuft:"läuft",frei:"fertig",mensch:"fertig – wartet auf Entscheidung",stopp:"fertig – Stopp",fehler:`Fehler (Exit ${l.exit})`}[art]||"beendet – Ergebnis nicht im Log";
+    const art=l.laeuft?"laeuft":l.gestoppt?"abbruch":l.deutung||"offen";
+    const wort={laeuft:"läuft",abbruch:"abgebrochen",frei:"fertig",mensch:"fertig – wartet auf Entscheidung",stopp:"fertig – Stopp",fehler:`Fehler (Exit ${l.exit})`}[art]||"beendet – Ergebnis nicht im Log";
     $("laufinfo").innerHTML=`<div class="logstage">${esc(stageText(l,opt||{}))}</div>
      <div class="logzeile"><span class="z ${esc(art)}">${esc(wort)}</span><span class="klein">Laufzeit ${dauer(l)}</span></div>
      <div class="klein">${esc(l.art||"letzter Lauf")} · Start ${esc(String(l.start||"").replace("T"," ").slice(0,16))}</div>

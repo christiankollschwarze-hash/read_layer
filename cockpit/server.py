@@ -2,7 +2,7 @@
 READ LAYER — Cockpit (Phase 3, ab 03.11.2026)
 =============================================
 Nur Standardbibliothek. Start: cockpit_start.bat (oder: py -3.11 cockpit\\server.py)
-Browser: http://127.0.0.1:8765  ->  Einzeltitel-Ansicht (cockpit/werk.html, #<book-id>)
+Browser: http://127.0.0.1:8765  ->  Werkwahl (cockpit/start.html) -> Monitor (cockpit/monitor.html, #<book-id>/<stage>|werk)
          Gate-Monitor je Stage: /monitor#<book-id>/<stage> (cockpit/monitor.html, ab 04.11.2026)
 
 Eine Wahrheit: work/status.json je Werk ueber pipeline.status; Laeufe nur ueber run.py (cockpit/werk_api.py).
@@ -131,8 +131,8 @@ class H(BaseHTTPRequestHandler):
                 with open(os.path.join(HERE, "start.html"), "rb") as f:
                     return self._send(200, f.read(), MIME[".html"])
             if u.path == "/werk":
-                with open(os.path.join(HERE, "werk.html"), "rb") as f:
-                    return self._send(200, f.read(), MIME[".html"])
+                # 12.12.2026: Einzeltitel-Seite im Monitor aufgegangen; der Browser behaelt #<book-id> bei der Umleitung
+                return self._send(302, b"", MIME[".html"], {"Location": "/monitor" + ("?" + u.query if u.query else "")})
             if u.path == "/monitor":
                 with open(os.path.join(HERE, "monitor.html"), "rb") as f:
                     return self._send(200, f.read(), MIME[".html"])

@@ -1,4 +1,4 @@
-"""Phase 3, P3-1: Einzeltitel-Ansicht – Lese-API und Aktionen fuer EIN Werk (Book-ID).
+"""Phase 3, P3-1: Monitor und Werk-Ansicht – Lese-API und Aktionen fuer EIN Werk (Book-ID).
 
 Eine Wahrheit: liest/schreibt nur work/status.json ueber pipeline.status (Sperrdatei + atomar).
   - Lesen (werk) veraendert status.json nicht (kein bedarf_setzen, kein run.py --plan).
@@ -208,7 +208,7 @@ def nutzer_liste():
 
 
 # Mitlaufende Stages (CK 28.11.2026): rein automatische Stages ohne Entscheidung des Menschen verschwinden fuer
-# Kurator und Verlag aus Stage-Leiste, Monitor-Listen und Werkansicht. Ihre Funktion (stage_hilfe.json „mitlauf“)
+# Kurator und Verlag aus Stage-Leiste, Monitor-Listen und Werk-Ansicht. Ihre Funktion (stage_hilfe.json „mitlauf“)
 # und ihr Pruefergebnis zeigt der Monitor der Zielstage im Abschnitt „Laeuft automatisch mit“, ein Stopp dort mit
 # Grund. NUR ANZEIGE – Ablauf (kette.NACHBAR, run.py, Gates, Protokoll) bleibt unveraendert. Ziel = erste bestellte
 # Stage der Liste (190: 150 bei ePub-Eingang ohne 120); ist keine bestellt, bleibt die Stage sichtbar.
@@ -226,7 +226,7 @@ def mitlaufend_in(stage, laeuft):
 
 
 def werk(book_id, wer=None):
-    """Alles fuer die Einzeltitel-Ansicht. Schreibt nichts."""
+    """Alles fuer die Werk-Ansicht (Monitor, Eintrag „Werk“). Schreibt nichts."""
     d = status.laden(book_id)
     try:
         b = bestellung.lesen(book_id)
@@ -295,7 +295,7 @@ def werk(book_id, wer=None):
             "protokoll": list(reversed(d.get("protokoll") or []))[:80],
             "ampel": _ampel_aus(d, os.path.dirname(status.pfad(book_id)), LAEUFE.state(book_id, zeilen=0)),
             "run_mode": config.RUN_MODE, "wer": wer, "rolle": s080_mandant.rolle(wer), "rechte": rechte, "lauf": LAEUFE.letzter(book_id),
-            "archiv": archiv, "modus": _modus_kurz(book_id)}
+            "titel": _titel(book_id), "archiv": archiv, "modus": _modus_kurz(book_id)}
 
 
 # ------------------------------------------------------------------ Entscheidungen (wie status-CLI)
@@ -459,7 +459,7 @@ class Laeufe:
                 pass
         rc = j["exit"]
         return {"art": j["art"], "cmd": j["cmd"], "start": j["start"], "ende": j["ende"], "laeuft": rc is None,
-                "exit": rc, "deutung": None if rc is None else EXIT_DEUTUNG.get(rc, "fehler"),
+                "gestoppt": j["gestoppt"], "exit": rc, "deutung": None if rc is None else EXIT_DEUTUNG.get(rc, "fehler"),
                 "log": "\n".join(tail), "logdatei": os.path.relpath(j["log"], BASE).replace("\\", "/")}
 
     def letzter(self, book_id, zeilen=200):

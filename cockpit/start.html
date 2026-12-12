@@ -82,7 +82,7 @@ function tabelle(){
   $("tb").innerHTML=f.map(w=>`<tr class="zeile" onclick="waehle('${esc(w.book_id)}')"><td><span class="dot ${w.ampel||""} ${bl[w.ampel]?"blink":""}"></span></td>
     <td>${esc(w.autor)}</td><td>${esc(w.titel)}${w.privat?` <span class="klein">(privat)</span>`:""}${w.archiviert?` <span class="flag err" title="${esc(w.archiviert.grund)}">archiviert ${esc((w.archiviert.datum||"").slice(0,10))}</span> <button class="klein" onclick="wiederherstellen('${esc(w.book_id)}',event)">Wiederherstellen</button>`:""}</td></tr>`).join("");
 }
-function waehle(id){location.href="/werk#"+encodeURIComponent(id);}
+function waehle(id){location.href="/monitor#"+encodeURIComponent(id);}
 async function hochladen(file,art){
   if(!file)return;
   $("up").innerHTML=`<p>Lade ${esc(file.name)} hoch …</p>`;
@@ -100,7 +100,7 @@ async function hochladen(file,art){
 async function pollUpload(){
   const s=await api("/api/upload");
   $("up").innerHTML=`<p>${s.laeuft?"Anlage läuft …":"Fertig: Exit "+s.exit+" ("+esc(s.deutung)+")"}</p><pre>${esc(s.log)}</pre>`+
-    (!s.laeuft&&s.neu&&s.neu.length?`<button class="haupt" onclick="location.href='/monitor#'+encodeURIComponent('${esc(s.neu[0])}')+'/095'">Weiter: Bestellung festlegen (095)</button> <button onclick="waehle('${esc(s.neu[0])}')">Werkansicht</button>`:"");
+    (!s.laeuft&&s.neu&&s.neu.length?`<button class="haupt" onclick="location.href='/monitor#'+encodeURIComponent('${esc(s.neu[0])}')+'/095'">Weiter: Bestellung festlegen (095)</button> <button onclick="location.href='/monitor#'+encodeURIComponent('${esc(s.neu[0])}')+'/werk'">Werk-Ansicht</button>`:"");
   if(s.laeuft)setTimeout(pollUpload,1500);
 }
 wer?werkwahl():anmeldung();
