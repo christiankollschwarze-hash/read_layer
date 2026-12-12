@@ -1,5 +1,23 @@
 # PROJEKTSTAND — Read Layer
 
+## Cockpit-Grundlayout: Stage-Leiste links, Log rechts (12.12.2026, CK: AP „Cockpit-Grundlayout")
+
+- Nur Gerüst, Monitore/Befundtexte/Gates unverändert. Sicherung `archive/2026-12-12_layout/` (monitor.html, werk.html, werk_api.py + Screenshots). `claude/PROMPT_cockpit_layout.md` lag nicht im Repo, gearbeitet nach der Kopie im Startprompt.
+- Neu `cockpit/vendor/geruest.css` + `geruest.js`, von monitor.html und werk.html geladen: `geruestBauen()` (Log-Fenster in #laufbox, Höhe der Kopfleiste), `stageLeiste()` (füllt #kette), `logFenster()` (füllt #laufinfo/#log). `laufZeigen()` bleibt je Seite (Abfrage-Takt). Ampel sitzt jetzt in der Kopfleiste.
+- Links: „120. Modernisierung" mit Zustandspunkt, Mitläufer nur bei „alle zeigen" eingerückt unter ihrer Nachbar-Stage. Ohne Gruppen – Bereiche stehen nicht im Code. In werk.html führt die Leiste in den Monitor der Stage; die Startknöpfe bleiben dort in der Mitte („Lauf starten").
+- Rechts: Stage, Status, Laufzeit, Log mit Auto-Scroll (aus beim Hochscrollen, Knopf „ans Ende"), einklappbar (localStorage `logAuf`). Unter 1200 px: Log startet eingeklappt und liegt ausgeklappt über dem Inhalt, Leiste nur Nummern mit Tooltip. Breite Tabellen scrollen im Kasten waagerecht.
+- Letzter Lauf nach Cockpit-Neustart: `werk_api.Laeufe.letzter()` liest die jüngste Datei aus cockpit/logs; dafür schreibt jeder Cockpit-Lauf am Ende `[cockpit] Ende: Exit N` ins Log. Ältere Logs ohne diese Zeile zeigen „Ergebnis nicht im Log". server.py `/lauf` nutzt ebenfalls `letzter`.
+- Geprüft an the-yellow-wallpaper (Testserver 8767): Klick wechselt Monitor, Log zeigt letzten Lauf, 190 neu geprüft (09:01, Log läuft mit, Ergebnis Stopp „Gate 120 nicht frei (mensch)" – ersetzt den vorigen 190-Befund Textabweichung 3,37 %, bis 120 entschieden und 190 neu gelaufen ist). Alle 25 Monitore von WotW bei 1600/1366 px auf Breite geprüft. tests/test_cockpit_werk.py 14 grün (neu `test_letzter_lauf_aus_logdatei`).
+- Cockpit-Server neu starten (server.py/werk_api.py geändert).
+
+| vorher | nachher |
+|---|---|
+| ![Monitor vorher](archive/2026-12-12_layout/vorher_monitor.png) | ![Monitor nachher](archive/2026-12-12_layout/nachher_monitor.png) |
+| ![Einzeltitel vorher](archive/2026-12-12_layout/vorher_werk.png) | ![Einzeltitel nachher](archive/2026-12-12_layout/nachher_werk.png) |
+
+Schmal (1100 px): ![Monitor schmal](archive/2026-12-12_layout/nachher_schmal.png)
+
+
 ## Sammelpaket nach Thief of Bagdad, Teil B1–B6 + A (08.12.2026, CK: Startprompt „Sammelpaket“)
 
 - Leitsatz CK: Kette stoppt nur, wenn wirklich etwas fehlt/kaputt ist – nicht bei bewussten Entscheidungen oder Dingen, die die Pipeline noch nicht kann. Detail-Prompts `PROMPT_modal_buendeln.md`/`PROMPT_unkraut_thief.md` lagen nicht im Repo, gearbeitet nach dem Startprompt. Sicherung `archive/2026-12-08_unkraut_thief/`.

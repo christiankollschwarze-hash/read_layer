@@ -294,7 +294,7 @@ def werk(book_id, wer=None):
             "kosten_gesamt": kosten.get("gesamt"), "stages": stages, "naechster": naechster,
             "protokoll": list(reversed(d.get("protokoll") or []))[:80],
             "ampel": _ampel_aus(d, os.path.dirname(status.pfad(book_id)), LAEUFE.state(book_id, zeilen=0)),
-            "run_mode": config.RUN_MODE, "wer": wer, "rolle": s080_mandant.rolle(wer), "rechte": rechte, "lauf": LAEUFE.state(book_id),
+            "run_mode": config.RUN_MODE, "wer": wer, "rolle": s080_mandant.rolle(wer), "rechte": rechte, "lauf": LAEUFE.letzter(book_id),
             "archiv": archiv, "modus": _modus_kurz(book_id)}
 
 
@@ -432,6 +432,7 @@ class Laeufe:
                 fh.flush()
                 j["proc"] = subprocess.Popen(a, cwd=BASE, stdout=fh, stderr=subprocess.STDOUT, env=env)
                 rc = j["proc"].wait()
+            fh.write(f"[cockpit] Ende: Exit {rc}\n")       # 12.12.2026: Ergebnis auch nach Neustart lesbar (letzter)
             fh.close()
             j.update(exit=rc, ende=dt.datetime.now().isoformat(timespec="seconds"))
         threading.Thread(target=warten, daemon=True).start()
@@ -460,6 +461,29 @@ class Laeufe:
         return {"art": j["art"], "cmd": j["cmd"], "start": j["start"], "ende": j["ende"], "laeuft": rc is None,
                 "exit": rc, "deutung": None if rc is None else EXIT_DEUTUNG.get(rc, "fehler"),
                 "log": "\n".join(tail), "logdatei": os.path.relpath(j["log"], BASE).replace("\\", "/")}
+
+    def letzter(self, book_id, zeilen=200):
+        """Log-Fenster (12.12.2026): laufender oder letzter Lauf dieser Sitzung, sonst juengste Logdatei des Werks
+        (nach Cockpit-Neustart). Aeltere Logs ohne Ende-Zeile: exit/deutung None. None = nie gelaufen."""
+        st = self.state(book_id, zeilen)
+        if st:
+            return st
+        muster = re.compile(rf"werk_{re.escape(book_id)}_(\d{{8}}_\d{{6}})\.log")
+        try:
+            treffer = sorted((m.group(1), f) for f in os.listdir(LOGDIR) if (m := muster.fullmatch(f)))
+            zeit, datei = treffer[-1]
+            p = os.path.join(LOGDIR, datei)
+            with open(p, encoding="utf-8", errors="replace") as f:
+                alle = f.read().splitlines()
+            ende = dt.datetime.fromtimestamp(os.path.getmtime(p)).isoformat(timespec="seconds")
+        except (OSError, IndexError):
+            return None
+        m = re.fullmatch(r"\[cockpit\] Ende: Exit (-?\d+)", alle[-1]) if alle else None
+        rc = int(m.group(1)) if m else None
+        return {"art": None, "cmd": " && ".join(z[2:] for z in alle if z.startswith("$ ")),
+                "start": dt.datetime.strptime(zeit, "%Y%m%d_%H%M%S").isoformat(timespec="seconds"), "ende": ende,
+                "laeuft": False, "exit": rc, "deutung": None if rc is None else EXIT_DEUTUNG.get(rc, "fehler"),
+                "log": "\n".join(alle[-zeilen:]), "logdatei": os.path.relpath(p, BASE).replace("\\", "/")}
 
 
 LAEUFE = Laeufe()
@@ -1682,7 +1706,17 @@ def _m190_daten(book_id):
                             "ruecksprung": p["ruecksprung"]} for p in g.pruefungen],
             "metriken": {k: g.metriken.get(k) for k in ("quelle", "fassung", "zielsprachen", "mandant", "kapitel",
                                                          "woerter", "zeichen") if k in g.metriken},
-            "max": V.TEXT_MAX}
+            "max": V.TEXT_MAX, "stellen": _m190_stellen(book_id, V)}
+
+
+def _m190_stellen(book_id, V):
+    """12.12.2026: abweichende Stellen raw_modernized.txt <-> Kapitel im Wortlaut (fuer die Mensch-Entscheidung)."""
+    rp = os.path.join(config.book_dir(book_id), "raw_modernized.txt")
+    if not os.path.exists(rp):
+        return []
+    with open(rp, encoding="utf-8") as f:
+        marken = V.marken_lesen(f.read())[2]
+    return V.stellen(marken, V.checkpoints(book_id)[0])
 
 
 MONITOR_DATEN["190"] = _m190_daten

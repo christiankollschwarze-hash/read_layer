@@ -101,8 +101,13 @@ class T(unittest.TestCase):
         t = open(p).read().replace("Holloway walked along the old road", "X", 2)
         open(p, "w").write(t)
         e, f, g = self.lauf()
-        self.assertEqual((e, g.ergebnis["ruecksprung"]), ("stopp", "120"))
+        self.assertEqual(e, "mensch")
         self.assertIn("textabweichung", f)
+        self.assertTrue(V.stellen(*[V.marken_lesen(open(p).read())[2], V.checkpoints("w")[0]]))
+        # Freigabe durch Mensch bleibt bei unveraendertem Text gueltig
+        S.entscheiden("w", "190", "frei", wer="CK", grund="Abweichung akzeptiert")
+        e2, f2, g2 = self.lauf()
+        self.assertEqual(e2, "auto")
 
     def test_kleine_abweichung_ok(self):
         self.werk(n=10)

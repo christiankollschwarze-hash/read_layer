@@ -196,6 +196,31 @@ class T(unittest.TestCase):
         finally:
             A.LOGDIR = A_LOG
 
+    def test_letzter_lauf_aus_logdatei(self):
+        L = A.Laeufe()
+        A_LOG = A.LOGDIR
+        A.LOGDIR = self.tmp.name
+        try:
+            self.assertIsNone(L.letzter(self.w))                                         # nie gelaufen
+            L.start(self.w, [sys.executable, "-c", "print('hallo'); import sys; sys.exit(3)"], "test")
+            for _ in range(200):
+                if not L.state(self.w)["laeuft"]:
+                    break
+                time.sleep(0.05)
+            self.assertEqual(L.letzter(self.w)["art"], "test")                           # Sitzung geht vor
+            st = A.Laeufe().letzter(self.w)                                              # nach Neustart
+            self.assertEqual((st["laeuft"], st["exit"], st["deutung"]), (False, 3, "mensch"))
+            self.assertIn("hallo", st["log"])
+            with open(os.path.join(self.tmp.name, f"werk_{self.w}-zwei_20990101_000000.log"), "w") as f:
+                f.write("$ fremd\n")                                                     # anderes Werk, gleicher Anfang
+            self.assertNotIn("fremd", A.Laeufe().letzter(self.w)["log"])
+            with open(os.path.join(self.tmp.name, f"werk_{self.w}_20990101_000000.log"), "w") as f:
+                f.write("$ run.py x --only 190\nalt\n")                                  # altes Log ohne Ende-Zeile
+            st = A.Laeufe().letzter(self.w)
+            self.assertEqual((st["exit"], st["deutung"], st["cmd"]), (None, None, "run.py x --only 190"))
+        finally:
+            A.LOGDIR = A_LOG
+
     def test_lauf_argv(self):
         self.assertEqual(A.lauf_argv(self.w, "fortsetzen", "CK")[1:], ["run.py", self.w, "--wer", "CK"])
         self.assertEqual(A.lauf_argv(self.w, "ab", "CK", von="300", live=True)[1:],

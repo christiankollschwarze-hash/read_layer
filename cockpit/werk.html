@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><title>TÆLLA Labs – Einzeltitel</title>
-<link rel="stylesheet" href="/vendor/taella.css"><script src="/vendor/marke.js" defer></script><script src="/vendor/hilfe.js"></script>
+<link rel="stylesheet" href="/vendor/taella.css"><link rel="stylesheet" href="/vendor/geruest.css"><script src="/vendor/marke.js" defer></script><script src="/vendor/hilfe.js"></script><script src="/vendor/geruest.js"></script>
 <style>
 .kur-p{border-bottom:1px solid var(--line);padding:6px 2px}.kur-p.erl{color:var(--ink-3)}.kur-p .satz{margin:2px 0}.kur-p select,.kur-p input[type=text]{font:inherit}
-main{display:grid;grid-template-columns:minmax(560px,1.4fr) 1fr;gap:16px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:0 16px;align-items:start}
+main>section{min-width:0}
 .st{border-bottom:1px solid var(--line)}
 .st>.kopf{display:grid;grid-template-columns:44px 1fr 100px 70px 70px;gap:8px;padding:8px 4px;cursor:pointer;align-items:center}
 .st>.kopf:hover{background:var(--tint)}
@@ -35,23 +36,27 @@ div.akt input[type=text]{min-width:220px}
  <label><input type="checkbox" id="weg"> entfallene zeigen</label>
  <label id="alleL" style="display:none" title="Nur Admin: mitlaufende Stages zur Fehlersuche einblenden (auch per URL /werk?alle)"><input type="checkbox" id="alle"> mitlaufende zeigen</label>
  <span id="info" class="klein"></span>
+ <div class="ampel a-ruhe" id="ampel"><span class="dot"></span><span id="ampeltext">–</span></div>
  <span id="global" style="margin-left:auto"></span>
  <a href="/">← Werkwahl</a>
 </header>
+<div class="geruest">
+<nav class="leiste" aria-label="Stages"><div id="kette"></div></nav>
 <main>
  <section>
-  <div class="ampel a-ruhe" id="ampel"><span class="dot"></span><span id="ampeltext">–</span></div>
   <div class="box" id="kopf"></div>
   <div class="box"><h2>Stages</h2><div id="stages"></div></div>
  </section>
  <section>
-  <div class="box"><h2>Lauf</h2><div id="laufknoepfe" class="akt"></div><div id="laufinfo" class="klein"></div><pre id="log">–</pre></div>
+  <div class="box"><h2>Lauf starten</h2><div id="laufknoepfe" class="akt"></div></div>
   <div class="box"><h2>Kuration <span class="klein" id="kurZahl"></span></h2><div id="kuration"><span class="klein">noch nicht geladen</span></div></div>
   <div class="box"><h2>Protokoll</h2><div id="protokoll"></div></div>
   <div class="box"><h2>Archiv</h2><div id="archiv" class="akt"></div></div>
   <div class="box"><h2>Datenfluss</h2><div id="datenfluss"><button onclick="datenflussZeigen()">Bericht anzeigen</button> <span class="klein">wohin Werkdaten übermittelt wurden (Anbieter, Land, Zweck)</span></div></div>
  </section>
 </main>
+<aside class="logfenster" id="laufbox" aria-label="Log"></aside>
+</div>
 <script>
 let W=null, offen=new Set(), poll=null, sahLaufen=false;
 const $=id=>document.getElementById(id);
@@ -187,6 +192,8 @@ function zeichnen(){
    <div class="klein">Nutzer ${esc(d.wer)} (${esc(d.rolle)}) · darf: ${Object.entries(d.rechte).filter(([k,v])=>v.ok).map(([k])=>k).join(", ")||"nichts"}</div>`;
   $("stages").innerHTML=d.stages.filter(s=>(s.bestellt||$("weg").checked||!["entfaellt"].includes(s.zustand))&&(!s.mitlaufend_in||alleZeigen())).map(stageHtml).join("");
   $("protokoll").innerHTML="<table>"+d.protokoll.map(p=>`<tr><td class="klein">${esc((p.wann||"").slice(5,16).replace("T"," "))}</td><td>${esc(p.wer)}</td><td>${esc(p.aktion)} ${esc(p.stage||"")}${p.scope?"/"+esc(p.scope):""}</td><td>${p.von?esc(p.von)+"→"+esc(p.nach):""}</td><td class="klein">${esc(p.grund||"")}</td></tr>`).join("")+"</table>";
+  stageLeiste(d.stages.filter(s=>s.bestellt).map(s=>({...s,veraltet:!!(s.veraltet.length||s.fehlende_teile.length)})),
+    {book_id:d.book_id,alle:alleZeigen(),halt:st=>mitIn(st).filter(m=>HALT.includes(m.zustand)),basis:"/monitor"});
   laufKnoepfe();archivZeigen();
 }
 function stageHtml(s){
@@ -274,10 +281,8 @@ async function laufLos(modus,von){
 async function laufStop(){await api(`/api/werk/${encodeURIComponent(W.book_id)}/stop`,{});}
 function laufZeigen(l){
   clearTimeout(poll);
-  if(!l){$("laufinfo").textContent="kein Lauf in dieser Sitzung";$("log").textContent="–";return;}
-  const farbe={frei:"var(--g)",mensch:"var(--a)",stopp:"var(--r)",fehler:"var(--r)"}[l.deutung]||"var(--b)";
-  $("laufinfo").innerHTML=`<b>${esc(l.art)}</b> · ${esc(l.start)} · <span style="color:${farbe}">${l.laeuft?"läuft …":"Exit "+l.exit+" = "+esc(l.deutung)}</span> · <span class="klein">${esc(l.logdatei)}</span>`;
-  const pre=$("log");pre.textContent=l.log;pre.scrollTop=pre.scrollHeight;
+  logFenster(l,{kette:W&&W.stages,ampel:W&&W.ampel});
+  if(!l)return;
   if(l.laeuft){sahLaufen=true;}
   if(l.laeuft)poll=setTimeout(async()=>{laufZeigen(await api(`/api/werk/${encodeURIComponent(W.book_id)}/lauf`));},1500);
   else if(sahLaufen){sahLaufen=false;laden();}
@@ -295,7 +300,7 @@ function fsZeilen(a){
   for(const x of a.laufend||[]){const el=$("fsk"+x.stage);if(el&&x.fortschritt)el.innerHTML=fsHtml(x.fortschritt,true);}
 }
 function ampelZeigen(a){
-  if(!a)return;$("ampel").className="ampel a-"+a.farbe+(a.blink?" blink":"");
+  if(!a)return;if(W)W.ampel=a;$("ampel").className="ampel a-"+a.farbe+(a.blink?" blink":"");
   let t=a.text;if(a.still_s!=null&&a.farbe!="ruhe")t+=` · letzte Aktivität vor ${a.still_s<120?a.still_s+" s":Math.round(a.still_s/60)+" min"}`;
   $("ampeltext").textContent=t;fsZeilen(a);
   document.title=({produktion:"▶ ",stockt:"⏸ ",angehalten:"■ ",fehler:"✖ ",handlung:"! "}[a.farbe]||"")+(W?W.book_id:"Einzeltitel");
@@ -316,5 +321,5 @@ async function ampelPoll(){
   setTimeout(ampelPoll,4000);
 }
 function springe(f){const w=(window._g.werke||[]).find(x=>x.farbe==f);if(w){$("werk").value=w.book_id;letzteFarbe=null;laden();}}
-start();ampelPoll();
+geruestBauen();start();ampelPoll();
 </script></body></html>

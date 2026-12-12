@@ -1,17 +1,15 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8"><title>TÆLLA Labs – Gate-Monitor</title>
 <script src="/vendor/codemirror6.min.js"></script>
-<link rel="stylesheet" href="/vendor/taella.css"><script src="/vendor/marke.js" defer></script><script src="/vendor/hilfe.js"></script>
+<link rel="stylesheet" href="/vendor/taella.css"><link rel="stylesheet" href="/vendor/geruest.css"><script src="/vendor/marke.js" defer></script><script src="/vendor/hilfe.js"></script><script src="/vendor/geruest.js"></script>
 <style>
 main{max-width:1200px;margin:0 auto}
-.kettebar{position:sticky;top:57px;z-index:4;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 24px}
 #editor{border:1px solid var(--line-2);border-radius:var(--r-s);height:460px;overflow:hidden}#editor .cm-editor{height:100%}
 #editor .cm-gutters{background:var(--tint);border-right:1px solid var(--line);color:var(--ink-3)}
 .feld{display:grid;grid-template-columns:150px 1fr;gap:8px 12px;align-items:center}
 .geaendert{color:var(--s-mensch);font-weight:600}
 details.ausnahme{margin-top:10px}
 .freigabe{margin-top:12px;padding:12px 14px;border:2px solid var(--s-mensch);border-radius:var(--r-s);background:color-mix(in srgb,var(--s-mensch) 6%,transparent)}
-#kette a.veraltet{border-style:dashed;border-color:var(--s-mensch)}
 .schritt{border:2px solid var(--ink)}.schritt h2{margin-bottom:4px}a.knopf{display:inline-block;padding:9px 18px;border:1px solid var(--ink);border-radius:999px;text-decoration:none;font:600 13px/1 var(--ui)}a.knopf.haupt{background:var(--ink);color:var(--paper)}
 .freigabe h3{margin:0 0 4px}details.ausnahme summary{cursor:pointer;color:var(--ink-3);font-size:12px}
 .dateien{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -106,8 +104,6 @@ label.wahl.an{border-color:var(--ink);background:var(--tint)}
 .gal610{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.gal610>div{border:1px solid var(--line);border-radius:var(--r-s);padding:6px}.gal610>div.sel{border:2px solid var(--ink)}.gal610 img{width:100%}
 .gal615{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.gal615 img{width:100%;border:1px solid var(--line);border-radius:var(--r-s)}.gal615 img.vorschau{outline:2px solid var(--s-mensch)}
 .kopf615{margin-bottom:4px}.leer615{height:280px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--line)}
-.schritt a.mit{font-size:9px;padding:3px 6px;color:var(--ink-3);border-style:dashed}
-.schritt a.mit::before{width:4px;height:4px}
 .mitl{margin-top:6px;padding:4px 8px;border-left:2px dashed var(--line);font-size:12px;color:var(--ink-3)}
 .mitl.halt{color:inherit;border-left-color:var(--s-stopp)}
 .mitlauf .ml{padding:8px 0;border-top:1px solid var(--line)}.mitlauf .ml:first-of-type{border-top:0}
@@ -119,14 +115,15 @@ label.wahl.an{border-color:var(--ink);background:var(--tint)}
 <header>
  <a class="marke" href="/"></a><span class="seitentitel">Gate-Monitor</span>
  <span id="kopfwerk"></span>
+ <div class="ampel a-ruhe" id="ampel"><span class="dot"></span><span id="ampeltext">–</span></div>
  <span style="margin-left:auto"></span>
  <label id="alleL" class="klein" style="display:none" title="Nur Admin: mitlaufende Stages zur Fehlersuche einblenden (auch per URL /monitor?alle)"><input type="checkbox" id="alle" onchange="sessionStorage.setItem('alleStages',this.checked?'1':'');laden()"> mitlaufende Stages</label>
  Nutzer <select id="wer" onchange="sessionStorage.setItem('wer',this.value);laden()"></select>
  <a id="zurueck" href="/werk">← Werkansicht</a>
 </header>
-<nav class="kettebar"><span class="schritt" id="kette"></span></nav>
+<div class="geruest">
+<nav class="leiste" aria-label="Stages"><div id="kette"></div></nav>
 <main>
- <div class="ampel a-ruhe" id="ampel"><span class="dot"></span><span id="ampeltext">–</span></div>
  <div class="box" id="gate"></div>
  <div id="mitlauf0"></div>
  <div id="schritt0"></div>
@@ -134,8 +131,9 @@ label.wahl.an{border-color:var(--ink);background:var(--tint)}
  <div id="mitlauf1"></div>
  <div id="freigabe2"></div>
  <div class="box" id="ergebnis"><h2>Ergebnis</h2><div class="klein">lädt …</div></div>
- <div class="box" id="laufbox" style="display:none"><h2>Lauf</h2><div id="laufinfo" class="klein"></div><pre id="log">–</pre></div>
 </main>
+<aside class="logfenster" id="laufbox" aria-label="Log"></aside>
+</div>
 <script>
 let HILFE={},M=null,poll=null,sahLaufen=false,ED=null,edOriginal=null,edGeaendert=false;
 const $=id=>document.getElementById(id);
@@ -168,11 +166,7 @@ async function laden(){
   $("alleL").style.display=d.rolle=="admin"?"":"none";$("alle").checked=alleZeigen();
   if(d.stage.mitlaufend_in&&!alleZeigen()){location.hash=`${z.id}/${d.stage.mitlaufend_in}`;return;}   // ausgeblendet -> Zielstage
   $("kopfwerk").innerHTML=`<b>${esc(d.titel)}</b> <span class="klein">${esc(d.book_id)}</span>`;
-  $("kette").innerHTML=d.kette.filter(k=>!k.mitlaufend_in||alleZeigen()).map(k=>{
-    const ver=k.mitlaufend_in||k.nachbar;
-    if(ver)return `<a class="mit ${esc(k.zustand)} ${k.stage==d.stage.stage?"akt":""}" title="${esc(k.name)}: ${esc(k.zustand)} – läuft automatisch mit ${esc(ver)}" href="#${esc(d.book_id)}/${k.mitlaufend_in&&alleZeigen()?k.stage:ver}">${k.stage}</a>`;
-    const h=mitHalt(k.stage),zu=h.length?(h.some(m=>m.zustand=="stopp")?"stopp":"mensch"):k.zustand;
-    return `<a class="${esc(zu)} ${k.stage==d.stage.stage?"akt":""} ${k.veraltet?"veraltet":""}" title="${esc(k.name)}: ${esc(k.zustand)}${h.length?" – automatische Prüfung wartet: "+h.map(m=>esc(m.name)).join(", "):""}${k.veraltet?" – veraltet, neu laufen lassen":""}" href="#${esc(d.book_id)}/${k.stage}">${k.stage}${k.veraltet?" ↻":""}</a>`;}).join("");
+  stageLeiste(d.kette,{book_id:d.book_id,aktiv:d.stage.stage,alle:alleZeigen(),halt:mitHalt});
   document.title=`${d.stage.stage} ${d.stage.name} – ${d.book_id}`;
   LAUF=d.lauf||null;ampelZeigen(d.ampel);gateZeigen();
   const mon=MON[d.stage.stage];
@@ -193,7 +187,7 @@ function gateZeigen(){
   if(LAUF&&LAUF.laeuft){
     $("gate").innerHTML=`<h2>${s.stage} ${esc(s.name)} ${hilfeKnopf(s.stage)} <span class="z laeuft">läuft</span> <span class="klein">seit ${esc(String(LAUF.start||"").replace("T"," ").slice(0,16))}</span></h2>
      <div id="fsgate" style="margin:4px 0"></div>
-     <div class="hin">Ein Lauf ist aktiv (${esc(LAUF.art||"")} · ${esc(laufCmd(LAUF))}). Befunde und Entscheidung erscheinen, sobald der Lauf fertig ist – Fortschritt unten im Kasten „Lauf“.</div>
+     <div class="hin">Ein Lauf ist aktiv (${esc(LAUF.art||"")} · ${esc(laufCmd(LAUF))}). Befunde und Entscheidung erscheinen, sobald der Lauf fertig ist – Fortschritt rechts im Log.</div>
      <div class="klein" style="margin-top:4px">Letzter Stand vor dem Lauf: ${esc(s.zustand)}${s.wann?" · "+esc(s.wann.replace("T"," ").slice(0,16)):""}</div>`;
     const f2=$("freigabe2");if(f2)f2.innerHTML="";fsGate();return;
   }
@@ -308,7 +302,7 @@ function entscheidungStandard(){
 function naechsterStandard(){
   const s=M.stage,st=s.stage,z=s.zustand,darf=M.rechte.lauf.ok;
   {const ver=s.mitlaufend_in||s.nachbar;if(ver)return schritt(`${st} läuft automatisch mit Stage ${ver} (für Kurator und Verlag ausgeblendet).`,`<a class="knopf haupt" href="#${esc(M.book_id)}/${ver}">→ ${ver} öffnen</a>`);}
-  if(LAUF&&LAUF.laeuft)return schritt("Es läuft gerade ein Lauf. Bitte warten – Fortschritt und Log stehen unten unter „Lauf“.","");
+  if(LAUF&&LAUF.laeuft)return schritt("Es läuft gerade ein Lauf. Bitte warten – Fortschritt und Log stehen rechts.","");
   if(mitHalt(st).length)return schrittMitHalt(st);
   if(z=="mensch"&&s.nur_kosten)return schritt(`${st} wartet nur auf die Kostenfreigabe. Kosten unten je Sprache prüfen und dort freigeben.`,"");
   if(z=="mensch")return schritt("Oben im Kasten „Entscheidung nötig“ lesen, was die Stage gefunden hat. Passt es: dort freigeben. Sonst unten korrigieren und „Übernehmen“.","");
@@ -418,11 +412,8 @@ function laufZeigen(l){
   clearTimeout(poll);
   const vorher=!!(LAUF&&LAUF.laeuft);LAUF=l||null;
   if(M&&vorher!=!!(l&&l.laeuft))gateZeigen();
-  if(!l){$("laufbox").style.display="none";return;}
-  $("laufbox").style.display="";
-  const farbe={frei:"var(--g)",mensch:"var(--a)",stopp:"var(--r)",fehler:"var(--r)"}[l.deutung]||"var(--b)";
-  $("laufinfo").innerHTML=`<b>${esc(l.art)}</b> · ${esc(l.start)} · <span style="color:${farbe}">${l.laeuft?"läuft …":"Exit "+l.exit+" = "+esc(l.deutung)}</span>`;
-  const pre=$("log");pre.textContent=l.log;pre.scrollTop=pre.scrollHeight;
+  logFenster(l,{kette:M&&M.kette,ampel:window._ampel});
+  if(!l)return;
   if(l.laeuft){sahLaufen=true;poll=setTimeout(async()=>laufZeigen(await api(`/api/werk/${B()}/lauf`)),1500);}
   else if(sahLaufen){sahLaufen=false;laden();}
 }
@@ -3868,11 +3859,15 @@ MON["190"]={
      <table style="margin-top:10px"><tr><th></th><th>Prüfung</th><th>Wert</th><th>korrigieren in</th></tr>
       ${offen.map(zeile).join("")}${d.pruefungen.filter(p=>p.ok).map(zeile).join("")}</table>
     </div>
+    ${(d.stellen||[]).length?`<div class="box"><h2>Abweichende Stellen <span class="klein">(Gesamttext ↔ Kapitel, größte zuerst)</span></h2>
+     <div class="klein">Links steht, was im Gesamttext (raw_modernized.txt) steht, rechts, was in den Kapiteln steht. Sind die Unterschiede harmlos (z. B. Titelblock, Zeichensetzung, „THE END“), oben im Kasten „Entscheidung nötig“ mit Begründung freigeben. Die Freigabe gilt, solange sich Text und Kapitel nicht ändern.</div>
+     <table style="margin-top:8px"><tr><th>Kap.</th><th>davor</th><th>Gesamttext</th><th>Kapitel</th></tr>
+      ${d.stellen.map(x=>`<tr><td>${x.kapitel}</td><td class="klein">… ${esc(x.kontext)}</td><td><span style="background:#ffe3e3">${esc(x.raw)||"<i>–</i>"}</span></td><td><span style="background:#e7f5ff">${esc(x.checkpoint)||"<i>–</i>"}</span></td></tr>`).join("")}</table></div>`:""}
     <div class="box"><h2>3 Speichern · 4 Freigeben</h2>
-     <div class="klein">190 hat keine Regler: Fehler werden in der Stage behoben, deren Datei fehlt (Link „→“). Danach oben „190 neu prüfen“. Ein Stopp lässt sich nur per Admin-Ausnahme freigeben.</div></div>`;
+     <div class="klein">190 hat keine Regler. Fehlende Dateien oder Felder werden in der Stage behoben, auf die der Link „→“ zeigt; danach oben „190 neu prüfen“. Eine Textabweichung entscheidest du selbst: Stellen oben ansehen und im Kasten „Entscheidung nötig“ freigeben.</div></div>`;
   }
 };
-start();
+geruestBauen();start();
 </script>
 <script>
 // ---------- Schnitt-Monitor (05.12.2026): Block-Audio mit Kanten ansehen, anhoeren (Klick/Stille an Kanten), von Hand setzen

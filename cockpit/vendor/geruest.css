@@ -1,0 +1,60 @@
+/* TÆLLA Labs Cockpit – Grundgerüst (12.12.2026): Stage-Leiste links, Inhalt Mitte, Log rechts.
+   Gemeinsam für monitor.html und werk.html; Logik in geruest.js. --kopf = Höhe der Kopfleiste (setzt geruest.js). */
+:root{--kopf:61px;--leiste:220px;--logb:380px}
+.geruest{display:grid;grid-template-columns:var(--leiste) minmax(0,1fr) var(--logb);align-items:start}
+.geruest>main{width:100%;min-width:0}
+.geruest>main .box{overflow-x:auto}          /* breite Tabellen scrollen im Kasten statt unter das Log zu laufen */
+body.log-zu{--logb:44px}
+header .ampel{margin:0;padding:7px 12px;border-radius:999px;font-size:13px;gap:8px}
+header .ampel .dot{width:9px;height:9px}
+
+/* ── links: Stages ── */
+.leiste,.logfenster{position:sticky;top:var(--kopf);height:calc(100vh - var(--kopf));background:var(--paper);z-index:3}
+.leiste{overflow:hidden auto;scrollbar-width:thin;border-right:1px solid var(--line);padding:10px 8px}
+#kette{display:flex;flex-direction:column;gap:1px}
+#kette a{display:flex;align-items:baseline;gap:7px;padding:6px 8px;border:1px solid transparent;border-radius:var(--r-s);
+  font:500 13px/1.25 var(--ui);color:var(--ink);text-decoration:none}
+#kette a:hover{background:var(--tint)}
+#kette a::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--s-offen)}
+#kette a.frei::before,#kette a.auto::before{background:var(--s-frei)}
+#kette a.mensch::before{background:var(--s-mensch)}
+#kette a.stopp::before{background:var(--s-stopp)}
+#kette a.laeuft::before{background:var(--s-laeuft);animation:puls 1s infinite}
+#kette a.entfaellt{color:var(--ink-3)}
+#kette a.veraltet{border-style:dashed;border-color:var(--s-mensch)}
+#kette a.mit{margin-left:18px;padding:4px 8px;font-size:12px;color:var(--ink-3)}
+#kette a.mit::before{width:6px;height:6px}
+#kette a.akt{background:var(--ink);color:var(--paper);font-weight:600}
+#kette .nr{flex:none;font-variant-numeric:tabular-nums}
+
+/* ── rechts: Log ── */
+.logfenster{display:flex;flex-direction:column;border-left:1px solid var(--line);padding:12px 14px}
+.logfenster .logkopf{display:flex;align-items:center;gap:8px}
+.logfenster .logkopf h2{margin:0;flex:1}
+.logfenster button{padding:6px 10px;font-size:12px}
+.logfenster .logstage{font-weight:600;margin-top:8px}
+.logfenster .logzeile{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0}
+.logfenster .z.fehler::before{background:var(--s-stopp)}
+#log{flex:1;min-height:0;max-height:none;margin:8px 0 0;overflow-wrap:anywhere}
+.logfenster .logende{position:absolute;right:28px;bottom:24px;border-color:var(--ink)}
+.logfenster .logende[hidden]{display:none}
+.logfenster .logauf{display:none;flex-direction:column;align-items:center;gap:8px;width:30px;padding:10px 0;border-radius:var(--r-s)}
+.logfenster .logauf .dot{margin:0}
+.logfenster .logauf .dot.frei{background:var(--s-frei)}.logfenster .logauf .dot.mensch{background:var(--s-mensch)}
+.logfenster .logauf .dot.stopp,.logfenster .logauf .dot.fehler{background:var(--s-stopp)}
+.logfenster .logauf .dot.laeuft{background:var(--s-laeuft);animation:puls 1s infinite}
+.logfenster .logauf .wort{writing-mode:vertical-rl}
+body.log-zu .logfenster{padding:12px 6px}
+body.log-zu .logfenster>*{display:none}
+body.log-zu .logfenster>.logauf{display:flex}
+
+/* ── schmal: nur Nummern links, Log eingeklappt; aufgeklappt liegt es über dem Inhalt ── */
+@media(max-width:1200px){
+  :root{--leiste:72px}
+  body,body.log-zu{--logb:44px}
+  .leiste{padding:10px 4px}
+  #kette .name{display:none}
+  #kette a{padding:6px 5px}
+  #kette a.mit{margin-left:6px;padding:4px 4px}
+  body:not(.log-zu) .logfenster{width:min(380px,calc(100vw - 72px));justify-self:end;box-shadow:-8px 0 24px #0002}
+}

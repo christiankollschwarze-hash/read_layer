@@ -93,6 +93,28 @@ def abweichung(marken, cps):
     return (diff / gesamt if gesamt else 1.0), gesamt
 
 
+def stellen(marken, cps, max_n=20, rand=6):
+    """Abweichende Stellen im Wortlaut (12.12.2026, fuer die Mensch-Entscheidung im Monitor 190).
+    -> [{kapitel, raw, checkpoint}] mit etwas Kontext."""
+    aus = []
+    for i in range(max(len(marken), len(cps))):
+        a = (_woerter(marken[i][0]) + _woerter(marken[i][1])) if i < len(marken) else []
+        b = []
+        if i < len(cps):
+            d = cps[i][1]
+            b = _woerter(d.get("title") or "") + _woerter(
+                "\n".join(p for p in (d.get("paragraphs") or []) if p and p != HR))
+        for op, a1, a2, b1, b2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+            if op == "equal":
+                continue
+            aus.append({"kapitel": i + 1,
+                        "kontext": " ".join(a[max(0, a1 - rand):a1]),
+                        "raw": " ".join(a[a1:a2]), "checkpoint": " ".join(b[b1:b2]),
+                        "woerter": max(a2 - a1, b2 - b1)})
+    aus.sort(key=lambda x: -x["woerter"])
+    return aus[:max_n]
+
+
 def autor_soll(werk, art, roh):
     if art != "user_epub":
         try:
@@ -193,8 +215,18 @@ def run(werk, wer=None, trocken=False):
     abw, woerter = abweichung(marken, cps)
     g.metrik("woerter", woerter)
     g.metrik("zeichen", len(text))
-    g.pruefe("textabweichung", abw <= TEXT_MAX, round(abw, 4), f"<= {TEXT_MAX}", "stopp", "120",
+    # 12.12.2026 (CK): Abweichung ueber der Schwelle entscheidet der Mensch (Monitor 190 zeigt die Stellen),
+    # kein Stopp mehr – vorher Schleife 120 <-> 190 ohne Ausweg im Cockpit (The Yellow Wallpaper).
+    g.pruefe("textabweichung", abw <= TEXT_MAX, round(abw, 4), f"<= {TEXT_MAX}", "mensch", "120",
              text=f"Textabweichung raw_modernized <-> Checkpoints {abw:.2%} (Soll <= {TEXT_MAX:.0%})")
+    aus_hash = manifest.hash_obj({"raw": text, "cps": [c for _, c in cps]})
+    g.metrik("ausgabe_hash", aus_hash)
+    st = d["stages"].get(STAGE) or {}
+    if st.get("zustand") == "frei" and st.get("freigabe_hash") == aus_hash:
+        for p in g.pruefungen:     # Mensch-Freigabe gilt, solange Text und Kapitel unveraendert sind
+            if not p["ok"] and p["bei_fehler"] == "mensch":
+                p["bei_fehler"] = "hinweis"
+                p["text"] += " [Mensch-Freigabe gilt, Text unveraendert]"
 
     # Mock
     n_mock = text.count("[MOCK")

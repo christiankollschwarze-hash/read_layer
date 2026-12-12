@@ -169,7 +169,7 @@ class H(BaseHTTPRequestHandler):
                     with open(pf, "rb") as f:
                         return self._send(200, f.read(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
                 if len(t) == 2 and t[1] == "lauf":
-                    return self._send(200, WERK.LAEUFE.state(t[0]))
+                    return self._send(200, WERK.LAEUFE.letzter(t[0]))
                 if len(t) == 2 and t[1] == "datenfluss":
                     return self._send(200, WERK.datenfluss_bericht(t[0]))
                 if len(t) == 2 and t[1] == "rohtext":
