@@ -895,13 +895,7 @@ def run(werk, wer=None, regler=None, nur_lang=None, neu=False, trocken=False):
     ah = manifest.hash_obj(aus_hash)
     g.metrik("ausgabe_hash", ah)
     g.metrik("je_sprache", je)
-    st0 = status.vor_lauf(werk, STAGE)
-    if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (st0.get("metriken") or {}).get("ausgabe_hash") == ah:
-        for x in g.pruefungen:
-            if not x["ok"] and x["bei_fehler"] == "mensch":
-                x["bei_fehler"] = "hinweis"
-                x["text"] = (x.get("text") or x["name"]) + " [Mensch-Freigabe gilt, Ergebnis unveraendert]"
+    g.freigabe(ah, "Ergebnis unveraendert")
     g.entscheide(schreiben=not trocken)
     g.ergebnisse = ergebnisse
     g.plaene = plaene

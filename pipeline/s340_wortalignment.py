@@ -1159,13 +1159,7 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
     ids = [t for t, e in (data.get("content") or {}).items() if isinstance(e, dict)]
     aus_hash = manifest.hash_obj({lg: {t: (data["content"][t] or {}).get(f"align_{lg}") for t in ids} for lg in ziele})
     g.metrik("ausgabe_hash", aus_hash)
-    st = status.laden(werk)["stages"].get(STAGE) or {}
-    if st.get("zustand") == "frei" and (st.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (st.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Ausgabe unveraendert]"
+    g.freigabe(aus_hash, "Ausgabe unveraendert")
     if not trocken:
         manifest.json_atomar(config.work_path(werk, "340_wortalignment"), data, indent=2)
         manifest.json_atomar(os.path.join(config.work_dir(werk), "340_pruefung.json"), pruef, indent=1)

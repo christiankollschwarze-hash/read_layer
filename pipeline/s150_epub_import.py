@@ -797,6 +797,8 @@ def neu_anlegen(epub_path, user, titel=None, autor=None, sprache=None, force=Fal
     if os.path.exists(os.path.join(bdir, "book.json")) and not force:
         print(f"[150] {book_id} existiert schon -> python -m pipeline.s150_epub_import {book_id} --force")
         return book_id, None
+    from pipeline import werk_archiv
+    werk_archiv.id_freigeben(config._load_index(), book_id, speichern=True)      # nie in einen Archivordner schreiben
     o = dict(OPT_STANDARD, **(opt or {}))
     if sprache:
         o["sprache_regler"] = sprache

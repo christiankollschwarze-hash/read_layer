@@ -39,7 +39,7 @@
  "190": {"name": "Eingangsvertrag",
   "warum": "Kontrollpunkt: Ab hier gilt der Werktext als fest. Alles danach baut darauf auf, deshalb muss er vollständig und stimmig sein.",
   "produziert": "Nur ein Prüfergebnis (keine neue Datei).",
-  "mensch": "Nichts – die Stage ist rein automatisch. Bei Stopp wird die Stage korrigiert, deren Datei fehlt (meist 120 oder 150).",
+  "mensch": "Nur wenn der Werktext deutlich von den Kapiteln aus 120 abweicht: entscheiden, ob der Text so bleibt; die Entscheidung gilt, bis sich der Text ändert. Platzhalter (Kapitel ohne Text, Titel wie „.“) meldet die Stage nur als Hinweis, sie werden übersprungen. Bei Stopp wird die Stage korrigiert, deren Datei fehlt (meist 120 oder 150).",
   "mitlauf": "Kontrolliert nach der Modernisierung, ob alle Pflichtdateien da sind, die Kapitelzahl stimmt und der Text überall gleich ist. Danach gilt der Werktext als fest.",
   "stopp": "Die Stage korrigieren, deren Datei fehlt oder abweicht (meist 120, bei ePub 150); danach die Prüfung erneut laufen lassen."},
  "195": {"name": "Teilung",

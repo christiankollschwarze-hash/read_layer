@@ -86,6 +86,8 @@ def text_modell(model, werk=None):
         return EU_MODELL, True
     if model.startswith(("mistral-", "magistral-", "ministral-")):
         return model, True
+    if model.startswith("lyc/"):                 # Lyceum (Berlin, EU-Rechenzentren), 12.12.2026
+        return model, False
     raise EUModusSperre(f"EU-Modus: Modell {model!r} läuft bei einem US-/China-Anbieter – im EU-Modus gesperrt "
                         f"(Werk {werk or aktuelles_werk()}; book.json 'modus' oder config.EU_MODUS)")
 

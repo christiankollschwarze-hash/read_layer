@@ -24,13 +24,21 @@ Ergebnis 'reparatur' schreibt kein Gate-Ergebnis (Stage bleibt 'laeuft'), nur de
 
 Umgehungsvariablen (READLAYER_WEITER, READLAYER_57B_ALLE ...) sind abgeschafft:
 Freigabe eines Stopps nur per Admin-Override mit Protokoll (python -m pipeline.status ... --override).
+
+Bindende Entscheidungen (12.12.2026, Resiliente Kette) – zentral hier, keine Kopien in den Stages:
+  g.freigabe(hash)      Mensch-Freigabe gilt bei gleichem Ergebnis-Hash -> Mensch-Pruefungen nur noch Hinweis
+  Ausnahmen             per Override freigegebene Stopps wirken direkt beim Erfassen der Pruefung (pruefe): gleiche
+                        Pruefung + gleicher Eingangs-Hash -> Hinweis, die Stage baut normal weiter
+  g.vorgaenger([...])   wirksamer Stand der Vorgaenger eines Teils (status.wirksam); noch nicht entschieden/gebaut ->
+                        g.warten: Teil bleibt 'offen' mit Hinweis "wartet auf ...", kein Stopp, keine eigene Frage
+  ausnehmbar=False      nie per Ausnahme freigebbar. Standard: pflicht() und mock() False, alle anderen True
 """
 import os
 import sys
 
 from pipeline import mock, status
 
-EXIT = {"auto": 0, "stopp": 2, "mensch": 3, "reparatur": 4}
+EXIT = {"auto": 0, "stopp": 2, "mensch": 3, "reparatur": 4, "wartet": 3}
 SCHWERE = ("stopp", "mensch", "reparatur", "reparatur_stopp", "hinweis")
 ALT_UMGEHUNG = ("READLAYER_WEITER", "READLAYER_57B_ALLE")
 
@@ -59,27 +67,55 @@ class Gate:
         self.pruefungen = []     # dicts: name, ok, wert, schwelle, bei_fehler, ruecksprung, text
         self.metriken = {"modus": mock.modus()}
         self.ergebnis = None
+        self.ausnahmen = []      # Namen der angewandten Ausnahmen
+        self._entsch = None
         for v in ALT_UMGEHUNG:
             if os.environ.get(v):
                 print(f"[gate {self.stage}] {v} ist abgeschafft und wirkungslos – Admin-Override nutzen.",
                       file=sys.stderr)
 
     # ---------------------------------------------------------- Pruefungen
-    def pruefe(self, name, ok, wert=None, schwelle=None, bei_fehler="stopp", ruecksprung=None, text=None):
+    def _entscheidungen(self):
+        """(ausnahmen, eingangs-hash) dieses Gates, einmal je Lauf gelesen."""
+        if self._entsch is None:
+            d = status.laden(self.book_id)
+            st = d["stages"].get(self.stage) or {}
+            if self.scope is not None:
+                st = (st.get("teile") or {}).get(str(self.scope)) or {}
+            self._entsch = (st.get("ausnahmen") or {}, status.eingang(self.book_id, self.stage, self.scope, d=d))
+        return self._entsch
+
+    def eingang(self, h):
+        """Genauer Eingangs-Hash der Stage (statt der abgeleiteten Vorgaenger-Hashes): Ausnahmen der folgenden
+        Pruefungen gelten nur fuer genau diesen Eingang."""
+        self._entsch = (self._entscheidungen()[0], h)
+        self.metrik("eingang_hash", h)
+
+    def pruefe(self, name, ok, wert=None, schwelle=None, bei_fehler="stopp", ruecksprung=None, text=None,
+               ausnehmbar=True):
         if bei_fehler not in SCHWERE:
             raise ValueError(f"bei_fehler {bei_fehler!r} ungueltig")
         ok = bool(ok)
         if text is None:
             text = name + (f" = {_fmt(wert)}" if wert is not None else "") + \
                 (f" (Soll {schwelle})" if schwelle is not None else "")
-        self.pruefungen.append(dict(name=name, ok=ok, wert=wert, schwelle=schwelle,
-                                    bei_fehler=bei_fehler, ruecksprung=ruecksprung, text=text))
+        fp = status.fingerabdruck(name, wert, text)
+        erlaubt, eingang = False, None
+        if not ok and bei_fehler != "hinweis":
+            alle, eingang = self._entscheidungen()
+            a = alle.get(name)
+            if a and a.get("fp") == fp and a.get("eingang") == eingang:
+                bei_fehler, erlaubt = "hinweis", True
+                text += f" [Ausnahme {a.get('wer')}: {a.get('grund')}]"
+                self.ausnahmen.append(name)
+        self.pruefungen.append(dict(name=name, ok=ok, wert=wert, schwelle=schwelle, bei_fehler=bei_fehler,
+                                    ruecksprung=ruecksprung, text=text, fp=fp, ausnehmbar=ausnehmbar, eingang=eingang))
         if wert is not None:
             self.metriken[name] = wert
-        return ok
+        return ok or erlaubt
 
-    def pflicht(self, name, ok, wert=None, bei_fehler="stopp", ruecksprung=None, text=None):
-        return self.pruefe(name, ok, wert, "Pflicht", bei_fehler, ruecksprung, text)
+    def pflicht(self, name, ok, wert=None, bei_fehler="stopp", ruecksprung=None, text=None, ausnehmbar=False):
+        return self.pruefe(name, ok, wert, "Pflicht", bei_fehler, ruecksprung, text, ausnehmbar)
 
     def min(self, name, wert, grenze, bei_fehler="mensch", ruecksprung=None):
         return self.pruefe(name, wert is not None and wert >= grenze, wert, f">= {grenze}", bei_fehler, ruecksprung)
@@ -105,7 +141,18 @@ class Gate:
         if mock.aktiv():
             return self.hinweis("mock", anzahl == 0, anzahl, text=txt + " [Mock-Lauf]")
         return self.pruefe("mock", anzahl == 0, anzahl, "= 0 im Live-Lauf", "stopp",
-                           ruecksprung or self.ruecksprung, txt + " im Live-Lauf")
+                           ruecksprung or self.ruecksprung, txt + " im Live-Lauf", ausnehmbar=False)
+
+    def freigabe(self, h, text="Ausgabe unveraendert", ausser=()):
+        """Gilt eine Mensch-Freigabe fuer genau dieses Ergebnis (Hash h), werden die bisherigen Mensch-Pruefungen
+        zu Hinweisen. -> bool. ausser: Namensanfaenge, die trotzdem gefragt werden (z. B. kosten)."""
+        if not status.freigabe_gilt(self.book_id, self.stage, h, self.scope):
+            return False
+        for p in self.pruefungen:
+            if not p["ok"] and p["bei_fehler"] in ("mensch", "reparatur") and not p["name"].startswith(tuple(ausser)):
+                p["bei_fehler"] = "hinweis"
+                p["text"] += f" [Mensch-Freigabe gilt, {text}]"
+        return True
 
     # ---------------------------------------------------------- Entscheidung
     def fehler(self):
@@ -142,8 +189,28 @@ class Gate:
             else:
                 status.ergebnis(self.book_id, self.stage, e, metriken=self.metriken, gruende=gruende,
                                 ruecksprung=self.ergebnis["ruecksprung"], hinweise=hinweise,
-                                wer=self.wer, scope=self.scope)
+                                wer=self.wer, scope=self.scope, ausnahmen=self.ausnahmen,
+                                pruefungen=[{k: p[k] for k in ("name", "text", "fp", "ausnehmbar", "bei_fehler", "eingang")}
+                                            for p in massgeblich],
+                                eingang=self._entscheidungen()[1] if massgeblich else None)
         return e
+
+    def warten(self, grund, ruecksprung=None, schreiben=True):
+        """Teil kann noch nicht laufen: Ergebnis 'wartet', in status.json 'offen' mit Hinweis."""
+        self.ergebnis = dict(ergebnis="wartet", gruende=[grund], hinweise=[], ruecksprung=ruecksprung, versuche=0)
+        if schreiben:
+            status.warten(self.book_id, self.stage, grund, wer=self.wer, scope=self.scope)
+        return "wartet"
+
+    def vorgaenger(self, liste, schreiben=True):
+        """liste [(stage, scope|None)]: blockiert ein wirksamer Stand, wartet dieses Gate. -> True = weiter."""
+        d = status.laden(self.book_id)
+        offen = [(s, sc, w["stand"]) for s, sc in liste
+                 if (w := status.wirksam(self.book_id, s, sc, d=d))["stand"] not in status.WIRKSAM_FREI]
+        if offen:
+            self.warten("wartet auf " + ", ".join(f"{s}{' ' + sc if sc else ''} ({z})" for s, sc, z in offen),
+                        offen[0][0], schreiben)
+        return not offen
 
     def _versuche(self):
         d = status.laden(self.book_id)
@@ -162,18 +229,21 @@ class Gate:
              f"{(self.ergebnis or {}).get('ergebnis', '?').upper()}"]
         for p in self.pruefungen:
             z.append(f"  {'ok ' if p['ok'] else 'X  '} [{p['bei_fehler']}] {p['text']}")
+        if self.ergebnis and self.ergebnis["ergebnis"] == "wartet":
+            z += [f"  {x}" for x in self.ergebnis["gruende"]]
         if self.ergebnis and self.ergebnis.get("ruecksprung"):
             z.append(f"  Ruecksprung -> {self.ergebnis['ruecksprung']}")
         return "\n".join(z)
 
 
 # ---------------------------------------------------------- Kette
-def vorgaenger_frei(book_id, stage, vorgaenger, wer="pipeline"):
+def vorgaenger_frei(book_id, stage, vorgaenger, wer="pipeline", teilweise=()):
     """Stage startet nur bei freiem Vorgaenger-Gate (frei oder entfaellt). Sonst Stopp in dieser
-    Stage mit Ruecksprung auf den ersten nicht freien Vorgaenger und GateHalt."""
+    Stage mit Ruecksprung auf den ersten nicht freien Vorgaenger und GateHalt.
+    teilweise: Vorgaenger, deren Stand die Stage selbst je Teil prueft (Gate.vorgaenger) – hier nur Mock-Pruefung."""
     d = status.laden(book_id)
-    offen = [(status._norm(v), status.zustand(book_id, v, d=d)) for v in vorgaenger]
-    offen = [(v, z) for v, z in offen if z not in status.FREI]
+    offen = [(status._norm(v), status.wirksam(book_id, v, d=d)["stand"]) for v in vorgaenger]
+    offen = [(v, z) for v, z in offen if z not in status.WIRKSAM_FREI and v not in teilweise]
     gruende = [f"Gate {v} nicht frei ({z})" for v, z in offen]
     if not mock.aktiv():     # Fundament 5: Mock-Ergebnis eines Vorgaengers darf nicht in den Live-Lauf
         for v in vorgaenger:
@@ -186,13 +256,15 @@ def vorgaenger_frei(book_id, stage, vorgaenger, wer="pipeline"):
     if not offen:
         status.start(book_id, stage, wer=wer)
         return True
-    status.ergebnis(book_id, stage, "stopp", gruende=gruende, ruecksprung=offen[0][0], wer=wer)
+    status.ergebnis(book_id, stage, "stopp", gruende=gruende, ruecksprung=offen[0][0], wer=wer,
+                    pruefungen=[{"name": "vorgaenger", "text": x, "fp": "", "ausnehmbar": False, "bei_fehler": "stopp"}
+                                for x in gruende])
     raise GateHalt(status._norm(stage), "stopp", gruende)
 
 
 def gesamt(ergebnisse):
     """Schlechtestes Ergebnis mehrerer Gates (z. B. je Kapitel x Sprache)."""
-    for e in ("stopp", "mensch", "reparatur"):
+    for e in ("stopp", "mensch", "reparatur", "wartet"):
         if e in ergebnisse:
             return e
     return "auto"

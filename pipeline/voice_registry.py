@@ -185,10 +185,11 @@ def merkmal_abstand(a: dict, b: dict) -> int:
     return round(sum(g * w for g, w in teile))
 
 
-def unterscheidbar(kandidat: dict, ensemble: list) -> tuple:
+def unterscheidbar(kandidat: dict, ensemble: list, min_f0: float = None) -> tuple:
     """Prueft eine Stimme (Register-Eintrag) gegen alle bereits besetzten
     Ensemble-Stimmen. Konflikt nur bei gleichem Geschlecht.
     Rueckgabe: (ok, grund, konflikt_eintrag)."""
+    min_f0 = MIN_F0_ABSTAND if min_f0 is None else float(min_f0)
     km = normalisieren(kandidat.get("merkmale"))
     kf0 = kandidat.get("grundton_hz")
     for e in ensemble:
@@ -196,7 +197,7 @@ def unterscheidbar(kandidat: dict, ensemble: list) -> tuple:
         if km["geschlecht"] != em["geschlecht"] and "neutral" not in (km["geschlecht"], em["geschlecht"]):
             continue
         ef0 = e.get("grundton_hz")
-        f0_nah = bool(kf0 and ef0 and abs(kf0 - ef0) / max(kf0, ef0) < MIN_F0_ABSTAND)
+        f0_nah = bool(kf0 and ef0 and abs(kf0 - ef0) / max(kf0, ef0) < min_f0)
         abst = merkmal_abstand(km, em)
         if f0_nah and abst < MIN_MERKMAL_ABSTAND:
             return False, (f"zu nah an {e.get('name')}: Grundton {kf0:.0f}/{ef0:.0f} Hz, "

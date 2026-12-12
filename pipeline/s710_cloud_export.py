@@ -848,6 +848,22 @@ def katalog_downloads(ziel, rel, werk_id, downloads):
                 raise
 
 
+def katalog_bleibt(eintrag, alt, sprachen):
+    """Sprachen, die 700 gerade nicht freigibt (wartet/Stopp), aber schon ausgeliefert sind, bleiben unveraendert im
+    Eintrag – ein Teilstopp nimmt keine veroeffentlichte Sprache aus dem Katalog."""
+    for lg in sprachen:
+        if lg not in ((alt or {}).get("sprachen") or []) or lg in eintrag["sprachen"]:
+            continue
+        eintrag["sprachen"] = eintrag["sprachen"] + [lg]
+        for f in ("titel", "audio_vorhanden", "audio", "hoerspiel", "teaser"):
+            if isinstance(alt.get(f), dict) and lg in alt[f]:
+                eintrag.setdefault(f, {})[lg] = alt[f][lg]
+        if f"cover_{lg}.jpg" in (alt.get("cover") or []):
+            eintrag["cover"] = eintrag["cover"] + [f"cover_{lg}.jpg"]
+        eintrag["audio_im_demo"] = any((eintrag.get("audio") or {}).values())
+    return eintrag
+
+
 def _bestellt(b, lg, k):
     from pipeline import s700_guard
     return [s700_guard.scope_name(p, k) for p in b.produkte_fuer(sprache=lg, kanal=k)]
@@ -893,11 +909,31 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
         pass
     werk_id = werk if uid else (f"{autor_slug}_{werk}" if autor_slug and not autor_slug.startswith("user:") else werk)
     prefix = Z.werk_prefix(werk_id, werk, uid)
-    z700 = status.zustand(werk, "700")
-    gates = []
+    from pipeline import s700_guard
+    d700 = status.laden(werk)
+    gates, blockiert, zurueckgeh = [], set(), set()         # je "<lg>:<kanal>"
 
     def gate_700(g):
-        g.pflicht("gate_700", z700 in status.FREI, z700, ruecksprung="700", text=f"Gate 700 frei ({z700})")
+        """Wirksamer Stand aus 700 je Sprache x Kanal. -> True = Paket bauen. Alles zurueckgehalten -> entfaellt,
+        Entscheidung/Bau offen -> wartet (beide ohne Frage in 710), Stopp -> Stopp nur dieses Kanals."""
+        lg, k = g.scope.split(":")
+        stand, txt = s700_guard.kanal_stand(werk, b, lg, k, d=d700)
+        if stand == "frei":
+            return True
+        if stand == "entfaellt":
+            zurueckgeh.add(g.scope)
+            g.ergebnis = dict(ergebnis="entfaellt", gruende=[], hinweise=[txt], ruecksprung=None, versuche=0)
+            if schreibt:
+                status.entfaellt(werk, STAGE, txt, wer=wer, scope=g.scope, art="zurueckgehalten")
+            gates.append(g)
+            return False
+        blockiert.add(g.scope)
+        if stand == "wartet":
+            g.warten(txt, "700", schreiben=schreibt)
+            gates.append(g)
+        else:
+            g.pflicht("gate_700", False, stand, ruecksprung="700", text=txt)
+        return False
 
     # ---- EPUB / Extern: Gates und Plaene
     ep_ggs, ep_plans, ep_dl, ex_ggs, ex_plans, ex_meta = {}, {}, {}, {}, {}, {}
@@ -908,9 +944,9 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
             if k not in kanaele or not b.hat(sprache=lg, kanal=k):
                 continue
             g = gate.Gate(werk, STAGE, scope=f"{lg}:{k}", ruecksprung="710", wer=wer)
-            gate_700(g)
-            prod = K.produkte_700(werk, lg, k) if z700 in status.FREI else []
-            if z700 in status.FREI:
+            prod = []
+            if gate_700(g):
+                prod = K.produkte_700(werk, lg, k)
                 bestellt = _bestellt(b, lg, k)
                 g.pflicht("lieferbar", bool(prod), ruecksprung="700",
                           text=f"lieferbare 700-Scopes {lg}:{k}: {', '.join(sc for sc, _ in prod) or '–'}"
@@ -918,6 +954,8 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
                 fehlt = [sc for sc in bestellt if sc not in {s for s, _ in prod}]
                 if prod and fehlt:
                     g.hinweis("zurueckgehalten", False, text=f"nicht lieferbar (700): {', '.join(fehlt)} – Rest wird geliefert")
+            elif g.ergebnis:                                # wartet/entfaellt
+                continue
             if not g.fehler():
                 P = Plan()
                 if k == "epub":
@@ -936,7 +974,6 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
     D = Daten(werk, b)
     alle = taella_sprachen(b) if "taella" in kanaele else []
     lieferbar = {lg: inhalte_lieferbar(werk, lg) for lg in alle}
-    sprachen = [lg for lg in alle if lieferbar[lg]] if z700 in status.FREI else []
     titel, autor = {}, {}
     for lg in alle:
         titel[lg] = s615.titel(b.roh, lg, b.quellsprache)[0]
@@ -950,9 +987,11 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
             continue
         sc = f"{lg}:taella"
         g = gate.Gate(werk, STAGE, scope=sc, ruecksprung="710", wer=wer)
+        weiter = gate_700(g)
+        if g.ergebnis:                                      # wartet/entfaellt
+            continue
         ggs[lg] = g
-        gate_700(g)
-        if z700 in status.FREI:
+        if weiter:
             bestellt = [p["inhalt"] for p in b.produkte_fuer(sprache=lg, kanal="taella")]
             inh = lieferbar[lg]
             g.pflicht("lieferbar", bool(inh), ruecksprung="700",
@@ -971,12 +1010,15 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
             for k, v in P.metriken.items():
                 g.metrik(k, v)
     werk_plan = Plan()
-    if pakete:
-        werk_plan.json("blurb.json", blurb(D, [lg for lg in sprachen]))
-
-    # ---- Ausfuehren im Ziel (TAELLA + EPUB)
     ze = (exp.get("ziele") or {}).get(Z.kennung()) or {}
     alt_sc = ze.get("scopes") or {}
+    # blockierte, aber frueher ausgelieferte Sprachen bleiben sichtbar (Blurb, Katalog)
+    bleibt = [lg for lg in alle if f"{lg}:taella" in blockiert and (alt_sc.get(f"{lg}:taella") or {}).get("dateien")]
+    if pakete:
+        stand_lg = {lg for lg in alle if s700_guard.kanal_stand(werk, b, lg, "taella", d=d700)[0] == "frei"}
+        werk_plan.json("blurb.json", blurb(D, [lg for lg in alle if (lieferbar[lg] and lg in stand_lg) or lg in bleibt]))
+
+    # ---- Ausfuehren im Ziel (TAELLA + EPUB)
     ok_lg = [lg for lg in pakete if not ggs[lg].fehler()]
     ok_ep = [lg for lg in ep_plans if not ep_ggs[lg].fehler()]
     eintraege, upload_fehler = {}, {}
@@ -1034,7 +1076,8 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
     for sc, x in alt_sc.items():
         if sc.endswith(":epub") and x.get("downloads") and x.get("ergebnis") != "stopp":
             downloads[sc.split(":")[0]] = x["downloads"]
-    for lg in ep_ggs:
+    weg = [sc.split(":")[0] for sc in zurueckgeh if sc.endswith(":epub") and sc.split(":")[0] in downloads]
+    for lg in [lg for lg in ep_ggs if f"{lg}:epub" not in blockiert] + weg:
         downloads.pop(lg, None)
     for lg in ep_gruen:
         if ep_dl.get(lg):
@@ -1057,17 +1100,18 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
     offen = {lg: mensch_offen(lg) for lg in gruen}
     sichtbar = [lg for lg in gruen if not offen[lg]]
     kat_fehler = None
-    if not dry and (gruen or ep_gruen):
+    def eintrag(lgs):
+        e = katalog_eintrag(D, werk_id, prefix, lgs, pakete, titel, autor)
+        return {**katalog_bleibt(e, katalog_hat(Z, kat_rel, werk_id) if bleibt else None, bleibt), "downloads": downloads}
+    if not dry and (gruen or ep_gruen or weg):
         try:
             if gruen and uid:
-                katalog_setzen(Z, kat_rel, werk_id, {**katalog_eintrag(D, werk_id, prefix, gruen, pakete, titel, autor),
-                                                     "downloads": downloads})
+                katalog_setzen(Z, kat_rel, werk_id, eintrag(gruen))
             elif gruen and zurueck:
                 katalog_setzen(Z, kat_rel, werk_id, None)
             elif gruen and sichtbar:
-                katalog_setzen(Z, kat_rel, werk_id, {**katalog_eintrag(D, werk_id, prefix, sichtbar, pakete, titel, autor),
-                                                     "downloads": downloads})
-            elif ep_gruen and not zurueck:
+                katalog_setzen(Z, kat_rel, werk_id, eintrag(sichtbar))
+            elif (ep_gruen or weg) and not zurueck:
                 katalog_downloads(Z, kat_rel, werk_id, downloads)
         except (KatalogKonflikt, UploadFehler, OSError) as e:
             kat_fehler = f"{type(e).__name__}: {e}"
@@ -1163,6 +1207,8 @@ def run(werk, wer=None, ziel=None, nur=None, bitrate=None, nur_manifest=False, f
     # ---- Ablage, Kosten, Altcheckpoint
     if not dry:
         sc_neu = dict(alt_sc)
+        for lg in weg:                                      # zurueckgehalten: Download aus dem Katalog genommen
+            sc_neu[f"{lg}:epub"] = {**sc_neu[f"{lg}:epub"], "downloads": {}}
         for sc, e in eintraege.items():
             lg, k = (sc.split(":") + [""])[:2]
             if sc == WERK:

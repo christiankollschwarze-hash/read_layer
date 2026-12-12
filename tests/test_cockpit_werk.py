@@ -288,6 +288,21 @@ class T(unittest.TestCase):
         S.entscheiden(self.w, "310", "frei", "CK", "ok", scope="c002/de")
         self.assertEqual(A.werk(self.w)["ampel"]["farbe"], "ruhe")
 
+    def test_teilstopp_verdeckt_entscheidung_nicht(self):
+        """12.12.2026: ein Teil auf Stopp, einer auf mensch -> Entscheidung genannt und freigebbar, Ausnahme gemeldet."""
+        S.ergebnis(self.w, "620", "stopp", gruende=["kaputt"], scope="en:audio", wer="test",
+                   pruefungen=[{"name": "x", "text": "kaputt", "fp": "1", "ausnehmbar": True, "bei_fehler": "stopp"}])
+        S.ergebnis(self.w, "620", "mensch", gruende=["ansehen"], scope="en:text", wer="test")
+        self.assertEqual(S.zustand(self.w, "620"), "stopp")
+        a = A._ampel_aus(S.laden(self.w), config.work_dir(self.w), None)
+        self.assertIn("620", a["entscheidung"])
+        self.assertIn("Entscheidung offen", a["text"])
+        r = A.aktion(self.w, "entscheiden", "620", "CK", "gelesen", nach="frei")
+        self.assertEqual((r["ok"], r.get("teile")), (True, ["en:text"]), r)
+        self.assertEqual(S.zustand(self.w, "620", scope="en:text"), "frei")
+        r = A.aktion(self.w, "override", "620", "CK", "geprueft", scope="en:audio", nach="frei")
+        self.assertIn("Ausnahme", r.get("hinweis") or "", r)
+
     def test_folge_weiter_bei_mensch(self):               # 28.11.2026: 520-Kette 400 -> 500 (mensch) -> 520
         alt = A.LOGDIR
         A.LOGDIR = tempfile.mkdtemp()

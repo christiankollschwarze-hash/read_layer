@@ -609,15 +609,9 @@ def run(werk, wer=None, modell=None, neu=False, motiv=None, bild=None, varianten
     g.bild = {"pfad": pfad, "metriken": m, "rot": rot, "schwellen": s, "herkunft": herkunft,
               "prompt": prompt, "bild_hash": bild_hash}
 
-    st = status.laden(werk)["stages"].get(STAGE) or {}
-    mensch_gilt = st.get("zustand") == "frei" and (st.get("gate") or {}).get("ergebnis") == "mensch" \
-        and (st.get("metriken") or {}).get("bild_hash") == bild_hash
+    mensch_gilt = g.freigabe(bild_hash, "Bild unveraendert")
     erzeugt_fuer_kunde = mandant in ("user", "verlag") and herkunft in ("erzeugt", "variante", "bestand")
     if mensch_gilt:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Bild unveraendert]"
         immer, grund = False, None
     elif erzeugt_fuer_kunde:
         immer, grund = True, f"Mandant {mandant}: erzeugtes Cover freigeben"

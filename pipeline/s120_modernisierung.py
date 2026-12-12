@@ -843,8 +843,9 @@ def quelle_uebernehmen(werk, d):
 
 def quelle_schreiben(g, werk, d, force, grund=None, wer=None):
     """raw_modernized.txt aus den Kapiteln schreiben. Fremd geaendert (Hash != zuletzt von 120 geschrieben,
-    Inhalt != neu) -> nicht ueberschreiben (False), ausser --force. Mit grund (Text-Editor/Absatz von Hand):
-    alte Datei sichern, Protokoll wer/wann/Grund."""
+    Inhalt != neu) -> CK waehlt: neue Fassung uebernehmen (--quelle neu) oder alte behalten (Gate 120 freigeben; gilt,
+    solange beide Texte gleich bleiben). False = noch nicht entschieden. Mit grund (Text-Editor/Absatz von Hand,
+    --quelle neu): alte Datei sichern, Protokoll wer/wann/Grund."""
     pfad = os.path.join(config.book_dir(werk), "raw_modernized.txt")
     neu = _write_marked_source(werk, d, nur_text=True)
     kp = os.path.join(config.work_dir(werk), "120_kapitel.json")
@@ -856,9 +857,10 @@ def quelle_schreiben(g, werk, d, force, grund=None, wer=None):
             g.hinweis("quelle_unveraendert", True, text="raw_modernized.txt unveraendert")
             return True
         if not force and rec.get("quelle_hash") != hash_obj(ist):
-            g.pruefe("quelle_fremd", False, bei_fehler="mensch", ruecksprung="120",
-                     text="raw_modernized.txt ausserhalb von 120 geaendert -> nicht ueberschrieben")
-            return False
+            return g.pruefe("quelle_fremd", False, wert=hash_obj([ist, neu]), bei_fehler="mensch", ruecksprung="120",
+                            text=f"raw_modernized.txt ausserhalb von 120 geaendert ({len(ist.split())} Woerter, Fassung "
+                                 f"aus 120: {len(neu.split())} Woerter) -> nicht ueberschrieben: neue Fassung "
+                                 "uebernehmen (--quelle neu) oder bestehende behalten (freigeben)")
     sich = None
     if grund and os.path.exists(pfad):
         import shutil
@@ -980,12 +982,12 @@ def abk_schritt(g, werk, b, kap, wer, abk, fassung):
 
 def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None, kapitel=None,
         absatz=None, absatz_text=None, kapitel_ok=False, force=False, fremd=None, abk=None, grund=None,
-        kapitel_hand=None, kapitel_auto=False, probe=None, probe_stufen=None):
+        kapitel_hand=None, kapitel_auto=False, probe=None, probe_stufen=None, quelle=None):
     """Gate 120. Rueckgabe auto | mensch | stopp.
     fremd = {entscheidung [ID=E], text [ID=T], annehmen [ID|alle], neu [ID], regler {schwelle, min_woerter, vorgabe}}"""
     wer = s080_mandant.nutzer(wer)
     regler = any([staerke, modell, temperatur is not None, stueck, kapitel, absatz, absatz_text, kapitel_ok, force,
-                  kapitel_hand, kapitel_auto, probe is not None,
+                  kapitel_hand, kapitel_auto, probe is not None, quelle,
                   any((fremd or {}).values()), any(v is not None and v != [] for v in (abk or {}).values())])
     if regler:
         s080_mandant.darf(werk, "bestellen", wer)
@@ -1193,10 +1195,10 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         if m and int(m.group(1)) > len(kap):
             os.remove(os.path.join(d, f))
     grund = (grund or "").strip() or None
-    if not quelle_schreiben(g, werk, d, force, grund if absatz_text else None, wer):
-        e = g.entscheide(mensch_immer=True, mensch_grund=(
-            "raw_modernized.txt wurde ausserhalb von 120 geaendert (z. B. tools/drama_vorbereiten) -> "
-            "behalten (120 nicht neu) oder mit --force ueberschreiben"))
+    if quelle and not grund:
+        raise ValueError("--quelle neu braucht --grund")
+    if not quelle_schreiben(g, werk, d, force or quelle == "neu", grund if absatz_text or quelle else None, wer):
+        e = g.entscheide()
         print(g.bericht())
         return e
 
@@ -1235,6 +1237,8 @@ def main(argv=None):
                                             '(Kapitelgrenzen von Hand, Monitor 120; Bloecke wie text_kapitel)')
     ap.add_argument("--kapitel-auto", action="store_true", help="Kapitelgrenzen von Hand verwerfen (automatisch)")
     ap.add_argument("--force", action="store_true", help="alle Kapitel neu")
+    ap.add_argument("--quelle", choices=("neu",), help="fremd geaenderte raw_modernized.txt durch die Fassung aus 120 "
+                                                       "ersetzen (alte wird gesichert; keine neue Modernisierung)")
     ap.add_argument("--fremd", action="append", metavar="ID=E", help="uebertragen|behalten|kein|offen")
     ap.add_argument("--fremd-text", action="append", metavar="ID=TEXT", help="Uebertragung von Hand (Saetze mit ||)")
     ap.add_argument("--fremd-annehmen", action="append", metavar="ID|alle")
@@ -1262,7 +1266,7 @@ def main(argv=None):
                 a.absatz_text, a.kapitel_ok, a.force, fremd,
                 {"entscheidung": a.abk, "werk": a.abk_werk,
                  "lesetext": None if a.abk_lesetext is None else a.abk_lesetext == "an"}, a.grund,
-                kh, a.kapitel_auto, a.probe, a.probe_stufe)
+                kh, a.kapitel_auto, a.probe, a.probe_stufe, a.quelle)
     except ValueError as x:
         print(f"[120] Fehler: {x}")
         return 1

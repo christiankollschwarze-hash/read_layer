@@ -220,7 +220,7 @@ def log(model, provider, usage, extra=None):
         book, stage, zus = _kontext(task=(extra or {}).get("task"))
         if not book:
             return
-        if provider in ("deepseek", "openrouter", "mistral"):
+        if provider in ("deepseek", "openrouter", "mistral", "lyceum"):
             t_in = usage.get("prompt_tokens", 0) or 0
             t_cache = (usage.get("prompt_cache_hit_tokens", 0)
                        or (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0) or 0)

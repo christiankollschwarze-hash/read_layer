@@ -27,7 +27,7 @@ import re
 import sys
 
 from config import config
-from pipeline import bestellung, gate, manifest, mock, s090_eingang, status
+from pipeline import bestellung, gate, manifest, mock, platzhalter, s090_eingang, status
 
 STAGE = "190"
 VORSTUFEN = ("090", "095", "100", "110", "150", "115", "120")
@@ -195,11 +195,19 @@ def run(werk, wer=None, trocken=False):
     n_cp = len(cps)
     g.pflicht("checkpoints", n_cp > 0 and not luecken, wert=n_cp,
               text=f"chapter-N.json {n_cp}" + (f", Luecken {luecken[:10]}" if luecken else ""))
+    # Platzhalter (12.12.2026): Kapitel ohne Text und Titel wie "." werden hier markiert und spaeter uebersprungen
+    platz = [n for n, c in cps if platzhalter.ist_platzhalter(c.get("paragraphs"))]
+    g.metrik("platzhalter", platz)
+    g.pflicht("checkpoint_inhalt", len(platz) < max(n_cp, 1), wert=n_cp - len(platz), text="mindestens ein Kapitel mit Text")
+    g.hinweis("platzhalter_kapitel", not platz, text=f"Platzhalter-Kapitel ohne Text: {platz[:10]} – werden uebersprungen "
+              "(nicht uebersetzt, nicht vertont, nicht im ePub)")
     # Titel Pflicht ausser bei Einkapitelwerken (Kurzgeschichten ohne Kapitelueberschrift)
-    leer = [n for n, c in cps if (n_cp > 1 and not (c.get("title") or "").strip())
-            or not [p for p in (c.get("paragraphs") or []) if p and p != HR]]
-    g.pflicht("checkpoint_inhalt", not leer, wert=len(leer),
-              text="Kapitel mit Titel und Absaetzen" + (f" – leer/ohne Titel: {leer[:10]}" if leer else ""))
+    ohne = [n for n, c in cps if n_cp > 1 and n not in platz and not (c.get("title") or "").strip()]
+    g.pflicht("kapitel_titel", not ohne, wert=len(ohne), ausnehmbar=True,
+              text="Kapitel mit Titel" + (f" – ohne Titel: {ohne[:10]}" if ohne else ""))
+    punkt = [n for n, c in cps if n not in platz and (c.get("title") or "").strip() and not platzhalter.titel(c["title"])]
+    g.hinweis("platzhalter_titel", not punkt, text=f"Platzhalter-Titel (nur Zeichen wie „.“) in Kapitel {punkt[:10]} – "
+              "gilt als kein Titel, im ePub steht „Kapitel N“")
     offen = [n for n, c in cps if c.get("fehlend")]
     g.pflicht("checkpoint_fehlend", not offen, wert=len(offen),
               text="keine offenen Absatzluecken" + (f" – Kapitel {offen[:10]}" if offen else ""))
@@ -221,12 +229,7 @@ def run(werk, wer=None, trocken=False):
              text=f"Textabweichung raw_modernized <-> Checkpoints {abw:.2%} (Soll <= {TEXT_MAX:.0%})")
     aus_hash = manifest.hash_obj({"raw": text, "cps": [c for _, c in cps]})
     g.metrik("ausgabe_hash", aus_hash)
-    st = d["stages"].get(STAGE) or {}
-    if st.get("zustand") == "frei" and st.get("freigabe_hash") == aus_hash:
-        for p in g.pruefungen:     # Mensch-Freigabe gilt, solange Text und Kapitel unveraendert sind
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Text unveraendert]"
+    g.freigabe(aus_hash, "Text unveraendert")
 
     # Mock
     n_mock = text.count("[MOCK")

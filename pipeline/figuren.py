@@ -29,7 +29,7 @@ SCHEMA = 1
 PROMPT_V = 1
 ERZ = "Erzaehler"
 MODELL = getattr(config, "FIGUREN_MODELL", "gemini-3.8-flash")            # Regler 210 --figuren-modell
-MODELL_EU = getattr(config, "FIGUREN_MODELL_EU", "deepseek-v4-pro")      # EU-Modus (Denk-Budget <= 12k)
+MODELL_EU = getattr(config, "FIGUREN_MODELL_EU", "lyc/moonshotai/kimi-k3.1-pro")   # EU-Modus (12.12.2026: Kimi bei Lyceum)
 DENK_BUDGET = 12000
 MAX_AUS = 48000
 
@@ -117,7 +117,7 @@ def llm(text, sprachen, werk=None, modell=None, titel="", autor=""):
     kw = {"temperature": 0.2, "max_tokens": MAX_AUS, "modell": m, "json": True}
     if m.startswith("deepseek"):
         kw["thinking"] = {"type": "enabled"}             # Denk-Budget ueber max_tokens (DeepSeek kennt kein Budget-Feld)
-    elif m.startswith("or/"):
+    elif m.startswith(("or/", "lyc/")):
         kw["reasoning"] = {"max_tokens": DENK_BUDGET}
     elif m.startswith("gemini"):
         kw["denk_budget"] = DENK_BUDGET

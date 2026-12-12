@@ -634,7 +634,8 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
                                           "rg": rg, "k": hashes})
         g.metrik("ausgabe_hash", ausgabe_hash)
         alt = ((stt["stages"].get(STAGE) or {}).get("teile") or {}).get(lg) or {}
-        gilt = alt.get("zustand") == "frei" and (alt.get("metriken") or {}).get("ausgabe_hash") == ausgabe_hash
+        gilt = status.freigabe_gilt(werk, STAGE, ausgabe_hash, lg) or (
+            alt.get("zustand") == "frei" and (alt.get("metriken") or {}).get("ausgabe_hash") == ausgabe_hash)
         g.entscheide(mensch_immer=not gilt,
                      mensch_grund="Szenenschnitt + Prompts pruefen, Hoerprobe unter der Sprache, dann freigeben")
         gates.append(g)

@@ -27,7 +27,7 @@ import tempfile
 import uuid
 
 from config import config
-from pipeline import bestellung, epub_bau, gate, manifest, mock, status
+from pipeline import bestellung, epub_bau, gate, manifest, mock, platzhalter, status
 
 STAGE_Q, STAGE_Z = "620", "630"
 BAU_V = 1
@@ -74,15 +74,6 @@ def entscheidung_setzen(werk, wer, **k):
     d.update(k)
     d.setdefault("protokoll", []).append({"wer": wer, "wann": manifest.jetzt(), "was": sorted(k)})
     manifest.json_atomar(entscheidungen_pfad(werk), d, indent=2)
-
-
-def _frei(werk, stage, scope=None, d=None):
-    z = status.zustand(werk, stage, scope=scope, d=d)
-    if z == "offen" and scope is not None:
-        st = (d or status.laden(werk))["stages"].get(stage) or {}
-        if not st.get("teile"):
-            z = st.get("zustand", "offen")
-    return z
 
 
 # ------------------------------------------------------------ Bestellung
@@ -139,12 +130,15 @@ def teile_text(text, lg):
 
 
 def kapitel_aus_190(k190, lg):
-    """Text Ausgangssprache: Absaetze aus 190, Satzteile ueber satzweise (Mobil-Teilung)."""
+    """Text Ausgangssprache: Absaetze aus 190, Satzteile ueber satzweise (Mobil-Teilung). Platzhalter-Kapitel fehlen;
+    "nr" = Kapitelnummer aus 190."""
     out = []
-    for titel, paras in k190:
+    for nr, (titel, paras) in enumerate(k190, 1):
+        if platzhalter.ist_platzhalter(paras):
+            continue
         abs_ = [{"hr": True} if p == epub_bau.HR else {"teile": teile_text(p, lg), "refs": []}
                 for p in paras if p == epub_bau.HR or p.strip()]
-        out.append({"titel": titel, "titel_id": None, "absaetze": abs_, "quelle_idx": None})
+        out.append({"titel": platzhalter.titel(titel), "titel_id": None, "absaetze": abs_, "quelle_idx": None, "nr": nr})
     return out
 
 
@@ -165,7 +159,10 @@ def kapitel_aus_knoten(liste, lg, q, k190, mit_ids, rollen_namen=None):
         gruppen.setdefault(_kap_id(tid), []).append((tid, e))
     drama = any(e.get("type") == "dl" and e.get("sprecher") for _, e in liste)
     kapitel, fallback, geklebt = [], [], []
-    for n, kid in enumerate(sorted(gruppen), 1):
+    for kid in sorted(gruppen):
+        n = int(kid[1:])                                  # Kapitelnummer aus 190 (Platzhalter-Kapitel = Luecke)
+        if n <= len(k190) and platzhalter.ist_platzhalter(k190[n - 1][1]):
+            continue                                      # vor 12.12.2026 getaggt: Platzhalter nicht in den Lesetext
         titel, titel_id, saetze, pmarken = "", None, [], set()
         for tid, e in gruppen[kid]:
             typ = e.get("type")
@@ -179,7 +176,7 @@ def kapitel_aus_knoten(liste, lg, q, k190, mit_ids, rollen_namen=None):
                 fallback.append(tid)
                 continue
             if typ == "h":
-                if not titel:
+                if not titel and platzhalter.titel(ziel):     # Platzhalter-Titel: kein Text, keine Zeitmarke
                     titel, titel_id = ziel, (tid if mit_ids else None)
                 continue
             if ziel:
@@ -208,8 +205,8 @@ def kapitel_aus_knoten(liste, lg, q, k190, mit_ids, rollen_namen=None):
                     absaetze.append({"teile": cur, "refs": []})
                 if len(absaetze) != len([p for p in paras190 if p != epub_bau.HR and p.strip()]):
                     geklebt.append(n)
-        kapitel.append({"titel": titel or (k190[n - 1][0] if n - 1 < len(k190) else ""), "titel_id": titel_id,
-                        "absaetze": absaetze, "quelle_idx": None})
+        kapitel.append({"titel": titel or platzhalter.titel(k190[n - 1][0] if n - 1 < len(k190) else ""),
+                        "titel_id": titel_id, "absaetze": absaetze, "quelle_idx": None, "nr": n})
     return kapitel, fallback, geklebt
 
 
@@ -247,10 +244,16 @@ def anhang_einhaengen(werk, kapitel, k190, lg, q, bilder_an, fussnoten_an):
     bilder, noten, hinw = [], [], []
     bdir = config.book_dir(werk)
 
+    je_nr = {k["nr"]: k for k in kapitel}
+
     def absatz(k_nr, idx):
-        if not (1 <= k_nr <= len(kapitel)):
+        if not (1 <= k_nr <= len(k190)):
             return None
-        abs_ = kapitel[k_nr - 1]["absaetze"]
+        if k_nr not in je_nr:                             # Platzhalter-Kapitel: ans Ende des Kapitels davor (sonst danach)
+            hinw.append(f"Anker in Platzhalter-Kapitel {k_nr} ans Nachbarkapitel")
+            davor = [n for n in je_nr if n < k_nr]
+            k_nr, idx = (max(davor), 10 ** 6) if davor else (min(je_nr), 0)
+        abs_ = je_nr[k_nr]["absaetze"]
         nhr = [x for x in abs_ if not x.get("hr")]
         if not nhr:
             return None
@@ -434,6 +437,11 @@ def lauf(werk, stage=STAGE_Q, wer=None, nur=None, nur_var=None, neu=False, trock
     man = _json(manifest_pfad(werk)) or {}
     eintraege = dict(man.get("varianten") or {})
     k190 = kapitel_190(werk)
+    n_inhalt = sum(1 for _t, p in k190 if not platzhalter.ist_platzhalter(p))
+    # Absatzgrenzen weichen ab, weil CK die Textabweichung in 190 freigegeben hat -> keine zweite Frage dazu
+    from pipeline import s190_vertrag, s700_guard
+    abw190 = ((d["stages"].get("190") or {}).get("metriken") or {}).get("textabweichung") or 0
+    abw_frei = abw190 > s190_vertrag.TEXT_MAX and status.wirksam_frei(werk, "190", d=d)
     profil = _json(config.work_path(werk, "210_profil")) or {}
     from pipeline import s615_cover_final as s615
     verlag = b.mandant_art == "verlag"
@@ -443,26 +451,25 @@ def lauf(werk, stage=STAGE_Q, wer=None, nur=None, nur_var=None, neu=False, trock
         if (nur and lg not in nur) or (nur_var and var != nur_var):
             continue
         scope = f"{lg}:{var}"
-        if var == "audio" and _frei(werk, "650", lg, d) not in status.FREI and not trocken:
-            print(f"[{stage}] {scope}: wartet auf Gate 650 ({lg}) – uebersprungen")
+        h = s700_guard.gehalten(werk, b, lg, "text" if var == "text" else "hoerbuch", "epub")
+        if h and not trocken:                             # in 700 zurueckgehalten: nicht bauen, nicht fragen
+            status.entfaellt(werk, stage, h, wer=wer, scope=scope, art="zurueckgehalten")
+            print(f"[{stage}] {scope}: {h}")
             continue
         g = gate.Gate(werk, stage, scope=scope, ruecksprung=stage, wer=wer)
         g.metrik("variante", var)
 
-        def pf(name, ok, wert=None, ruecksprung=None, text=None, g=g):
-            if trocken:
-                g.hinweis(name, ok, wert, text=text)
-            else:
-                g.pflicht(name, ok, wert, ruecksprung=ruecksprung, text=text)
-
-        # Vorgaenger
-        vor = [("600", None, "600"), ("615", scope, "615")]
-        vor.append(("190", None, "190") if lg == q else ("330", None, "330"))
-        if var == "audio":
-            vor.append(("650", lg, "650"))
-        for s, sc, rs in vor:
-            z = _frei(werk, s, sc, d)
-            pf(f"gate_{s}", z in status.FREI, z, ruecksprung=rs, text=f"Gate {s}{' ' + sc if sc else ''} frei ({z})")
+        # Vorgaenger (wirksamer Stand): noch offen -> dieser Teil wartet, die anderen laufen weiter
+        vor = [("600", None), ("615", scope), ("190", None) if lg == q else ("330", None)] + \
+            ([("650", lg)] if var == "audio" else [])
+        if trocken:
+            for s, sc in vor:
+                z = status.wirksam(werk, s, sc, d=d)["stand"]
+                g.hinweis(f"gate_{s}", z in status.WIRKSAM_FREI, z, text=f"Gate {s}{' ' + sc if sc else ''} frei ({z})")
+        elif not g.vorgaenger(vor):
+            print(f"[{stage}] {scope}: {g.ergebnis['gruende'][0]}")
+            gates.append(g)
+            continue
         cover = s615.ausgabe_pfad(werk, lg, var)
         g.pflicht("cover", os.path.isfile(cover), ruecksprung="615", text=f"Cover 615 ({os.path.basename(cover)})")
         g.pflicht("kapitel_190", bool(k190), ruecksprung="190", text="Kapitel aus 190 (work/modernized)")
@@ -489,7 +496,9 @@ def lauf(werk, stage=STAGE_Q, wer=None, nur=None, nur_var=None, neu=False, trock
             gates.append(g)
             continue
 
-        g.gleich("kapitel", len(kapitel), len(k190), ruecksprung="190" if lg == q else "200")
+        g.hinweis("platzhalter_kapitel", n_inhalt == len(k190), len(k190) - n_inhalt,
+                  text=f"{len(k190) - n_inhalt} Platzhalter-Kapitel ohne Text uebersprungen")
+        g.gleich("kapitel", len(kapitel), n_inhalt, ruecksprung="190" if lg == q else "200")
         if lg != q:
             g.max("fallback", len(fallback), SCHWELLEN["fallback_max"], bei_fehler="stopp", ruecksprung="310")
             g.metrik("fallback_ids", fallback[:20])
@@ -519,9 +528,11 @@ def lauf(werk, stage=STAGE_Q, wer=None, nur=None, nur_var=None, neu=False, trock
         with open(cover, "rb") as f:
             cdata = f.read()
         eingang = manifest.hash_obj({
-            "v": BAU_V, "kapitel": kapitel, "meta": meta, "blurb": bl, "cover": manifest.hash_datei(cover),"mobil": mobil, "anhang": [(x["nr"], x["datei"]) for x in bilder] + noten,
+            "v": BAU_V, "kapitel": [{x: y for x, y in k.items() if x != "nr"} for k in kapitel], "meta": meta,
+            "blurb": bl, "cover": manifest.hash_datei(cover), "mobil": mobil, "anhang": [(x["nr"], x["datei"]) for x in bilder] + noten,
             "audio": {i: [a["datei"], a["dauer"], a["clips"], manifest.hash_datei(
                 os.path.join(config.book_dir(werk), a["datei"]))] for i, a in (audio or {}).items()}})
+        g.eingang(eingang)
         pfad = ausgabe_pfad(werk, lg, var)
         alt = eintraege.get(scope) or {}
         unveraendert = (not neu and alt.get("eingang_hash") == eingang and os.path.isfile(pfad)
@@ -549,7 +560,7 @@ def lauf(werk, stage=STAGE_Q, wer=None, nur=None, nur_var=None, neu=False, trock
             if ec["fehler"]:
                 g.metrik("epubcheck_meldungen", ec["meldungen"])
         g.min("textabgleich", met["textabgleich"], SCHWELLEN["textabgleich_min"], bei_fehler="stopp", ruecksprung=stage)
-        g.gleich("kapitel_epub", met["kapitel_epub"], len(k190), ruecksprung=stage)
+        g.gleich("kapitel_epub", met["kapitel_epub"], n_inhalt, ruecksprung=stage)
         g.gleich("sprache", met["sprache"], epub_bau.BCP47.get(lg, lg), ruecksprung=stage)
         g.gleich("vermerke", met["vermerke_ist"], len(vm), ruecksprung="115")
         g.gleich("bilder", met["bilder_epub"], met["bilder_soll"], ruecksprung="150")
@@ -558,22 +569,13 @@ def lauf(werk, stage=STAGE_Q, wer=None, nur=None, nur_var=None, neu=False, trock
             g.gleich("smil_eintraege", met.get("smil_eintraege"), sum(len(a["clips"]) for a in audio.values()),
                      ruecksprung=stage)
         g.metrik("geklebt_kapitel", geklebt)
-        g.pruefe("geklebt", not geklebt, len(geklebt), 0, "mensch", "200",
-                 text=f"Absaetze geklebt: Kapitel {', '.join(map(str, geklebt)) or 'keine'} (Absatzgrenzen 200/190)")
+        g.pruefe("geklebt", not geklebt, len(geklebt), 0, "hinweis" if abw_frei else "mensch", "200",
+                 text=f"Absaetze geklebt: Kapitel {', '.join(map(str, geklebt)) or 'keine'} (Absatzgrenzen 200/190)"
+                      + (f" – Folge der in 190 freigegebenen Textabweichung ({abw190:.1%})" if abw_frei and geklebt else ""))
         mocks = [os.path.basename(p) for p in [cover] + [os.path.join(config.book_dir(werk), a["datei"])
                  for a in (audio or {}).values()] if mock.ist_datei(p)]
         g.mock(len(mocks), mocks, ruecksprung="615" if mocks and mocks[0] == os.path.basename(cover) else "650")
-        g.metrik("eingang_hash", eingang)
-
-        # Mensch-Freigabe gilt bei gleichem Eingang
-        alt_st = (st.get("teile") or {}).get(scope) or {}
-        mensch_gilt = alt_st.get("zustand") == "frei" and (alt_st.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (alt_st.get("metriken") or {}).get("eingang_hash") == eingang
-        if mensch_gilt:
-            for p in g.pruefungen:
-                if not p["ok"] and p["bei_fehler"] == "mensch":
-                    p["bei_fehler"] = "hinweis"
-                    p["text"] += " [Mensch-Freigabe gilt, Eingaenge unveraendert]"
+        mensch_gilt = g.freigabe(eingang, "Eingaenge unveraendert")
         immer = verlag and not mensch_gilt
         e = g.entscheide(mensch_immer=immer, mensch_grund="Vorschau ePub (Mandant verlag): --freigeben" if immer else None,
                          schreiben=not trocken)

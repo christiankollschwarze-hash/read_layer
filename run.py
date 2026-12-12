@@ -8,9 +8,12 @@ Eine Kette fuer jedes Werk, Reihenfolge laut Gate-Katalog (pipeline.status.STAGE
   -> status.bedarf_setzen). Linien (--line epub/audio) gibt es nicht mehr.
 - Jede Stage startet nur bei freiem Vorgaenger-Gate (gate.vorgaenger_frei, Katalog-Eingaenge aus
   pipeline.kette.VORGAENGER). Gate-Zustaende stehen in work/status.json.
-- Exit-Code wie gate.beenden: 0 alles frei, 2 Stopp, 3 Mensch, 1 Fehler (Ausnahme in einer Stage).
+- Vor 615 haelt jeder Stopp und jede offene Entscheidung die Kette an. Ab 615 (kette.JE_TEIL) laeuft sie weiter:
+  nur die Folgeteile des betroffenen Teils warten ('offen' mit Hinweis), alle anderen Kanaele werden fertig.
+- Exit-Code wie gate.beenden: 0 alles frei, 2 Stopp, 3 Mensch/wartet, 1 Fehler (Ausnahme in einer Stage).
   Freigabe: python -m pipeline.status <werk> --entscheiden <stage> frei --wer CK --grund "..."
-            (Stopp nur per Admin-Override: --override <stage> --wer CK --rolle admin --grund "...").
+            (Stopp nur per Admin-Override: --override <stage> --wer CK --rolle admin --grund "...": traegt eine
+            Ausnahme je Befund ein, die Stage baut beim naechsten Lauf; s. pipeline/status.py).
 
 Uebergang bis zum Umbau der Stages (Phase 2, je Stage):
 - Stages ohne Modul laufen nicht in der Kette (seit 650 keine mehr); ihre Vorgaenger
@@ -369,7 +372,10 @@ def plan(book_id):
 def run_pipeline(book_id, start_from=None, stop_to=None, only=None, force=False, only_lang=None, line=None,
                  wer=None):
     """Kette ausfuehren. Rueckgabe Exit-Code (0 frei, 2 Stopp, 3 Mensch, 1 Fehler)."""
-    from pipeline import gate, kette, status, s080_mandant
+    from pipeline import gate, kette, status, s080_mandant, werk_archiv
+    if werk_archiv.sperre(book_id):
+        print(f"[STOPP] {werk_archiv.sperre(book_id)}")
+        return gate.EXIT["stopp"]
     config.werk_sprachen(book_id)          # Altschnittstelle config-Globals fuer Altstages
     b, laeuft, fehler = kette.bedarf_setzen(book_id)
     print("=" * 60)
@@ -406,7 +412,8 @@ def run_pipeline(book_id, start_from=None, stop_to=None, only=None, force=False,
     if mit:
         print(f"  mit {ziel} laufen: {', '.join(sorted(mit, key=idx))}")
     t_start = time.time()
-    ergebnis = "auto"
+    ergebnisse = []                                    # je gelaufener Stage: auto | mensch | stopp | wartet
+    absturz = False
 
     for s in status.STAGES:
         if only and s != only and s not in mit:
@@ -446,9 +453,12 @@ def run_pipeline(book_id, start_from=None, stop_to=None, only=None, force=False,
         vorg = [] if s == "700" else kette.wirksame_vorgaenger(s, laeuft, IN_KETTE)
         _alt_abgleichen(book_id, vorg, b)
         try:
-            gate.vorgaenger_frei(book_id, s, vorg, wer=wer)
+            gate.vorgaenger_frei(book_id, s, vorg, wer=wer, teilweise=kette.TEILWEISE.get(s, ()))
         except gate.GateHalt as e:
             _melden(book_id, s, "stopp", e.gruende)
+            if s in kette.JE_TEIL and ergebnisse:
+                ergebnisse.append("stopp")
+                continue
             return e.exit_code
 
         print(f"\n--- Stage {s} ---")
@@ -456,25 +466,46 @@ def run_pipeline(book_id, start_from=None, stop_to=None, only=None, force=False,
         try:
             z = _stage_ausfuehren(book_id, s, b, force_s, only_lang, wer=wer)
         except gate.GateHalt as e:
-            _melden(book_id, s, e.ergebnis if e.ergebnis in ("mensch", "stopp") else "stopp", e.gruende)
+            art = e.ergebnis if e.ergebnis in ("mensch", "stopp") else "stopp"
+            _melden(book_id, s, art, e.gruende)
+            if s in kette.JE_TEIL:
+                ergebnisse.append(art)
+                continue
             return e.exit_code
         except Exception as e:
-            status.ergebnis(book_id, s, "stopp", gruende=[f"Fehler: {e}"], ruecksprung=s, wer="run.py")
+            status.ergebnis(book_id, s, "stopp", gruende=[f"Fehler: {e}"], ruecksprung=s, wer="run.py",
+                            pruefungen=[{"name": "absturz", "text": f"Fehler: {e}", "fp": "", "ausnehmbar": False,
+                                         "bei_fehler": "stopp"}])
             print(f"\n[FEHLER] Stage {s} abgebrochen: {e}")
             print(f"[FEHLER] Nach Fix mit --from {s} fortsetzen.")
+            if s in kette.JE_TEIL:
+                absturz = True
+                continue
             return 1
         print(f"--- Stage {s}: {z} ({time.time()-t0:.1f}s) ---")
         if s == "095":
             b, laeuft, _ = kette.bedarf_setzen(book_id, wer=wer)    # neue Bestellung -> Stage-Liste
         if z in ("mensch", "stopp"):
             _melden(book_id, s, z)
-            ergebnis = z
-            break
+            ergebnisse.append(z)
+            if s not in kette.JE_TEIL:
+                break
+            continue
+        wartend = {sc: t for sc, t in ((status.laden(book_id)["stages"].get(s) or {}).get("teile") or {}).items()
+                   if t.get("zustand") == "offen"} if z == "offen" else {}
+        for sc, t in sorted(wartend.items()):
+            print(f"[wartet] Stage {s} {sc}: {'; '.join(t.get('hinweise') or []) or 'offen'}")
+        ergebnisse.append("wartet" if z == "offen" else "auto")
 
+    ergebnis = gate.gesamt(ergebnisse)
     print("\n" + "=" * 60)
-    print(f"Kette beendet: {ergebnis} ({time.time()-t_start:.1f}s)")
+    if ergebnis != "auto":
+        d = status.laden(book_id)
+        print("Entscheidung oder Stopp offen in: "
+              + (", ".join(s for s in status.STAGES if status.zustand(book_id, s, d=d) in ("mensch", "stopp")) or "–"))
+    print(f"Kette beendet: {'fehler' if absturz else ergebnis} ({time.time()-t_start:.1f}s)")
     print("=" * 60)
-    return gate.EXIT[ergebnis]
+    return 1 if absturz else gate.EXIT[ergebnis]
 
 
 def main(argv=None):

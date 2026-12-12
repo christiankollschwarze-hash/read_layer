@@ -1132,7 +1132,9 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
             erz = bs["erzaehler"]
             alle = [erz] + bs["ensemble"]
             g.pflicht(f"erzaehler_{k}", bool(erz.get("stimme")), wert=erz.get("stimme"),
-                      text=f"{lg}/{st}: Erzaehler besetzt ({erz.get('stimme') or 'unbesetzt – --erzaehler oder --design'})")
+                      text=f"{lg}/{st}: Erzaehler besetzt ({erz['stimme']})" if erz.get("stimme") else
+                      f"{lg}/{st}: Erzaehlerstimme noch nicht gewaehlt – unten bei der Besetzung {lg} in der Zeile "
+                      f"Erzaehler auf „unbesetzt“ klicken, Stimme anhoeren, waehlen und „Stimme bestaetigen“")
             nicht = [f"{e.get('figur')}: {e.get('grund')}" for e in alle if e.get("stimme") and not e.get("nutzbar")]
             g.pflicht(f"nutzbar_{k}", not nicht, wert=nicht[:5],
                       text=f"{lg}/{st}: Stimmen fuer {bs['engine']} nutzbar" + (f" – {'; '.join(nicht[:3])}" if nicht else ""))
@@ -1203,9 +1205,7 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
     aus_hash = kern(rollen)
     g.metrik("ausgabe_hash", aus_hash)
 
-    st0 = status.vor_lauf(werk, STAGE)
-    freigabe_gilt = (st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch"
-                     and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash) \
+    freigabe_gilt = g.freigabe(aus_hash, "Besetzung unveraendert") \
         or ((alt or {}).get("freigabe") or {}).get("hash") == aus_hash
     if freigabe_gilt:
         for p in g.pruefungen:

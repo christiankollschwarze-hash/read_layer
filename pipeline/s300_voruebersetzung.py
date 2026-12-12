@@ -33,7 +33,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
-from pipeline import api_layer, bestellung, gate, manifest, mock, status, usage_log
+from pipeline import api_layer, bestellung, gate, manifest, mock, platzhalter, status, usage_log
 from pipeline import spuren as SP
 from tools import sprache
 
@@ -275,7 +275,7 @@ def run(werk, wer=None, modell=None, abschnitt=None, kapitel=None, aus=None, lae
     profil = (data.get("meta") or {}).get("profile") or {}
     kap = kapitel_knoten(data, src)
     g.metrik("kapitel", len(kap))
-    soll = ((status.laden(werk)["stages"].get("190") or {}).get("metriken") or {}).get("kapitel")
+    soll = platzhalter.soll(werk)                         # ohne Platzhalter-Kapitel
     if soll is not None:
         g.gleich("kapitel", len(kap), soll, ruecksprung="200")
     else:

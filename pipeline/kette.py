@@ -54,6 +54,12 @@ VORGAENGER = {
     "710": ["700"],
 }
 
+# Ab hier arbeitet die Kette je Teil (Sprache x Variante x Kanal, CK 12.12.2026): Ein Stopp oder eine offene
+# Entscheidung an einem Teil haelt die Kette nicht an, nur dessen eigene Folgeteile warten (gate.Gate.vorgaenger).
+JE_TEIL = ("615", "650", "620", "630", "640", "700", "710")
+# Vorgaenger, deren wirksamen Stand die Stage selbst je Teil liest (statt Stopp der ganzen Stage)
+TEILWEISE = {"650": ("615",), "620": ("615", "650"), "630": ("615", "650"), "710": ("700",)}
+
 # Nachbar-Stages (CK 21.11.2026): Stages ohne Mensch-Entscheidung bekommen keinen eigenen Monitor. Sie laufen
 # mit ihrer Nachbar-Stage (run.py --only/--from <Nachbar> nimmt sie mit); Befunde und Ruecksprung zeigt der
 # Monitor der Nachbar-Stage. 630 hat Mensch-Pruefungen (wie 620) und ist deshalb kein Nachbar.

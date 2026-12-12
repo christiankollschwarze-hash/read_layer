@@ -512,7 +512,7 @@ def anweisung_setzen(werk, lg, bid, text, wer="CK"):
 def _hat_sprechtext(data, t, e, lg):
     """Audio-Knoten mit Sprechtext? Leerer Sprechtext aus 400 (Drama-Vortragsanweisung, 04.12.2026) = bewusst kein Audio."""
     sp = (((data.get("production") or {}).get("sprechtext") or {}).get(t) or {}).get(lg)
-    return bool(str(e.get(lg) if sp is None else sp or "").strip())
+    return bool(str((e.get(lg) if sp is None else sp) or "").strip())
 
 
 def _hoerbuch(werk, g, data, lg, st, rg, wr, ck, kap_neu, neu, trocken, korr, ausgabe, je_sprache):
@@ -744,13 +744,7 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
     aus_hash = manifest.hash_obj({lg: [(x["id"], x["fig"], x["text"], x["anweisung"], x.get("text_fish"), x["block"])
                                        for x in v["beitraege"]] for lg, v in ausgabe["sprachen"].items()})
     g.metrik("ausgabe_hash", aus_hash)
-    st0 = status.vor_lauf(werk, STAGE)
-    if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Ausgabe unveraendert]"
+    g.freigabe(aus_hash, "Ausgabe unveraendert")
     if not trocken and ausgabe["sprachen"]:
         manifest.json_atomar(pfad(werk), ausgabe, indent=1)
     g.entscheide(schreiben=not trocken)

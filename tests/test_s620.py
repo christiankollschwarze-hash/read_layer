@@ -181,8 +181,9 @@ class T620(unittest.TestCase):
         S.ergebnis("w", "615", "auto", wer="test", scope="en:text")
         S.ergebnis("w", "600", "stopp", wer="test", ruecksprung="600")
         gs = self.lauf()
-        self.assertEqual(gs["en:text"].ergebnis["ergebnis"], "stopp")
+        self.assertEqual(gs["en:text"].ergebnis["ergebnis"], "wartet")       # 12.12.2026: 600 steht, 620 wartet nur
         self.assertEqual(gs["en:text"].ergebnis["ruecksprung"], "600")
+        self.assertEqual(S.zustand("w", "620", scope="en:text"), "offen")
 
     def test_gate_330_nur_ziel(self):
         S.ergebnis("w", "330", "mensch", wer="test", ruecksprung="330")
@@ -336,7 +337,9 @@ class T620(unittest.TestCase):
             self.assertEqual(g.ergebnis["ergebnis"], "stopp")
             self.assertEqual(g.ergebnis["ruecksprung"], "650")
             S.ergebnis("a", "650", "mensch", wer="test", scope="en", ruecksprung="650")
-            self.assertEqual(self.lauf("a"), {})                        # wartet auf 650
+            g = self.lauf("a")["en:audio"]                              # wartet auf 650 (12.12.2026: kein Stopp)
+            self.assertEqual((g.ergebnis["ergebnis"], g.ergebnis["ruecksprung"]), ("wartet", "650"))
+            self.assertEqual(S.zustand("a", "620", scope="en:audio"), "offen")
         finally:
             s615.sprecher = alt
 

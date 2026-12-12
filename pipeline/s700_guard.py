@@ -136,14 +136,16 @@ class Pruefer:
 
     def _art(self, stage, name, scope=None, datei=None):
         return {"stage": stage, "scope": scope, "name": name, "datei": datei, "gate": None, "hash": None,
-                "befunde": [], "mock": 0, "ruecksprung": stage}
+                "befunde": [], "mock": 0, "ruecksprung": stage, "wartet": None}
 
     def _gate(self, a, nach=()):
         """Gate frei, Mock-Lauf, Frische gegen Eingangs-Gates."""
         stage, scope = a["stage"], a["scope"]
-        z = status.zustand(self.werk, stage, scope=scope, d=self.d)
+        z = status.wirksam(self.werk, stage, scope, d=self.d)["stand"]
         a["gate"] = z
-        if z not in status.FREI:
+        if z in ("offen", "laeuft", "mensch"):      # noch nicht entschieden/gebaut: Produkt wartet, kein Stopp
+            a["wartet"] = f"{stage}{' ' + scope if scope else ''} ({z})"
+        if z not in status.WIRKSAM_FREI:
             a["befunde"].append(f"Gate {stage}{'/' + scope if scope else ''} nicht frei ({z})")
         t = self._teil(stage, scope)
         if not mock.aktiv() and (t.get("metriken") or {}).get("modus") == "mock":
@@ -563,7 +565,7 @@ def run(werk, wer=None, trocken=False):
             g.entscheide(schreiben=False)
             g.ergebnis["ergebnis"] = "nicht_lieferbar"
             if not trocken:
-                status.entfaellt(werk, STAGE, f"noch nicht lieferbar: {nnl}", wer=wer, scope=sc)
+                status.entfaellt(werk, STAGE, f"noch nicht lieferbar: {nnl}", wer=wer, scope=sc, art="nicht_lieferbar")
             produkte[sc] = {"sprache": p["sprache"], "inhalt": p["inhalt"], "stufe": p["stufe"], "kanal": kanal,
                             "ergebnis": "nicht_lieferbar", "zurueckgehalten": halt.get(sc), "liefern": False,
                             "noch_nicht_lieferbar": nnl, "gruende": [], "hinweise": g.ergebnis["hinweise"],
@@ -590,9 +592,7 @@ def run(werk, wer=None, trocken=False):
         ausgabe_hash = manifest.hash_obj({f"{a['stage']}/{a['name']}": a["hash"] for a in arts})
         g.metrik("artefakte", len(arts))
         g.metrik("ausgabe_hash", ausgabe_hash)
-        alt = st_alt.get(sc) or {}
-        mensch_gilt = alt.get("zustand") == "frei" and (alt.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (alt.get("metriken") or {}).get("ausgabe_hash") == ausgabe_hash
+        mensch_gilt = g.freigabe(ausgabe_hash, "Artefakte unveraendert")
         h = halt.get(sc)
         if h:
             # Zurueckhalten = bewusste Entscheidung: kein Stopp, Befunde nur als Hinweis (CK 08.12.2026)
@@ -601,8 +601,12 @@ def run(werk, wer=None, trocken=False):
             g.ergebnis["gruende"], g.ergebnis["ruecksprung"] = [], None
             e = g.ergebnis["ergebnis"] = "zurueckgehalten"
             if not trocken:
-                status.entfaellt(werk, STAGE, f"zurueckgehalten von {h.get('wer')}: {h.get('grund')}", wer=wer,
-                                 scope=sc)
+                status.entfaellt(werk, STAGE, _halt_text(h), wer=wer, scope=sc, art="zurueckgehalten")
+        elif (wa := [a["wartet"] for a in arts if a["wartet"]]) and not any(
+                p["name"] not in {a["name"] for a in arts if a["wartet"]} for p in g.fehler()):
+            # nur Vorstufen offen (Entscheidung, Bau): Produkt wartet; ein echter Befund daneben bleibt Stopp
+            e = g.warten("wartet auf " + ", ".join(dict.fromkeys(wa)),
+                         next(a["stage"] for a in arts if a["wartet"]), schreiben=not trocken)
         else:
             e = g.entscheide(mensch_immer=verlag and not mensch_gilt,
                              mensch_grund="Mandant verlag: Endabnahme vor Auslieferung "
@@ -644,6 +648,68 @@ def lieferbar(werk, lg=None, kanal=None):
     return out
 
 
+def kanal_stand(werk, b, lg, kanal, d=None):
+    """Wirksamer Stand einer Sprache x Kanal fuer 710 -> (stand, text). stand: frei (es gibt Lieferbares, Rest ist
+    zurueckgehalten/entfallen) | wartet | stopp | entfaellt (alles zurueckgehalten/nicht lieferbar)."""
+    d = d or status.laden(werk)
+    teile = (d["stages"].get(STAGE) or {}).get("teile") or {}
+    sc_alle = [scope_name(p, kanal) for p in b.produkte_fuer(sprache=lg, kanal=kanal)]
+    nie = [sc for sc in sc_alle if sc not in teile]
+    if nie:
+        return "stopp", f"Gate 700 fehlt fuer {', '.join(nie)} – 700 laufen lassen"
+    w = {sc: status.wirksam(werk, STAGE, sc, d=d) for sc in sc_alle}
+    st = {sc: x["stand"] for sc, x in w.items()}
+    def txt(*z):
+        return ", ".join(f"{sc} ({s})" for sc, s in st.items() if s in z)
+    if "stopp" in st.values():
+        return "stopp", f"Gate 700: {txt('stopp')}"
+    if any(s not in status.WIRKSAM_FREI for s in st.values()):
+        return "wartet", f"wartet auf 700: {txt('mensch', 'offen', 'laeuft')}"
+    if any(s in status.LIEFERBAR for s in st.values()):
+        return "frei", ""
+    return "entfaellt", "; ".join(dict.fromkeys(f"{sc}: {x['grund'] or x['stand']}" for sc, x in w.items()))
+
+
+# ------------------------------------------------------------------ Zurueckhalten
+def _halt_text(h):
+    return f"zurueckgehalten von {h.get('wer')}: {h.get('grund')}"
+
+
+def gehalten(werk, b, lg, inhalt, kanal, stufe=None):
+    """Sind alle bestellten Produkte dieser Sprache x Inhalt x Kanal zurueckgehalten? -> Text oder None.
+    620/630/650 bauen und fragen dafuer nichts."""
+    halt = entscheidungen(werk).get("zurueckhalten") or {}
+    sc = [scope_name(p, kanal) for p in b.produkte_fuer(sprache=lg, kanal=kanal)
+          if p["inhalt"] == inhalt and (stufe is None or p.get("stufe") == stufe)]
+    return _halt_text(halt[sc[0]]) if sc and all(s in halt for s in sc) else None
+
+
+def _folgen(werk, b, sc, wer):
+    """Zurueckhalten/Liefern sofort in den bauenden Stages und in 710 wirksam machen (kein offener Rest)."""
+    lg, rest, kanal = sc.split(":")
+    inhalt = rest.split("-")[0]
+    d = status.laden(werk)
+    teile = {s: (d["stages"].get(s) or {}).get("teile") or {} for s in ("620", "630", "650", "710")}
+    ziele = []
+    if kanal == "epub" and inhalt in ("text", "hoerbuch"):
+        ziele.append(("620" if lg == b.quellsprache else "630", f"{lg}:{'text' if inhalt == 'text' else 'audio'}",
+                      gehalten(werk, b, lg, inhalt, "epub")))
+    if inhalt == "hoerbuch" and kanal in ("epub", "extern"):
+        from pipeline import s650_hoerbuch
+        prof = s650_hoerbuch.profile_fuer(b, lg)
+        h = [gehalten(werk, b, lg, "hoerbuch", p, **({"stufe": "basic"} if p == "extern" else {})) for p in prof]
+        ziele.append(("650", lg, h[0] if h and all(h) else None))
+    for stage, scope, h in ziele:
+        t = teile[stage].get(scope) or {}
+        if h:
+            if t:
+                status.entfaellt(werk, stage, h, wer=wer, scope=scope, art="zurueckgehalten")
+        elif t and (stage == "650" or t.get("art") == "zurueckgehalten"):   # Profile/Bestellung geaendert -> neu bauen
+            status.warten(werk, stage, f"Kanal {sc} geaendert – baut beim Fortsetzen", wer=wer, scope=scope)
+    if f"{lg}:{kanal}" in teile["710"]:
+        status.warten(werk, "710", f"Kanal {sc} geaendert – 710 gleicht beim Fortsetzen ab", wer=wer, scope=f"{lg}:{kanal}")
+
+
 def zurueckhalten(werk, sc, wer, grund):
     if not grund:
         raise ValueError("--grund ist Pflicht")
@@ -653,6 +719,8 @@ def zurueckhalten(werk, sc, wer, grund):
     e = entscheidungen(werk)
     e.setdefault("zurueckhalten", {})[sc] = {"wer": wer, "grund": grund, "wann": manifest.jetzt()}
     manifest.json_atomar(entscheidungen_pfad(werk), e, indent=1)
+    status.entfaellt(werk, STAGE, _halt_text(e["zurueckhalten"][sc]), wer=wer, scope=sc, art="zurueckgehalten")
+    _folgen(werk, b, sc, wer)
 
 
 def liefern(werk, sc, wer):
@@ -662,6 +730,7 @@ def liefern(werk, sc, wer):
     e.setdefault("protokoll", []).append({"wer": wer, "aktion": "liefern", "scope": sc, "wann": manifest.jetzt()})
     manifest.json_atomar(entscheidungen_pfad(werk), e, indent=1)
     status.zuruecksetzen(werk, STAGE, wer=wer, grund="Zurueckhalten aufgehoben", scope=sc)
+    _folgen(werk, bestellung.lesen(werk), sc, wer)
 
 
 def main(argv=None):

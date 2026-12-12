@@ -200,6 +200,32 @@ def _live_response(task: str, prompt: str, **kwargs) -> str:
         content = js["choices"][0]["message"]["content"]
         return (content or "").strip()
 
+    # --- Lyceum (12.12.2026, Berlin, EU-Rechenzentren; Regie Kimi K3.1 Pro im EU-Modus; Modellname "lyc/<anbieter>/<modell>") ---
+    if model.startswith("lyc/"):
+        if not getattr(config, "LYCEUM_API_KEY", ""):
+            raise EnvironmentError("LYCEUM_API_KEY fehlt (.env).")
+        url_l = getattr(config, "LYCEUM_URL", "https://api.lyceum.technology/openai/v1/chat/completions")
+        body = {"model": model[4:], "messages": [{"role": "user", "content": prompt}],
+                "temperature": kwargs.get("temperature", 0.1),
+                "max_tokens": min(kwargs.get("max_tokens", 8192), 65536)}
+        if kwargs.get("reasoning"):
+            body["reasoning"] = kwargs["reasoning"]
+        try:
+            resp = _post_robust(url_l, headers={"Authorization": f"Bearer {config.LYCEUM_API_KEY}",
+                                                "Content-Type": "application/json"}, json=body)
+            resp.raise_for_status()
+            js = resp.json()
+        except Exception as e:
+            datenfluss.vermerken("lyceum", url_l, task, model, len(prompt), fehler=type(e).__name__)
+            raise
+        datenfluss.vermerken("lyceum", url_l, task, model, len(prompt), gemeldet=js.get("model"))
+        from pipeline import usage_log
+        usage_log.log(model, "lyceum", js.get("usage"), {"task": task})
+        if isinstance(kwargs.get("info"), dict):
+            kwargs["info"]["finish_reason"] = js["choices"][0].get("finish_reason")
+        content = js["choices"][0]["message"]["content"]
+        return (content or "").strip()
+
     # --- OpenRouter (12.10.2026: Modellvergleiche ohne Vorab-Kauf; Modellname "or/<anbieter>/<modell>") ---
     if model.startswith("or/"):
         if not getattr(config, "OPENROUTER_API_KEY", ""):

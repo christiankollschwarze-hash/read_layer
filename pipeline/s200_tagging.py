@@ -31,7 +31,7 @@ import re
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
-from pipeline import api_layer, bestellung, gate, manifest, mock, s190_vertrag, status
+from pipeline import api_layer, bestellung, gate, manifest, mock, platzhalter, s190_vertrag, status
 from pipeline import spuren as SP
 from tools import satzweise
 
@@ -508,14 +508,19 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
     with open(rp, encoding="utf-8") as f:
         text = f.read()
     titel, autor, kap = s190_vertrag.marken_lesen(text)
-    kap = [(t, k.strip()) for t, k in kap]
+    kap = [(platzhalter.titel(t), k.strip()) for t, k in kap]
     g.metrik("quelle_hash", manifest.hash_obj(text))
     n190, n190_q = _kap_190(werk, d, len(kap))
     g.pflicht("kapitelzahl", len(kap) == n190 and len(kap) > 0, wert=f"{len(kap)}/{n190}", ruecksprung="120",
               text=f"Kapitel raw_modernized {len(kap)} = {n190_q} {n190}")
-    leer_kap = [i for i, (_t, k) in enumerate(kap, 1) if not k]
+    # Platzhalter-Kapitel (190) nicht taggen; Nummern bleiben. Leer nur im Gesamttext, nicht in 190 -> Textverlust, Stopp
+    platz = set(platzhalter.kapitel(werk))
+    leer_kap = [i for i, (_t, k) in enumerate(kap, 1) if not platzhalter.hat_text(k) and i not in platz]
     g.pflicht("kapitel_text", not leer_kap, wert=leer_kap[:20], ruecksprung="120",
               text="Kapitel ohne Text: " + (str(leer_kap[:20]) if leer_kap else "keine"))
+    g.pflicht("kapitel_inhalt", len(platz) < len(kap) or not kap, ruecksprung="120", text="mindestens ein Kapitel mit Text")
+    g.metrik("platzhalter", sorted(platz))
+    g.hinweis("platzhalter_kapitel", not platz, text=f"Platzhalter-Kapitel uebersprungen: {sorted(platz)[:10]}")
     if g.fehler():
         g.entscheide(schreiben=not trocken)
         return g
@@ -576,7 +581,7 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
             z["ck"] += 1
         return key, h, daten, herkunft, knoten, q, bsp, z
 
-    jobs = list(enumerate(kap, 1))
+    jobs = [(n, k) for n, k in enumerate(kap, 1) if n not in platz]
     erg, sp_info = SP.parallel(werk, STAGE, jobs, kapitel_job, 1 if trocken else SP.anzahl(b.roh, "tagging_spuren", None, STAGE),
                                einheit="Kapitel", gewicht=[len(t) for _n, (_k, t) in jobs], fortschritt_an=not trocken)
     SP.metriken(g, sp_info)
@@ -659,6 +664,7 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
         "book_id": werk,
         "meta": {"title": titel, "author": autor, "source_language": src,
                  "target_languages": b.zielsprachen or config.TARGET_LANGUAGES, "chapters": chapters_meta,
+                 **({"platzhalter": [f"c{n:0{config.CHAPTER_DIGITS}d}" for n in sorted(platz)]} if platz else {}),
                  "tagging": {"modell": modell_eff, "quelle_hash": g.metriken["quelle_hash"]}},
         "content": alle,
     }
@@ -670,14 +676,7 @@ def run(werk, wer=None, modell=None, kapitel=None, abk=None, abk_weg=None, lang_
         final["meta"]["modus"], final["meta"]["figuren"] = "drama", figuren
     aus_hash = _hash(alle)
     g.metrik("ausgabe_hash", aus_hash)
-    # Mensch-Freigabe bleibt gueltig, solange die Ausgabe unveraendert ist
-    st = d["stages"].get(STAGE) or {}
-    if st.get("zustand") == "frei" and (st.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (st.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Ausgabe unveraendert]"
+    g.freigabe(aus_hash, "Ausgabe unveraendert")
 
     if not trocken:
         os.makedirs(config.work_dir(werk), exist_ok=True)

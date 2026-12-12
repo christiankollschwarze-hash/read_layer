@@ -312,14 +312,15 @@ def aktion(book_id, art, stage, wer, grund, scope=None, nach=None):
         rolle = s080_mandant.darf(book_id, art, wer)
         scope = scope or None
         teile = []
-        if art == "entscheiden" and nach == "frei":
+        hinweis = None
+        if art == "entscheiden":
             st = status.laden(book_id)["stages"].get(status._norm(stage)) or {}
             tl = st.get("teile") or {}
             # 21.11.2026: Freigabe der Stage gibt alle Teile im Zustand mensch mit frei (650 stoppte sonst an
             # "615 en:quadrat (mensch)", obwohl 615 freigegeben war); je Teil ein Protokolleintrag
             teile = sorted(sc for sc, x in tl.items() if x.get("zustand") == "mensch") if scope is None else []
             for z in ([tl.get(scope)] if scope else [st] + [tl[sc] for sc in teile]):
-                if nur_kosten(stage, z):
+                if nach == "frei" and nur_kosten(stage, z):
                     raise ValueError(f"Reiner Kostenbefund: Freigeben gibt nichts frei – Kostenfreigabe je Sprache "
                                      f"im Monitor {status._norm(stage)} (Admin: Override)")
         if art == "entscheiden":
@@ -328,12 +329,17 @@ def aktion(book_id, art, stage, wer, grund, scope=None, nach=None):
             if not teile or status.zustand(book_id, stage) == "mensch":
                 status.entscheiden(book_id, stage, nach, wer, grund, scope, rolle)
         elif art == "override":
-            status.override(book_id, stage, wer, rolle, grund, nach or "frei", scope)
+            if status.override(book_id, stage, wer, rolle, grund, nach or "frei", scope) == "offen" \
+                    and (nach or "frei") == "frei":
+                hinweis = ("Ausnahme eingetragen. Sie gilt genau fuer diese Befunde. Kette fortsetzen – die Stage baut "
+                           "ihre Ausgabe dann normal.")
         else:
             status.zuruecksetzen(book_id, stage, wer, grund, scope)
         r = {"ok": True, "zustand": status.zustand(book_id, stage, scope)}
         if teile:
             r["teile"] = teile
+        if hinweis:
+            r["hinweis"] = hinweis
         return r
     except (ValueError, PermissionError, RuntimeError, TimeoutError) as e:
         return {"ok": False, "fehler": str(e)}
@@ -553,10 +559,13 @@ def _ampel_aus(d, work, job, naechster=None):
     """Ampel (CK 03.11.2026): produktion gruen · stockt gruen blinkend · handlung orange blinkend ·
     angehalten rot · fehler rot blinkend · ruhe grau (nichts laeuft, nichts offen)."""
     laufend, mensch, stopp, fehler = [], [], [], []
+    entscheidung = []                               # auch Teile auf 'mensch' in einer angehaltenen Stage (12.12.2026)
     for s in status.STAGES:
         st = d["stages"].get(s) or {}
         z = st.get("zustand")
         teile_l = [sc for sc, t in (st.get("teile") or {}).items() if t.get("zustand") == "laeuft"]
+        if z == "mensch" or any(t.get("zustand") == "mensch" for t in (st.get("teile") or {}).values()):
+            entscheidung.append(s)
         if z == "laeuft" or teile_l:
             fs = None                            # Fortschritt der Stage (TODO 22.11. Punkt 7), work/_fortschritt/<s>.json
             try:
@@ -578,7 +587,9 @@ def _ampel_aus(d, work, job, naechster=None):
     job_laeuft = bool(job and job.get("laeuft"))
     if job and job.get("exit") == 1 and not job_laeuft and not laufend:
         fehler = fehler or ["Lauf"]
+    auch = f" · Entscheidung offen: {', '.join(entscheidung)}" if entscheidung else ""
     out = {"laufend": laufend, "mensch": mensch, "stopp": stopp, "fehler": fehler, "still_s": still,
+           "entscheidung": entscheidung,
            "cockpit_lauf": job_laeuft, "cockpit_art": job.get("art") if job else None}
     st_txt = ", ".join(x["stage"] for x in laufend) or "Start"
     ruhig = [x for x in (still, _log_alter(job) if job_laeuft else None) if x is not None]
@@ -589,9 +600,9 @@ def _ampel_aus(d, work, job, naechster=None):
     elif job_laeuft or laufend:
         out.update(farbe="produktion", blink=False, text=f"Produktion laeuft: Stage {st_txt}")
     elif fehler:
-        out.update(farbe="fehler", blink=True, text=f"Unerwarteter Fehler: {', '.join(fehler)}")
+        out.update(farbe="fehler", blink=True, text=f"Unerwarteter Fehler: {', '.join(fehler)}{auch}")
     elif stopp:
-        out.update(farbe="angehalten", blink=False, text=f"Produktion angehalten: Stopp {', '.join(stopp)}")
+        out.update(farbe="angehalten", blink=False, text=f"Produktion angehalten: Stopp {', '.join(stopp)}{auch}")
     elif mensch:
         out.update(farbe="handlung", blink=True, text=f"Handlungsbedarf: Entscheidung {', '.join(mensch)}")
     else:
@@ -1441,6 +1452,11 @@ def _m120_argv(book_id, e, wer):
     import re as _re
     import json
     argv = [PY, "-m", "pipeline.s120_modernisierung", book_id, "--wer", wer]
+    if e.get("quelle"):                                 # fremd geaenderte raw_modernized.txt: Fassung aus 120 uebernehmen
+        grund = " ".join((e.get("grund") or "").split())
+        if e["quelle"] != "neu" or not grund:
+            raise ValueError("Neue Fassung uebernehmen braucht einen Grund")
+        return argv + ["--quelle=neu", f"--grund={grund}"]
     if e.get("kapitel_ok"):
         argv.append("--kapitel-ok")
     kh = e.get("kapitel_hand")
@@ -2791,6 +2807,17 @@ def _m410_probe(name, lg):
     return None
 
 
+def _m410_figuren(c, figuren210):
+    """Figuren, die 410 kennt: Besetzung aus dem Lektorat 420 (Ensemble + Statisten, seit 09.12.2026), sonst Liste 210."""
+    out = []
+    for je in ((c or {}).get("rollen") or {}).values():
+        for bs in je.values():
+            out += [x.get("figur") for x in list(bs.get("ensemble") or []) + list(bs.get("statisten") or [])]
+    ich = (((c or {}).get("steckbriefe") or {}).get("erzaehler") or {}).get("ich_figur")
+    out = list(dict.fromkeys(x for x in out if x))
+    return out + [ich] * bool(ich and ich not in out) if out else list(figuren210)
+
+
 def _m410_daten(book_id):
     from pipeline import s410_casting as P, voice_registry as vr, trennung as T, qwen_design as _QD, fish_motor as _FM
     b = bestellung.lesen(book_id)
@@ -2807,7 +2834,7 @@ def _m410_daten(book_id):
     figuren210 = list((profil.get("characters") or {}).keys())
     hoerspiel = any("hoerspiel" in inh for je in ziele.values() for inh in je.values())
     sb = (c or {}).get("steckbriefe") or {}
-    je_sb, fremd, fehlend = P._abgleich(sb, figuren210) if (hoerspiel and sb) else ({}, [], [])
+    je_sb, fremd, fehlend = P._abgleich(sb, _m410_figuren(c if schema_ok else None, figuren210)) if (hoerspiel and sb) else ({}, [], [])
     erz_sb = sb.get("erzaehler") or {}
     profile = T._profile()
     try:
@@ -2968,15 +2995,35 @@ def _m410_daten(book_id):
                 gr["fish"] = True
             gruppen.append(gr)
 
+    # Naehe je Stimmenpaar schon bei der Auswahl zeigen (CK 12.12.2026): dieselben Regeln wie Gate 410
+    namen = sorted({n for p_ in pool_cache.values() for n in p_})
+    eintrag = {n: {"name": n, "merkmale": kurz(n).get("merkmale"), "grundton_hz": kurz(n).get("grundton_hz")}
+               for n in namen if n != P.CB_STANDARD}
+    nahe = {}
+    for i, a in enumerate(sorted(eintrag)):
+        for b_ in sorted(eintrag)[i + 1:]:
+            if not vr.unterscheidbar(eintrag[a], [eintrag[b_]], rg["f0_abstand"])[0]:
+                nahe.setdefault(a, []).append(b_)
+                nahe.setdefault(b_, []).append(a)
+    trenn = {}                                      # {lg: {erzaehler: {stimme: zu_nah|knapp}}}, ok/unbekannt fehlen
+    for lg in (sorted(ziele) if R and hoerspiel else []):
+        for e_ in eintrag:
+            for n in eintrag:
+                if n != e_ and dprof(n, lg) and dprof(e_, lg):
+                    s_ = T.abstand(dprof(n, lg), dprof(e_, lg), R).get("status")
+                    if s_ in ("zu_nah", "knapp"):
+                        trenn.setdefault(lg, {}).setdefault(e_, {})[n] = s_
+
     try:
         text, _n, _gek = P._text(data, b.quellsprache or config.SOURCE_LANGUAGE,
                                  int(rg["max_text"]) if hoerspiel else P.HOERBUCH_TEXT, hoerspiel) if data else ("", 0, False)
     except Exception:
         text = ""
     dp, muster = P.design_preis()
-    fr = (c or {}).get("freigabe") or {}
+    fr = (c or {}).get("freigabe")
+    fr = fr if isinstance(fr, dict) else {}                  # Altfassung: Freigabe als Text
     return {"vorhanden": bool(c), "schema_ok": schema_ok, "regie_fehlt": not data, "hoerspiel": hoerspiel,
-            "ziele": ziele, "unbekannt": unbekannt, "gruppen": gruppen,
+            "ziele": ziele, "unbekannt": unbekannt, "gruppen": gruppen, "nahe": nahe, "trenn": trenn,
             "freigabe": {"wer": fr.get("wer"), "wann": fr.get("wann"), "gilt": P.freigegeben(c) if schema_ok else False,
                          "tor": (c or {}).get("tor")},
             "protokoll": ((c or {}).get("protokoll") or [])[-15:],
@@ -3013,6 +3060,7 @@ def _m410_argv(book_id, e, wer):
     if not profil.get("characters"):
         profil = ((_m200_lesen(book_id, "210_profil.json") or {}).get("meta") or {}).get("profile") or profil
     figuren = set((profil.get("characters") or {}).keys())
+    figuren |= set(_m410_figuren(P.laden(book_id), figuren))
 
     def stimme_ok(n, wo):
         if n == P.NEU or n in reg or n in std or n == P.CB_STANDARD:
@@ -3024,7 +3072,7 @@ def _m410_argv(book_id, e, wer):
     def fig_ok(f):
         f = str(f).strip()
         if f not in figuren:
-            raise ValueError(f"Figur {f!r} nicht in der Figurenliste 210")
+            raise ValueError(f"Figur {f!r} steht weder in der Besetzung 410 noch in der Figurenliste 210")
         if any(ch in f for ch in "=:"):
             raise ValueError(f"Figur {f!r}: '=' oder ':' im Namen nicht erlaubt")
         return f
@@ -5347,7 +5395,8 @@ def _m710_daten(book_id):
             if b.hat(sprache=lg, kanal=k):
                 t = teile.get(f"{lg}:{k}") or {}
                 kanaele.append({"scope": f"{lg}:{k}", "sprache": lg, "kanal": k, "zustand": t.get("zustand") or "offen",
-                                "gruende": t.get("gruende") or [], "wer": t.get("wer"), "wann": t.get("wann"),
+                                "gruende": (t.get("gate") or {}).get("gruende") or t.get("hinweise") or [],
+                                "wer": t.get("wer"), "wann": t.get("wann"), "art": t.get("art"),
                                 "lieferbar_700": P7.lieferbar(book_id, lg, k)})
     return {"standardziel": std, "ziele": ziele, "extern": extern, "kanaele": kanaele,
             "freigabe": ents.get("freigabe"), "zurueckgezogen": ents.get("zurueckgezogen"),

@@ -425,6 +425,29 @@ class T(unittest.TestCase):
         self.assertFalse(open(p).read().endswith("ROSALIND.\n"))
 
     # ---- Modernisierungsstufe je Werk (28.11.2026): Prompt, Sperre bei Wechsel, Probe, Monitor
+    def test_fremde_quelle_zwei_wege(self):
+        """12.12.2026: behalten = freigeben (haelt bei unveraenderten Texten), neu = --quelle neu (ohne LLM, mit Sicherung)."""
+        from pipeline import status as St
+        self.werk()
+        self.lauf()
+        p = os.path.join(self.dir, "raw_modernized.txt")
+        neu = open(p, encoding="utf-8").read()
+        with open(p, "a", encoding="utf-8") as f:
+            f.write("Fremder Satz.\n")
+        fremd = open(p, encoding="utf-8").read()
+        self.assertEqual(self.lauf(), "mensch")
+        St.entscheiden("w", "120", "frei", "CK", "Fassung stimmt")
+        self.assertEqual(self.lauf(), "auto")                                     # fragt nicht noch einmal
+        self.assertEqual(open(p, encoding="utf-8").read(), fremd)
+        with open(p, "a", encoding="utf-8") as f:
+            f.write("Noch einer.\n")
+        self.assertEqual(self.lauf(), "mensch")                                   # Text geaendert -> neue Frage
+        with self.assertRaises(ValueError):
+            self.lauf(quelle="neu")
+        self.assertEqual(self.lauf(quelle="neu", grund="120 gilt"), "auto")
+        self.assertEqual(open(p, encoding="utf-8").read(), neu)
+        self.assertEqual(len(os.listdir(os.path.join(self.dir, "work", "sicherung"))), 1)
+
     def test_prompt_je_stufe(self):
         for lg in ("en", "de", "fr"):
             ps = {st: M._sys({"staerke": st, "sprache": lg}) for st in ("sanft", "mittel", "progressiv")}

@@ -37,7 +37,7 @@ import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
-from pipeline import bestellung, gate, s080_mandant, status
+from pipeline import bestellung, gate, s080_mandant, status, werk_archiv
 from pipeline.manifest import json_atomar
 
 STAGE = "100"
@@ -173,6 +173,8 @@ def anlege_buch(b, idx, dry=False, force=False):
     name = (b.get("autor_name") or "").strip()
     qid = b.get("wikidata_id_autor", "") or ""
     print(f"\n[{book_slug}]  \"{titel}\"  — Autor: {name or '(unbekannt)'}")
+    if not dry:
+        werk_archiv.id_freigeben(idx, book_slug, speichern=True)   # nie in einen Archivordner schreiben
 
     def schreib(pfad, data):
         if dry:
@@ -427,6 +429,8 @@ def run(werk, wer=None, force=False, textquelle=None, todesjahr=None, uebersetze
     """Gate 100 fuer ein vorhandenes Werk (book.json). Laedt raw.txt nach, wenn sie fehlt oder --force.
     nachweis = {art, url, quelle, deckt, rechte_art} (Monitor 100). Rueckgabe auto | mensch | stopp."""
     wer = s080_mandant.nutzer(wer)
+    if werk_archiv.sperre(werk):
+        raise ValueError(werk_archiv.sperre(werk))
     ordner = bestellung.werkordner(werk)
     roh = bestellung.lesen(werk).roh
     jetzt = datetime.datetime.now().isoformat(timespec="seconds")
@@ -536,7 +540,7 @@ def neu_anlegen_txt(datei, titel, autor, sprache, todesjahr=None, slug=None, wer
          "_death_year": int(todesjahr) if todesjahr not in (None, "") else None}
     print(f"TXT-Neuanlage: \"{b['titel_original']}\" – {b['autor_name'] or '(Autor unbekannt)'} – {lg}")
     idx = config._load_index()
-    if b["book_slug"] in idx.get("books", {}) and not force:
+    if b["book_slug"] in idx.get("books", {}) and b["book_slug"] not in (idx.get("archiviert") or {}) and not force:
         raise ValueError(f"Book-ID {b['book_slug']!r} existiert bereits (anderer --slug oder --force)")
     a, s, fehler = anlege_buch(b, idx, force=force)
     config._save_index(idx)

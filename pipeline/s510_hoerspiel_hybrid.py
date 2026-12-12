@@ -644,8 +644,8 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
     g.metrik("ausgabe_hash", aus_hash)
     g.metrik("je_sprache", je_sprache)
     st0 = status.vor_lauf(werk, STAGE)
-    bestaetigt = (st0.get("zustand") == "frei" and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash
-                  and not probe)
+    bestaetigt = not probe and (status.freigabe_gilt(werk, STAGE, aus_hash) or (
+        st0.get("zustand") == "frei" and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash))
     freigabe_gilt = bestaetigt or (nachrunde and st0.get("zustand") == "frei" and not probe)
     if nachrunde and freigabe_gilt and not bestaetigt:
         g.hinweis("nachrunde_540", True, text="Nachrunde 540 (Korrekturstufe) – Hoerspiel-Freigabe gilt weiter")

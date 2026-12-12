@@ -104,8 +104,8 @@ def extern_plan(werk, b, lg, prod, plan):
         plan.befunde.append(("plattformen", "keine Plattform in config.EXTERN_PLATTFORMEN nimmt Gemini-Audio an", "700"))
 
     # Kapiteldateien 650 (Profil extern)
-    z650 = status.zustand(werk, "650", scope=lg, d=stt)
-    if z650 not in status.FREI:
+    z650 = status.wirksam(werk, "650", lg, d=stt)["stand"]
+    if z650 not in status.WIRKSAM_FREI:
         plan.befunde.append(("gate_650", f"Gate 650 {lg} nicht frei ({z650})", "650"))
     d650 = _json(config.work_path(werk, f"650_hoerbuch_{lg}"), {}) or {}
     ext = (d650.get("profile") or {}).get("extern") or {}
@@ -137,9 +137,9 @@ def extern_plan(werk, b, lg, prod, plan):
             plan.befunde.append(("m4b", f"M4B fehlt: {ext['m4b'].get('datei')}", "650"))
 
     # Cover _quadrat
-    z615 = status.zustand(werk, "615", scope=f"{lg}:quadrat", d=stt)
+    z615 = status.wirksam(werk, "615", f"{lg}:quadrat", d=stt)["stand"]
     cover = s615.ausgabe_pfad(werk, lg, "quadrat")
-    if z615 not in status.FREI:
+    if z615 not in status.WIRKSAM_FREI:
         plan.befunde.append(("gate_615", f"Gate 615 {lg}:quadrat nicht frei ({z615})", "615"))
     elif not os.path.exists(cover):
         plan.befunde.append(("cover", f"Cover _quadrat fehlt: {os.path.basename(cover)}", "615"))

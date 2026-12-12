@@ -107,6 +107,22 @@ class T(unittest.TestCase):
         self.assertEqual(json.load(open(config.INDEX_PATH))["books"][self.BID], "user:anna")
         self.assertEqual(S.zustand(self.BID, "150"), "frei")
 
+    def test_neuanlage_archivierte_id(self):
+        """12.12.2026: ID archiviert -> Upload landet im regulaeren Ordner, Archivordner bleibt unberuehrt."""
+        from unittest import mock as um
+        a_dir = os.path.join(self.r, "arch")
+        os.makedirs(a_dir)
+        open(os.path.join(a_dir, "book.json"), "w").write("{}")
+        json.dump({"books": {self.BID: "user:anna"}, "authors": {}, "archiviert": {self.BID: {
+            "datum": "2026-12-01T10:00:00", "ordner": "arch", "herkunft": f"users/anna/works/{self.BID}",
+            "index_wert": "user:anna"}}}, open(config.INDEX_PATH, "w"))
+        with um.patch.object(config, "BASE_DIR", self.r), um.patch.object(config, "ARCHIV_WERKE_DIR", os.path.join(self.r, "aw")):
+            bid, _e = self.neu([kap(1), kap(2)])
+            self.assertEqual(bid, self.BID)
+            self.assertEqual(os.listdir(a_dir), ["book.json"])
+            self.assertIn("users", config.book_dir(bid))
+            self.assertEqual(config.book_dir(f"{bid}-alt-2026-12-01"), os.path.join(self.r, "arch"))
+
     def test_opf_ohne_sprache_mensch_regler(self):
         self.assertEqual(self.neu([kap(1), kap(2)], sprache="")[1], "mensch")
         self.assertIn("Sprache im OPF fehlt", self.gruende())

@@ -183,8 +183,23 @@ class T710(unittest.TestCase):
         dump(g, s700_guard.pfad("w"))
         gs = self.lauf(freigeben=True)
         self.assertEqual(gs["en:taella"].ergebnis["ergebnis"], "auto", gs["en:taella"].bericht())
-        self.assertEqual(gs["de:taella"].ergebnis["ergebnis"], "stopp")
+        self.assertEqual(gs["de:taella"].ergebnis["ergebnis"], "entfaellt")         # 12.12.2026: Hinweis, kein Stopp
+        self.assertEqual(S.wirksam("w", "710", "de:taella")["stand"], "zurueckgehalten")
+        self.assertEqual(S.zustand("w", "710"), "frei")
         self.assertEqual(self.pub_json("demo/katalog.json")["werke"][0]["sprachen"], ["en"])
+
+    def test_teilstopp_blockiert_nur_seine_sprache(self):
+        """12.12.2026: en liefert, de steht in 700; schon veroeffentlichtes de bleibt im Katalog."""
+        self.werk()
+        self.lauf(freigeben=True)
+        for z, erg in (("stopp", "stopp"), ("mensch", "wartet")):
+            S.ergebnis("w", "700", z, scope="de:hoerbuch-basic:taella", wer="test")
+            gs = self.lauf()
+            self.assertEqual(gs["en:taella"].ergebnis["ergebnis"], "auto", gs["en:taella"].bericht())
+            self.assertEqual(gs["de:taella"].ergebnis["ergebnis"], erg)
+            k = self.pub_json("demo/katalog.json")["werke"][0]
+            self.assertEqual((k["sprachen"], k["audio_vorhanden"]), (["en", "de"], {"en": False, "de": True}))
+            self.assertEqual(self.pub_json("demo/w/blurb.json")["sprachen"], ["en", "de"])
 
     def test_audio_luecke_stopp_520(self):
         self.werk()

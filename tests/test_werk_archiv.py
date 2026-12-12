@@ -175,6 +175,42 @@ class T(unittest.TestCase):
         with self.assertRaises(A.Stopp):
             A.wiederherstellen("zweites", "x", "CK")
 
+    def test_neuanlage_nie_ins_archiv(self):
+        """12.12.2026: archivierte ID neu anlegen -> neuer Ordner; Archiv bleibt byte-gleich und wiederherstellbar."""
+        from tools import s100_anlegen as N
+        import run
+        e = A.archivieren("a-bid", "Neuaufbau", "CK")["eintrag"]
+        arch = os.path.join(self.r, *e["ordner"].split("/"))
+        def stand():
+            return {os.path.relpath(os.path.join(o, f), arch): open(os.path.join(o, f), "rb").read()
+                    for o, _d, fs in os.walk(arch) for f in fs}
+        vor = stand()
+        self.assertEqual(self.still(run.run_pipeline, "a-bid", wer="CK"), 2)        # Kette/Stage 100 am Archiv gesperrt
+        with self.assertRaises(ValueError):
+            N.run("a-bid", "CK")
+        q = os.path.join(self.r, "q.txt")
+        with open(q, "w", encoding="utf-8") as f:
+            f.write("One sentence follows another. " * 300)
+        self.still(N.neu_anlegen_txt, q, "A Bid", "Guy Boothby", "en", 1905, slug="a-bid", wer="CK")
+        idx = config._load_index()
+        alt = f"a-bid-alt-{e['datum'][:10]}"
+        self.assertEqual(set(idx["archiviert"]), {alt})
+        self.assertNotIn("archive", os.path.relpath(config.book_dir("a-bid"), self.r))
+        self.assertTrue(os.path.isfile(os.path.join(config.work_dir("a-bid"), "status.json")))
+        self.assertEqual(config.book_dir(alt), arch)
+        self.assertEqual(stand(), vor)
+        with self.assertRaises(ValueError):                                          # nicht archiviert -> wie bisher
+            self.still(N.neu_anlegen_txt, q, "A Bid", "Guy Boothby", "en", 1905, slug="a-bid", wer="CK")
+        r = self.still(A.wiederherstellen, alt, "Vergleich", "CK")                   # beide Staende nebeneinander
+        self.assertTrue(os.path.isfile(os.path.join(self.r, *r["ordner"].split("/"), "book.json")))
+        self.assertNotEqual(config.book_dir(alt), config.book_dir("a-bid"))
+        # zweimal am selben Tag archiviert und neu angelegt -> eigene Namen
+        A.archivieren("drittes", "x", "CK")
+        idx = config._load_index()
+        idx["books"][f"drittes-alt-{e['datum'][:10]}"] = "wells-h"
+        self.assertEqual(self.still(A.id_freigeben, idx, "drittes"), f"drittes-alt-{e['datum'][:10]}-2")
+        self.assertIsNone(A.id_freigeben(idx, "drittes"))
+
     def test_doppelt_archivieren(self):
         A.archivieren("zweites", "weg", "CK")
         with self.assertRaises(A.Stopp):

@@ -8,6 +8,9 @@ Archivieren nimmt ein Werk aus Werk-Katalog, Startseite und Titelwechsel, ohne e
     Hat der Autor keine weiteren Werke, wandert der Rest des Autor-Ordners (author.json ...) nach
     archive/werke/<datum>_<id>/_autor/ und kommt beim Wiederherstellen zurueck.
   - config.book_dir() zeigt fuer archivierte Werke auf den Archivordner (Protokoll, 710-Zurueckziehen bleiben moeglich).
+  - Neuanlage unter derselben ID (12.12.2026): id_freigeben() legt den Archiveintrag vorher unter <id>-alt-<datum> ab.
+    Ohne das zeigte config.book_dir() fuer das neue Werk in den Archivordner. Jede Neuanlage (100, 150, 160, Teile 195)
+    ruft es auf; run.py und Stage 100 verweigern archivierte Werke.
   - Protokoll: status.json "protokoll" (aktion archiviert / wiederhergestellt, wer, rolle, grund).
 
 Schutzregeln
@@ -231,6 +234,39 @@ def archivieren(book_id, grund, wer=None, ausgeliefert_ok=False, extra_laufend=N
     return {"ok": True, "eintrag": eintrag, "index_sicherung": _rel(sicherung), "hinweise": hinweise}
 
 
+# ------------------------------------------------------------------ Neuanlage unter archivierter ID
+def id_freigeben(idx, book_id, speichern=False):
+    """Ist book_id archiviert, bekommt der Archiveintrag eine eigene ID (<id>-alt-<datum>); book_id ist danach frei.
+    Aendert idx (Aufrufer speichert, ausser speichern=True). Der Archivordner bleibt unberuehrt. -> neue ID | None."""
+    e = (idx.get("archiviert") or {}).get(book_id)
+    if not e:
+        return None
+    basis = f"{book_id}-alt-{str(e.get('datum') or _jetzt())[:10]}"
+    neu, n = basis, 2
+    while neu in idx["books"] or neu in idx["archiviert"]:
+        neu, n = f"{basis}-{n}", n + 1
+    _index_sichern(idx, "id_freigeben", book_id)
+    del idx["archiviert"][book_id]
+    e = dict(e, urspruengliche_id=e.get("urspruengliche_id") or book_id,
+             herkunft=e["herkunft"].rsplit("/", 1)[0] + "/" + neu)
+    idx["archiviert"][neu] = e
+    idx["books"][neu] = e.get("index_wert") or idx["books"][book_id]
+    idx["books"].pop(book_id, None)
+    if speichern:
+        config._save_index(idx)
+    print(f"[ARCHIV] {book_id} war archiviert: alter Stand heisst jetzt {neu} ({e['ordner']}), die ID ist frei")
+    return neu
+
+
+def sperre(book_id):
+    """Text, wenn book_id archiviert ist (keine Stage darf in den Archivordner schreiben), sonst None."""
+    try:
+        e = config.archiv_eintrag(book_id)
+    except config.IndexDefekt:                        # meldet die Stage selbst (Gate 100: index -> Stopp)
+        return None
+    return (f"{book_id} ist archiviert ({e.get('ordner')}) – erst wiederherstellen oder neu anlegen") if e else None
+
+
 # ------------------------------------------------------------------ Wiederherstellen
 def wiederherstellen(book_id, grund, wer=None):
     if not (grund or "").strip():
@@ -255,6 +291,8 @@ def wiederherstellen(book_id, grund, wer=None):
     autor_q = os.path.join(quelle, "_autor", e.get("index_wert") or "")
     autor_z = config.author_dir(e.get("index_wert") or "")
     autor_zurueck = bool(e.get("autor_ordner_mit")) and os.path.isdir(autor_q)
+    if autor_zurueck and e.get("urspruengliche_id") and os.path.exists(autor_z):
+        autor_zurueck = False                         # Werk inzwischen neu angelegt: neuer Autor gilt, alter bleibt in _autor
     if autor_zurueck and os.path.exists(autor_z):
         raise Stopp(f"Autor-Ordner {_rel(autor_z)} inzwischen neu angelegt – Archiv-Autor in {_rel(autor_q)} "
                     f"bitte von Hand abgleichen")

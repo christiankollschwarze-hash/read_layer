@@ -32,7 +32,7 @@ import shutil
 import sys
 
 from config import config
-from pipeline import bestellung, gate, s080_mandant, status
+from pipeline import bestellung, gate, s080_mandant, status, werk_archiv
 from pipeline.manifest import hash_obj, json_atomar
 
 STAGE = "195"
@@ -180,6 +180,7 @@ def teile_anlegen(werk, rec, wer):
                 _lesen(os.path.join(ziel, "book.json")).get("teil_von") != werk:
             raise RuntimeError(f"{ziel} existiert und ist kein Teil von {werk}")
     for t in rec["teile"]:
+        werk_archiv.id_freigeben(idx, t["slug"])          # archivierter Teil gleicher ID: nie ins Archiv schreiben
         idx["books"][t["slug"]] = autor
     config._save_index(idx)
 

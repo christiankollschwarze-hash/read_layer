@@ -177,6 +177,8 @@ def main():
         zeilen += [x for p in k["paragraphs"] if p != HR for x in (p, "")]
     open(os.path.join(bdir, "raw_modernized.txt"), "w", encoding="utf-8").write("\n".join(zeilen).strip() + "\n")
 
+    from pipeline import werk_archiv
+    werk_archiv.id_freigeben(idx, slug)                # archiviertes Werk gleicher ID: nie ins Archiv schreiben
     idx["books"][slug] = a.autor
     idx["authors"].setdefault(a.autor, "")
     config._save_index(idx)

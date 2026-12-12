@@ -50,6 +50,15 @@ class T(unittest.TestCase):
         S.ergebnis(self.w, "510", "auto", metriken={"ausgabe_hash": "B"})
         self.assertNotEqual(S.laden(self.w)["stages"]["510"]["stand"], st1)
 
+    def test_alte_freigabe_nach_wiederlauf(self):
+        """Altbestand: Freigabe steht nur noch als Hinweis am 'auto'-Ergebnis -> gilt weiter, aber nur fuer diesen Hash."""
+        S.ergebnis(self.w, "630", "auto", metriken={"eingang_hash": "h1"}, scope="en:text", wer="test",
+                   hinweise=["geklebt [Mensch-Freigabe gilt, Eingaenge unveraendert]"])
+        self.assertTrue(S.freigabe_gilt(self.w, "630", "h1", "en:text"))
+        self.assertFalse(S.freigabe_gilt(self.w, "630", "h2", "en:text"))
+        S.ergebnis(self.w, "630", "auto", metriken={"eingang_hash": "h1"}, scope="de:text", wer="test")
+        self.assertFalse(S.freigabe_gilt(self.w, "630", "h1", "de:text"))
+
     def test_ablauf(self):
         S.bedarf_setzen(self.w, ["080", "090", "095", "150", "200", "310"])
         self.assertEqual(S.zustand(self.w, "300"), "entfaellt")

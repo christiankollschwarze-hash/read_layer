@@ -13,6 +13,14 @@ Zustaende je Stage (Katalog GATE_KATALOG.md):
 Gate-Ergebnis: auto | mensch | stopp (Rohentscheidung des Gates, vor Mensch/Override).
 Teilbereiche (Kapitel x Sprache, Sprache x Variante ...) unter stages[NNN]["teile"][<scope>].
 
+Wirksamer Stand (12.12.2026, Resiliente Kette): EINE Stelle fuer alle Folgestages -> wirksam(werk, stage, scope):
+  frei | ausnahme | zurueckgehalten | platzhalter | nicht_lieferbar | entfaellt   -> Folgestages laufen (WIRKSAM_FREI)
+  offen | laeuft | mensch | stopp                                                -> Folgestages warten
+Bindende Entscheidungen:
+  freigabe_hash   Mensch-Freigabe, gilt bis sich der Hash des Ergebnisses aendert (freigabe_gilt)
+  ausnahmen       {pruefung: {fp, eingang, wer, grund}} – freigegebener Stopp; gilt, solange Pruefung (Wert, Text) und
+                  Eingangs-Hash gleich sind. gate.Gate wertet sie aus, die Stage baut danach normal weiter.
+
 CLI:
   python -m pipeline.status <werk>                         Uebersicht
   python -m pipeline.status <werk> --stage 310             Stage-Eintrag als JSON
@@ -39,6 +47,10 @@ STAGES = ["080", "090", "095", "100", "110", "150", "115", "120", "190", "195", 
 ZUSTAENDE = ("offen", "laeuft", "entfaellt", "frei", "mensch", "stopp")
 GATE_ERGEBNISSE = ("auto", "mensch", "stopp")
 FREI = ("frei", "entfaellt")
+ARTEN = ("zurueckgehalten", "platzhalter", "nicht_lieferbar")          # genauere Art von 'entfaellt'
+LIEFERBAR = ("frei", "ausnahme")                                       # wirksam: es gibt ein Ergebnis
+WIRKSAM_FREI = LIEFERBAR + ARTEN + ("entfaellt",)                      # wirksam: blockiert nie
+HASH_FELDER = ("ausgabe_hash", "eingang_hash", "bild_hash")            # Reihenfolge = Vorrang
 
 LOCK_TIMEOUT_S = 30
 LOCK_STALE_S = 120
@@ -172,16 +184,32 @@ def bedarf_setzen(book_id, laeuft, wer="095"):
         _protokoll(d, wer=wer, aktion="bedarf", stages=sorted(laeuft))
 
 
-def entfaellt(book_id, stage, grund, wer="pipeline", scope=None):
+def entfaellt(book_id, stage, grund, wer="pipeline", scope=None, art=None):
     """Stage (bzw. Teil) stellt selbst fest, dass sie nicht gebraucht wird (z. B. 610 bei Cover aus 150,
-    700 Produkt zurueckgehalten)."""
+    700 Produkt zurueckgehalten). art: zurueckgehalten | platzhalter | nicht_lieferbar (sonst schlicht entfaellt)."""
     stage = _norm(stage)
+    if art is not None and art not in ARTEN:
+        raise ValueError(f"Art {art!r} ungueltig")
     with aendern(book_id) as d:
         st = _ziel(d, stage, scope)
-        st.update(zustand="entfaellt", hinweise=[grund], wer=wer, wann=jetzt())
+        gleich = st.get("zustand") == "entfaellt" and st.get("hinweise") == [grund]
+        st.update(zustand="entfaellt", hinweise=[grund], art=art, wer=wer, wann=jetzt())
         if scope is not None:
             _gesamt_aus_teilen(_st(d, stage))
-        _protokoll(d, wer=wer, aktion="entfaellt", stage=stage, scope=scope, grund=grund)
+        if not gleich:
+            _protokoll(d, wer=wer, aktion="entfaellt", stage=stage, scope=scope, grund=grund)
+
+
+def warten(book_id, stage, grund, wer="pipeline", scope=None):
+    """Stage (bzw. Teil) kann noch nicht laufen, weil ein Vorgaenger auf eine Entscheidung wartet oder steht:
+    'offen' mit Hinweis, kein Stopp und keine eigene Frage. Freigabe und Ausnahmen bleiben erhalten."""
+    stage = _norm(stage)
+    with aendern(book_id) as d:
+        z = _ziel(d, stage, scope)
+        _signatur_sichern(z)
+        z.update(zustand="offen", gate=None, hinweise=[grund], art=None, wer=wer, wann=jetzt())
+        if scope is not None:
+            _gesamt_aus_teilen(_st(d, stage))
 
 
 def start(book_id, stage, wer="pipeline", scope=None):
@@ -199,9 +227,11 @@ def start(book_id, stage, wer="pipeline", scope=None):
 
 
 def ergebnis(book_id, stage, gate, metriken=None, gruende=None, ruecksprung=None,
-             hinweise=None, wer="pipeline", scope=None):
+             hinweise=None, wer="pipeline", scope=None, pruefungen=None, eingang=None, ausnahmen=None):
     """Gate-Ergebnis schreiben. gate: auto -> frei, mensch -> mensch, stopp -> stopp.
-    Ohne Gate (Stage ohne Pruefung) gate='auto' uebergeben."""
+    Ohne Gate (Stage ohne Pruefung) gate='auto' uebergeben.
+    pruefungen: massgebliche Pruefungen [{name, text, fp, ausnehmbar, bei_fehler}] (Grundlage fuer Ausnahmen),
+    eingang: Hash der Vorgaenger beim Lauf, ausnahmen: Namen der angewandten Ausnahmen."""
     stage = _norm(stage)
     if gate not in GATE_ERGEBNISSE:
         raise ValueError(f"Gate-Ergebnis {gate!r} ungueltig")
@@ -212,21 +242,30 @@ def ergebnis(book_id, stage, gate, metriken=None, gruende=None, ruecksprung=None
         ah_alt = (z.get("metriken") or {}).get("ausgabe_hash") if isinstance(z.get("metriken"), dict) else None
         z.update(zustand=zustand, metriken=metriken or {}, hinweise=list(hinweise or []),
                  gate={"ergebnis": gate, "gruende": list(gruende or []),
-                       "ruecksprung": ruecksprung, "wann": jetzt()},
-                 wer=wer, wann=jetzt())
+                       "ruecksprung": ruecksprung, "wann": jetzt(),
+                       **({"pruefungen": pruefungen, "eingang": eingang} if pruefungen else {}),
+                       **({"ausnahmen": list(ausnahmen)} if ausnahmen else {})},
+                 art=None, wer=wer, wann=jetzt())
         sig = _signatur(gate, gruende, hinweise, metriken)
         ah_neu = (metriken or {}).get("ausgabe_hash") if isinstance(metriken, dict) else None
         # 06.12.2026 (CK, Earnest): Hat die Stage einen Ausgabe-Hash, zaehlt nur er als Ergebnisaenderung. Befundtexte,
         # mensch/auto oder "[Freigabe gilt]" machen Folgestages nicht mehr veraltet (sonst 700: "Gate 510 neuer").
         geaendert = (ah_neu != ah_alt) if (ah_neu is not None and ah_alt is not None) else z.get("signatur") != sig
         z["signatur"] = sig
-        if z.get("freigabe_hash") and z.get("freigabe_hash") != ah_neu:
-            z.pop("freigabe_hash", None)   # anderes Ergebnis -> Freigabe gilt nicht mehr
+        h_neu = hash_von(metriken)
+        if z.get("freigabe_hash") and h_neu and z["freigabe_hash"] != h_neu:
+            z.pop("freigabe_hash", None)   # anderes Ergebnis -> Freigabe gilt nicht mehr (ohne Hash: Lauf brach vorher ab)
         if geaendert:                      # Ergebnis geaendert -> Folgestages sind veraltet (Frische)
             z["stand"] = jetzt()
         if scope is not None:
             _gesamt_aus_teilen(_st(d, stage))
     return zustand
+
+
+def hash_von(metriken):
+    """Hash des Ergebnisses, an den eine Mensch-Freigabe gebunden ist (None = Stage ohne Hash)."""
+    m = metriken if isinstance(metriken, dict) else {}
+    return next((m[f] for f in HASH_FELDER if m.get(f)), None)
 
 
 # Metriken, die sich bei jedem Lauf aendern, zaehlen nicht als Ergebnisaenderung.
@@ -279,11 +318,65 @@ def vor_lauf(book_id, stage):
     st = laden(book_id)["stages"].get(_norm(stage)) or {}
     v = st["vorlauf"] if st.get("zustand") == "laeuft" and st.get("vorlauf") else st
     fh = st.get("freigabe_hash")
-    if fh and v.get("zustand") == "frei" and (v.get("metriken") or {}).get("ausgabe_hash") == fh:
+    if fh and v.get("zustand") == "frei" and hash_von(v.get("metriken")) == fh:
         # Freigabe bestaetigt (ein spaeterer Lauf mit gleichem Ergebnis endete 'auto'): fuer die Stage-Pruefung
         # weiter wie "Mensch hat freigegeben" – sonst verfiel die Freigabe beim zweiten Wiederlauf (Earnest 06.12.)
         v = dict(v, gate=dict(v.get("gate") or {}, ergebnis="mensch"))
     return v
+
+
+def freigabe_gilt(book_id, stage, h, scope=None, d=None):
+    """Gilt eine Mensch-Freigabe fuer genau dieses Ergebnis (Hash h)? Einzige Stelle dafuer; Stages rufen
+    gate.Gate.freigabe. Ein laufender Lauf ('laeuft') wird ueber den Vorlauf beruecksichtigt."""
+    if not h:
+        return False
+    st = (d or laden(book_id))["stages"].get(_norm(stage)) or {}
+    if scope is not None:
+        st = (st.get("teile") or {}).get(str(scope)) or {}
+    if st.get("freigabe_hash") == h:
+        return True
+    v = st["vorlauf"] if st.get("zustand") == "laeuft" and st.get("vorlauf") else st
+    m = v.get("metriken") if isinstance(v.get("metriken"), dict) else {}        # Altbestand ohne freigabe_hash
+    # Wiederlauf vor dem 12.12.2026 schrieb 'auto' mit Hinweis "[Mensch-Freigabe gilt, ...]": dieselbe Freigabe
+    erteilt = (v.get("gate") or {}).get("ergebnis") == "mensch" \
+        or any("Mensch-Freigabe gilt" in str(x) for x in v.get("hinweise") or [])
+    return v.get("zustand") == "frei" and erteilt and h in [m.get(f) for f in HASH_FELDER]
+
+
+def eingang(book_id, stage, scope=None, d=None):
+    """Eingangs-Hash einer Stage: Ergebnis-Hashes ihrer Vorgaenger. Vorgaenger ohne eigenen Hash werden durch ihre
+    Vorgaenger ersetzt. Bei Teilen zaehlen aus einem Vorgaenger mit Teilen nur die derselben Sprache."""
+    import hashlib
+    from pipeline import kette
+    d = d or laden(book_id)
+    lg = str(scope).split(":")[0] if scope is not None else None
+    out, gesehen, stapel = {}, set(), list(kette.vorgaenger(stage))
+    while stapel:
+        v = stapel.pop()
+        if v in gesehen:
+            continue
+        gesehen.add(v)
+        st = d["stages"].get(v) or {}
+        if st.get("zustand") == "entfaellt":
+            continue
+        teile = st.get("teile") or {}
+        if lg and any(sc.split(":")[0] == lg for sc in teile):
+            teile = {sc: t for sc, t in teile.items() if sc.split(":")[0] == lg}
+        hs = {sc: h for sc, t in teile.items() if (h := hash_von(t.get("metriken")))}
+        if not teile and (h := hash_von(st.get("metriken"))):
+            hs[""] = h
+        if hs:
+            out[v] = hs
+        else:
+            stapel.extend(kette.vorgaenger(v))
+    return hashlib.sha1(json.dumps(out, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def fingerabdruck(name, wert, text):
+    """Kennung einer Pruefung: gleicher Name, Wert und Text = dieselbe Frage."""
+    import hashlib
+    return hashlib.sha1(json.dumps([name, wert, text], sort_keys=True, ensure_ascii=False,
+                                   default=str).encode("utf-8")).hexdigest()[:16]
 
 
 def stand(book_id, stage, d=None):
@@ -320,6 +413,30 @@ def versuch(book_id, stage, scope=None):
         return z["versuche"]
 
 
+def _binden(z, wer, grund):
+    """Mensch-Freigabe festhalten: an den Ergebnis-Hash; Stage ohne Hash -> je Pruefung (Kostenfreigaben nie)."""
+    h = hash_von(z.get("metriken"))
+    if h:
+        z["freigabe_hash"] = h
+        return
+    z.pop("freigabe_hash", None)
+    _ausnahmen_eintragen(z, [p for p in (z.get("gate") or {}).get("pruefungen") or []
+                             if p.get("bei_fehler") != "stopp" and not p["name"].startswith("kosten")], wer, grund)
+
+
+def _ausnahmen_eintragen(z, pruefungen, wer, grund):
+    for p in pruefungen:
+        z.setdefault("ausnahmen", {})[p["name"]] = {
+            "fp": p["fp"], "eingang": p.get("eingang") or (z.get("gate") or {}).get("eingang"), "text": p["text"],
+            "wer": wer, "grund": grund, "wann": jetzt()}
+
+
+def _loesen(z):
+    """Anhalten/Zuruecksetzen: gebundene Freigabe und Ausnahmen gelten nicht mehr."""
+    z.pop("freigabe_hash", None)
+    z.pop("ausnahmen", None)
+
+
 def entscheiden(book_id, stage, nach, wer, grund, scope=None, rolle="kurator"):
     """Mensch-Entscheidung an einem Gate im Zustand 'mensch': nach = frei | stopp | offen (neu)."""
     stage = _norm(stage)
@@ -334,11 +451,10 @@ def entscheiden(book_id, stage, nach, wer, grund, scope=None, rolle="kurator"):
                                f"{z['zustand']}, nicht auf mensch (Admin: override)")
         von = z["zustand"]
         z.update(zustand=nach, wer=wer, wann=jetzt())
-        ah = (z.get("metriken") or {}).get("ausgabe_hash") if isinstance(z.get("metriken"), dict) else None
-        if nach == "frei" and ah:          # 06.12.2026: Mensch-Freigabe gilt fuer genau dieses Ergebnis
-            z["freigabe_hash"] = ah
+        if nach == "frei":                 # 06.12.2026: Mensch-Freigabe gilt fuer genau dieses Ergebnis
+            _binden(z, wer, grund)
         else:
-            z.pop("freigabe_hash", None)
+            _loesen(z)
         if scope is not None:
             _gesamt_aus_teilen(_st(d, stage))
         _protokoll(d, wer=wer, rolle=rolle, aktion="entscheidung", stage=stage, scope=scope,
@@ -349,7 +465,10 @@ def entscheiden(book_id, stage, nach, wer, grund, scope=None, rolle="kurator"):
 
 
 def override(book_id, stage, wer, rolle, grund, nach="frei", scope=None):
-    """Admin-Override mit Protokoll (ersetzt READLAYER_WEITER u. a.). Nur Rolle admin."""
+    """Admin-Override mit Protokoll (ersetzt READLAYER_WEITER u. a.). Nur Rolle admin. -> neuer Zustand.
+    Stopp -> frei (12.12.2026): traegt je Pruefung eine Ausnahme ein und stellt die Stage auf 'offen'; beim
+    Fortsetzen laeuft sie neu, uebergeht genau diese Befunde und baut ihre Ausgabe. Nicht ausnehmbare Befunde
+    (fehlende Dateien, Mock, geaenderte Hashes, Vorgaenger nicht frei) -> ValueError."""
     stage = _norm(stage)
     if rolle != "admin":
         raise PermissionError("Override nur fuer Rolle admin")
@@ -360,7 +479,20 @@ def override(book_id, stage, wer, rolle, grund, nach="frei", scope=None):
     with aendern(book_id) as d:
         z = _ziel(d, stage, scope)
         von = z["zustand"]
-        z.update(zustand=nach, wer=wer, wann=jetzt(),
+        g = z.get("gate") or {}
+        if nach == "frei" and von == "stopp" and g.get("ergebnis") == "stopp" and g.get("pruefungen"):
+            hart = [p["text"] for p in g["pruefungen"] if not p.get("ausnehmbar")]
+            if hart:
+                raise ValueError("keine Ausnahme moeglich, Ursache beheben"
+                                 + (f" (Ruecksprung {g['ruecksprung']})" if g.get("ruecksprung") else "")
+                                 + ": " + "; ".join(hart[:5]))
+            _ausnahmen_eintragen(z, g["pruefungen"], wer, grund)
+            nach = "offen"
+        elif nach == "frei":
+            _binden(z, wer, grund)
+        elif nach in ("stopp", "offen"):
+            _loesen(z)
+        z.update(zustand=nach, art=None, wer=wer, wann=jetzt(),
                  override={"wer": wer, "grund": grund, "von": von, "wann": jetzt()})
         if scope is not None:
             _gesamt_aus_teilen(_st(d, stage))
@@ -369,6 +501,7 @@ def override(book_id, stage, wer, rolle, grund, nach="frei", scope=None):
     if stage == "410" and nach == "frei":
         from pipeline import s410_casting
         s410_casting.freigabe_nachziehen(book_id, wer)
+    return nach
 
 
 def zuruecksetzen(book_id, stage, wer, grund, scope=None):
@@ -378,7 +511,8 @@ def zuruecksetzen(book_id, stage, wer, grund, scope=None):
         z = _ziel(d, stage, scope)
         von = z["zustand"]
         _signatur_sichern(z)
-        z.update(zustand="offen", versuche=0, gate=None, wer=wer, wann=jetzt())
+        _loesen(z)
+        z.update(zustand="offen", versuche=0, gate=None, art=None, wer=wer, wann=jetzt())
         if scope is not None:
             _gesamt_aus_teilen(_st(d, stage))
         _protokoll(d, wer=wer, aktion="zuruecksetzen", stage=stage, scope=scope,
@@ -398,6 +532,29 @@ def zustand(book_id, stage, scope=None, d=None):
 
 def ist_frei(book_id, stage, scope=None, d=None):
     return zustand(book_id, stage, scope, d) in FREI
+
+
+def wirksam(book_id, stage, scope=None, d=None):
+    """Wirksamer Stand einer Stage bzw. eines Teils – die einzige Stelle, aus der Folgestages lesen.
+    -> {stand, grund, wer, wann}; stand s. Kopf. Stage ohne Teile gilt fuer jeden Scope."""
+    d = d or laden(book_id)
+    st = d["stages"].get(_norm(stage)) or {}
+    z = st
+    if scope is not None and st.get("teile") and st.get("zustand") != "entfaellt":
+        z = st["teile"].get(str(scope)) or {}
+    s = z.get("zustand", "offen")
+    g = z.get("gate") or {}
+    if s == "entfaellt":
+        s = z.get("art") or "entfaellt"
+    elif s == "frei" and (g.get("ausnahmen") or (g.get("ergebnis") == "stopp" and z.get("override"))):
+        s = "ausnahme"
+    grund = "; ".join(g.get("gruende") or []) if s in ("mensch", "stopp") else "; ".join(z.get("hinweise") or [])
+    return {"stand": s, "grund": grund, "wer": z.get("wer"), "wann": z.get("wann")}
+
+
+def wirksam_frei(book_id, stage, scope=None, d=None):
+    """Blockiert der wirksame Stand die Folgestages nicht?"""
+    return wirksam(book_id, stage, scope, d)["stand"] in WIRKSAM_FREI
 
 
 def _befund_zeile(st):
@@ -453,7 +610,9 @@ def main(argv=None):
         if a.entscheiden:
             entscheiden(a.werk, a.entscheiden[0], a.entscheiden[1], a.wer, a.grund, a.scope, a.rolle)
         elif a.override:
-            override(a.werk, a.override, a.wer, a.rolle, a.grund, a.nach, a.scope)
+            if override(a.werk, a.override, a.wer, a.rolle, a.grund, a.nach, a.scope) == "offen" and a.nach == "frei":
+                print(f"Ausnahme eingetragen. Stage {a.override} baut beim Fortsetzen: "
+                      f"python run.py {a.werk} --from {a.override}")
         elif a.zuruecksetzen:
             zuruecksetzen(a.werk, a.zuruecksetzen, a.wer, a.grund, a.scope)
         elif a.stage:

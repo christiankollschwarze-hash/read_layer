@@ -40,7 +40,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
-from pipeline import bestellung, gate, manifest, mock, status
+from pipeline import bestellung, gate, manifest, mock, platzhalter, status
 from pipeline import spuren as SP
 
 STAGE = "650"
@@ -250,25 +250,39 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
     ausgabe = ents.get("ausgabe", "mp3")
     d400 = _json(config.work_path(werk, "400_regie"))
     stt = status.laden(werk)
-    z520 = status.zustand(werk, "520", d=stt)
     st = stt["stages"].get(STAGE) or {}
-    kap190 = ((stt["stages"].get("190") or {}).get("metriken") or {}).get("kapitel")
+    kap190 = platzhalter.soll(werk, stt)                  # ohne Platzhalter-Kapitel
+    from pipeline import s700_guard
     gates = []
     for lg in b.audiosprachen():
         prof = profile_fuer(b, lg)
         if not prof or (nur and lg not in nur):
             continue
+        if not trocken:                                   # in 700 zurueckgehaltene Kanaele nicht bauen, nicht fragen
+            h = {p: s700_guard.gehalten(werk, b, lg, "hoerbuch", p, **({"stufe": "basic"} if p == "extern" else {}))
+                 for p in prof}
+            prof = [p for p in prof if not h[p]]
+            if not prof:
+                status.entfaellt(werk, STAGE, "; ".join(dict.fromkeys(h.values())), wer=wer, scope=lg, art="zurueckgehalten")
+                continue
         g = gate.Gate(werk, STAGE, scope=lg, ruecksprung="650", wer=wer)
         g.metrik("profile", prof)
-        pf = g.hinweis if trocken else g.pflicht
-        kw = (lambda r: {}) if trocken else (lambda r: {"ruecksprung": r})
-        pf("gate_520", z520 in status.FREI, z520, **kw("520"), text=f"Gate 520 frei ({z520})")
+        vor = [("520", None)] + ([("615", f"{lg}:quadrat")] if "extern" in prof else [])
+        if "extern" in prof:
+            from pipeline import s550_klangteppich
+            vor += [("550", lg)] if lg in s550_klangteppich.teppich_sprachen(b) else []
+        if trocken:
+            for s, sc in vor:
+                z = status.wirksam(werk, s, sc, d=stt)["stand"]
+                g.hinweis(f"gate_{s}", z in status.WIRKSAM_FREI, z, text=f"Gate {s}{' ' + sc if sc else ''} frei ({z})")
+        elif not g.vorgaenger(vor):
+            print(f"[650] {lg}: {g.ergebnis['gruende'][0]}")
+            gates.append(g)
+            continue
         g.pflicht("regie", bool(d400), ruecksprung="400", text="400_regie.json vorhanden")
         cover = None
         if "extern" in prof:
-            z615 = status.zustand(werk, "615", scope=f"{lg}:quadrat", d=stt)
             cover = s615.ausgabe_pfad(werk, lg, "quadrat")
-            pf("gate_615", z615 in status.FREI, z615, **kw("615"), text=f"Gate 615 {lg}:quadrat frei ({z615})")
             g.pflicht("cover", os.path.exists(cover), ruecksprung="615", text="Cover _quadrat vorhanden")
         g.pflicht("ffmpeg", bool(shutil.which("ffmpeg") and shutil.which("ffprobe")), text="ffmpeg/ffprobe vorhanden")
         if g.fehler():
@@ -336,13 +350,6 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
         from pipeline import s550_klangteppich as s550          # Klangteppich (30.11.2026): extern = eingemischt
         teppich_best = lg in s550.teppich_sprachen(b)
         tepp = s550.teppich_fuer(werk, lg, b) if teppich_best else {}
-        if teppich_best and "extern" in prof:
-            z550 = status.zustand(werk, "550", scope=lg, d=stt)
-            pf("gate_550", z550 in status.FREI, z550, **kw("550"), text=f"Klangteppich bestellt: Gate 550 {lg} frei ({z550})")
-            if z550 not in status.FREI and not trocken:
-                g.entscheide()
-                gates.append(g)
-                continue
         aus = {p: [] for p in prof}
         marken_alle, verletzt, dauer_fehl, kap_lang, neu_normiert = {}, collections.defaultdict(list), [], [], []
         mono_fehl, probe = [], {p: [] for p in prof}
@@ -492,14 +499,7 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
             g.metrik(f"dauer_{p}_min", round(sum(e["dauer"] for e in aus[p]) / 60, 1))
         ausgabe_hash = manifest.hash_obj({p: [e["datei_hash"] for e in aus[p]] for p in prof} | {"m4b": m4b_e.get("eingang_hash")})
         g.metrik("ausgabe_hash", ausgabe_hash)
-        altt = (st.get("teile") or {}).get(lg) or {}
-        mensch_gilt = altt.get("zustand") == "frei" and (altt.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (altt.get("metriken") or {}).get("ausgabe_hash") == ausgabe_hash
-        if mensch_gilt:
-            for p_ in g.pruefungen:
-                if not p_["ok"] and p_["bei_fehler"] == "mensch":
-                    p_["bei_fehler"] = "hinweis"
-                    p_["text"] += " [Mensch-Freigabe gilt, Ausgabe unveraendert]"
+        mensch_gilt = g.freigabe(ausgabe_hash, "Ausgabe unveraendert")
         immer = "extern" in prof and not (ents.get("freigabe") or {}).get(lg) and not mensch_gilt
         e = g.entscheide(mensch_immer=immer, mensch_grund="Kanal extern: Hoerprobe Anfang/Schluss + Ansagen "
                          f"(work/_650/{lg}/hoerprobe_extern.mp3) anhoeren, dann --freigeben")

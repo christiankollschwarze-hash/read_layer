@@ -719,14 +719,8 @@ def run(werk, wer=None, modus=None, modell=None, neu=False, koeder=None, genre=N
            "meta": meta, "blurb": blurb, "vermerke": verm, "eingang_hash": eingang, "roh": roh,
            "modell": modell or config.MODELS.get("profiler"), "prompt_v": PROMPT_V, "erzeugt": manifest.jetzt()}
     g.metrik("ausgabe_hash", aus_hash)
-    st = status.laden(werk)["stages"].get(STAGE) or {}
-    mensch_gilt = st.get("zustand") == "frei" and (st.get("gate") or {}).get("ergebnis") == "mensch" \
-        and (st.get("metriken") or {}).get("ausgabe_hash") == aus_hash
+    mensch_gilt = g.freigabe(aus_hash, "Ausgabe unveraendert")
     if mensch_gilt:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Ausgabe unveraendert]"
         immer, grund = False, None
     elif verlag:
         immer, grund = True, "Mandant verlag: Klappentext freigeben"

@@ -2,7 +2,6 @@
   "books": {
     "jekyll-and-hyde": "stevenson-rl",
     "the-legend-of-sleepy-hollow": "irving-w",
-    "the-yellow-wallpaper": "gilman-cp",
     "call-of-the-wild": "london-j",
     "gods-of-the-north": "howard-re",
     "frankenstein-or-the-modern-prometheus": "shelley-mw",
@@ -265,7 +264,8 @@
     "le-comte-de-monte-cristo-1": "dumas-a",
     "le-comte-de-monte-cristo-1-1": "dumas-a",
     "le-comte-de-monte-cristo-1-2": "dumas-a",
-    "the-thief-of-bagdad": "abdullah-a"
+    "the-thief-of-bagdad": "abdullah-a",
+    "the-yellow-wallpaper-alt-2026-12-12": "gilman-cp"
   },
   "authors": {
     "stevenson-rl": "",
@@ -456,6 +456,19 @@
       "autor_ordner_mit": false,
       "ausgeliefert": false,
       "katalog_offen": false
+    },
+    "the-yellow-wallpaper-alt-2026-12-12": {
+      "datum": "2026-12-12T19:28:36+01:00",
+      "wer": "CK",
+      "rolle": "admin",
+      "grund": "Neuaufbau als Test der resilienten Kette (CK 12.12.2026); Text ohne Romananfang",
+      "ordner": "archive/werke/2026-12-12_the-yellow-wallpaper",
+      "herkunft": "authors/gilman-cp/books/the-yellow-wallpaper-alt-2026-12-12",
+      "index_wert": "gilman-cp",
+      "autor_ordner_mit": true,
+      "ausgeliefert": false,
+      "katalog_offen": false,
+      "urspruengliche_id": "the-yellow-wallpaper"
     }
   }
 }

@@ -189,8 +189,10 @@ class TRegieModell(unittest.TestCase):
 
     def test_regie_aufgaben_gemini_produktion_deepseek(self):
         from config import config as C
-        for t in ("profiler", "caster", "ssml"):
+        for t in ("profiler", "ssml"):
             self.assertEqual(C.MODELS[t], "gemini-3.8-flash", t)
+        self.assertEqual(C.MODELS["caster"], C.KIMI_REGIE)       # CK 12.12.2026: Regie-Nagelprobe -> Kimi
+        self.assertEqual(C.FIGUREN_MODELL, C.KIMI_REGIE)
         for t in ("tagger", "translator", "pretranslator", "validator", "aligner"):
             self.assertTrue(C.MODELS[t].startswith("deepseek"), t)
 
@@ -202,7 +204,7 @@ class TRegieModell(unittest.TestCase):
         def fang(model, werk=None):
             gesehen.append(model)
             raise RuntimeError("stopp")
-        for eu, task, soll in ((True, "caster", "deepseek-flash"), (False, "caster", "gemini-3.8-flash"),
+        for eu, task, soll in ((True, "caster", "lyc/moonshotai/kimi-k3.1-pro"), (False, "caster", "or/moonshotai/kimi-k3.1-pro"),
                                (True, "translator", "deepseek-flash")):
             with M.patch.object(eu_modus, "aktiv", return_value=eu), M.patch.object(eu_modus, "text_modell", fang):
                 with self.assertRaises(RuntimeError):

@@ -672,14 +672,7 @@ def run(werk, wer=None, modell=None, neu=False, glossar=None, glossar_weg=None, 
     data["meta"]["profil_info"] = {"modell": modell_eff, "eingang": h, "herkunft": herkunft}
     aus_hash = manifest.hash_obj([prof, figuren_kern(fig_tab)] if fig_tab else prof)
     g.metrik("ausgabe_hash", aus_hash)
-    st = d["stages"].get(STAGE) or {}
-    freigegeben = st.get("zustand") == "frei" and (st.get("gate") or {}).get("ergebnis") == "mensch" \
-        and (st.get("metriken") or {}).get("ausgabe_hash") == aus_hash
-    if freigegeben:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Ausgabe unveraendert]"
+    freigegeben = g.freigabe(aus_hash, "Ausgabe unveraendert")
     pruef = {"treffer": treffer, "voll": voll, "ohne_aussprache": ohne_ausspr,
              "neue_figuren": neue_fig, "varianten": varianten}
     if not trocken:

@@ -728,14 +728,7 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
     ausgabe["meta"] = {"prompt_v": PROMPT_V, "modell": rg["modell"] or config.MODELS.get("caster"), "drama": drama,
                        "regler": {k: rg[k] for k in REGLER_STD}, "je_sprache": je_sprache, "ausgabe_hash": aus_hash,
                        "figurentabelle": tab_h}
-    st0 = status.vor_lauf(werk, STAGE)
-    freigegeben = st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
-        and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash
-    if freigegeben:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Lektorat-Freigabe gilt, Zuordnung unveraendert]"
+    freigegeben = g.freigabe(aus_hash, "Zuordnung unveraendert")
     if not trocken:
         manifest.json_atomar(pfad(werk), ausgabe, indent=1)
         manifest.json_atomar(os.path.join(config.work_dir(werk), "420_pruefung.json"), pruef, indent=1)

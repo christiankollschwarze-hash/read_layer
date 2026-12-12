@@ -674,14 +674,8 @@ def run(werk, wer=None, nur=None, neu=False, satz=None, nur_kosten=False, trocke
                ruecksprung="640")
         ausgabe_hash = manifest.hash_obj(sorted((x["id"], (m.get(x["key"]) or {}).get("datei_hash")) for x in soll.values()))
         g.metrik("ausgabe_hash", ausgabe_hash)
-        alt = (st.get("teile") or {}).get(lg) or {}
-        mensch_gilt = alt.get("zustand") == "frei" and (alt.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (alt.get("metriken") or {}).get("ausgabe_hash") == ausgabe_hash
+        mensch_gilt = g.freigabe(ausgabe_hash, "Teaser unveraendert")
         if mensch_gilt:
-            for p in g.pruefungen:
-                if not p["ok"] and p["bei_fehler"] == "mensch":
-                    p["bei_fehler"] = "hinweis"
-                    p["text"] += " [Mensch-Freigabe gilt, Teaser unveraendert]"
             immer, grund = False, None
         else:
             immer, grund = verlag, "Mandant verlag: Teaser anhoeren und freigeben" if verlag else None

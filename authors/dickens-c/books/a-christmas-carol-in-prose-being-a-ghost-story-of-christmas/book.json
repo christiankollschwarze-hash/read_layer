@@ -111,5 +111,34 @@
     }
   ],
   "fassung": "original",
-  "werkart": "prosa"
+  "werkart": "prosa",
+  "casting_regler": {
+    "erzaehler": {
+      "de": "m_mittel_02",
+      "en": "m_mittel_02"
+    },
+    "figuren": {
+      "Ebenezer Scrooge": "m_hoch_01",
+      "Fred": "m_hoch_05",
+      "Jacob Marley": "m_tief_01",
+      "Bob Cratchit": "m_mittel_12",
+      "Belle": "w_mittel_04",
+      "Mrs. Cratchit": "w_tief_03",
+      "The Ghost of Christmas Present": "k_01",
+      "The Charwoman": "w_mittel_14",
+      "The Ghost of Christmas Past": "m_mittel_11"
+    },
+    "statisten": [],
+    "design_prompt": {},
+    "schwelle": 70,
+    "f0_abstand": 0.12,
+    "max_ensemble": 15,
+    "min_anteil": 2.0,
+    "max_text": 400000,
+    "modell": null,
+    "reihe_erbe": true,
+    "geschichten": null,
+    "grundhaltung": {}
+  },
+  "casting": "work/casting.json"
 }

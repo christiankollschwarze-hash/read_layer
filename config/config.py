@@ -247,7 +247,8 @@ DEEPSEEK_MAX_OUT = 64000   # Obergrenze max_tokens fuer DeepSeek (17.10.2026: 16
 # Pruefung, Alignment, Modernisierung) bleibt DeepSeek. EU-Modus: Regie-Aufgaben weichen auf REGIE_MODELL_EU aus.
 REGIE_MODELL = "gemini-3.8-flash"
 REGIE_AUFGABEN = ("profiler", "caster", "ssml")
-REGIE_MODELL_EU = "deepseek-flash"      # im EU-Modus -> Mistral EU (eu_modus.text_modell)
+REGIE_MODELL_EU = "lyc/moonshotai/kimi-k3.1-pro"   # CK 12.12.2026: Kimi bei Lyceum (Berlin, EU); vorher deepseek-flash ueber Mistral (Preview = Training erlaubt)
+FIGUREN_MODELL_EU = REGIE_MODELL_EU               # 210 Figurentabelle im EU-Modus
 REGIE_DENK_BUDGET = 4096                # Gemini-Denkbudget je Aufruf, wenn der Aufrufer keins setzt (kommt zu max_tokens dazu)
 MODELS = {
     "tagger":        "deepseek-flash",      # Stage 50: Segmentierung (12.10.2026, vorher gemini-2.5-flash-lite)
@@ -363,6 +364,8 @@ PREISE = {
     "deepseek-v4-1-flash-1017": {"in": 0.30, "cache": 0.007, "out": 1.20},  # DeepSeek V4.1 Flash bei Mistral (EU), Preis 28.11.2026
     "deepseek-v4-flash":     {"in": 0.30, "cache": 0.006, "out": 1.20},
     "deepseek-flash":        {"in": 0.30, "cache": 0.006, "out": 1.20},
+    "lyc/moonshotai/kimi-k3.1-pro": {"in": 2.00, "cache": 0.20, "out": 10.00},  # Lyceum Listenpreis 12.12.2026 (1,80/0,18/9,00 EUR)
+    "or/moonshotai/kimi-k3.1-pro": {"in": 2.00, "cache": 0.50, "out": 10.00},  # Regie (12.12.2026); Listenpreis Verda/Lyceum, OpenRouter meldet echte Kosten
     "gemini-2.5-pro":        {"in": 1.25, "out": 10.00,
                               "gross": {"schwelle": 200000, "in": 2.50, "out": 15.00}},
     "gemini-2.5-flash":      {"in": 0.30, "out": 2.50},      # Audio-Eingabe 1,00 (nicht genutzt)
@@ -505,6 +508,8 @@ MISTRAL_EU_AUFSCHLAG = 1.1     # Regionaler Endpunkt: Aufschlag laut Drittquelle
 # Modal-Job, solange hier nicht "eu" steht. Offen bei Modal: Speicherort der Volumes (readlayer-tts, readlayer-fish).
 MODAL_REGION = "us"
 os.environ["READLAYER_MODAL_REGION"] = MODAL_REGION      # config ist massgeblich
+LYCEUM_API_KEY = (os.environ.get("LYCEUM_API_KEY") or os.environ.get("Lyceum_API_KEY") or "").strip()   # Lyceum (Berlin), Modellname "lyc/<anbieter>/<modell>" (12.12.2026)
+LYCEUM_URL = "https://api.lyceum.technology/openai/v1/chat/completions"
 OPENROUTER_API_KEY = (os.environ.get("OPENROUTER_API_KEY") or os.environ.get("OPEN_ROUTER_API_KEY") or os.environ.get("open_router") or "").strip()   # Modelltests: MODELS-Eintrag "or/<anbieter>/<modell>"
 FAL_KEY          = (os.environ.get("FAL_KEY") or os.environ.get("FAL.AI_API_KEY") or "").strip()
 GCS_BUCKET       = os.environ.get("GCS_BUCKET", "readlayer-taella-content").strip()
@@ -572,7 +577,13 @@ config = _sys.modules[__name__]
 # ============================================================
 # Register aller designten Stimmen (Samenbank), werkuebergreifend.
 STIMMEN_DIR = os.path.join(BASE_DIR, "stimmen_archiv")
-MODELS["caster"] = REGIE_MODELL                # 410 Casting, 420 Sprecher, 430 Fish-Regie, 550 Klangteppich (CK 09.12.2026)
+# CK 12.12.2026 (Regie-Nagelprobe Dieb von Bagdad): Kimi K3.1 Pro schlaegt Gemini 3.8 Flash bei Figurentabelle (210)
+# und Sprecherzuordnung (420) – 21 vs. 19 von 26 strittigen Faellen, 18 s statt 683 s, keine leeren Antworten.
+# Profil/Klappentext (profiler) und Audio-Regie (ssml) bleiben auf REGIE_MODELL (ungetestet).
+KIMI_REGIE = "or/moonshotai/kimi-k3.1-pro"
+MODELS["caster"] = KIMI_REGIE                  # 410 Casting, 420 Sprecher, 430 Fish-Regie, 550 Klangteppich (vorher Gemini, 09.12.2026)
+FIGUREN_MODELL = KIMI_REGIE                    # 210 Figurentabelle ganzes Buch (pipeline/figuren.MODELL)
+OPENROUTER_MAX_OUT = 64000                     # Kimi-Figurentabelle schnitt bei 32k ab (Denk- + Ausgabetoken)
 CASTING_AKTIV = False          # True = Stage 57 fuer ALLE Werke; sonst nur book.json besetzung_modus
 CASTING_AUTO_DESIGN = False    # True = fehlende Stimmen im Pipeline-Lauf automatisch designen
 CASTING_SCHWELLE = 70          # Mindest-Passung (0-100) fuer Wiederverwendung aus dem Archiv

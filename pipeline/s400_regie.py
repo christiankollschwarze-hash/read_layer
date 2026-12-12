@@ -491,7 +491,8 @@ def run(werk, wer=None, regler=None, pausen=None, pron_skip=None, aussprache=Non
                 continue
             text = str(e.get(lg) or "").strip()
             if not text:
-                leer.append(tid)
+                if typ != "h" or str(e.get(src) or "").strip():   # leerer Titelknoten (Platzhalter-Titel, 200) = kein Audio
+                    leer.append(tid)
                 continue
             if mock.ist_text(text):
                 n_mock += 1
@@ -585,13 +586,7 @@ def run(werk, wer=None, regler=None, pausen=None, pron_skip=None, aussprache=Non
                      "tts_backend": getattr(config, "TTS_BACKEND", ""), "erzeugt": manifest.jetzt()}
     aus_hash = manifest.hash_obj({"p": prod, "a": ansage_out})
     g.metrik("ausgabe_hash", aus_hash)
-    st0 = status.vor_lauf(werk, STAGE)
-    if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Ausgabe unveraendert]"
+    g.freigabe(aus_hash, "Ausgabe unveraendert")
     if not trocken:
         manifest.json_atomar(config.work_path(werk, "400_regie"), data, indent=2)
         manifest.json_atomar(os.path.join(config.work_dir(werk), "400_pruefung.json"), pruef, indent=1)

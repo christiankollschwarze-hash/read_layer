@@ -167,7 +167,10 @@ class T650(unittest.TestCase):
     def test_extern_ohne_cover_stopp(self):
         self.werk(kanaele=("extern",), cover=False)
         g = self.lauf()["en"]
-        self.assertEqual((g.ergebnis["ergebnis"], g.ergebnis["ruecksprung"]), ("stopp", "615"))
+        self.assertEqual((g.ergebnis["ergebnis"], g.ergebnis["ruecksprung"]), ("wartet", "615"))   # 615 nie gelaufen
+        S.ergebnis("w", "615", "auto", wer="test", scope="en:quadrat")
+        g = self.lauf()["en"]
+        self.assertEqual((g.ergebnis["ergebnis"], g.ergebnis["ruecksprung"]), ("stopp", "615"))    # frei, Datei fehlt
 
     # ---------------------------------------------------------------- Stopps / Mensch
     def test_luecke_mock_520_kapitel(self):

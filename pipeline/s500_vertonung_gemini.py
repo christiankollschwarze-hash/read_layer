@@ -1070,13 +1070,8 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
     aus_hash = manifest.hash_obj({k: (m.get(k) or {}).get("datei_hash") for k in alle})
     g.metrik("ausgabe_hash", aus_hash)
     g.metrik("je_sprache", je_sprache)
-    st0 = status.vor_lauf(werk, STAGE)
-    if st0.get("zustand") == "frei" and (st0.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash and not probe:
-        for x in g.pruefungen:
-            if not x["ok"] and x["bei_fehler"] == "mensch" and x["name"] != "kosten":
-                x["bei_fehler"] = "hinweis"
-                x["text"] += " [Mensch-Freigabe gilt, Audio unveraendert]"
+    if not probe:
+        g.freigabe(aus_hash, "Audio unveraendert", ausser=("kosten",))
     if not trocken:
         # 05.12.2026: Lauf mit --lang ergaenzt, statt die andere Sprache zu loeschen (510 prueft je_sprache)
         m.meta.update({"je_sprache": dict(m.meta.get("je_sprache") or {}, **je_sprache), "ausgabe_hash": aus_hash, "regler": rg})

@@ -67,6 +67,8 @@ label.wahl.an{border-color:var(--ink);background:var(--tint)}
 .b310{display:grid;grid-template-columns:110px 1fr 1fr 230px;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45}
 .b310.kopf{font-weight:600;font-size:12px;color:var(--ink-3)}.b310.geaendert{background:color-mix(in srgb,var(--s-mensch) 7%,transparent);font-weight:400}
 .b310 .neu{cursor:text}.b310 .neu:hover{background:var(--tint)}.b310 textarea{width:100%;min-height:80px}
+.stimmwahl{font-weight:600;text-align:left;white-space:nowrap}.stimmwahl.leer{color:var(--s-stopp);border-color:var(--s-stopp)}
+tr.belegt410 td{opacity:.55}tr.nah410{background:color-mix(in srgb,var(--s-mensch) 9%,transparent)}
 .kapt td{padding:4px 6px}.kapt tr.sel{background:var(--tint)}
 .b330{display:grid;grid-template-columns:110px 1fr 1fr 1fr 230px;gap:6px 12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45}
 .b330.kopf{font-weight:600;font-size:12px;color:var(--ink-3)}.b330.geaendert{background:color-mix(in srgb,var(--s-mensch) 7%,transparent);font-weight:400}
@@ -148,15 +150,27 @@ async function start(){
   $("wer").innerHTML=n.nutzer.map(u=>`<option value="${esc(u.id)}" ${u.id==(sessionStorage.getItem("wer")||n.standard)?"selected":""}>${esc(u.id)} (${esc(u.rolle)})</option>`).join("");
   try{HILFE=await (await fetch("/api/hilfe")).json();}catch(e){HILFE={};}
   let hashAlt=location.hash;
-  window.onhashchange=()=>{const u=ungesichert();
+  window.onhashchange=()=>{const andres=decodeURIComponent(location.hash.slice(1)).split("/")[0]!=decodeURIComponent(hashAlt.slice(1)).split("/")[0];
+    const vm=andres?Object.keys(MON).filter(vorgemerkt):[];   // anderes Werk: Auswahl darf nicht mitwandern
+    const u=ungesichert()||(vm.length?`Noch nicht übernommene Auswahl in ${vm.join(", ")}.`:"");
     if(u&&!confirm(u+"\n\nTrotzdem wechseln und Änderungen verwerfen?")){history.replaceState(null,"",hashAlt);return;}
+    if(andres)for(const m of Object.values(MON))if(m.leer&&m.E)m.E=m.leer();
     hashAlt=location.hash;ED=null;if(MON["120"])MON["120"].TE={k:null,edits:{},grund:"",meldung:""};laden();};
-  window.addEventListener("beforeunload",e=>{if(ungesichert()){e.preventDefault();e.returnValue="";}});
+  window.addEventListener("beforeunload",e=>{if(ungesichert()||Object.keys(MON).some(vorgemerkt)){e.preventDefault();e.returnValue="";}});
   laden();ampelPoll();
 }
 // Ungespeicherte Editor-Aenderungen (100 Rohtext, 120 Text-Editor) nicht still verwerfen (28.11.2026)
 function ungesichert(){if(ED&&edGeaendert)return "Der Rohtext im Editor ist geändert und noch nicht gespeichert.";
   if(M&&M.stage&&M.stage.stage=="120"&&MON["120"]&&MON["120"].teGeaendert())return `Vergleich 120: Kapitel ${MON["120"].TE.k} ist geändert und noch nicht gespeichert.`;return "";}
+// Auswahl im Monitor, die noch nicht uebernommen ist (12.12.2026: "neu pruefen" oben lief still ohne sie)
+function vorgemerkt(st){const m=MON[st];if(!m||!m.E||!m.leer)return false;
+  const ohne=["grund","kogrund","probe","probeLg","startLg"];            // Begründung/Ansicht zählt nicht als Änderung
+  const kern=x=>{if(x instanceof Set)x=[...x];if(x===null||typeof x!="object")return x;   // leere Fächer (z. B. je Sprache) auch nicht
+    if(Array.isArray(x))return x.length?x.map(v=>kern(v)??null):undefined;
+    const o=Object.entries(x).filter(([k])=>!ohne.includes(k)).map(([k,v])=>[k,kern(v)]).filter(([,v])=>v!==undefined).sort((p,q)=>p[0]<q[0]?-1:1);
+    return o.length?Object.fromEntries(o):undefined;};
+  const f=x=>JSON.stringify(kern(x));
+  try{return m.geaendert?!!m.geaendert():f(m.E)!=f(m.leer());}catch(e){return false;}}
 let ladeNr=0;
 async function laden(){
   const nr=++ladeNr,z=ziel();if(!z.id){$("gate").innerHTML="Aufruf: /monitor#&lt;book-id&gt;/&lt;stage&gt;";return;}
@@ -223,10 +237,11 @@ function gateZeigen(){
     for(const z of rs)if(z.ziel&&z.ziel!=s.stage)kn.push(`<button onclick="laufLos('ab','${esc(z.ziel)}')">Rücksprung ${esc(z.ziel)}${z.scope?" ("+esc(z.scope)+")":""}</button>`);
   }
   h+=kn.length?`<div class="akt">${kn.join("")}</div>`:"";
-  if(s.zustand=="mensch"&&r.entscheiden.ok)h+=freigabeHtml("1");
+  const frage=r.entscheiden.ok&&entscheidungOffen(s);   // auch bei Teilstopp: offene Teile bleiben entscheidbar
+  if(frage)h+=freigabeHtml("1");
   h+=stageDetails(s);
   $("gate").innerHTML=h;
-  const f2=$("freigabe2");if(f2)f2.innerHTML=s.zustand=="mensch"&&r.entscheiden.ok?`<div class="box">${freigabeHtml("2")}</div>`:"";
+  const f2=$("freigabe2");if(f2)f2.innerHTML=frage?`<div class="box">${freigabeHtml("2")}</div>`:"";
 }
 // Mitlaufende Stages (CK 28.11.2026): rein automatische Stages sind für Kurator und Verlag ausgeblendet. Ihre Funktion
 // (stage_hilfe.json „mitlauf“) und ihr Prüfergebnis zeigt die Zielstage im Abschnitt „Läuft automatisch mit“; hält eine
@@ -294,7 +309,17 @@ async function halt700(sc,halt){
   const e={};if(halt){const g=prompt("Grund fürs Zurückhalten von "+sc+" (Pflicht):");if(!g||!g.trim())return;e.zurueckhalten=[sc];e.grund=g.trim();}else e.liefern=[sc];
   await speichern(e,"700");
 }
+// Entscheidung offen: Stage oder mindestens ein Teil auf „mensch“ – ein Stopp an einem anderen Teil verdeckt sie nicht
+function entscheidungOffen(s){return s.zustand=="mensch"||Object.values(s.teile||{}).some(t=>t.zustand=="mensch");}
+function quelleFremd(){const s=M.stage;return s.stage=="120"&&s.zustand=="mensch"&&(s.gruende||[]).concat(s.befunde||[]).find(g=>String(g).includes("raw_modernized.txt ausserhalb"));}
+function quelleNeu(k){const g=$("ausgrund"+k).value.trim();if(!g){alert("Begründung ist Pflicht");$("ausgrund"+k).focus();return;}speichern({quelle:"neu",grund:g});}
 function freigabeHtml(k){
+  if(quelleFremd())return `<div class="freigabe"><h3>Entscheidung nötig: Welche Textfassung gilt?</h3>
+   <div>Die Textdatei des Werks wurde außerhalb von 120 geändert und weicht von den Kapiteln aus 120 ab (Wortzahlen oben unter „Befunde“). Alle folgenden Stages lesen diese Datei.</div>
+   <div class="akt"><input type="text" id="ausgrund${k}" placeholder="Begründung (Pflicht)" size="52">
+    <button class="haupt" onclick="quelleNeu('${k}')">Neue Fassung aus 120 übernehmen</button>
+    <button onclick="entscheide('frei','${k}')">Bestehende Fassung behalten</button></div>
+   <div class="klein">Übernehmen sichert die alte Datei und kostet selbst nichts. Danach laufen die Folge-Stages für geänderte Stellen neu; Übersetzung und Audio können dabei Kosten verursachen. Behalten gilt, solange sich keiner der beiden Texte ändert.</div></div>`;
   if(M.stage.nur_kosten)return `<div class="freigabe"><h3>Kostenfreigabe nötig</h3>
    <div class="klein">${M.stage.stage} wartet nur auf die Kostenfreigabe. „Freigeben – weiter in der Kette“ würde nichts vertonen und ist hier gesperrt: Kostenfreigabe je Sprache unten im Monitor erteilen – danach läuft ${M.stage.stage} los.</div>
    <div class="akt"><input type="text" id="ausgrund${k}" placeholder="Begründung (Pflicht)" size="52">
@@ -420,12 +445,17 @@ async function laufLos(modus,von,live){
   const r=await api(`/api/werk/${B()}/lauf`,{modus,von,live:!!live,wer:$("wer").value});
   if(!r.ok)alert(r.fehler);else laufZeigen(r.lauf);
 }
-function pruefen(){laufLos("nur",M.stage.stage);}
-async function speichern(eingabe,stage){
+function pruefen(){
+  const st=M.stage.stage,m=MON[st];
+  if(m&&m.los&&vorgemerkt(st)){
+    if(confirm(`Du hast in ${st} etwas ausgewählt oder geändert, das noch nicht übernommen ist.\n\nOK = jetzt übernehmen und ${st} neu prüfen\nAbbrechen = nichts tun`))m.los(false);
+    return;}
+  laufLos("nur",st);}
+async function speichern(eingabe,stage,ohneFrage){
   const body={...eingabe,wer:$("wer").value},st=stage||M.stage.stage;
   const v=await api(`/api/werk/${B()}/monitor/${st}`,{...body,nur_vorschau:true});
   if(!v.ok){alert(v.fehler);return;}
-  if(!confirm("Übernehmen und "+(stage&&monZiel(st)!=st?"die Prüfung neu laufen lassen":st+" neu prüfen")+"?\n\n"+v.cmd.replace(/--rohtext-aus=\S+/,"--rohtext-aus=<Editor>").replace(/--absatz-datei=\S+/,"--absatz-datei=<Text-Editor>")))return;
+  if(!ohneFrage&&!confirm("Übernehmen und "+(stage&&monZiel(st)!=st?"die Prüfung neu laufen lassen":st+" neu prüfen")+"?\n\n"+v.cmd.replace(/--rohtext-aus=\S+/,"--rohtext-aus=<Editor>").replace(/--absatz-datei=\S+/,"--absatz-datei=<Text-Editor>")))return;
   const r=await api(`/api/werk/${B()}/monitor/${st}`,body);
   if(!r.ok)alert(r.fehler);else{ED=null;laufZeigen(r.lauf);return true;}
 }
@@ -856,6 +886,7 @@ MON["120"]={
     if(mod&&fehltK)return k("",`<button class="haupt" onclick="MON['120'].modStart()">Modernisierung starten (~${d.kosten_usd.toLocaleString("de-DE",{minimumFractionDigits:2})} $)</button>`,`${ok} ${fehltK} von ${d.kapitel.length} Kapiteln sind noch nicht modernisiert.`);
     if(F)return k("",`<button class="haupt" onclick="document.querySelector('.t120f').scrollIntoView({block:'center'})">Fremdsprachige Zitate entscheiden</button>`,`${ok} ${F} fremdsprachige Zitate warten auf eine Entscheidung.`,1);
     if(A)return k("",`<button class="haupt" onclick="$('abk120').scrollIntoView()">Abkürzungen entscheiden</button>`,`${ok} ${A} Abkürzungen warten auf eine Entscheidung.`,1);
+    if(quelleFremd())return k("",`<span class="klein">oben wählen: neue Fassung übernehmen oder bestehende behalten</span>`,`${ok} Offen ist nur, welche Textfassung gilt.`,1);
     if(z=="mensch"||z=="stopp")return k("",`<button class="haupt" onclick="MON['120'].nurAuff=true;MON['120'].zeige(MON['120'].TE.k||1);">Auffällige Absätze im Vergleich prüfen</button> <span class="klein">danach oben „Freigeben“</span>`,`${ok} Die Prüfung meldet Auffälligkeiten (siehe oben).`,1);
     if(z=="frei"&&ml)return k("",mlKnopf,`${ok} 120 ist fertig, aber die automatische Prüfung „${esc(ml.name)}“ ist noch nicht gelaufen – ohne sie geht es nach 120 nicht weiter.`,1);
     if(z=="frei")return k("",`<a class="knopf haupt" href="#${encodeURIComponent(M.book_id)}/195">Weiter zu 195</a>`,`${ok} 120 ist fertig${mod?" – Text modernisiert":""}.`);
@@ -2104,7 +2135,7 @@ MON["410"]={
       <span>Archiv</span><span>${d.archiv.belegt}/${d.archiv.max} Plätze${d.reihe?` · Reihe ${esc(d.reihe)} Teil ${esc(d.teil??"?")}`:""}${d.trennregel.D_ziel?` · Trennregel v${esc(d.trennregel.version)}: D ≥ ${d.trennregel.D_schwelle} (Ziel ${d.trennregel.D_ziel})`:""}</span>
       <span>Steckbriefe</span><span>${sb.vorhanden?`${sb.gerettet?'<span class="z mensch">nur gerettet</span> ':""}${esc(sb.herkunft||"")} Erzähler: ${esc(sb.erzaehler.erzaehlform||"?")}${sb.erzaehler.ich_figur?" ("+esc(sb.erzaehler.ich_figur)+")":""} · Genre ${esc(sb.erzaehler.genre_stimme||"?")} · ${this.merk(sb.erzaehler.merkmale)}${d.hoerspiel?` · Figuren mit Steckbrief ${sb.figuren}/${d.figuren210.length}`:""}
         ${sb.fehlend.length?`<br><span class="klein">ohne Steckbrief (Statisten): ${esc(sb.fehlend.join(", "))} → <a href="#${esc(M.book_id)}/210">210</a> bzw. Steckbriefe neu</span>`:""}
-        ${sb.fremd.length?`<br><span class="klein">nicht in 210 (ignoriert): ${esc(sb.fremd.join(", "))}</span>`:""}
+        ${sb.fremd.length?`<br><span class="klein">nicht in der Besetzung (ignoriert): ${esc(sb.fremd.join(", "))}</span>`:""}
         ${sb.hinweise?`<br><span class="klein">Hinweis: ${esc(sb.hinweise)}</span>`:""}`:"–"}</span>
       <span>Besetzung</span><span>${d.gruppen.map((g,i)=>{const nb=g.zeilen.reduce((a,z)=>a+z.befunde.length,0),n=nE(g)+g.zeilen.filter(z=>z.rolle=="figur"&&E.figur[z.figur]).length;
         return `<button class="${i==this.g?"haupt":""}" onclick="MON['410'].wechsel(${i})">${esc(g.lg)} · ${esc(g.stufe)} (${esc(g.engine)}) · ${g.zeilen.length} Rollen${nb?" · "+nb+" Befunde":""}${n?" · "+n+" geändert":""}</button>`;}).join(" ")}</span>
@@ -2142,18 +2173,19 @@ MON["410"]={
       return `<tr class="${neu||stat||kk!=null?"sel":""}">
        <td><b>${fig?esc(z.figur):"Erzähler"}</b>${!fig&&z.figur&&z.figur!="Erzaehler"?` <span class="klein">(Ich: ${esc(z.figur)})</span>`:""}${fig&&z.name_lg&&z.name_lg!=z.figur?`<br><span class="klein">${esc(z.name_lg)}</span>`:""}
         ${fig?`<br><span class="klein">${esc(z.gewicht||"")} · ${z.anteil??"?"} %${z.kurz?" · "+esc(z.kurz):""}</span>`:""}${fig&&G.geschichten?`<br><span class="klein">Geschichten: ${z.geschichten?z.geschichten.map(i=>esc((G.geschichten[i]||{}).name||i)).join(", "):"nicht gefunden (gilt überall)"}</span>`:""}<br><span class="klein">${this.merk(z.merkmale)}</span></td>
-       <td>${z.stimme?`<b>${esc(z.stimme)}</b>${si.rufname?` <span class="klein">„${esc(si.rufname)}“</span>`:""} ${this.quelle(si)}<br><span class="klein">${esc(si.kurz||"")}</span><br><span class="klein">${esc(z.quelle||"")} · ${esc(si.status||si.art||"")}${z.gemini_id&&z.gemini_id!=z.stimme?" · "+esc(z.gemini_id):""}</span>`:'<span class="err">unbesetzt</span>'}
+       <td><button class="stimmwahl${z.stimme?"":" leer"}" title="Stimme wählen" aria-expanded="${this.offen==="z"+i}" onclick="MON['410'].auf(${i})">${z.stimme?esc(z.stimme):"unbesetzt"} ${this.offen==="z"+i?"▴":"▾"}</button>${z.stimme?`${si.rufname?` <span class="klein">„${esc(si.rufname)}“</span>`:""} ${this.quelle(si)}<br><span class="klein">${esc(si.kurz||"")}</span><br><span class="klein">${esc(z.quelle||"")} · ${esc(si.status||si.art||"")}${z.gemini_id&&z.gemini_id!=z.stimme?" · "+esc(z.gemini_id):""}</span>`:""}
+        ${z.befunde.filter(b=>b!="unbesetzt").map(b=>`<span class="z ${(this.BF[b]||["mensch"])[0]}">${esc((this.BF[b]||[0,b])[1])}</span>`).join(" ")}
         ${z.vorgabe?`<br><span class="klein">Vorgabe ${esc(z.vorgabe)} <a href="javascript:MON['410'].vorgabeWeg(${i})" title="Vorgabe entfernen">✕</a></span>`:""}
-        ${neu?`<br><span class="geaendert">→ ${neu=="@neu"?"neu entwerfen":neu=="-"?"Vorgabe entfernen":esc(neu)}</span>`:""}${z.grund?`<br><span class="err klein">${esc(z.grund)}</span>`:""}</td>
-       <td>${this.probe(z.probe)}</td>
+        ${neu?`<br><span class="geaendert">→ ${neu=="@neu"?"neu entwerfen":neu=="-"?"Vorgabe entfernen":esc(neu)}</span>`:""}${this.fest(neu)?this.naheHtml(G,z,neu)+this.bestKnopf(d,G,z,i,neu):""}${z.grund?`<br><span class="err klein">${esc(z.grund)}</span>`:""}
+        ${fig?`<br><label class="klein"><input type="checkbox" style="width:auto;min-width:0" ${stat?"checked":""} onchange="MON['410'].statist(${i},this.checked)"> Statist</label>`:""}</td>
+       <td>${this.probe(this.fest(neu)?(z.kandidaten.find(x=>x.name==neu)||{}).probe:z.probe)}</td>
        <td>${z.passung??"–"}${z.passung!=null&&z.passung<schw?' <span class="z mensch"></span>':""}</td>
        <td>${z.grundton_hz?Math.round(z.grundton_hz)+" Hz":"–"}${z.grundton_ok===false?`<br><span class="klein err">${esc(z.grundton_grund||"")}</span>`:""}</td>
        <td>${fig?`${t.status?`<span class="z ${t.status=="ok"?"frei":t.status=="unbekannt"?"":"mensch"}">${esc(t.status)}</span>`:"–"}${t.D!=null?` D ${(+t.D).toFixed(2)}`:""}`:""}</td>
        <td>${fig&&hs?`${G.fish&&z.vc_abstand?`<span class="klein ${z.vc_abstand.ht<2?"err":""}">VC-Ziel ${z.vc_abstand.ht} HT zu ${esc(z.vc_abstand.figur)}</span><br>`:""}<input type="number" step="0.01" min="${d.grenzen.formant_min}" max="${d.grenzen.formant_max}" value="${kv[0]}" placeholder="Formant" style="width:62px" onchange="MON['410'].ko(${i},this.value,null)">
          <input type="number" step="0.5" min="-${d.grenzen.tonhoehe_max}" max="${d.grenzen.tonhoehe_max}" value="${kv[1]}" placeholder="HT" style="width:48px" onchange="MON['410'].ko(${i},null,this.value)">${k.grund?`<br><span class="klein">${esc(k.grund)}</span>`:""}`:""}</td>
        ${G.fish&&hs?`<td>${fig?this.fishZelle(z,i,lg):'<span class="klein">ohne Grundhaltung</span>'}</td>`:""}
-       <td>${z.befunde.map(b=>`<span class="z ${(this.BF[b]||["mensch"])[0]}">${esc((this.BF[b]||[0,b])[1])}</span>`).join(" ")}</td>
-       <td><button onclick="MON['410'].auf(${i})">${this.offen==="z"+i?"zu":"umbesetzen"}</button>${fig?`<br><label class="klein"><input type="checkbox" ${stat?"checked":""} onchange="MON['410'].statist(${i},this.checked)"> Statist</label>`:""}</td></tr>
+       </tr>
        ${this.offen==="z"+i?`<tr><td colspan="10">${this.wahl(d,G,z,"z"+i)}</td></tr>`:""}`;};
     const szeile=(s,i)=>{const neu=E.figur[s.figur],weg=E.statist_weg.has(s.figur);
       return `<tr class="${neu||weg?"sel":""}"><td><b>${esc(s.figur)}</b><br><span class="klein">${esc(s.gewicht||"")} · ${s.anteil??"?"} %${s.kurz?" · "+esc(s.kurz):""}</span></td>
@@ -2164,8 +2196,10 @@ MON["410"]={
      ${G.geschichten?`<div class="klein">Getrenntes Casting: ${G.geschichten.length} Geschichten (${G.geschichten.map(x=>esc(x.name)).join(", ")}); je Figur steht, wo sie vorkommt.</div>`:""}
      ${G.engine=="chatterbox"?`<div class="klein">LoRA-Adapter: ${G.adapter?esc(G.adapter.name)+" v"+esc(G.adapter.version??"?"):"keiner"} ${G.adapter_ok?"":`<span class="err">${esc(G.adapter_grund||"nicht freigegeben")}</span>`}</div>`:""}
      ${G.fish?`<div class="klein"><b>Motor Fish</b>: Die Erzählerstimme spielt alle Figuren per Grundhaltung (Englisch, ≤ 120 Zeichen, wird nicht gesprochen); 510 tapeziert danach die Figurenstimme per Voice Conversion (VC-Ziel = Archivstimme). „Fish-Probe“ = Erzähler mit Grundhaltung (Cent-Betrag), „+ VC“ zusätzlich mit Figurenstimme und Korrektur (Modal-GPU, ~2 min).</div>`:""}
-     <table class="kapt t210"><tr><th>Rolle</th><th>Stimme</th><th>Hörprobe</th><th>Passung</th><th>Grundton</th><th>${hs?"Abstand zum Erzähler":""}</th><th>${hs?"Korrektur":""}</th>${G.fish&&hs?"<th>Fish-Grundhaltung · Probe</th>":""}<th>Befunde</th><th></th></tr>
-      ${G.zeilen.map(zeile).join("")}</table>
+     <div class="klein">Auf die Stimme (oder „unbesetzt“) klicken, um eine neue zu wählen.</div>
+     <div style="overflow-x:auto"><table class="kapt t210"><tr><th>Rolle</th><th>Stimme</th><th>Hörprobe</th><th>Passung</th><th>Grundton</th><th>${hs?"Abstand zum Erzähler":""}</th><th>${hs?"Korrektur":""}</th>${G.fish&&hs?"<th>Fish-Grundhaltung · Probe</th>":""}</tr>
+      ${G.zeilen.map(zeile).join("")}</table></div>
+     ${this.offeneStimmen()?`<div class="akt"><button class="haupt" ${M.rechte.lauf.ok&&!(LAUF&&LAUF.laeuft)?"":"disabled"} onclick="MON['410'].alleBestaetigen()">Alle ${this.offeneStimmen()} vorgemerkten Stimmen bestätigen</button> <span class="klein">speichert die Auswahl und prüft 410 neu (0 $)</span></div>`:""}
      ${hs?`<div class="klein">Abstand = Trennregel F0 × Stimmtraktlänge gegen den Erzähler des Werks (ok / knapp / zu nah). Korrektur = Formantfaktor ${d.grenzen.formant_min}–${d.grenzen.formant_max} und Tonhöhe ±${d.grenzen.tonhoehe_max} HT nach der Vertonung (510); gemessen wird erst in 540. Reicht die Grenze nicht: umbesetzen.</div>`:""}
      ${G.statisten.length?`<h3>Statisten (sprechen mit der Erzählerstimme) · ${G.statisten.length}</h3><table class="kapt t210">${G.statisten.map(szeile).join("")}</table>`:""}</div>`;
   },
@@ -2187,25 +2221,37 @@ MON["410"]={
       if(this.eff(G,r)==name&&(r.rolle=="erzaehler"||z.rolle=="erzaehler"||kf(z.geschichten,r.geschichten)))return r.rolle=="erzaehler"?"Erzähler":r.figur;}
     for(const s of G.statisten){if(s===z)continue;const v=this.E.figur[s.figur];if(v==name)return s.figur+" (vorgemerkt)";}
     return null;},
+  // Zu nahe Stimmen schon bei der Auswahl (CK 12.12.2026): gegen alle besetzten und vorgemerkten Rollen, Regeln wie Gate 410
+  konflikte(G,z,name){const d=M.daten,kf=(a,b)=>!G.geschichten||a==null||b==null||a.some(x=>b.includes(x)),nah=[],T=(d.trenn||{})[G.lg]||{};let trenn=null;
+    const pruef=(v,rolle,wer,gs)=>{if(!v||v==name)return;const erz=rolle=="erzaehler"||z.rolle=="erzaehler";
+      if((erz||kf(z.geschichten,gs))&&((d.nahe||{})[name]||[]).includes(v))nah.push(wer);
+      if(erz){const s=rolle=="erzaehler"?(T[v]||{})[name]:(T[name]||{})[v];if(s&&(s=="zu_nah"||!trenn))trenn=s;}};
+    for(const r of G.zeilen)if(r!==z&&!(r.rolle!="erzaehler"&&this.E.statist.has(r.figur)))pruef(this.eff(G,r),r.rolle,r.rolle=="erzaehler"?"Erzähler":r.figur,r.geschichten);
+    for(const s of G.statisten)if(s!==z)pruef(this.fest(this.E.figur[s.figur])?this.E.figur[s.figur]:null,"figur",s.figur,null);
+    return {nah,trenn};},
+  naheHtml(G,z,name){const k=this.konflikte(G,z,name);
+    return (k.nah.length?`<br><span class="z mensch">zu nah an ${k.nah.map(esc).join(", ")}</span>`:"")+(k.trenn?`<br><span class="z mensch">${k.trenn=="zu_nah"?"kaum vom Erzähler zu trennen":"knapp am Erzähler – Korrektur"}</span>`:"");},
   wahl(d,G,z,key){
     const E=this.E,schw=E.regler.schwelle??d.regler.schwelle,fig=z.rolle!="erzaehler";
     z.kandidaten.forEach(k=>{k.belegt=this.belegtVon(G,z,k.name);});
-    z.kandidaten.sort((a,b)=>(!!a.belegt-!!b.belegt)||((b.passung??-1)-(a.passung??-1))||a.name.localeCompare(b.name));
+    z.kandidaten.forEach(k=>{const x=k.belegt?{nah:[],trenn:null}:this.konflikte(G,z,k.name);k.nah=x.nah;k.trenn=x.trenn;
+      k.rang=k.belegt?3:k.nah.length||k.trenn=="zu_nah"?2:k.trenn?1:0;});
+    z.kandidaten.sort((a,b)=>(a.rang-b.rang)||((b.passung??-1)-(a.passung??-1))||a.name.localeCompare(b.name));
     const ges=(z.merkmale||{}).geschlecht;
     let l=z.kandidaten.filter(k=>!this.gleich||!ges||ges=="neutral"||!k.geschlecht||k.geschlecht==ges||k.geschlecht=="neutral");
-    const n=l.length;if(!this.alle)l=l.slice(0,25);
+    const n=l.length,zahl=r=>l.filter(k=>k.rang==r).length,zahlen=[zahl(0),zahl(1),zahl(2),zahl(3)];
+    if(!this.alle){const frei=l.filter(k=>k.rang<3).slice(0,25);l=frei.concat(l.filter(k=>k.rang==3));}   // belegte immer zeigen
     const prompt=E.design_prompt[z.figur]??z.design_prompt_werk??(z.steckbrief||{}).stimm_beschreibung_en??z.design_prompt??"";
     const dp=d.kosten.design_stueck;
     return `<div style="padding:6px 0 10px 12px;border-left:3px solid var(--s-mensch)">
      <div class="akt"><b>Archiv · ${esc(G.engine)}</b>${this.vc(G)?` <span class="klein">Referenz für VC: nur Qwen-Stimmen, Klon-Clip in ${esc(G.lg)} (eigene Aufnahme je Sprache, kein Rückgriff auf die andere Sprache)</span>`:""} <label class="klein"><input type="checkbox" ${this.gleich?"checked":""} onchange="MON['410'].gleich=this.checked;MON['410'].neuZeichnen()"> nur passendes Geschlecht</label>
       <label class="klein"><input type="checkbox" ${this.alle?"checked":""} onchange="MON['410'].alle=this.checked;MON['410'].neuZeichnen()"> alle ${n} zeigen</label>
-      <span class="klein">sortiert nach Passung zum Steckbrief (Schwelle ${schw}); belegte Stimmen unten</span></div>
-     <table class="kapt"><tr><th>Stimme</th><th>Beschreibung</th><th>Hörprobe</th><th>Passung</th><th>Grundton</th>${fig?"<th>zum Erzähler</th>":""}<th></th></tr>
-     ${l.map(k=>{const j=z.kandidaten.indexOf(k);return `<tr${k.name==z.stimme?' class="sel"':""}><td><b>${esc(k.name)}</b>${k.rufname?` <span class="klein">„${esc(k.rufname)}“</span>`:""} ${this.quelle(k)}<br><span class="klein">${esc(k.art=="archiv"?k.status:k.art)}${k.rolle_typ?" · "+esc(k.rolle_typ):""}${k.casting=="hoertest"?" · per Hörtest":""}</span></td>
+      <span class="klein">${zahlen[0]} frei · ${zahlen[1]} knapp am Erzähler · ${zahlen[2]} zu nah an einer besetzten Stimme · ${zahlen[3]} belegt – in dieser Reihenfolge, darin nach Passung (Schwelle ${schw})</span></div>
+     <table class="kapt"><tr><th>Stimme</th><th>Beschreibung</th><th>Hörprobe</th><th>Passung</th><th>Grundton</th>${fig?"<th>zum Erzähler</th>":""}</tr>
+     ${l.map(k=>{const j=z.kandidaten.indexOf(k);return `<tr class="${k.name==z.stimme?"sel":""}${k.belegt?" belegt410":k.rang==2?" nah410":""}"><td><b>${esc(k.name)}</b>${k.belegt?` <span class="z stopp">belegt: ${esc(k.belegt)}</span>`:""}${k.nah.length?` <span class="z mensch">zu nah an ${k.nah.map(esc).join(", ")}</span>`:""}${k.trenn?` <span class="z mensch">${k.trenn=="zu_nah"?"kaum vom Erzähler zu trennen":"knapp am Erzähler"}</span>`:""}${k.rufname?` <span class="klein">„${esc(k.rufname)}“</span>`:""} ${this.quelle(k)}<br><span class="klein">${esc(k.art=="archiv"?k.status:k.art)}${k.rolle_typ?" · "+esc(k.rolle_typ):""}${k.casting=="hoertest"?" · per Hörtest":""}</span><br>${k.name==z.stimme?'<span class="klein">jetzt</span>':k.belegt?"":`<button onclick="MON['410'].waehle('${key}',${j})">${k.rang==2?"trotzdem wählen":"wählen"}</button>`}</td>
        <td class="klein">${esc(k.kurz||"")}${k.geschlecht?" · "+esc(k.geschlecht):""}</td><td>${this.probe(k.probe)}${k.referenz?`<br><span class="klein" title="${esc(k.referenz)}">Referenz ${esc(k.referenz.split("/").pop())}</span>`:""}</td>
        <td>${k.passung??"–"}${k.passung!=null&&k.passung<schw?' <span class="klein">(unter Schwelle)</span>':""}</td><td>${k.grundton_hz?Math.round(k.grundton_hz)+" Hz":"–"}</td>
-       ${fig?`<td class="klein">${k.f0_abstand!=null?"F0 "+Math.round(100*k.f0_abstand)+" %":""}${k.d_status?` · <span class="z ${k.d_status=="ok"?"frei":k.d_status=="unbekannt"?"":"mensch"}">${esc(k.d_status)}</span>`:""}${k.D!=null?" D "+(+k.D).toFixed(2):""}</td>`:""}
-       <td>${k.name==z.stimme?'<span class="klein">jetzt</span>':k.belegt?`<span class="klein">belegt: ${esc(k.belegt)}</span>`:`<button onclick="MON['410'].waehle('${key}',${j})">wählen</button>`}</td></tr>`;}).join("")}</table>
+       ${fig?`<td class="klein">${k.f0_abstand!=null?"F0 "+Math.round(100*k.f0_abstand)+" %":""}${k.d_status?` · <span class="z ${k.d_status=="ok"?"frei":k.d_status=="unbekannt"?"":"mensch"}">${esc(k.d_status)}</span>`:""}${k.D!=null?" D "+(+k.D).toFixed(2):""}</td>`:""}</tr>`;}).join("")}</table>
      ${this.vc(G)?this.qwenBox(d,z,key)+`</div>`:`<div class="akt" style="margin-top:8px"><b>Neu entwerfen</b> (Gemini Voice Design, ${dp==null?"Stückpreis nicht hinterlegt":"~"+dp.toFixed(2)+" $"} + Muster ~${d.kosten.design_muster.toFixed(2)} $; danach Hörprobe und Freigabe)</div>
      <textarea id="dp410" style="width:100%;min-height:70px" placeholder="Design-Prompt (englisch, 2–3 Sätze: Alter, Geschlecht, Tonlage, Klangfarbe, Tempo, Temperament)">${esc(prompt)}</textarea>
      <div class="akt"><button onclick="MON['410'].entwerfen('${key}')">neu entwerfen vormerken</button> <span class="klein">Kinderstimmen blockt Gemini – Kinderfiguren werden von einer erwachsenen Stimme mit leichter Stimme gesprochen.</span></div></div>`}`;
@@ -2251,6 +2297,28 @@ MON["410"]={
     const std=z.design_prompt_werk??(z.steckbrief||{}).stimm_beschreibung_en??z.design_prompt??"";
     if(t!=std)this.E.design_prompt[z.rolle=="erzaehler"?(z.figur||"Erzaehler"):z.figur]=t;
     this.setze(z,"@neu");this.offen=null;this.neuZeichnen();},
+  // Stimme bestätigen (CK 12.12.2026): vorgemerkte Stimme sofort speichern und 410 neu prüfen (0 $), ohne Umweg über „Übernehmen“
+  fest(n){return !!n&&n!="@neu"&&n!="-";},
+  offeneStimmen(){const E=this.E;return Object.values(E.erzaehler).concat(Object.values(E.figur)).filter(n=>this.fest(n)).length;},
+  bestKnopf(d,G,z,i,neu){const darf=M.rechte.lauf.ok&&!(LAUF&&LAUF.laeuft);
+    const weitere=z.rolle=="erzaehler"?d.gruppen.filter(g=>g.lg!=G.lg&&g.vorhanden&&g.zeilen.some(x=>x.rolle=="erzaehler"&&x.kandidaten.some(y=>y.name==neu))).map(g=>g.lg):[];
+    return `<br><button class="haupt" ${darf?"":"disabled"} onclick="MON['410'].bestaetigen(${i},false)">Stimme bestätigen${weitere.length?" ("+esc(G.lg)+")":""}</button>
+     ${weitere.length?`<button ${darf?"":"disabled"} onclick="MON['410'].bestaetigen(${i},true)">für ${[G.lg,...weitere].map(esc).join(" + ")} bestätigen</button>`:""}
+     <button onclick="MON['410'].verwerfen(${i})">verwerfen</button>`;},
+  async stimmenSpeichern(erz,fig){
+    const e={grund:(this.E.grund||"").trim()||"Stimme im Monitor bestätigt"};
+    if(Object.keys(erz).length)e.erzaehler=erz;if(Object.keys(fig).length)e.figur=fig;
+    if(!await speichern(e,null,true))return;
+    for(const k of Object.keys(erz))delete this.E.erzaehler[k];for(const k of Object.keys(fig))delete this.E.figur[k];
+    this.offen=null;},
+  bestaetigen(i,alle){const G=M.daten.gruppen[this.g],z=G.zeilen[i],E=this.E;
+    if(z.rolle!="erzaehler")return this.stimmenSpeichern({},{[z.figur]:E.figur[z.figur]});
+    const n=E.erzaehler[G.lg],erz={[G.lg]:n};
+    if(alle)for(const g of M.daten.gruppen)if(g.vorhanden&&g.zeilen.some(x=>x.rolle=="erzaehler"&&x.kandidaten.some(y=>y.name==n)))erz[g.lg]=n;
+    return this.stimmenSpeichern(erz,{});},
+  alleBestaetigen(){const f=o=>Object.fromEntries(Object.entries(o).filter(([k,n])=>this.fest(n)));
+    return this.stimmenSpeichern(f(this.E.erzaehler),f(this.E.figur));},
+  verwerfen(i){this.setze(M.daten.gruppen[this.g].zeilen[i],null);this.neuZeichnen();},
   vorgabeWeg(i){const z=M.daten.gruppen[this.g].zeilen[i];this.setze(z,"-");this.neuZeichnen();},
   statist(i,an){const z=M.daten.gruppen[this.g].zeilen[i],E=this.E;
     if(an){E.statist.add(z.figur);delete E.figur[z.figur];}else E.statist.delete(z.figur);
@@ -3831,13 +3899,13 @@ MON["710"]={
   naechster(d){
     const o=this.offen(d),st=M.stage.zustand;
     if(this.geaendert())return schritt(this.E.zurueck?"Werk aus dem Katalog nehmen (Dateien bleiben liegen).":"Du hast Auslieferungs-Regler geändert. Übernehmen startet 710 (0 $ LLM, nur Upload).",`<button class="haupt" onclick="MON['710'].los(false)">Übernehmen und 710 starten</button>`);
+    if(o.katalog.length)return schritt(`Oben im Kasten „Entscheidung nötig“ freigeben – das stellt das Werk in den TÆLLA-Katalog.${o.extern.length?" Die Hörbuch-Plattformen sind ein eigener Schritt (unten, „Plattform-Paket“).":""}`,"");
+    if(o.extern.length)return schritt(`Plattform-Paket ${o.extern.map(k=>esc(k.sprache)).join(", ")} herunterladen, auf den Plattformen hochladen und danach unten im Kasten „Plattform-Paket“ den Upload bestätigen. Nicht auf Plattformen ausliefern? Kanal in 700 zurückhalten.`,
+      o.extern.map(k=>{const x=M.daten.extern[k.sprache]||{};return x.paket?`<a class="knopf haupt" download="${esc(M.book_id)}_${esc(k.sprache)}_plattform.zip" href="/paket.zip?p=${encodeURIComponent(x.paket)}">Paket ${esc(k.sprache)} herunterladen</a>`:"";}).join(" ")+``);
     const z7=d.zustand_700;
     if(z7=="mensch")return schritt("Endabnahme: Produkte oben im Abschnitt „Läuft automatisch mit“ ansehen und dort abnehmen. Erst danach wird ausgeliefert.","");
     if(z7=="stopp")return schritt("Der Auslieferungs-Vertrag meldet Produkte, die noch nicht lieferbar sind. Grund und Abhilfe stehen oben unter „Läuft automatisch mit“.","");
     if(!["frei","auto"].includes(z7))return schritt("Vor der Auslieferung prüft der Auslieferungs-Vertrag, ob für jedes Produkt alles da und freigegeben ist. Er ist noch nicht gelaufen (0 $).",M.rechte.lauf.ok?`<button class="haupt" onclick="laufLos('nur','700')">Vertrag prüfen</button>`:"");
-    if(o.katalog.length)return schritt(`Oben im Kasten „Entscheidung nötig“ freigeben – das stellt das Werk in den TÆLLA-Katalog.${o.extern.length?" Die Hörbuch-Plattformen sind ein eigener Schritt (unten, „Plattform-Paket“).":""}`,"");
-    if(o.extern.length)return schritt(`Plattform-Paket ${o.extern.map(k=>esc(k.sprache)).join(", ")} herunterladen, auf den Plattformen hochladen und danach unten im Kasten „Plattform-Paket“ den Upload bestätigen. Nicht auf Plattformen ausliefern? Kanal in 700 zurückhalten.`,
-      o.extern.map(k=>{const x=M.daten.extern[k.sprache]||{};return x.paket?`<a class="knopf haupt" download="${esc(M.book_id)}_${esc(k.sprache)}_plattform.zip" href="/paket.zip?p=${encodeURIComponent(x.paket)}">Paket ${esc(k.sprache)} herunterladen</a>`:"";}).join(" ")+``);
     if(st=="stopp")return schritt("710 ist angehalten. Ursache oben unter „Befunde“ – Upload-Fehler: einfach neu starten; sonst Rücksprung.",`<button class="haupt" onclick="pruefen()">710 neu starten</button>`);
     if(["frei","auto"].includes(st))return schritt(d.zurueckgezogen?"Das Werk ist zurückgezogen (unsichtbar).":"Ausgeliefert. Das Werk ist im Katalog.","");
     return schritt("Noch nicht ausgeliefert. Tipp: erst „Probelauf“ unten – er zeigt im Lauf-Log, welche Dateien neu/geändert/verwaist wären.",`<button class="haupt" onclick="pruefen()">710 ausliefern</button>`);

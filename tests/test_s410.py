@@ -281,7 +281,7 @@ class T410(unittest.TestCase):
         self.antworten = [json.dumps(sb(genre="anderes", erz_m={"geschlecht": "w", "alter": "kind"}))]
         g = self.lauf()
         self.assertEqual(g.ergebnis["ergebnis"], "stopp")
-        self.assertTrue(any("Erzaehler besetzt (unbesetzt" in x for x in g.ergebnis["gruende"]))
+        self.assertTrue(any("Erzaehlerstimme noch nicht gewaehlt" in x for x in g.ergebnis["gruende"]))
         g = self.lauf(regler={"erzaehler": ["Charon"]})              # Vorgabe Standardstimme (Klon de)
         self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())
         self.assertTrue(any("Passung" in h for h in g.ergebnis["hinweise"]))
@@ -485,6 +485,22 @@ class T410(unittest.TestCase):
         self.assertTrue(any("doppelt: w_jung" in x for x in g.ergebnis["gruende"]), g.bericht())
         self.assertFalse(P._regler_gueltig(dict(P.REGLER_STD, geschichten="c1-c3")))
         self.assertEqual([x["kapitel"] for x in P.geschichten_bauen(data, "en", "c002")], [["c001"], ["c002"]])
+
+    def test_unterscheidbar_mindestabstand(self):
+        """12.12.2026: Monitor 410 markiert zu nahe Stimmen vorab – gleiche Regel wie das Gate, Abstand als Parameter."""
+        m = {"geschlecht": "m", "tonlage": "mittel"}
+        a, b = {"name": "a", "merkmale": m, "grundton_hz": 100}, {"name": "b", "merkmale": m, "grundton_hz": 110}
+        self.assertEqual([vr.unterscheidbar(a, [b])[0], vr.unterscheidbar(b, [a])[0]], [False, False])
+        self.assertTrue(vr.unterscheidbar(a, [b], 0.05)[0])
+        self.assertFalse(vr.unterscheidbar(a, [b], 0.12)[0])
+
+    def test_monitor_figuren_aus_lektorat(self):
+        """12.12.2026 (The Charwoman): Figuren aus 420 stehen nicht in 210 und muessen im Monitor besetzbar sein."""
+        from cockpit import werk_api as W
+        c = {"rollen": {"de": {"premium": {"ensemble": [{"figur": "Neu 420"}], "statisten": [{"figur": "Statist 420"}]}}},
+             "steckbriefe": {"erzaehler": {"ich_figur": "Ich"}}}
+        self.assertEqual(W._m410_figuren(c, ["Alice"]), ["Neu 420", "Statist 420", "Ich"])
+        self.assertEqual(W._m410_figuren(None, ["Alice"]), ["Alice"])
 
     def test_cli(self):
         with contextlib.redirect_stdout(io.StringIO()):

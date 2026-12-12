@@ -158,7 +158,7 @@ function ausnahmeZeile(s,sc,z){
 async function ausnahme(art,stage,scope,nach,k){
   const grund=$("gr_"+k).value.trim();if(!grund){alert("Grund ist Pflicht");$("gr_"+k).focus();return;}
   const r=await api(`/api/werk/${B()}/aktion`,{art,stage,scope,nach,grund,wer:$("wer").value});
-  if(!r.ok)alert(r.fehler);laden();
+  if(!r.ok)alert(r.fehler);else if(r.hinweis)alert(r.hinweis);laden();
 }
 const reglerId=(st,x)=>`rg_${st}_${x.flag.replace(/\W/g,"")}`;
 function reglerHtml(s){

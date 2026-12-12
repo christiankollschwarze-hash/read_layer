@@ -399,7 +399,8 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
     g.metrik("ausgabe_hash", aus_hash)
     g.metrik("je_sprache", je_sprache)
     st0 = status.vor_lauf(werk, "510")
-    frei_alt = st0.get("zustand") == "frei" and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash
+    frei_alt = status.freigabe_gilt(werk, "510", aus_hash) or (
+        st0.get("zustand") == "frei" and (st0.get("metriken") or {}).get("ausgabe_hash") == aus_hash)
     mensch_immer = not (frei_alt or (nachrunde and st0.get("zustand") == "frei")) and not trocken
     if frei_alt:
         for x in g.pruefungen:

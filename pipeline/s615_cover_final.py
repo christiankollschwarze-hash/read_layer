@@ -426,8 +426,8 @@ def run(werk, wer=None, neu=False, titel_neu=None, umbruch=None, schrift=None, p
         sp = ""
         if var == "audio" and ents.get("sprecher", "an") != "aus":
             sp = sprecher(werk, lg)
-            if not sp and status.zustand(werk, "410") not in status.FREI:
-                print(f"[615] {scope}: wartet auf Freigabe 410 (Sprecher) – uebersprungen")
+            if not sp and not g.vorgaenger([("410", None)], schreiben=not trocken):
+                print(f"[615] {scope}: {g.ergebnis['gruende'][0]} (Sprecher) – uebersprungen")
                 continue
             g.pflicht("sprecher", bool(sp), ruecksprung="410", text="Sprecher aus casting.json (Freigabe 410)")
         elif var == "audio":
@@ -497,14 +497,8 @@ def run(werk, wer=None, neu=False, titel_neu=None, umbruch=None, schrift=None, p
         g.metrik("eingang_hash", eingang)
 
         # Entscheidung: Sichtfreigabe einmal je Werk
-        alt = (st.get("teile") or {}).get(scope) or {}
-        mensch_gilt = alt.get("zustand") == "frei" and (alt.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (alt.get("metriken") or {}).get("ausgabe_hash") == ausgabe_hash
+        mensch_gilt = g.freigabe(ausgabe_hash, "Cover unveraendert")
         if mensch_gilt:
-            for p in g.pruefungen:
-                if not p["ok"] and p["bei_fehler"] == "mensch":
-                    p["bei_fehler"] = "hinweis"
-                    p["text"] += " [Mensch-Freigabe gilt, Cover unveraendert]"
             immer, grund = False, None
         elif werk_frei or reihe_folge:
             immer, grund = False, None

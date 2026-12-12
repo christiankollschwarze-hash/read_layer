@@ -181,7 +181,7 @@ class T700(Basis):
         z = {p["scope"]: p for p in d["produkte"]}
         self.assertEqual(z["en:text:epub"]["zustand"], "frei")
         self.assertTrue(all(not a["befunde"] for a in z["en:text:epub"]["artefakte"]))
-        self.assertEqual(z["en:hoerbuch-premium:extern"]["zustand"], "stopp")
+        self.assertEqual(z["en:hoerbuch-premium:extern"]["zustand"], "offen")      # 520 nie gelaufen -> wartet
         a = W._m700_argv("w", {"zurueckhalten": ["en:hoerbuch-premium:extern"], "grund": "kein Gemini extern"}, "CK")
         self.assertEqual(a[-2:], ["--zurueckhalten=en:hoerbuch-premium:extern", "--grund=kein Gemini extern"])
         for e in ({"zurueckhalten": ["en:hoerbuch-premium:extern"]}, {"zurueckhalten": ["fr:text:epub"], "grund": "x"},
@@ -196,7 +196,7 @@ class T700(Basis):
     def test_nicht_mehr_bestellt_entfaellt(self):
         self.werk(produkte=TEXT_EPUB + [{"sprache": "en", "inhalt": "text", "kanaele": ["taella"]}])
         self.lauf()
-        self.assertEqual(S.zustand("w", "700", scope="en:text:taella"), "stopp")   # 640 fehlt
+        self.assertEqual(S.zustand("w", "700", scope="en:text:taella"), "offen")   # 640 nie gelaufen -> wartet
         b = json.load(open(os.path.join(self.r, "w", "book.json"), encoding="utf-8"))
         b["produkte"] = TEXT_EPUB
         dump(b, os.path.join(self.r, "w", "book.json"))

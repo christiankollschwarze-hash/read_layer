@@ -576,16 +576,8 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
     aus_hash = manifest.hash_obj({lg: {t: (data["content"][t] or {}).get(lg) for t in ids} for lg in ziele}
                                  | {"_flags": qr_flag})
     g.metrik("ausgabe_hash", aus_hash)
-    st = status.laden(werk)["stages"].get(STAGE) or {}
-    if st.get("zustand") == "frei" and (st.get("gate") or {}).get("ergebnis") == "mensch" \
-            and (st.get("metriken") or {}).get("ausgabe_hash") == aus_hash:
-        for p in g.pruefungen:
-            if not p["ok"] and p["bei_fehler"] == "mensch":
-                p["bei_fehler"] = "hinweis"
-                p["text"] += " [Mensch-Freigabe gilt, Ausgabe unveraendert]"
-        verlag = False
-    else:
-        verlag = b.mandant_art == "verlag"
+    gilt = g.freigabe(aus_hash, "Ausgabe unveraendert")
+    verlag = b.mandant_art == "verlag" and not gilt
     if not trocken:
         manifest.json_atomar(config.work_path(werk, "330_rueckuebersetzung"), data, indent=2)
         manifest.json_atomar(os.path.join(config.work_dir(werk), "330_pruefung.json"), pruef, indent=1)
