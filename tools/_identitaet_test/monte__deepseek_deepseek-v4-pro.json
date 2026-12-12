@@ -1,0 +1,1167 @@
+{
+ "modell": "deepseek/deepseek-v4-pro",
+ "sekunden": 182,
+ "usage": {
+  "prompt_tokens": 111450,
+  "completion_tokens": 41499,
+  "total_tokens": 152949,
+  "cost": 0.0866658417,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 111360,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0866658417,
+   "upstream_inference_prompt_cost": 0.0223465416,
+   "upstream_inference_completions_cost": 0.0643193001
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 31870,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "kosten_usd": 0.0866658417,
+ "daten": {
+  "figuren": [
+   {
+    "name": "Edmond Dantès",
+    "aliase": [
+     "Edmond Dantès",
+     "Dantès",
+     "Edmond",
+     "le jeune marin",
+     "le second",
+     "le prisonnier",
+     "le numéro 34",
+     "M. Dantès",
+     "le capitaine Dantès",
+     "le futur capitaine"
+    ],
+    "geschlecht": "m",
+    "rolle": "Seemann, Second auf der Pharaon, später Gefangener im Château d'If",
+    "beziehungen": [
+     "Sohn von Père Dantès",
+     "Verlobter von Mercédès",
+     "Second von Kapitän Leclère"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Je m'appelle Edmond Dantès, monsieur, répondit le jeune homme d'une voix calme et sonore."
+   },
+   {
+    "name": "M. Morrel",
+    "aliase": [
+     "M. Morrel",
+     "monsieur Morrel",
+     "l'armateur",
+     "Morrel"
+    ],
+    "geschlecht": "m",
+    "rolle": "Reeder der Pharaon",
+    "beziehungen": [
+     "Neffe von Policar Morrel",
+     "Arbeitgeber von Dantès"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Policar Morrel"
+    ],
+    "beleg": "Ah! c'est vous, Dantès! cria l'homme à la barque; qu'est-il donc arrivé..."
+   },
+   {
+    "name": "Danglars",
+    "aliase": [
+     "Danglars",
+     "M. Danglars",
+     "l'agent comptable",
+     "le comptable"
+    ],
+    "geschlecht": "m",
+    "rolle": "Zahlmeister auf der Pharaon, Intrigant",
+    "beziehungen": [
+     "Feind von Edmond Dantès",
+     "Komplize von Fernand und Caderousse"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Eh bien, monsieur Morrel, dit Danglars, vous savez le malheur, n'est-ce pas?"
+   },
+   {
+    "name": "Caderousse",
+    "aliase": [
+     "Caderousse",
+     "le voisin Caderousse",
+     "le tailleur"
+    ],
+    "geschlecht": "m",
+    "rolle": "Nachbar der Dantès, Schneider",
+    "beziehungen": [
+     "Nachbar von Père Dantès",
+     "Bekannter von Danglars"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Eh! te voilà donc revenu, Edmond? dit-il avec un accent marseillais..."
+   },
+   {
+    "name": "Mercédès",
+    "aliase": [
+     "Mercédès",
+     "la belle Mercédès",
+     "la Catalane",
+     "Mlle Mercédès",
+     "la fiancée",
+     "Mme Dantès"
+    ],
+    "geschlecht": "w",
+    "rolle": "Verlobte von Edmond Dantès",
+    "beziehungen": [
+     "Verlobte von Edmond",
+     "Cousine von Fernand (wie eine Schwester)"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Mercédès! cria une voix joyeuse au-dehors de la maison..."
+   },
+   {
+    "name": "Fernand",
+    "aliase": [
+     "Fernand",
+     "le Catalan",
+     "le cousin",
+     "le frère"
+    ],
+    "geschlecht": "m",
+    "rolle": "Fischer, Rivale von Dantès",
+    "beziehungen": [
+     "Cousin von Mercédès",
+     "verliebt in Mercédès"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Je vous ai répondu cent fois, Fernand, et il faut en vérité que vous soyez bien ennemi de vous-même..."
+   },
+   {
+    "name": "Père Dantès",
+    "aliase": [
+     "le père Dantès",
+     "le vieux Dantès",
+     "le vieillard",
+     "père Dantès",
+     "le père",
+     "le bonhomme"
+    ],
+    "geschlecht": "m",
+    "rolle": "Vater von Edmond Dantès",
+    "beziehungen": [
+     "Vater von Edmond Dantès"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Mon père, mon bon père! ... Le vieillard poussa un cri et se retourna..."
+   },
+   {
+    "name": "Gérard de Villefort",
+    "aliase": [
+     "M. de Villefort",
+     "Villefort",
+     "le substitut du procureur du roi",
+     "M. le substitut",
+     "Gérard",
+     "le magistrat",
+     "le juge",
+     "le procureur du roi"
+    ],
+    "geschlecht": "m",
+    "rolle": "Substitut des Staatsanwalts, später Staatsanwalt",
+    "beziehungen": [
+     "Sohn von Noirtier",
+     "Verlobter von Renée de Saint-Méran",
+     "später Ehemann von Renée"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Monsieur de Villefort, dit le roi, entrez."
+   },
+   {
+    "name": "Noirtier",
+    "aliase": [
+     "M. Noirtier",
+     "Noirtier",
+     "le père de Villefort",
+     "le girondin",
+     "le sénateur",
+     "Noirtier de Villefort",
+     "le comte Noirtier"
+    ],
+    "geschlecht": "m",
+    "rolle": "Vater von Villefort, ehemaliger Girondist, Bonapartist",
+    "beziehungen": [
+     "Vater von Gérard de Villefort"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Mon père! s'écria Villefort; je ne m'étais donc pas trompé..."
+   },
+   {
+    "name": "Marquise de Saint-Méran",
+    "aliase": [
+     "la marquise de Saint-Méran",
+     "Mme de Saint-Méran",
+     "la marquise",
+     "ma mère"
+    ],
+    "geschlecht": "w",
+    "rolle": "Mutter von Renée, Royalistin",
+    "beziehungen": [
+     "Ehefrau des Marquis de Saint-Méran",
+     "Mutter von Renée"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Vous dites, madame la marquise?... Pardonnez-moi, je n'étais pas à la conversation."
+   },
+   {
+    "name": "Marquis de Saint-Méran",
+    "aliase": [
+     "le marquis de Saint-Méran",
+     "M. de Saint-Méran",
+     "le marquis"
+    ],
+    "geschlecht": "m",
+    "rolle": "Vater von Renée, Royalist",
+    "beziehungen": [
+     "Ehemann der Marquise",
+     "Vater von Renée"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Bravo, Villefort, dit le marquis, bravo, bien répondu!"
+   },
+   {
+    "name": "Renée de Saint-Méran",
+    "aliase": [
+     "Renée",
+     "Mlle de Saint-Méran",
+     "la jeune fille",
+     "la fiancée de Villefort"
+    ],
+    "geschlecht": "w",
+    "rolle": "Tochter der Saint-Méran, Verlobte von Villefort",
+    "beziehungen": [
+     "Tochter des Marquis und der Marquise",
+     "Verlobte von Villefort"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Je vous demande pardon, ma mère, dit une jeune et belle personne aux blonds cheveux..."
+   },
+   {
+    "name": "Comte de Salvieux",
+    "aliase": [
+     "le comte de Salvieux",
+     "M. de Salvieux",
+     "le comte"
+    ],
+    "geschlecht": "m",
+    "rolle": "Freund der Saint-Méran, Kammerherr des Comte d'Artois",
+    "beziehungen": [
+     "Vater von Mademoiselle de Salvieux"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Oui, dit le comte de Salvieux, vieil ami de M. de Saint-Méran..."
+   },
+   {
+    "name": "Mademoiselle de Salvieux",
+    "aliase": [
+     "une jeune et jolie personne",
+     "la fille du comte de Salvieux",
+     "mademoiselle"
+    ],
+    "geschlecht": "w",
+    "rolle": "Tochter des Comte de Salvieux, Freundin von Renée",
+    "beziehungen": [
+     "Tochter des Comte de Salvieux"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Oh! monsieur de Villefort, dit une jeune et jolie personne, fille du comte de Salvieux..."
+   },
+   {
+    "name": "Louis XVIII",
+    "aliase": [
+     "Louis XVIII",
+     "le roi",
+     "Sa Majesté",
+     "Sire",
+     "le roi Louis XVIII",
+     "Louis le Bien-Aimé"
+    ],
+    "geschlecht": "m",
+    "rolle": "König von Frankreich",
+    "beziehungen": [
+     "Bruder von Louis XVI"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Vous dites donc, monsieur? dit le roi."
+   },
+   {
+    "name": "M. de Blacas",
+    "aliase": [
+     "M. de Blacas",
+     "le duc de Blacas",
+     "Blacas",
+     "le duc"
+    ],
+    "geschlecht": "m",
+    "rolle": "Herzog, Berater des Königs",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Sire, dit M. de Blacas, ne fût-ce que pour rassurer un fidèle serviteur..."
+   },
+   {
+    "name": "M. Dandré",
+    "aliase": [
+     "M. Dandré",
+     "le baron Dandré",
+     "le ministre de la Police",
+     "monsieur le baron"
+    ],
+    "geschlecht": "m",
+    "rolle": "Polizeiminister",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Sire... balbutia le baron."
+   },
+   {
+    "name": "Abbé Faria",
+    "aliase": [
+     "l'abbé Faria",
+     "l'abbé",
+     "le prisonnier fou",
+     "le numéro 27",
+     "le savant italien",
+     "Faria",
+     "le vieux prisonnier",
+     "le vieillard"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gefangener, Gelehrter, ehemaliger Sekretär des Kardinals Rospigliosi",
+    "beziehungen": [
+     "Freund und Lehrer von Edmond Dantès"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Je suis l'abbé Faria, dit-il, prisonnier depuis 1811..."
+   },
+   {
+    "name": "Inspecteur général des prisons",
+    "aliase": [
+     "l'inspecteur général",
+     "l'inspecteur",
+     "M. l'inspecteur"
+    ],
+    "geschlecht": "m",
+    "rolle": "Inspektor der Gefängnisse",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Je ne sais pas pourquoi on nous fait faire ces tournées inutiles..."
+   },
+   {
+    "name": "Gouverneur du Château d'If (1er)",
+    "aliase": [
+     "le gouverneur",
+     "M. le gouverneur"
+    ],
+    "geschlecht": "m",
+    "rolle": "Erster Gouverneur des Château d'If im Text",
+    "beziehungen": [
+     "Vorgesetzter von Antoine"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Gouverneur du Château d'If (2nd)"
+    ],
+    "beleg": "Attendez, dit le gouverneur, que l'on aille au moins chercher deux hommes..."
+   },
+   {
+    "name": "Antoine",
+    "aliase": [
+     "Antoine",
+     "le porte-clefs",
+     "le geôlier"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gefängniswärter im Château d'If (der erste)",
+    "beziehungen": [
+     "Untergebener des Gouverneurs"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Nouveau geôlier"
+    ],
+    "beleg": "Il a voulu me tuer tout de même, répondit le porte-clefs."
+   },
+   {
+    "name": "Nouveau geôlier",
+    "aliase": [
+     "le nouveau geôlier",
+     "le porte-clefs",
+     "le geôlier"
+    ],
+    "geschlecht": "m",
+    "rolle": "Neuer Gefängniswärter für Dantès nach dem Wechsel des Gouverneurs",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [
+     "Antoine"
+    ],
+    "beleg": "Non, dit le porte-clefs; vous êtes un brise-tout..."
+   },
+   {
+    "name": "Commissaire de police",
+    "aliase": [
+     "le commissaire de police",
+     "le commissaire",
+     "l'officier de justice"
+    ],
+    "geschlecht": "m",
+    "rolle": "Polizeikommissar, der Dantès verhaftet",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Au nom de la loi! cria une voix vibrante..."
+   },
+   {
+    "name": "Caporal",
+    "aliase": [
+     "le caporal"
+    ],
+    "geschlecht": "m",
+    "rolle": "Korporal der Soldaten im Château d'If",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Au cachot, alors? dit le caporal."
+   },
+   {
+    "name": "Gendarme (im Boot)",
+    "aliase": [
+     "un gendarme",
+     "le gendarme",
+     "camarade"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gendarm, der Dantès zum Château d'If bringt",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Vous êtes Marseillais et marin, dit-il, et vous me demandez où nous allons?"
+   },
+   {
+    "name": "Garçon (Réserve)",
+    "aliase": [
+     "le garçon"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kellner in der Réserve",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Il y a ce que vous désirez là sur cette table, dit le garçon..."
+   },
+   {
+    "name": "Germain",
+    "aliase": [
+     "Germain",
+     "le valet de chambre",
+     "le domestique"
+    ],
+    "geschlecht": "m",
+    "rolle": "Diener von Villefort",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Un étranger qui ne veut pas dire son nom."
+   },
+   {
+    "name": "Huissier",
+    "aliase": [
+     "l'huissier"
+    ],
+    "geschlecht": "m",
+    "rolle": "Türsteher im Tuilerien-Palast",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Oui, Sire, M. le baron Dandré, reprit l'huissier."
+   },
+   {
+    "name": "Convive mariage 1",
+    "aliase": [
+     "un convive",
+     "un des convives"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gast bei der Verlobungsfeier von Dantès (auf der Balustrade)",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Messieurs, cria un des convives resté en sentinelle sur la balustrade..."
+   },
+   {
+    "name": "Convive mariage 2",
+    "aliase": [
+     "une voix"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gast bei der Verlobungsfeier von Dantès (fragt Danglars)",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Et vous, Danglars, dit une voix, que pensez-vous de cet événement?"
+   },
+   {
+    "name": "Premier convive royaliste",
+    "aliase": [
+     "un convive",
+     "un des convives",
+     "l'un"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gast bei der Verlobungsfeier von Villefort (1. Sprecher)",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Voilà qui est parler, dit un des convives."
+   },
+   {
+    "name": "Deuxième convive royaliste",
+    "aliase": [
+     "un second",
+     "un convive",
+     "l'autre"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gast bei der Verlobungsfeier von Villefort (2. Sprecher)",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Voilà l'homme qu'il faut dans des temps comme les nôtres! dit un second."
+   },
+   {
+    "name": "Troisième convive royaliste",
+    "aliase": [
+     "un troisième",
+     "un convive"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gast bei der Verlobungsfeier von Villefort (3. Sprecher)",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "Aussi, dit un troisième, dans votre dernière affaire vous avez été superbe..."
+   },
+   {
+    "name": "Capitaine Leclère",
+    "aliase": [
+     "le capitaine Leclère",
+     "capitaine Leclère",
+     "ce brave capitaine Leclère",
+     "le capitaine"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kapitän der Pharaon, stirbt auf See",
+    "beziehungen": [
+     "Vorgesetzter von Dantès"
+    ],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "nous avons perdu ce brave capitaine Leclère"
+   },
+   {
+    "name": "Napoléon Bonaparte",
+    "aliase": [
+     "Napoléon",
+     "l'Empereur",
+     "Bonaparte",
+     "l'usurpateur",
+     "l'ogre de Corse",
+     "le Corse",
+     "Sa Majesté l'Empereur",
+     "l'homme d'Arcole, de Marengo et d'Austerlitz",
+     "le grand homme",
+     "le héros",
+     "le demi-dieu"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kaiser der Franzosen, auf Elba",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "Et comment va l'Empereur? demanda-t-il vivement."
+   },
+   {
+    "name": "Grand maréchal Bertrand",
+    "aliase": [
+     "le grand maréchal",
+     "le grand maréchal Bertrand",
+     "le maréchal"
+    ],
+    "geschlecht": "m",
+    "rolle": "Großmarschall des Kaisers auf Elba",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "c'était pour accomplir un dernier ordre du capitaine Leclère, qui, en mourant, m'avait remis un paquet pour le grand maréchal Bertrand."
+   },
+   {
+    "name": "Murat",
+    "aliase": [
+     "Murat"
+    ],
+    "geschlecht": "m",
+    "rolle": "König von Neapel, Schwager Napoléons",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "a été chargé, par Murat, d'une lettre pour l'usurpateur"
+   },
+   {
+    "name": "Général Quesnel",
+    "aliase": [
+     "le général Quesnel",
+     "général Quesnel"
+    ],
+    "geschlecht": "m",
+    "rolle": "General, ermordet",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "la mort du général Quesnel va peut-être nous mettre sur la voie..."
+   },
+   {
+    "name": "Policar Morrel",
+    "aliase": [
+     "Policar Morrel",
+     "mon oncle",
+     "le vieux grognard"
+    ],
+    "geschlecht": "m",
+    "rolle": "Onkel von M. Morrel, ehemaliger Soldat",
+    "beziehungen": [
+     "Onkel von M. Morrel"
+    ],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "c'était Policar Morrel, mon oncle, qui est devenu capitaine."
+   },
+   {
+    "name": "Père Pamphile",
+    "aliase": [
+     "le père Pamphile",
+     "père Pamphile"
+    ],
+    "geschlecht": "m",
+    "rolle": "Wirt der Réserve",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "Le père Pamphile venait de voir passer Dantès"
+   },
+   {
+    "name": "M. de Brézé",
+    "aliase": [
+     "M. de Brézé",
+     "le maître des cérémonies"
+    ],
+    "geschlecht": "m",
+    "rolle": "Zeremonienmeister am Hof",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "avait excité la susceptibilité de M. de Brézé"
+   },
+   {
+    "name": "Comte d'Artois",
+    "aliase": [
+     "le comte d'Artois",
+     "M. le comte d'Artois"
+    ],
+    "geschlecht": "m",
+    "rolle": "Bruder des Königs (später Karl X.)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "chambellan de M. le comte d'Artois"
+   },
+   {
+    "name": "Duc d'Enghien",
+    "aliase": [
+     "le duc d'Enghien"
+    ],
+    "geschlecht": "m",
+    "rolle": "Herzog, von Napoléon hingerichtet",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "lorsqu'il s'est agi de faire fusiller le malheureux duc d'Enghien"
+   },
+   {
+    "name": "Robespierre",
+    "aliase": [
+     "Robespierre",
+     "M. de Robespierre"
+    ],
+    "geschlecht": "m",
+    "rolle": "Revolutionär",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "Et que ferez-vous donc de M. de Robespierre?"
+   },
+   {
+    "name": "Cromwell",
+    "aliase": [
+     "Cromwell"
+    ],
+    "geschlecht": "m",
+    "rolle": "Englischer Staatsmann",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "Cromwell, qui n'était que la moitié de tout ce qu'a été Napoléon..."
+   },
+   {
+    "name": "Joséphine",
+    "aliase": [
+     "Joséphine"
+    ],
+    "geschlecht": "w",
+    "rolle": "Erste Frau Napoléons",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "les femmes, de son divorce avec Joséphine"
+   },
+   {
+    "name": "Louis XVI",
+    "aliase": [
+     "Louis XVI",
+     "le roi Louis XVI",
+     "mon frère"
+    ],
+    "geschlecht": "m",
+    "rolle": "Hingerichteter König",
+    "beziehungen": [
+     "Bruder von Louis XVIII"
+    ],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "j'aimerais mieux monter sur l'échafaud de mon frère Louis XVI"
+   },
+   {
+    "name": "Charles Ier",
+    "aliase": [
+     "Charles Ier"
+    ],
+    "geschlecht": "m",
+    "rolle": "König von England (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "après Charles Ier, Cromwell, après Cromwell, Charles II..."
+   },
+   {
+    "name": "Charles II",
+    "aliase": [
+     "Charles II"
+    ],
+    "geschlecht": "m",
+    "rolle": "König von England (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "après Cromwell, Charles II..."
+   },
+   {
+    "name": "Jacques II",
+    "aliase": [
+     "Jacques II"
+    ],
+    "geschlecht": "m",
+    "rolle": "König von England (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "et peut-être après Jacques II, quelque gendre..."
+   },
+   {
+    "name": "Prince d'Orange",
+    "aliase": [
+     "prince d'Orange",
+     "un stathouder"
+    ],
+    "geschlecht": "m",
+    "rolle": "Statthalter der Niederlande, später König von England (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "quelque prince d'Orange; un stathouder qui se fera roi"
+   },
+   {
+    "name": "Alexandre VI",
+    "aliase": [
+     "Alexandre VI"
+    ],
+    "geschlecht": "m",
+    "rolle": "Papst (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "C'était le projet d'Alexandre VI et de Clément VII"
+   },
+   {
+    "name": "Clément VII",
+    "aliase": [
+     "Clément VII"
+    ],
+    "geschlecht": "m",
+    "rolle": "Papst (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "C'était le projet d'Alexandre VI et de Clément VII"
+   },
+   {
+    "name": "César Borgia",
+    "aliase": [
+     "César Borgia"
+    ],
+    "geschlecht": "m",
+    "rolle": "Italienischer Fürst (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "j'ai cru trouver mon César Borgia dans un sot couronné"
+   },
+   {
+    "name": "Machiavel",
+    "aliase": [
+     "Machiavel"
+    ],
+    "geschlecht": "m",
+    "rolle": "Italienischer Politiker und Schriftsteller (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "comme Machiavel, au milieu de tous ces petits princes..."
+   },
+   {
+    "name": "Cardinal Rospigliosi",
+    "aliase": [
+     "le cardinal Rospigliosi"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kardinal, ehemaliger Dienstherr von Faria",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "j'ai été vingt ans secrétaire du cardinal Rospigliosi"
+   },
+   {
+    "name": "Cabanis",
+    "aliase": [
+     "Cabanis",
+     "le fameux Cabanis"
+    ],
+    "geschlecht": "m",
+    "rolle": "Arzt und Gelehrter",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "Le médecin qui m'a composé cette liqueur, et qui n'est autre que le fameux Cabanis..."
+   },
+   {
+    "name": "Lavoisier",
+    "aliase": [
+     "Lavoisier"
+    ],
+    "geschlecht": "m",
+    "rolle": "Chemiker (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "J'ai connu Lavoisier et je suis lié avec Cabanis."
+   },
+   {
+    "name": "Duc de Beaufort",
+    "aliase": [
+     "le duc de Beaufort"
+    ],
+    "geschlecht": "m",
+    "rolle": "Historischer Gefangener, dem die Flucht gelang",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "c'est ainsi que le duc de Beaufort s'est échappé du château de Vincennes"
+   },
+   {
+    "name": "Abbé Dubuquoi",
+    "aliase": [
+     "l'abbé Dubuquoi"
+    ],
+    "geschlecht": "m",
+    "rolle": "Historischer Gefangener, dem die Flucht gelang",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "l'abbé Dubuquoi du Fort-l'Évêque"
+   },
+   {
+    "name": "Latude",
+    "aliase": [
+     "Latude"
+    ],
+    "geschlecht": "m",
+    "rolle": "Historischer Gefangener, dem die Flucht aus der Bastille gelang",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "et Latude de la Bastille"
+   },
+   {
+    "name": "Archimède",
+    "aliase": [
+     "Archimède"
+    ],
+    "geschlecht": "m",
+    "rolle": "Griechischer Gelehrter (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "aussi occupé de résoudre son problème qu'Archimède l'était lorsqu'il fut tué par un soldat de Marcellus"
+   },
+   {
+    "name": "Marcellus",
+    "aliase": [
+     "Marcellus"
+    ],
+    "geschlecht": "m",
+    "rolle": "Römischer Soldat (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "lorsqu'il fut tué par un soldat de Marcellus"
+   },
+   {
+    "name": "Scipion l'Africain",
+    "aliase": [
+     "Scipion l'Africain"
+    ],
+    "geschlecht": "m",
+    "rolle": "Römischer Feldherr (historisch)",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "voyez Plutarque, à la vie de Scipion l'Africain"
+   },
+   {
+    "name": "M. Pastret",
+    "aliase": [
+     "M. Pastret"
+    ],
+    "geschlecht": "m",
+    "rolle": "Händler in Alexandrien",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "nous avons pris le chargement à Alexandrie, chez M. Pastret"
+   },
+   {
+    "name": "M. Pascal",
+    "aliase": [
+     "M. Pascal"
+    ],
+    "geschlecht": "m",
+    "rolle": "Händler in Smyrna",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "et à Smyrne, chez M. Pascal"
+   },
+   {
+    "name": "Ministre de la Guerre",
+    "aliase": [
+     "le ministre de la Guerre"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kriegsminister",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "ce qui reste à faire est du ressort du ministre de la Guerre"
+   },
+   {
+    "name": "Garde des Sceaux",
+    "aliase": [
+     "le garde des Sceaux"
+    ],
+    "geschlecht": "m",
+    "rolle": "Justizminister",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "n'avez-vous pas le garde des Sceaux, qui a ses grandes entrées aux Tuileries"
+   },
+   {
+    "name": "Gouverneur du Château d'If (2nd)",
+    "aliase": [
+     "le nouveau gouverneur",
+     "le gouverneur"
+    ],
+    "geschlecht": "m",
+    "rolle": "Zweiter Gouverneur des Château d'If, löst den ersten ab",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [
+     "Gouverneur du Château d'If (1er)"
+    ],
+    "beleg": "Au bout d'un an, le gouverneur fut changé... Un nouveau gouverneur arriva"
+   },
+   {
+    "name": "Roi de Rome",
+    "aliase": [
+     "le roi de Rome",
+     "le fils de Napoléon",
+     "Napoléon II"
+    ],
+    "geschlecht": "m",
+    "rolle": "Sohn Napoléons, als König von Rom proklamiert",
+    "beziehungen": [
+     "Sohn von Napoléon Bonaparte"
+    ],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "la destinée... avait donné un fils à Napoléon, et que ce fils au berceau avait été nommé roi de Rome"
+   },
+   {
+    "name": "Procureur du roi (absent)",
+    "aliase": [
+     "le procureur du roi",
+     "M. le procureur du roi"
+    ],
+    "geschlecht": "m",
+    "rolle": "Der eigentliche Staatsanwalt von Marseille, abwesend",
+    "beziehungen": [
+     "Vorgesetzter von Villefort"
+    ],
+    "spricht": false,
+    "verwechslung": [
+     "Gérard de Villefort"
+    ],
+    "beleg": "le procureur du roi est absent; en son absence, la lettre est parvenue à son secrétaire"
+   },
+   {
+    "name": "Secrétaire du procureur",
+    "aliase": [
+     "le secrétaire",
+     "son secrétaire"
+    ],
+    "geschlecht": "m",
+    "rolle": "Sekretär des abwesenden Staatsanwalts, öffnet den Brief",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "la lettre est parvenue à son secrétaire, qui avait pour mission d'ouvrir les lettres"
+   },
+   {
+    "name": "Juge d'instruction",
+    "aliase": [
+     "le juge d'instruction"
+    ],
+    "geschlecht": "m",
+    "rolle": "Untersuchungsrichter",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "je dois, avant de prendre une pareille mesure, consulter le juge d'instruction"
+   }
+  ],
+  "mehrdeutig": [
+   {
+    "alias": "le père",
+    "kandidaten": [
+     "Père Dantès",
+     "Noirtier"
+    ],
+    "regel": "Im Kontext von Edmond Dantès ist es sein Vater; im Kontext von Villefort ist es Noirtier."
+   },
+   {
+    "alias": "Morrel",
+    "kandidaten": [
+     "M. Morrel (armateur)",
+     "Policar Morrel"
+    ],
+    "regel": "M. Morrel ist der Reeder; Policar Morrel ist sein Onkel. Wird meist 'Policar' oder 'mon oncle' genannt."
+   },
+   {
+    "alias": "Dantès",
+    "kandidaten": [
+     "Edmond Dantès",
+     "Père Dantès"
+    ],
+    "regel": "Edmond ist der junge Seemann; sein Vater wird 'père Dantès' oder 'le vieux Dantès' genannt. In Dialogen meist Edmond."
+   },
+   {
+    "alias": "le geôlier",
+    "kandidaten": [
+     "Antoine",
+     "Nouveau geôlier"
+    ],
+    "regel": "Antoine ist der erste Wärter (Kapitel VIII-XIV); der neue Wärter erscheint ab Kapitel XV nach dem Gouverneurswechsel."
+   },
+   {
+    "alias": "le gouverneur",
+    "kandidaten": [
+     "Gouverneur du Château d'If (1er)",
+     "Gouverneur du Château d'If (2nd)"
+    ],
+    "regel": "Der erste Gouverneur spricht mit dem Inspektor (Kapitel XIV); der zweite wird in Kapitel XV erwähnt und spricht nicht."
+   },
+   {
+    "alias": "le procureur du roi",
+    "kandidaten": [
+     "Gérard de Villefort (als Substitut)",
+     "Procureur du roi (absent)"
+    ],
+    "regel": "Villefort ist nur Substitut; der eigentliche Procureur ist abwesend. In Kapitel VI wird der Brief an den Procureur adressiert, aber Villefort handelt."
+   },
+   {
+    "alias": "le vieillard",
+    "kandidaten": [
+     "Père Dantès",
+     "Abbé Faria"
+    ],
+    "regel": "In den ersten Kapiteln (I-V) ist es Père Dantès; ab Kapitel XVI ist es Faria."
+   },
+   {
+    "alias": "le prisonnier",
+    "kandidaten": [
+     "Edmond Dantès",
+     "Abbé Faria"
+    ],
+    "regel": "Meist ist Dantès gemeint, aber in Kapitel XIV wird auch Faria als 'le prisonnier' bezeichnet."
+   }
+  ]
+ }
+}

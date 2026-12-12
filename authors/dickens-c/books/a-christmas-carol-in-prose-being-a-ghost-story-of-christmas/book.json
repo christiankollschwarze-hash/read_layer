@@ -35,5 +35,81 @@
     }
   ],
   "librivox_geprueft": "keine",
-  "librivox_geprueft_am": "2026-10-10T19:24:06"
+  "librivox_geprueft_am": "2026-10-10T19:24:06",
+  "mandant": "somnio",
+  "besitzer": "somnio",
+  "quelle": "gutenberg",
+  "rechte": {
+    "art": "gemeinfrei",
+    "bearbeitung": true,
+    "drm_frei": true,
+    "versichert": null,
+    "hinweis": null
+  },
+  "produkte": [
+    {
+      "sprache": "en",
+      "inhalt": "text",
+      "stufe": null,
+      "kanaele": [
+        "taella",
+        "epub"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "en",
+      "inhalt": "hoerbuch",
+      "stufe": "premium",
+      "kanaele": [
+        "taella",
+        "epub",
+        "extern"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "en",
+      "inhalt": "hoerspiel",
+      "stufe": "premium",
+      "kanaele": [
+        "taella",
+        "extern"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "de",
+      "inhalt": "text",
+      "stufe": null,
+      "kanaele": [
+        "taella",
+        "epub"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "de",
+      "inhalt": "hoerbuch",
+      "stufe": "premium",
+      "kanaele": [
+        "taella",
+        "epub",
+        "extern"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "de",
+      "inhalt": "hoerspiel",
+      "stufe": "premium",
+      "kanaele": [
+        "taella",
+        "extern"
+      ],
+      "zusatz": []
+    }
+  ],
+  "fassung": "original",
+  "werkart": "prosa"
 }

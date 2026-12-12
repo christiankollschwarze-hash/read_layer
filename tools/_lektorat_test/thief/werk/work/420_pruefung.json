@@ -1,0 +1,1051 @@
+{
+ "de": {
+  "unsicher": [
+   {
+    "id": "c008_00272_s",
+    "text": "Sie hatten damit geendet, einander Schimpfnamen zu geben: „Narr!“",
+    "seg": [
+     "[Erzaehler] Sie hatten damit geendet, einander Schimpfnamen zu geben: ",
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] „Narr!“"
+    ]
+   },
+   {
+    "id": "c008_00274_dl",
+    "text": "„Lügner!“",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] „Lügner!“"
+    ]
+   },
+   {
+    "id": "c008_00276_dl",
+    "text": "„Scharlatan!“",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] „Scharlatan!“"
+    ]
+   },
+   {
+    "id": "c008_00278_dl",
+    "text": "„Unwissenschaftlicher Esel!“",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] „Unwissenschaftlicher Esel!“"
+    ]
+   },
+   {
+    "id": "c008_00280_dl",
+    "text": "„Medikaster!“",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] „Medikaster!“"
+    ]
+   },
+   {
+    "id": "c008_00282_dl",
+    "text": "„Schwindler!“",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] „Schwindler!“"
+    ]
+   },
+   {
+    "id": "c008_00284_dl",
+    "text": "„Quacksalber!“",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] „Quacksalber!“"
+    ]
+   },
+   {
+    "id": "c008_00286_dl",
+    "text": "„Sophist!“",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] „Sophist!“"
+    ]
+   },
+   {
+    "id": "c008_00288_dl",
+    "text": "„Dummkopf!“",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] „Dummkopf!“"
+    ]
+   },
+   {
+    "id": "c008_00290_dl",
+    "text": "„Gewissenloser Schurke!“",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] „Gewissenloser Schurke!“"
+    ]
+   },
+   {
+    "id": "c009_00078_dl",
+    "text": "„Was?“",
+    "seg": [
+     "[Zobeid ?] „Was?“"
+    ]
+   },
+   {
+    "id": "c009_00079_dl",
+    "text": "„Wo?“",
+    "seg": [
+     "[Zobeid ?] „Wo?“"
+    ]
+   },
+   {
+    "id": "c009_00080_dl",
+    "text": "„Woher?“",
+    "seg": [
+     "[Zobeid ?] „Woher?“"
+    ]
+   },
+   {
+    "id": "c009_00081_dl",
+    "text": "„Warum?“",
+    "seg": [
+     "[Zobeid ?] „Warum?“"
+    ]
+   },
+   {
+    "id": "c009_00082_dl",
+    "text": "„Wie?“",
+    "seg": [
+     "[Zobeid ?] „Wie?“"
+    ]
+   },
+   {
+    "id": "c009_00086_dl",
+    "text": "„Was?“",
+    "seg": [
+     "[Zobeid ?] „Was?“"
+    ]
+   },
+   {
+    "id": "c009_00087_dl",
+    "text": "„Wie?“",
+    "seg": [
+     "[Zobeid ?] „Wie?“"
+    ]
+   },
+   {
+    "id": "c009_00088_dl",
+    "text": "„Wann?“",
+    "seg": [
+     "[Zobeid ?] „Wann?“"
+    ]
+   },
+   {
+    "id": "c009_00104_s",
+    "text": "„Mein Herr!",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] „Mein Herr!"
+    ]
+   },
+   {
+    "id": "c009_00105_s",
+    "text": "Wie könnt Ihr es wagen?“ echoten die anderen Gelehrten; und für einmal schienen sie völlig einer Meinung zu sein.",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] Wie könnt Ihr es wagen?“",
+     "[Erzaehler]  echoten die anderen Gelehrten; und für einmal schienen sie völlig einer Meinung zu sein."
+    ]
+   },
+   {
+    "id": "c009_00116_dl",
+    "text": "„Ein Wunder!“ riefen sie alle; und so verwandelte sich der Todesgesang in einen Dankgesang, während der Mongolenprinz die Aufregung wie einen Mantel nutzend an Fount-in-the-Forest herantrat.",
+    "seg": [
+     "[Shirzad Kemal-ud-Dowlah ?] „Ein Wunder!“",
+     "[Erzaehler]  riefen sie alle; und so verwandelte sich der Todesgesang in einen Dankgesang, während der Mongolenprinz die Aufregung wie einen Mantel nutzend an Fount-in-the-Forest herantrat."
+    ]
+   }
+  ],
+  "rueckfall": [],
+  "unbekannt": {},
+  "widerspruch": [],
+  "nur_erwaehnt": {},
+  "ohne_anzeige": [],
+  "drama_fremd": []
+ },
+ "en": {
+  "unsicher": [
+   {
+    "id": "c005_00004_s",
+    "text": "Here, with a stirrup cup and courtly words, the three Princes said farewell to each other—“we shall meet again at the end of the seventh moon”—for here the overland road to Bagdad split in three directions.",
+    "seg": [
+     "[Erzaehler] Here, with a stirrup cup and courtly words, the three Princes said farewell to each other—",
+     "[Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani ?] “we shall meet again at the end of the seventh moon”",
+     "[Erzaehler] —for here the overland road to Bagdad split in three directions."
+    ]
+   },
+   {
+    "id": "c008_00272_s",
+    "text": "They had wound up by calling each other bad names: “Fool!”",
+    "seg": [
+     "[Erzaehler] They had wound up by calling each other bad names: ",
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] “Fool!”"
+    ]
+   },
+   {
+    "id": "c008_00274_dl",
+    "text": "“Liar!”",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] “Liar!”"
+    ]
+   },
+   {
+    "id": "c008_00276_dl",
+    "text": "“Charlatan!”",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] “Charlatan!”"
+    ]
+   },
+   {
+    "id": "c008_00278_dl",
+    "text": "“Unscientific jackass!”",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] “Unscientific jackass!”"
+    ]
+   },
+   {
+    "id": "c008_00280_dl",
+    "text": "“Medicaster!”",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] “Medicaster!”"
+    ]
+   },
+   {
+    "id": "c008_00282_dl",
+    "text": "“Humbug!”",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] “Humbug!”"
+    ]
+   },
+   {
+    "id": "c008_00284_dl",
+    "text": "“Quacksalver!”",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] “Quacksalver!”"
+    ]
+   },
+   {
+    "id": "c008_00286_dl",
+    "text": "“Sophist!”",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] “Sophist!”"
+    ]
+   },
+   {
+    "id": "c008_00288_dl",
+    "text": "“Dunce!”",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] “Dunce!”"
+    ]
+   },
+   {
+    "id": "c008_00290_dl",
+    "text": "“Unprincipled scoundrel!”",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] “Unprincipled scoundrel!”"
+    ]
+   },
+   {
+    "id": "c009_00078_dl",
+    "text": "“What?”",
+    "seg": [
+     "[Zobeid ?] “What?”"
+    ]
+   },
+   {
+    "id": "c009_00079_dl",
+    "text": "“Where?”",
+    "seg": [
+     "[Zobeid ?] “Where?”"
+    ]
+   },
+   {
+    "id": "c009_00080_dl",
+    "text": "“Whence?”",
+    "seg": [
+     "[Zobeid ?] “Whence?”"
+    ]
+   },
+   {
+    "id": "c009_00081_dl",
+    "text": "“Why?”",
+    "seg": [
+     "[Zobeid ?] “Why?”"
+    ]
+   },
+   {
+    "id": "c009_00082_dl",
+    "text": "“How?”",
+    "seg": [
+     "[Zobeid ?] “How?”"
+    ]
+   },
+   {
+    "id": "c009_00086_dl",
+    "text": "“What?”",
+    "seg": [
+     "[Zobeid ?] “What?”"
+    ]
+   },
+   {
+    "id": "c009_00087_dl",
+    "text": "“How?”",
+    "seg": [
+     "[Zobeid ?] “How?”"
+    ]
+   },
+   {
+    "id": "c009_00088_dl",
+    "text": "“When?”",
+    "seg": [
+     "[Zobeid ?] “When?”"
+    ]
+   },
+   {
+    "id": "c009_00104_s",
+    "text": "“Sir!",
+    "seg": [
+     "[Doctor Johannes Erasmus von Thunichtsgut ?] “Sir!"
+    ]
+   },
+   {
+    "id": "c009_00105_s",
+    "text": "How dare you?” echoed the other savants; and for once it seemed that they were thoroughly in agreement.",
+    "seg": [
+     "[M. le docteur Henri Toussaint Je-M’en-Moque ?] How dare you?”",
+     "[Erzaehler]  echoed the other savants; and for once it seemed that they were thoroughly in agreement."
+    ]
+   }
+  ],
+  "rueckfall": [],
+  "unbekannt": {},
+  "widerspruch": [],
+  "nur_erwaehnt": {},
+  "ohne_anzeige": [],
+  "drama_fremd": []
+ },
+ "inkonsistent": [
+  {
+   "id": "c001_00095_s",
+   "de": [
+    "Ahmed el-Bagdadi"
+   ],
+   "en": []
+  },
+  {
+   "id": "c001_00103_s",
+   "de": [
+    "Ahmed el-Bagdadi"
+   ],
+   "en": []
+  },
+  {
+   "id": "c001_00104_s",
+   "de": [
+    "Ahmed el-Bagdadi"
+   ],
+   "en": []
+  },
+  {
+   "id": "c001_00105_s",
+   "de": [
+    "Ahmed el-Bagdadi"
+   ],
+   "en": []
+  },
+  {
+   "id": "c001_00177_s",
+   "de": [
+    "Captain of the Watch"
+   ],
+   "en": [
+    "Shirzad Kemal-ud-Dowlah"
+   ]
+  },
+  {
+   "id": "c001_00178_s",
+   "de": [
+    "Captain of the Watch"
+   ],
+   "en": [
+    "Shirzad Kemal-ud-Dowlah"
+   ]
+  },
+  {
+   "id": "c002_00124_s",
+   "de": [
+    "Moslem Priest"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c002_00125_s",
+   "de": [
+    "Moslem Priest"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c003_00080_dl",
+   "de": [
+    "Hassan el-Toork"
+   ],
+   "en": []
+  },
+  {
+   "id": "c003_00095_s",
+   "de": [
+    "Hassan el-Toork"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c003_00097_s",
+   "de": [
+    "Hassan el-Toork"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c003_00098_s",
+   "de": [
+    "Hassan el-Toork"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c003_00210_s",
+   "de": [],
+   "en": [
+    "Storytelling Ancient"
+   ]
+  },
+  {
+   "id": "c003_00211_s",
+   "de": [],
+   "en": [
+    "Storytelling Ancient"
+   ]
+  },
+  {
+   "id": "c003_00212_s",
+   "de": [],
+   "en": [
+    "Storytelling Ancient"
+   ]
+  },
+  {
+   "id": "c003_00261_s",
+   "de": [
+    "Zobeid"
+   ],
+   "en": [
+    "Zemzem"
+   ]
+  },
+  {
+   "id": "c005_00004_s",
+   "de": [],
+   "en": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ]
+  },
+  {
+   "id": "c005_00040_s",
+   "de": [],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00066_dl",
+   "de": [
+    "First Rug Merchant of Shiraz"
+   ],
+   "en": [
+    "Third Rug Merchant of Shiraz"
+   ]
+  },
+  {
+   "id": "c005_00067_dl",
+   "de": [
+    "Second Rug Merchant of Shiraz"
+   ],
+   "en": [
+    "Third Rug Merchant of Shiraz"
+   ]
+  },
+  {
+   "id": "c005_00069_dl",
+   "de": [
+    "First Rug Merchant of Shiraz"
+   ],
+   "en": [
+    "Third Rug Merchant of Shiraz"
+   ]
+  },
+  {
+   "id": "c005_00084_dl",
+   "de": [
+    "Bhartari-hari Vijramukut"
+   ],
+   "en": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ]
+  },
+  {
+   "id": "c005_00087_dl",
+   "de": [
+    "Bhartari-hari Vijramukut"
+   ],
+   "en": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ]
+  },
+  {
+   "id": "c005_00101_s",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00102_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00106_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00109_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00110_dl",
+   "de": [
+    "Hakim Ali",
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Hakim Ali"
+   ]
+  },
+  {
+   "id": "c005_00114_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00115_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00128_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00129_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00132_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c005_00134_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00135_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00136_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00137_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00138_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00139_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00140_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00141_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00142_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c005_00158_s",
+   "de": [
+    "Hakim Ali"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c006_00031_dl",
+   "de": [
+    "Swami Haridat Rashiq Lall"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c006_00199_s",
+   "de": [
+    "High-Priest of Doorga"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c007_00050_s",
+   "de": [
+    "Ahmed el-Bagdadi"
+   ],
+   "en": [
+    "Hassan el-Toork"
+   ]
+  },
+  {
+   "id": "c007_00051_s",
+   "de": [
+    "Ahmed el-Bagdadi"
+   ],
+   "en": [
+    "Hassan el-Toork"
+   ]
+  },
+  {
+   "id": "c007_00097_s",
+   "de": [],
+   "en": [
+    "Tree-Man"
+   ]
+  },
+  {
+   "id": "c007_00098_s",
+   "de": [],
+   "en": [
+    "Tree-Man"
+   ]
+  },
+  {
+   "id": "c007_00372_dl",
+   "de": [
+    "Cham Sheng"
+   ],
+   "en": [
+    "Yuqluq"
+   ]
+  },
+  {
+   "id": "c007_00406_dl",
+   "de": [
+    "Cham Sheng"
+   ],
+   "en": [
+    "Yuqluq"
+   ]
+  },
+  {
+   "id": "c008_00226_dl",
+   "de": [
+    "Chief Barber of the Prince of Persia"
+   ],
+   "en": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ]
+  },
+  {
+   "id": "c008_00360_s",
+   "de": [
+    "Vikramavata"
+   ],
+   "en": [
+    "Bhartari-hari Vijramukut"
+   ]
+  },
+  {
+   "id": "c009_00105_s",
+   "de": [
+    "Doctor Johannes Erasmus von Thunichtsgut"
+   ],
+   "en": [
+    "M. le docteur Henri Toussaint Je-M’en-Moque"
+   ]
+  },
+  {
+   "id": "c009_00116_dl",
+   "de": [
+    "Shirzad Kemal-ud-Dowlah"
+   ],
+   "en": []
+  },
+  {
+   "id": "c009_00146_dl",
+   "de": [
+    "Bhartari-hari Vijramukut"
+   ],
+   "en": [
+    "Cham Sheng"
+   ]
+  },
+  {
+   "id": "c009_00147_dl",
+   "de": [
+    "Bhartari-hari Vijramukut"
+   ],
+   "en": [
+    "Cham Sheng"
+   ]
+  },
+  {
+   "id": "c009_00148_dl",
+   "de": [
+    "Bhartari-hari Vijramukut"
+   ],
+   "en": [
+    "Cham Sheng"
+   ]
+  },
+  {
+   "id": "c009_00170_dl",
+   "de": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "en": [
+    "Ahmed el-Bagdadi"
+   ]
+  },
+  {
+   "id": "c009_00364_dl",
+   "de": [
+    "Ahmed el-Bagdadi"
+   ],
+   "en": [
+    "Moslem Priest"
+   ]
+  },
+  {
+   "id": "c010_00139_s",
+   "de": [
+    "Wong K’ai"
+   ],
+   "en": [
+    "Mongol Gate Sentry"
+   ]
+  },
+  {
+   "id": "c010_00140_s",
+   "de": [
+    "Wong K’ai"
+   ],
+   "en": [
+    "Mongol Gate Sentry"
+   ]
+  },
+  {
+   "id": "c010_00141_s",
+   "de": [
+    "Wong K’ai"
+   ],
+   "en": [
+    "Mongol Gate Sentry"
+   ]
+  },
+  {
+   "id": "c010_00302_s",
+   "de": [
+    "Zobeid"
+   ],
+   "en": [
+    "Zemzem"
+   ]
+  },
+  {
+   "id": "c011_00022_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00023_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00024_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00025_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00026_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00027_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00028_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00029_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00030_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00031_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00032_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00033_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00034_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00035_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00036_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00037_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00038_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00039_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00040_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00041_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00042_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00043_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00044_qt",
+   "de": [
+    "Storytelling Ancient"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00045_s",
+   "de": [
+    "Mongol Gate Sentry"
+   ],
+   "en": []
+  },
+  {
+   "id": "c011_00050_s",
+   "de": [
+    "Mongol Gate Sentry"
+   ],
+   "en": []
+  }
+ ]
+}

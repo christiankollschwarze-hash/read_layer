@@ -1,0 +1,20 @@
+{
+ "de": {
+  "unsicher": [
+   {
+    "id": "c007_00172_dl",
+    "text": "»Wo ist der Gefangene? fragte eine Stimme.",
+    "seg": [
+     "[Le caporal ?] »Wo ist der Gefangene?",
+     "[Erzaehler]  fragte eine Stimme."
+    ]
+   }
+  ],
+  "rueckfall": [],
+  "unbekannt": {},
+  "widerspruch": [],
+  "nur_erwaehnt": {},
+  "ohne_anzeige": [],
+  "drama_fremd": []
+ }
+}

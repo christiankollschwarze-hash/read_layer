@@ -1,0 +1,1386 @@
+{
+ "werk": "the-thief-of-bagdad",
+ "kosten_usd": {
+  "210": 0.102,
+  "420": 0.1804
+ },
+ "figuren": [
+  {
+   "id": "ahmed-el-bagdadi",
+   "name": "Ahmed el-Bagdadi",
+   "aliase": [
+    "the Thief of Bagdad",
+    "Ahmed the Thief",
+    "Ahmed",
+    "Prince of the Isles",
+    "Prince of the Isles and of the Seven Palaces",
+    "my clever bazar hound",
+    "my little butter-ball",
+    "my little sprig of sweet-scented sassafras",
+    "Son of a noseless Mother",
+    "Camel-Spawn",
+    "little brother",
+    "heir to the throne of Bagdad"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Ahmed",
+    "de": "Ahmed"
+   }
+  },
+  {
+   "id": "zobeid",
+   "name": "Zobeid",
+   "aliase": [
+    "Princess Zobeid",
+    "the Princess",
+    "the Heaven-Born",
+    "royal Princess",
+    "Crusher of Hearts",
+    "Model of Ten Thousand Female Generations to Come",
+    "Number-One-Wife",
+    "little daughter"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Princess Zobeid",
+    "de": "Prinzessin Zobeid"
+   }
+  },
+  {
+   "id": "shirzad-kemal-ud-dowlah",
+   "name": "Shirzad Kemal-ud-Dowlah",
+   "aliase": [
+    "the Caliph",
+    "the Caliph of Bagdad",
+    "Caliph of the Faithful",
+    "Caliph of all the Faithful",
+    "twelfth and greatest of the glorious Ghaznavide dynasty",
+    "Imam-ul-Muslemin",
+    "Alem Penah",
+    "Hunkiar",
+    "Ali-Osman Padishahi",
+    "Shahin Shahi Alem",
+    "Hudavendighar",
+    "Shahin Shahi Movazem ve-Hillulah",
+    "High King of Kings",
+    "Shadow of God upon Earth",
+    "father mine",
+    "father dear",
+    "Your Majesty",
+    "Heaven-Born"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "The Caliph",
+    "de": "Der Kalif"
+   }
+  },
+  {
+   "id": "cham-sheng",
+   "name": "Cham Sheng",
+   "aliase": [
+    "Prince of the Mongols",
+    "King of Ho Sho",
+    "Governor of Wah Hoo and the sacred Island of Wak",
+    "Khan of the golden Horde",
+    "Khan of the Silver Horde",
+    "Great Dragon",
+    "the Mongol",
+    "the Mongol pig",
+    "dog-faced Mongol barbarian",
+    "dog-snouted Mongol pig",
+    "Paper tiger"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Prince Cham Sheng",
+    "de": "Prinz Cham Sheng"
+   }
+  },
+  {
+   "id": "khalaf-mansur-nasir-ud-din-nadir-khan-kuli-khan-",
+   "name": "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani",
+   "aliase": [
+    "Prince and King of Persia",
+    "Prince of Persia",
+    "King of Persia",
+    "Shah-in-Shah of Khorassan and Azerbaian",
+    "Khan of the Kizilbashis and Outer Tartars",
+    "Chief of the Shia Moslems",
+    "Ever-Victorious Lion of Allah",
+    "Conqueror of Russia and of Germany",
+    "Warrior for the Faith of Islam",
+    "Attabeg over all the Cossacks",
+    "Great Shah-in-Shah",
+    "Lion of Allah",
+    "mountain of fat",
+    "great sausage"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Prince of Persia",
+    "de": "Prinz von Persien"
+   }
+  },
+  {
+   "id": "bhartari-hari-vijramukut",
+   "name": "Bhartari-hari Vijramukut",
+   "aliase": [
+    "Prince of Hindustan",
+    "Prince of India",
+    "Ruler of the South",
+    "The Harrasser of his Foes",
+    "The Cousin to Vishnu, Shiva, and Brahm",
+    "Rajah",
+    "Heaven-Born"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Prince of India",
+    "de": "Prinz von Indien"
+   }
+  },
+  {
+   "id": "hassan-el-toork",
+   "name": "Hassan el-Toork",
+   "aliase": [
+    "Bird-of-Evil",
+    "ancient and malodorous parrot of my heart",
+    "ancient goat of my soul"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Hassan",
+    "de": "Hassan"
+   }
+  },
+  {
+   "id": "wong-kai",
+   "name": "Wong K’ai",
+   "aliase": [
+    "confidential advisor",
+    "confidential clerk"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Wong K'ai",
+    "de": "Wong K’ai"
+   }
+  },
+  {
+   "id": "fount-in-the-forest",
+   "name": "Fount-in-the-Forest",
+   "aliase": [
+    "the Mongol slave girl",
+    "Daughter of a Mongol Prince"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Fount-in-the-Forest",
+    "de": "Fount-in-the-Forest"
+   }
+  },
+  {
+   "id": "zemzem",
+   "name": "Zemzem",
+   "aliase": [
+    "the Arab slave girl",
+    "faithful Arab slave"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Zemzem",
+    "de": "Zemzem"
+   }
+  },
+  {
+   "id": "tagi-kahn",
+   "name": "Tagi Kahn",
+   "aliase": [
+    "Tagi Khan",
+    "rich merchant",
+    "oppressor of widows and orphans",
+    "worshiper before the unclean gods of compound interest",
+    "Father of a bad Smell",
+    "Goat of an odor most goatish",
+    "Abuser of the Salt",
+    "O Wart"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Tagi Kahn",
+    "de": "Tagi Khan"
+   }
+  },
+  {
+   "id": "captain-of-the-watch",
+   "name": "Captain of the Watch",
+   "aliase": [
+    "gigantic, black-bearded Captain of the Watch",
+    "Protector of the Righteous"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Captain of the Watch",
+    "de": "Hauptmann der Wache"
+   }
+  },
+  {
+   "id": "vikramavata",
+   "name": "Vikramavata",
+   "aliase": [
+    "the Swami",
+    "the Yogi",
+    "the greatest miracle-worker out of Hindustan",
+    "Indian sorcerer"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Vikramavata",
+    "de": "Vikramavata"
+   }
+  },
+  {
+   "id": "nubian-cook",
+   "name": "Nubian Cook",
+   "aliase": [
+    "fat Nubian cook",
+    "plum-colored, obese goddess of wrath"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Nubian Cook",
+    "de": "Nubische Köchin"
+   }
+  },
+  {
+   "id": "moslem-priest",
+   "name": "Moslem Priest",
+   "aliase": [
+    "the Holy Man",
+    "green-turbaned Moslem priest",
+    "tall, gentle-eyed, green-turbaned Moslem priest"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "The Holy Man",
+    "de": "Der Priester"
+   }
+  },
+  {
+   "id": "captain-of-the-gate-wardens",
+   "name": "Captain of the Gate Wardens",
+   "aliase": [
+    "red-bearded, pot-bellied captain"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Captain of the Gate",
+    "de": "Hauptmann der Torwache"
+   }
+  },
+  {
+   "id": "therrya",
+   "name": "Therrya",
+   "aliase": [
+    "the Bedawin fortune-teller",
+    "the fortune-teller"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Therrya",
+    "de": "Therrya"
+   }
+  },
+  {
+   "id": "caliphs-herald",
+   "name": "Caliph’s Herald",
+   "aliase": [
+    "the herald"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Herald",
+    "de": "Herold"
+   }
+  },
+  {
+   "id": "hakim-ali",
+   "name": "Hakim Ali",
+   "aliase": [
+    "the Hakim"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Hakim Ali",
+    "de": "Hakim Ali"
+   }
+  },
+  {
+   "id": "wise-hermit",
+   "name": "Wise Hermit",
+   "aliase": [
+    "the hermit"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "The Hermit",
+    "de": "Der Einsiedler"
+   }
+  },
+  {
+   "id": "swami-haridat-rashiq-lall",
+   "name": "Swami Haridat Rashiq Lall",
+   "aliase": [
+    "the Swami",
+    "learned Brahmin priest"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Haridat Rashiq Lall",
+    "de": "Haridat Rashiq Lall"
+   }
+  },
+  {
+   "id": "guardian-of-the-swamp",
+   "name": "Guardian of the Swamp",
+   "aliase": [
+    "the Yogi"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Guardian of the Swamp",
+    "de": "Wächter des Sumpfes"
+   }
+  },
+  {
+   "id": "high-priest-of-doorga",
+   "name": "High-Priest of Doorga",
+   "aliase": [
+    "tall, mitred high-priest in white robes"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "High Priest of Doorga",
+    "de": "Hohepriester von Doorga"
+   }
+  },
+  {
+   "id": "asoka-kumar-mitra",
+   "name": "Asoka Kumar Mitra",
+   "aliase": [
+    "young Brahmin from Madras"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Asoka Kumar Mitra",
+    "de": "Asoka Kumar Mitra"
+   }
+  },
+  {
+   "id": "tree-man",
+   "name": "Tree-Man",
+   "aliase": [
+    "gnarled tamala tree",
+    "the tree",
+    "the loquacious tree",
+    "wise tree"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Tree-Man",
+    "de": "Baumgeist"
+   }
+  },
+  {
+   "id": "yuqluq",
+   "name": "Yuqluq",
+   "aliase": [
+    "the medicineman",
+    "Tunguz medicineman"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Yuqluq",
+    "de": "Yuqluq"
+   }
+  },
+  {
+   "id": "old-man-of-the-midnight-sea",
+   "name": "Old Man of the Midnight Sea",
+   "aliase": [
+    "Kismet",
+    "Fate itself",
+    "the old man in the boat",
+    "old white-beard"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Old Man of the Midnight Sea",
+    "de": "Alter vom Mitternachtsmeer"
+   }
+  },
+  {
+   "id": "chief-barber-of-the-prince-of-persia",
+   "name": "Chief Barber of the Prince of Persia",
+   "aliase": [
+    "his chief barber",
+    "chief barber"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Chief Barber",
+    "de": "Leibbarbier"
+   }
+  },
+  {
+   "id": "doctor-johannes-erasmus-von-thunichtsgut",
+   "name": "Doctor Johannes Erasmus von Thunichtsgut",
+   "aliase": [
+    "the famous Doctor Johannes Erasmus von Thunichtsgut",
+    "the famous German physician",
+    "the German doctor",
+    "the German professor"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Dr. von Thunichtsgut",
+    "de": "Dr. von Thunichtsgut"
+   }
+  },
+  {
+   "id": "m-le-docteur-henri-toussaint-je-men-moque",
+   "name": "M. le docteur Henri Toussaint Je-M’en-Moque",
+   "aliase": [
+    "the French professor"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Dr. Je-M'en-Moque",
+    "de": "Dr. Je-M’en-Moque"
+   }
+  },
+  {
+   "id": "horse-of-winged-imagination",
+   "name": "Horse of Winged Imagination",
+   "aliase": [
+    "Winged Horse of Imagination",
+    "snow-white horse with two immense silver wings"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Winged Horse",
+    "de": "Flügelpferd"
+   }
+  },
+  {
+   "id": "mongol-gate-sentry",
+   "name": "Mongol Gate Sentry",
+   "aliase": [
+    "yellow-skinned, flat-nosed, iron-capped warrior",
+    "Mongol captain"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Mongol Sentry",
+    "de": "Mongolischer Wachposten"
+   }
+  },
+  {
+   "id": "old-refugee",
+   "name": "Old Refugee",
+   "aliase": [
+    "an old man"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Old Refugee",
+    "de": "Alter Flüchtling"
+   }
+  },
+  {
+   "id": "majordomo-of-the-caliph",
+   "name": "Majordomo of the Caliph",
+   "aliase": [
+    "the majordomo",
+    "a majordomo"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Majordomo",
+    "de": "Haushofmeister"
+   }
+  },
+  {
+   "id": "little-arab-slave-girl-in-the-garden",
+   "name": "Little Arab Slave Girl in the Garden",
+   "aliase": [
+    "little, golden-skinned Arab slave girl"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Little Slave Girl",
+    "de": "Kleine Sklavin"
+   }
+  },
+  {
+   "id": "storytelling-ancient",
+   "name": "Storytelling Ancient",
+   "aliase": [
+    "another ancient",
+    "white-beards"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Storyteller",
+    "de": "Geschichtenerzähler"
+   }
+  },
+  {
+   "id": "stambul-dandy",
+   "name": "Stambul Dandy",
+   "aliase": [
+    "visiting Stambul dandy"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Stambul Dandy",
+    "de": "Stambul-Dandy"
+   }
+  },
+  {
+   "id": "tartar-peddler",
+   "name": "Tartar Peddler",
+   "aliase": [
+    "enormous Tartar peddler"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Tartar Peddler",
+    "de": "Tatarischer Händler"
+   }
+  },
+  {
+   "id": "lemonade-seller",
+   "name": "Lemonade Seller",
+   "aliase": [
+    "the sellers of that luxury"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Lemonade Seller",
+    "de": "Limonadenverkäufer"
+   }
+  },
+  {
+   "id": "parched-grains-vendor",
+   "name": "Parched Grains Vendor",
+   "aliase": [
+    "the vendors of parched grains"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Grains Vendor",
+    "de": "Körnerverkäufer"
+   }
+  },
+  {
+   "id": "drunk-peasant",
+   "name": "Drunk Peasant",
+   "aliase": [
+    "a peasant, drunk with hasheesh"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Drunk Peasant",
+    "de": "Berauschter Bauer"
+   }
+  },
+  {
+   "id": "peasant-s-wife",
+   "name": "Peasant's Wife",
+   "aliase": [],
+   "spricht": true,
+   "anzeige": {
+    "en": "Peasant's Wife",
+    "de": "Frau des Bauern"
+   }
+  },
+  {
+   "id": "grandee-s-black-slave",
+   "name": "Grandee's Black Slave",
+   "aliase": [
+    "the panting, black slave"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Grandee's Slave",
+    "de": "Sklave des Paschas"
+   }
+  },
+  {
+   "id": "mother-in-the-candy-booth",
+   "name": "Mother in the Candy Booth",
+   "aliase": [
+    "a woman"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Mother",
+    "de": "Mutter"
+   }
+  },
+  {
+   "id": "blind-beggar-woman",
+   "name": "Blind Beggar Woman",
+   "aliase": [],
+   "spricht": true,
+   "anzeige": {
+    "en": "Blind Beggar Woman",
+    "de": "Blinde Bettlerin"
+   }
+  },
+  {
+   "id": "elderly-arab-disputant",
+   "name": "Elderly Arab Disputant",
+   "aliase": [
+    "an elderly Arab"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Elderly Arab",
+    "de": "Alter Araber"
+   }
+  },
+  {
+   "id": "second-street-disputant",
+   "name": "Second Street Disputant",
+   "aliase": [
+    "the reply courteous"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Second Disputant",
+    "de": "Zweiter Streithahn"
+   }
+  },
+  {
+   "id": "muezzin",
+   "name": "Muezzin",
+   "aliase": [
+    "a muezzin"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Muezzin",
+    "de": "Muezzin"
+   }
+  },
+  {
+   "id": "porter-at-the-palace-gate",
+   "name": "Porter at the Palace Gate",
+   "aliase": [
+    "a loud voice",
+    "porters bringing precious things"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Porter",
+    "de": "Lastenträger"
+   }
+  },
+  {
+   "id": "palace-guard",
+   "name": "Palace Guard",
+   "aliase": [
+    "soldiers of the guard"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Palace Guard",
+    "de": "Palastwache"
+   }
+  },
+  {
+   "id": "afghan-slave-girl",
+   "name": "Afghan Slave Girl",
+   "aliase": [
+    "a little slave girl"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Afghan Slave Girl",
+    "de": "Afghanische Sklavin"
+   }
+  },
+  {
+   "id": "first-rug-merchant-of-shiraz",
+   "name": "First Rug Merchant of Shiraz",
+   "aliase": [
+    "the merchants"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "First Rug Merchant",
+    "de": "Erster Teppichhändler"
+   }
+  },
+  {
+   "id": "second-rug-merchant-of-shiraz",
+   "name": "Second Rug Merchant of Shiraz",
+   "aliase": [],
+   "spricht": true,
+   "anzeige": {
+    "en": "Second Rug Merchant",
+    "de": "Zweiter Teppichhändler"
+   }
+  },
+  {
+   "id": "third-rug-merchant-of-shiraz",
+   "name": "Third Rug Merchant of Shiraz",
+   "aliase": [],
+   "spricht": true,
+   "anzeige": {
+    "en": "Third Rug Merchant",
+    "de": "Dritter Teppichhändler"
+   }
+  },
+  {
+   "id": "dervish-in-the-crowd",
+   "name": "Dervish in the Crowd",
+   "aliase": [
+    "a Dervish"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Dervish",
+    "de": "Derwisch"
+   }
+  },
+  {
+   "id": "dying-moslem-priest",
+   "name": "Dying Moslem Priest",
+   "aliase": [
+    "a Moslem priest"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Dying Priest",
+    "de": "Sterbender Priester"
+   }
+  },
+  {
+   "id": "persian-soldier",
+   "name": "Persian Soldier",
+   "aliase": [
+    "stalwart soldiers"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Persian Soldier",
+    "de": "Persischer Soldat"
+   }
+  },
+  {
+   "id": "palace-official",
+   "name": "Palace Official",
+   "aliase": [
+    "palace officials"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "en": "Palace Official",
+    "de": "Palastbeamter"
+   }
+  },
+  {
+   "id": "abul-hamed-el-andalusi",
+   "name": "Abu’l Hamed el-Andalusi",
+   "aliase": [
+    "an Arab poet"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "en": "Abu'l Hamed el-Andalusi",
+    "de": "Abu’l Hamed el-Andalusi"
+   }
+  },
+  {
+   "id": "moses-maimonides",
+   "name": "Moses Maimonides",
+   "aliase": [
+    "the eminent Jewish philosopher and savant"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "en": "Moses Maimonides",
+    "de": "Moses Maimonides"
+   }
+  },
+  {
+   "id": "padre-chrysostom",
+   "name": "Padre Chrysostom",
+   "aliase": [
+    "saintly and sapient Franciscan monk"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "en": "Padre Chrysostom",
+    "de": "Padre Chrysostom"
+   }
+  },
+  {
+   "id": "haroun-el-rashid",
+   "name": "Haroun el-Rashid",
+   "aliase": [
+    "the great Caliph Haroun el-Rashid"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "en": "Haroun el-Rashid",
+    "de": "Harun al-Raschid"
+   }
+  }
+ ],
+ "mehrdeutig": [
+  {
+   "alias": "the Caliph",
+   "kandidaten": [
+    "shirzad-kemal-ud-dowlah",
+    "haroun-el-rashid"
+   ],
+   "regel": "Meist ist der regierende Kalif Shirzad Kemal-ud-Dowlah gemeint; der historische Kalif Haroun el-Rashid wird nur einmal in einer Anekdote erwähnt."
+  },
+  {
+   "alias": "the Prince",
+   "kandidaten": [
+    "cham-sheng",
+    "khalaf-mansur-nasir-ud-din-nadir-khan-kuli-khan-",
+    "bhartari-hari-vijramukut",
+    "ahmed-el-bagdadi"
+   ],
+   "regel": "Erkennbar am Kontext und den Herkunftsbezeichnungen (Mongols, Persia, India/Hindustan, the Isles)."
+  },
+  {
+   "alias": "the Swami",
+   "kandidaten": [
+    "vikramavata",
+    "swami-haridat-rashiq-lall"
+   ],
+   "regel": "Vikramavata tritt als Gaukler in Bagdad auf; Haridat Rashiq Lall ist der gelehrte Brahmane in Puri."
+  },
+  {
+   "alias": "the captain",
+   "kandidaten": [
+    "captain-of-the-watch",
+    "captain-of-the-gate-wardens",
+    "mongol-gate-sentry"
+   ],
+   "regel": "Der Captain of the Watch patrouilliert auf dem Markt; der Captain of the Gate Wardens bewacht das Palasttor; der Mongol Gate Sentry steht auf der belagerten Stadtmauer."
+  },
+  {
+   "alias": "the priest",
+   "kandidaten": [
+    "moslem-priest",
+    "high-priest-of-doorga",
+    "dying-moslem-priest"
+   ],
+   "regel": "Der Moslem Priest (Holy Man) bekehrt und traut Ahmed in Bagdad; der High-Priest of Doorga leitet den Tempelkult in Indien; der Dying Moslem Priest wird beim Mongolensturm in Bagdad ermordet."
+  }
+ ],
+ "sprachen": {
+  "de": {
+   "figurensegmente_vorher": 1529,
+   "begleitsatz_in_figur_vorher": 29,
+   "figurensegmente_nachher": 1833,
+   "begleitsatz_in_figur_nachher": 0,
+   "segmente_vorher": {
+    "Ahmed el-Bagdadi": 353,
+    "Zobeid": 282,
+    "Fount-in-the-Forest": 189,
+    "Shirzad Kemal-ud-Dowlah": 129,
+    "Hassan el-Toork": 71,
+    "Bhartari-hari Vijramukut": 67,
+    "Haroun el-Rashid": 65,
+    "Cham Sheng": 61,
+    "Hakim Ali": 58,
+    "Yuqluq": 57,
+    "Zemzem": 49,
+    "Padre Chrysostom": 46,
+    "Vikramavata": 31,
+    "Wong K’ai": 20,
+    "Tagi Kahn": 18,
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani": 14,
+    "Therrya": 7,
+    "Asoka Kumar Mitra": 5,
+    "Abu’l Hamed el-Andalusi": 3,
+    "Johannes Erasmus von Thunichtsgut": 2,
+    "Henri Toussaint Je-M’en-Moque": 2
+   },
+   "segmente_nachher": {
+    "Ahmed el-Bagdadi [Ahmed]": 304,
+    "Cham Sheng [Prinz Cham Sheng]": 217,
+    "Zobeid [Prinzessin Zobeid]": 148,
+    "Bhartari-hari Vijramukut [Prinz von Indien]": 147,
+    "Hassan el-Toork [Hassan]": 123,
+    "Yuqluq [Yuqluq]": 74,
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani [Prinz von Persien]": 66,
+    "Shirzad Kemal-ud-Dowlah [Der Kalif]": 63,
+    "Tree-Man [Baumgeist]": 54,
+    "Old Man of the Midnight Sea [Alter vom Mitternachtsmeer]": 53,
+    "Storytelling Ancient [Geschichtenerzähler]": 51,
+    "Hakim Ali [Hakim Ali]": 46,
+    "Moslem Priest [Der Priester]": 37,
+    "High-Priest of Doorga [Hohepriester von Doorga]": 37,
+    "Vikramavata [Vikramavata]": 35,
+    "Wise Hermit [Der Einsiedler]": 34,
+    "Zemzem [Zemzem]": 32,
+    "Captain of the Gate Wardens [Hauptmann der Torwache]": 26,
+    "Wong K’ai [Wong K’ai]": 25,
+    "Fount-in-the-Forest [Fount-in-the-Forest]": 24,
+    "Old Refugee [Alter Flüchtling]": 23,
+    "Swami Haridat Rashiq Lall [Haridat Rashiq Lall]": 20,
+    "Tagi Kahn [Tagi Khan]": 18,
+    "Captain of the Watch [Hauptmann der Wache]": 15,
+    "Mongol Gate Sentry [Mongolischer Wachposten]": 14,
+    "Elderly Arab Disputant [Alter Araber]": 10,
+    "Caliph’s Herald [Herold]": 10,
+    "Persian Soldier [Persischer Soldat]": 9,
+    "Therrya [Therrya]": 8,
+    "Doctor Johannes Erasmus von Thunichtsgut [Dr. von Thunichtsgut]": 8,
+    "Muezzin [Muezzin]": 7,
+    "First Rug Merchant of Shiraz [Erster Teppichhändler]": 7,
+    "Horse of Winged Imagination [Flügelpferd]": 7,
+    "Porter at the Palace Gate [Lastenträger]": 6,
+    "Chief Barber of the Prince of Persia [Leibbarbier]": 6,
+    "M. le docteur Henri Toussaint Je-M’en-Moque [Dr. Je-M’en-Moque]": 6,
+    "Mother in the Candy Booth [Mutter]": 5,
+    "Second Street Disputant [Zweiter Streithahn]": 5,
+    "Palace Guard [Palastwache]": 5,
+    "Second Rug Merchant of Shiraz [Zweiter Teppichhändler]": 5,
+    "Third Rug Merchant of Shiraz [Dritter Teppichhändler]": 5,
+    "Lemonade Seller [Limonadenverkäufer]": 4,
+    "Parched Grains Vendor [Körnerverkäufer]": 4,
+    "Majordomo of the Caliph [Haushofmeister]": 4,
+    "Palace Official [Palastbeamter]": 3,
+    "Guardian of the Swamp [Wächter des Sumpfes]": 3,
+    "Asoka Kumar Mitra [Asoka Kumar Mitra]": 3,
+    "Little Arab Slave Girl in the Garden [Kleine Sklavin]": 3,
+    "Peasant's Wife [Frau des Bauern]": 2,
+    "Blind Beggar Woman [Blinde Bettlerin]": 2,
+    "Tartar Peddler [Tatarischer Händler]": 2,
+    "Dervish in the Crowd [Derwisch]": 2,
+    "Dying Moslem Priest [Sterbender Priester]": 2,
+    "Drunk Peasant [Berauschter Bauer]": 1,
+    "Grandee's Black Slave [Sklave des Paschas]": 1,
+    "Nubian Cook [Nubische Köchin]": 1,
+    "Afghan Slave Girl [Afghanische Sklavin]": 1
+   }
+  },
+  "en": {
+   "figurensegmente_vorher": 1539,
+   "begleitsatz_in_figur_vorher": 23,
+   "figurensegmente_nachher": 1812,
+   "begleitsatz_in_figur_nachher": 0,
+   "segmente_vorher": {
+    "Ahmed el-Bagdadi": 414,
+    "Zobeid": 344,
+    "Fount-in-the-Forest": 125,
+    "Shirzad Kemal-ud-Dowlah": 116,
+    "Hassan el-Toork": 74,
+    "Bhartari-hari Vijramukut": 73,
+    "Yuqluq": 68,
+    "Haroun el-Rashid": 60,
+    "Cham Sheng": 54,
+    "Hakim Ali": 48,
+    "Vikramavata": 37,
+    "Zemzem": 37,
+    "Padre Chrysostom": 32,
+    "Wong K’ai": 19,
+    "Tagi Kahn": 18,
+    "Therrya": 8,
+    "Abu’l Hamed el-Andalusi": 3,
+    "Johannes Erasmus von Thunichtsgut": 3,
+    "Asoka Kumar Mitra": 2,
+    "Moses Maimonides": 2,
+    "Henri Toussaint Je-M’en-Moque": 2
+   },
+   "segmente_nachher": {
+    "Ahmed el-Bagdadi [Ahmed]": 316,
+    "Cham Sheng [Prince Cham Sheng]": 219,
+    "Bhartari-hari Vijramukut [Prince of India]": 153,
+    "Zobeid [Princess Zobeid]": 146,
+    "Hassan el-Toork [Hassan]": 121,
+    "Yuqluq [Yuqluq]": 76,
+    "Shirzad Kemal-ud-Dowlah [The Caliph]": 65,
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani [Prince of Persia]": 60,
+    "Tree-Man [Tree-Man]": 56,
+    "Old Man of the Midnight Sea [Old Man of the Midnight Sea]": 53,
+    "Moslem Priest [The Holy Man]": 36,
+    "Hakim Ali [Hakim Ali]": 36,
+    "High-Priest of Doorga [High Priest of Doorga]": 36,
+    "Vikramavata [Vikramavata]": 35,
+    "Zemzem [Zemzem]": 34,
+    "Wise Hermit [The Hermit]": 34,
+    "Storytelling Ancient [Storyteller]": 32,
+    "Captain of the Gate Wardens [Captain of the Gate]": 26,
+    "Fount-in-the-Forest [Fount-in-the-Forest]": 24,
+    "Old Refugee [Old Refugee]": 23,
+    "Wong K’ai [Wong K'ai]": 22,
+    "Swami Haridat Rashiq Lall [Haridat Rashiq Lall]": 19,
+    "Tagi Kahn [Tagi Kahn]": 18,
+    "Mongol Gate Sentry [Mongol Sentry]": 15,
+    "Captain of the Watch [Captain of the Watch]": 12,
+    "Elderly Arab Disputant [Elderly Arab]": 10,
+    "Caliph’s Herald [Herald]": 10,
+    "Persian Soldier [Persian Soldier]": 9,
+    "Therrya [Therrya]": 8,
+    "Third Rug Merchant of Shiraz [Third Rug Merchant]": 8,
+    "Muezzin [Muezzin]": 7,
+    "Doctor Johannes Erasmus von Thunichtsgut [Dr. von Thunichtsgut]": 7,
+    "M. le docteur Henri Toussaint Je-M’en-Moque [Dr. Je-M'en-Moque]": 7,
+    "Horse of Winged Imagination [Winged Horse]": 7,
+    "Porter at the Palace Gate [Porter]": 6,
+    "Mother in the Candy Booth [Mother]": 5,
+    "Second Street Disputant [Second Disputant]": 5,
+    "Palace Guard [Palace Guard]": 5,
+    "First Rug Merchant of Shiraz [First Rug Merchant]": 5,
+    "Lemonade Seller [Lemonade Seller]": 4,
+    "Parched Grains Vendor [Grains Vendor]": 4,
+    "Second Rug Merchant of Shiraz [Second Rug Merchant]": 4,
+    "Chief Barber of the Prince of Persia [Chief Barber]": 4,
+    "Majordomo of the Caliph [Majordomo]": 4,
+    "Palace Official [Palace Official]": 3,
+    "Guardian of the Swamp [Guardian of the Swamp]": 3,
+    "Asoka Kumar Mitra [Asoka Kumar Mitra]": 3,
+    "Little Arab Slave Girl in the Garden [Little Slave Girl]": 3,
+    "Peasant's Wife [Peasant's Wife]": 2,
+    "Blind Beggar Woman [Blind Beggar Woman]": 2,
+    "Tartar Peddler [Tartar Peddler]": 2,
+    "Dervish in the Crowd [Dervish]": 2,
+    "Dying Moslem Priest [Dying Priest]": 2,
+    "Drunk Peasant [Drunk Peasant]": 1,
+    "Grandee's Black Slave [Grandee's Slave]": 1,
+    "Nubian Cook [Nubian Cook]": 1,
+    "Afghan Slave Girl [Afghan Slave Girl]": 1
+   }
+  }
+ },
+ "stellen": {
+  "c002_00142_dl": {
+   "de": {
+    "vorher": [
+     [
+      "Fount-in-the-Forest",
+      "„Ich liebe dich, mein kleines Butterbällchen, mein kleiner Zweig duftenden Sassafras!“"
+     ],
+     [
+      "Erzaehler",
+      " murmelte Vogel-des-Unheils und streichelte Ahmeds Wange mit seinen klauenartigen alten Händen."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "„Ich liebe dich, mein kleines Butterbällchen, mein kleiner Zweig duftenden Sassafras!“"
+     ],
+     [
+      "Erzaehler",
+      " murmelte Vogel-des-Unheils und streichelte Ahmeds Wange mit seinen klauenartigen alten Händen."
+     ]
+    ]
+   },
+   "en": {
+    "vorher": [
+     [
+      "Fount-in-the-Forest",
+      "“I love you, my little butter-ball, my little sprig of sweet-scented sassafras!”"
+     ],
+     [
+      "Erzaehler",
+      " mumbled Bird-of-Evil, caressing Ahmed’s cheek with his clawlike old hands."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "“I love you, my little butter-ball, my little sprig of sweet-scented sassafras!”"
+     ],
+     [
+      "Erzaehler",
+      " mumbled Bird-of-Evil, caressing Ahmed’s cheek with his clawlike old hands."
+     ]
+    ]
+   }
+  },
+  "c002_00295_dl": {
+   "de": {
+    "vorher": [
+     [
+      "Zobeid",
+      "„Schaffst du es?“"
+     ],
+     [
+      "Erzaehler",
+      ", flüsterte Vogel-des-Unheils."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "„Schaffst du es?“"
+     ],
+     [
+      "Erzaehler",
+      ", flüsterte Vogel-des-Unheils."
+     ]
+    ]
+   },
+   "en": {
+    "vorher": [
+     [
+      "Zobeid",
+      "“Can you make it?” whispered Bird-of-Evil."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "“Can you make it?”"
+     ],
+     [
+      "Erzaehler",
+      " whispered Bird-of-Evil."
+     ]
+    ]
+   }
+  },
+  "c002_00305_dl": {
+   "de": {
+    "vorher": [
+     [
+      "Zobeid",
+      "„Möge Allah, der Einzige, dich beschützen!“"
+     ],
+     [
+      "Erzaehler",
+      ", murmelte Vogel-des-Unheils fromm."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "„Möge Allah, der Einzige, dich beschützen!“"
+     ],
+     [
+      "Erzaehler",
+      ", murmelte Vogel-des-Unheils fromm."
+     ]
+    ]
+   },
+   "en": {
+    "vorher": [
+     [
+      "Zobeid",
+      "“May Allah the One protect you!” mumbled Bird-of-Evil piously."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "“May Allah the One protect you!”"
+     ],
+     [
+      "Erzaehler",
+      " mumbled Bird-of-Evil piously."
+     ]
+    ]
+   }
+  },
+  "c003_00114_s": {
+   "de": {
+    "vorher": [
+     [
+      "Zobeid",
+      "Wah!“"
+     ],
+     [
+      "Erzaehler",
+      " unterbrach sich Bird-of-Evil."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "Wah!“"
+     ],
+     [
+      "Erzaehler",
+      " unterbrach sich Bird-of-Evil."
+     ]
+    ]
+   },
+   "en": {
+    "vorher": [
+     [
+      "Zobeid",
+      "Wah!”"
+     ],
+     [
+      "Erzaehler",
+      " Bird-of-Evil interrupted himself."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "Wah!”"
+     ],
+     [
+      "Erzaehler",
+      " Bird-of-Evil interrupted himself."
+     ]
+    ]
+   }
+  },
+  "c003_00141_dl": {
+   "de": {
+    "vorher": [
+     [
+      "Fount-in-the-Forest",
+      "„Ahee!“"
+     ],
+     [
+      "Erzaehler",
+      " lachte Vogel-des-Unheils."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "„Ahee!“"
+     ],
+     [
+      "Erzaehler",
+      " lachte Vogel-des-Unheils."
+     ]
+    ]
+   },
+   "en": {
+    "vorher": [
+     [
+      "Zobeid",
+      "“Ahee!”"
+     ],
+     [
+      "Erzaehler",
+      " laughed Bird-of-Evil."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "“Ahee!”"
+     ],
+     [
+      "Erzaehler",
+      " laughed Bird-of-Evil."
+     ]
+    ]
+   }
+  },
+  "c004_00166_dl": {
+   "de": {
+    "vorher": [
+     [
+      "Fount-in-the-Forest",
+      "„Wohin gehst du?“,"
+     ],
+     [
+      "Erzaehler",
+      " verlangte Vogel-des-Unheils zu wissen, der ihm wie ein Hund an den Fersen trottete."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "„Wohin gehst du?“"
+     ],
+     [
+      "Erzaehler",
+      ", verlangte Vogel-des-Unheils zu wissen, der ihm wie ein Hund an den Fersen trottete."
+     ]
+    ]
+   },
+   "en": {
+    "vorher": [
+     [
+      "Fount-in-the-Forest",
+      "“Where are you going?”"
+     ],
+     [
+      "Erzaehler",
+      " demanded Bird-of-Evil, trotting at his heels like a dog."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "“Where are you going?”"
+     ],
+     [
+      "Erzaehler",
+      " demanded Bird-of-Evil, trotting at his heels like a dog."
+     ]
+    ]
+   }
+  },
+  "c007_00050_s": {
+   "de": {
+    "vorher": [
+     [
+      "Ahmed el-Bagdadi",
+      "»Ein Narr spielt die Flöte vor dem Büffel«"
+     ],
+     [
+      "Erzaehler",
+      ", pflegte Bird-of-Evil zu sagen."
+     ]
+    ],
+    "nachher": [
+     [
+      "Ahmed el-Bagdadi",
+      "»Ein Narr spielt die Flöte vor dem Büffel«"
+     ],
+     [
+      "Erzaehler",
+      ", pflegte Bird-of-Evil zu sagen."
+     ]
+    ]
+   },
+   "en": {
+    "vorher": [
+     [
+      "Ahmed el-Bagdadi",
+      "“A fool plays the flute before the buffalo,”"
+     ],
+     [
+      "Erzaehler",
+      " Bird-of-Evil used to say."
+     ]
+    ],
+    "nachher": [
+     [
+      "Hassan el-Toork",
+      "“A fool plays the flute before the buffalo,”"
+     ],
+     [
+      "Erzaehler",
+      " Bird-of-Evil used to say."
+     ]
+    ]
+   }
+  }
+ }
+}

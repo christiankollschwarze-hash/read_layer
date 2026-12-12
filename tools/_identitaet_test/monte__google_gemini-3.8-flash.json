@@ -1,0 +1,656 @@
+{
+ "modell": "google/gemini-3.8-flash",
+ "sekunden": 71,
+ "usage": {
+  "prompt_tokens": 105691,
+  "completion_tokens": 11043,
+  "total_tokens": 116734,
+  "cost": 0.1206795,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.1206795,
+   "upstream_inference_prompt_cost": 0.07926825,
+   "upstream_inference_completions_cost": 0.04141125
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 4944,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ },
+ "kosten_usd": 0.1206795,
+ "daten": {
+  "figuren": [
+   {
+    "name": "Edmond Dantès",
+    "aliase": [
+     "Dantès",
+     "monsieur Dantès",
+     "monsieur Edmond",
+     "mon cher Edmond",
+     "le jeune marin",
+     "le second",
+     "le fiancé",
+     "le prisonnier",
+     "capitaine Dantès",
+     "le numéro 34",
+     "nº 34"
+    ],
+    "geschlecht": "m",
+    "rolle": "Seemann, zweiter Offizier der Pharaon, Verlobter von Mercédès, unschuldig Verhafteter",
+    "beziehungen": [
+     "Sohn von Louis Dantès",
+     "Verlobter von Mercédès",
+     "Schützling von Pierre Morrel",
+     "Freund und Schüler von Abbé Faria",
+     "Rivalitätsopfer von Danglars und Fernand Mondego"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Louis Dantès (beide heißen Dantès)"
+    ],
+    "beleg": "« Edmond Dantès, reprit le commissaire, au nom de la loi, je vous arrête ! »"
+   },
+   {
+    "name": "Pierre Morrel",
+    "aliase": [
+     "M. Morrel",
+     "monsieur Morrel",
+     "l'armateur"
+    ],
+    "geschlecht": "m",
+    "rolle": "Reeder in Marseille, Eigentümer der Pharaon",
+    "beziehungen": [
+     "Arbeitgeber von Edmond Dantès und Danglars",
+     "Neffe von Policar Morrel"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Policar Morrel (sein Onkel)"
+    ],
+    "beleg": "« Ah ! c'est vous, Dantès ! cria l'homme à la barque ; qu'est-il donc arrivé »"
+   },
+   {
+    "name": "Danglars",
+    "aliase": [
+     "M. Danglars",
+     "monsieur Danglars",
+     "le comptable",
+     "agent comptable",
+     "l'ami Danglars"
+    ],
+    "geschlecht": "m",
+    "rolle": "Zahlmeister auf der Pharaon, Ränkeschmied gegen Dantès",
+    "beziehungen": [
+     "Angestellter von Pierre Morrel",
+     "Kollege und Neider von Edmond Dantès",
+     "Komplize von Fernand Mondego"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Eh bien, monsieur Morrel, dit Danglars, vous savez le malheur, n'est-ce pas ? »"
+   },
+   {
+    "name": "Louis Dantès",
+    "aliase": [
+     "père Dantès",
+     "le vieux Dantès",
+     "le vieillard",
+     "le bonhomme",
+     "mon père",
+     "mon bon père"
+    ],
+    "geschlecht": "m",
+    "rolle": "Edmonds betagter, armer Vater",
+    "beziehungen": [
+     "Vater von Edmond Dantès",
+     "Nachbar und Schuldner von Gaspard Caderousse"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Edmond Dantès (beide heißen Dantès)"
+    ],
+    "beleg": "« Non, non, mon cher Edmond, mon fils, mon enfant, non ; mais je ne t'attendais pas »"
+   },
+   {
+    "name": "Gaspard Caderousse",
+    "aliase": [
+     "Caderousse",
+     "voisin Caderousse",
+     "le tailleur",
+     "l'ivrogne"
+    ],
+    "geschlecht": "m",
+    "rolle": "Schneider, Nachbar der Familie Dantès, Mitwisser der Denunziation",
+    "beziehungen": [
+     "Nachbar von Edmond und Louis Dantès",
+     "Zechkumpan von Danglars und Fernand"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Eh ! te voilà donc revenu, Edmond ? dit-il avec un accent marseillais »"
+   },
+   {
+    "name": "Mercédès",
+    "aliase": [
+     "la belle Mercédès",
+     "la belle Catalane",
+     "la Catalane",
+     "mademoiselle Mercédès",
+     "la fiancée",
+     "madame Dantès"
+    ],
+    "geschlecht": "w",
+    "rolle": "Katalanische Fischerstochter, Verlobte von Edmond Dantès",
+    "beziehungen": [
+     "Verlobte von Edmond Dantès",
+     "Cousine von Fernand Mondego"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Je vous ai répondu cent fois, Fernand, et il faut en vérité que vous soyez bien ennemi de vous-même »"
+   },
+   {
+    "name": "Fernand Mondego",
+    "aliase": [
+     "Fernand",
+     "le Catalan",
+     "monsieur Fernand",
+     "mon cousin",
+     "mon frère",
+     "l'amant déçu"
+    ],
+    "geschlecht": "m",
+    "rolle": "Katalanischer Fischer, eifersüchtiger Nebenbuhler von Dantès",
+    "beziehungen": [
+     "Cousin von Mercédès",
+     "Rivale von Edmond Dantès",
+     "Werkzeug von Danglars"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Voyons, Mercédès, disait le jeune homme, voici Pâques qui va revenir, c'est le moment de faire une noce »"
+   },
+   {
+    "name": "Gérard de Villefort",
+    "aliase": [
+     "M. de Villefort",
+     "monsieur de Villefort",
+     "de Villefort",
+     "le substitut du procureur du roi",
+     "le substitut",
+     "Gérard",
+     "trancheur de têtes",
+     "Brutus royaliste"
+    ],
+    "geschlecht": "m",
+    "rolle": "Königlicher Staatsanwaltsstellvertreter in Marseille",
+    "beziehungen": [
+     "Sohn von Noirtier de Villefort",
+     "Verlobter von Renée de Saint-Méran",
+     "Schwiegersohn des Marquis und der Marquise de Saint-Méran"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Noirtier de Villefort (sein Vater)"
+    ],
+    "beleg": "« Je m'appelle Edmond Dantès... -- Votre âge ? continua Villefort. »"
+   },
+   {
+    "name": "Marquis de Saint-Méran",
+    "aliase": [
+     "M. de Saint-Méran",
+     "le marquis",
+     "le vieillard décoré de la croix de Saint-Louis"
+    ],
+    "geschlecht": "m",
+    "rolle": "Adliger Royalist, hoher Hofbeamter",
+    "beziehungen": [
+     "Ehemann der Marquise de Saint-Méran",
+     "Vater von Renée de Saint-Méran",
+     "künftiger Schwiegervater von Villefort",
+     "Freund des Comte de Salvieux"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Marquise de Saint-Méran (seine Ehefrau)",
+     "Renée de Saint-Méran (seine Tochter)"
+    ],
+    "beleg": "« Bravo, Villefort, dit le marquis, bravo, bien répondu ! »"
+   },
+   {
+    "name": "Marquise de Saint-Méran",
+    "aliase": [
+     "Mme de Saint-Méran",
+     "madame la marquise",
+     "la marquise"
+    ],
+    "geschlecht": "w",
+    "rolle": "Ultraroyalistische Adlige",
+    "beziehungen": [
+     "Ehefrau des Marquis de Saint-Méran",
+     "Mutter von Renée de Saint-Méran",
+     "künftige Schwiegermutter von Villefort"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Marquis de Saint-Méran (ihr Ehemann)",
+     "Renée de Saint-Méran (ihre Tochter)"
+    ],
+    "beleg": "« Ils en conviendraient s'ils étaient là, dit la marquise de Saint-Méran »"
+   },
+   {
+    "name": "Renée de Saint-Méran",
+    "aliase": [
+     "mademoiselle de Saint-Méran",
+     "Mlle de Saint-Méran",
+     "Renée"
+    ],
+    "geschlecht": "w",
+    "rolle": "Tochter der Saint-Mérans, Verlobte Villeforts",
+    "beziehungen": [
+     "Tochter des Marquis und der Marquise de Saint-Méran",
+     "Verlobte von Gérard de Villefort",
+     "Freundin der Tochter des Comte de Salvieux"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Marquis de Saint-Méran (ihr Vater)",
+     "Marquise de Saint-Méran (ihre Mutter)"
+    ],
+    "beleg": "« Je vous demande pardon, ma mère, dit une jeune et belle personne... je vous rends M. de Villefort »"
+   },
+   {
+    "name": "Comte de Salvieux",
+    "aliase": [
+     "M. de Salvieux",
+     "le comte de Salvieux",
+     "monsieur le comte"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kammerherr des Comte d'Artois, Gast bei den Saint-Mérans",
+    "beziehungen": [
+     "Freund des Marquis de Saint-Méran",
+     "Vater der Tochter de Salvieux"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Tochter des Comte de Salvieux"
+    ],
+    "beleg": "« Oui, dit le comte de Salvieux, vieil ami de M. de Saint-Méran et chambellan de M. le comte d'Artois »"
+   },
+   {
+    "name": "Tochter des Comte de Salvieux",
+    "aliase": [
+     "fille du comte de Salvieux",
+     "amie de Mlle de Saint-Méran"
+    ],
+    "geschlecht": "w",
+    "rolle": "Junge Dame der Gesellschaft, Gast beim Verlobungsmahl",
+    "beziehungen": [
+     "Tochter des Comte de Salvieux",
+     "Freundin von Renée de Saint-Méran"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Comte de Salvieux (ihr Vater)"
+    ],
+    "beleg": "« Oh ! monsieur de Villefort, dit une jeune et jolie personne, fille du comte de Salvieux et amie de Mlle de Saint-Méran »"
+   },
+   {
+    "name": "Louis XVIII",
+    "aliase": [
+     "le roi",
+     "Sa Majesté",
+     "le monarque"
+    ],
+    "geschlecht": "m",
+    "rolle": "König von Frankreich",
+    "beziehungen": [
+     "Bruder von Louis XVI"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« De quel autre fléau est-il donc question, mon cher Blacas ? »"
+   },
+   {
+    "name": "Duc de Blacas",
+    "aliase": [
+     "M. de Blacas",
+     "monsieur le duc",
+     "mon cher Blacas",
+     "mon cher duc",
+     "Blacas"
+    ],
+    "geschlecht": "m",
+    "rolle": "Vertrauter und Minister von König Louis XVIII",
+    "beziehungen": [
+     "Höfling und Ratgeber von Louis XVIII"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Sire, dit M. de Blacas, ne fût-ce que pour rassurer un fidèle serviteur »"
+   },
+   {
+    "name": "Baron Dandré",
+    "aliase": [
+     "M. Dandré",
+     "monsieur le baron",
+     "le baron",
+     "ministre de la police"
+    ],
+    "geschlecht": "m",
+    "rolle": "Polizeiminister unter Louis XVIII",
+    "beziehungen": [
+     "Minister unter Louis XVIII"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Votre Majesté a-t-elle bien voulu consulter le rapport d'hier ? »"
+   },
+   {
+    "name": "Noirtier de Villefort",
+    "aliase": [
+     "M. Noirtier",
+     "Noirtier",
+     "citoyen Noirtier",
+     "comte Noirtier",
+     "le girondin",
+     "le sénateur",
+     "mon père"
+    ],
+    "geschlecht": "m",
+    "rolle": "Ehemaliger Konventsabgeordneter, bonapartistischer Konspirateur",
+    "beziehungen": [
+     "Vater von Gérard de Villefort"
+    ],
+    "spricht": true,
+    "verwechslung": [
+     "Gérard de Villefort (sein Sohn)"
+    ],
+    "beleg": "« Eh pardieu ! dit en paraissant sur la porte l'individu... est-ce l'habitude à Marseille que les fils fassent faire antichambre à leur père ? »"
+   },
+   {
+    "name": "Abbé Faria",
+    "aliase": [
+     "l'abbé Faria",
+     "Faria",
+     "l'abbé fou",
+     "le numéro 27",
+     "no 27",
+     "le savant italien",
+     "le vieux prisonnier"
+    ],
+    "geschlecht": "m",
+    "rolle": "Gelehrter Priester, italienischer Patriot, Gefangener im Château d'If",
+    "beziehungen": [
+     "Mitgefangener, väterlicher Freund und Mentor von Edmond Dantès"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Monsieur, continua le prisonnier, je suis l'abbé Faria, né à Rome, j'ai été vingt ans secrétaire du cardinal Rospigliosi »"
+   },
+   {
+    "name": "Commissaire de police de Marseille",
+    "aliase": [
+     "le commissaire",
+     "commissaire de police",
+     "officier de justice"
+    ],
+    "geschlecht": "m",
+    "rolle": "Polizeibeamter, nimmt Dantès bei dessen Verlobungsmahl fest",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Au nom de la loi ! cria une voix vibrante, à laquelle aucune voix ne répondit. »"
+   },
+   {
+    "name": "Geôlier du Château d'If",
+    "aliase": [
+     "Antoine",
+     "le geôlier",
+     "le porte-clefs",
+     "le gardien"
+    ],
+    "geschlecht": "m",
+    "rolle": "Schließer und Wärter von Dantès und Faria im Château d'If",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Il a voulu me tuer tout de même, répondit le porte-clefs. »"
+   },
+   {
+    "name": "Gouverneur du Château d'If",
+    "aliase": [
+     "le gouverneur",
+     "M. le gouverneur"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kommandant der Festung Château d'If",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Attendez, dit le gouverneur, que l'on aille au moins chercher deux hommes »"
+   },
+   {
+    "name": "Inspecteur général des prisons",
+    "aliase": [
+     "l'inspecteur",
+     "M. l'inspecteur général",
+     "l'inspecteur général des prisons"
+    ],
+    "geschlecht": "m",
+    "rolle": "Staatsbeamter auf Inspektionsreise im Château d'If",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Je ne sais pas pourquoi on nous fait faire ces tournées inutiles. Qui voit un prisonnier en voit cent »"
+   },
+   {
+    "name": "Gendarme de l'escorte",
+    "aliase": [
+     "le gendarme",
+     "camarade"
+    ],
+    "geschlecht": "m",
+    "rolle": "Eskortiert Dantès im Boot zum Château d'If",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« C'est probable, dit le gendarme ; mais en tout cas, camarade, il est inutile de me serrer si fort. »"
+   },
+   {
+    "name": "Caporal du Château d'If",
+    "aliase": [
+     "le caporal"
+    ],
+    "geschlecht": "m",
+    "rolle": "Unteroffizier, führt die Soldaten beim Transfer von Dantès in den Kerker",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Au cachot, alors ? dit le caporal. »"
+   },
+   {
+    "name": "Germain",
+    "aliase": [
+     "Germain",
+     "maître Germain",
+     "le valet de chambre"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kammerdiener von Villefort in Paris",
+    "beziehungen": [
+     "Diener von Gérard de Villefort"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Un étranger qui ne veut pas dire son nom. -- Comment ! un étranger qui ne veut pas dire son nom ? »"
+   },
+   {
+    "name": "Huissier des Tuileries",
+    "aliase": [
+     "l'huissier"
+    ],
+    "geschlecht": "m",
+    "rolle": "Türhüter im Kabinett des Königs",
+    "beziehungen": [
+     "Bediensteter von Louis XVIII"
+    ],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Oui, Sire, M. le baron Dandré, reprit l'huissier. »"
+   },
+   {
+    "name": "Garçon de La Réserve",
+    "aliase": [
+     "garçon",
+     "le garçon"
+    ],
+    "geschlecht": "m",
+    "rolle": "Kellner im Restaurant La Réserve",
+    "beziehungen": [],
+    "spricht": true,
+    "verwechslung": [],
+    "beleg": "« Il y a ce que vous désirez là sur cette table, dit le garçon en montrant les objets demandés. »"
+   },
+   {
+    "name": "Napoléon Bonaparte",
+    "aliase": [
+     "l'Empereur",
+     "l'usurpateur",
+     "le Corse",
+     "l'Ogre de Corse",
+     "Bonaparte",
+     "Napoléon"
+    ],
+    "geschlecht": "m",
+    "rolle": "Abgedankter Kaiser auf Elba, kehrt für die Hundert Tage zurück",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "« Et comment va l'Empereur ? demanda-t-il vivement. »"
+   },
+   {
+    "name": "Capitaine Leclère",
+    "aliase": [
+     "le capitaine Leclère",
+     "ce brave capitaine Leclère"
+    ],
+    "geschlecht": "m",
+    "rolle": "Verstorbener Kapitän der Pharaon, vertraute Dantès den Brief an",
+    "beziehungen": [
+     "Vorgesetzter von Edmond Dantès"
+    ],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "« à la hauteur de Civita-Vecchia, nous avons perdu ce brave capitaine Leclère. »"
+   },
+   {
+    "name": "Général Quesnel",
+    "aliase": [
+     "le général Quesnel"
+    ],
+    "geschlecht": "m",
+    "rolle": "In Paris ermordeter königstreuer General",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "« la mort du général Quesnel va peut-être nous mettre sur la voie d'un grand complot intérieur. »"
+   },
+   {
+    "name": "Maréchal Bertrand",
+    "aliase": [
+     "le grand maréchal",
+     "le grand maréchal Bertrand"
+    ],
+    "geschlecht": "m",
+    "rolle": "Großmarschall von Napoléon auf Elba",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "« c'était pour accomplir un dernier ordre du capitaine Leclère, qui, en mourant, m'avait remis un paquet pour le grand maréchal Bertrand. »"
+   },
+   {
+    "name": "Policar Morrel",
+    "aliase": [
+     "Policar Morrel",
+     "mon oncle",
+     "le vieux grognard"
+    ],
+    "geschlecht": "m",
+    "rolle": "Ehemaliger Soldat unter Napoléon, Kapitän",
+    "beziehungen": [
+     "Onkel von Pierre Morrel"
+    ],
+    "spricht": false,
+    "verwechslung": [
+     "Pierre Morrel (sein Neffe)"
+    ],
+    "beleg": "« c'était Policar Morrel, mon oncle, qui est devenu capitaine. »"
+   },
+   {
+    "name": "Père Pamphile",
+    "aliase": [
+     "le père Pamphile"
+    ],
+    "geschlecht": "m",
+    "rolle": "Wirt des Gasthauses La Réserve",
+    "beziehungen": [],
+    "spricht": false,
+    "verwechslung": [],
+    "beleg": "« Le père Pamphile venait de voir passer Dantès il n'y avait pas dix minutes. »"
+   }
+  ],
+  "mehrdeutig": [
+   {
+    "alias": "Dantès",
+    "kandidaten": [
+     "Edmond Dantès",
+     "Louis Dantès"
+    ],
+    "regel": "Steht 'Dantès' allein oder mit 'monsieur'/'capitaine', ist meist Edmond gemeint; mit 'père Dantès' oder 'le vieux Dantès' sein Vater Louis."
+   },
+   {
+    "alias": "mon père / père",
+    "kandidaten": [
+     "Louis Dantès",
+     "Noirtier de Villefort",
+     "Marquis de Saint-Méran"
+    ],
+    "regel": "Im Mund von Edmond Dantès bezieht es sich auf Louis Dantès; im Mund von Gérard de Villefort auf Noirtier de Villefort; im Mund von Renée auf den Marquis de Saint-Méran."
+   },
+   {
+    "alias": "Morrel",
+    "kandidaten": [
+     "Pierre Morrel",
+     "Policar Morrel"
+    ],
+    "regel": "Der Reeder in Marseille ist Pierre Morrel; sein in der napoleonischen Armee dienender Onkel ist Policar Morrel."
+   },
+   {
+    "alias": "Noirtier",
+    "kandidaten": [
+     "Noirtier de Villefort",
+     "Gérard de Villefort"
+    ],
+    "regel": "Der Vater führt den Namen Noirtier (bzw. Noirtier de Villefort); der Sohn hat den Namen Noirtier abgelegt und nennt sich Gérard de Villefort."
+   },
+   {
+    "alias": "de Saint-Méran",
+    "kandidaten": [
+     "Marquis de Saint-Méran",
+     "Marquise de Saint-Méran",
+     "Renée de Saint-Méran"
+    ],
+    "regel": "Erkennbar am Titel (Marquis/Marquise) bzw. Vornamen (Renée) und grammatischem Geschlecht."
+   }
+  ]
+ }
+}

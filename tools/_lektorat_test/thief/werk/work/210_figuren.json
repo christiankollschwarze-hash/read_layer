@@ -1,0 +1,1338 @@
+{
+ "figuren": [
+  {
+   "name": "Ahmed el-Bagdadi",
+   "aliase": [
+    "the Thief of Bagdad",
+    "Ahmed the Thief",
+    "Ahmed",
+    "Prince of the Isles",
+    "Prince of the Isles and of the Seven Palaces",
+    "my clever bazar hound",
+    "my little butter-ball",
+    "my little sprig of sweet-scented sassafras",
+    "Son of a noseless Mother",
+    "Camel-Spawn",
+    "little brother",
+    "heir to the throne of Bagdad"
+   ],
+   "geschlecht": "m",
+   "rolle": "Meisterdieb aus Bagdad, rettet die Stadt und wird Erbe des Kalifats",
+   "beziehungen": [
+    "Freund und Schüler von Hassan el-Toork",
+    "Geliebter und Ehemann von Zobeid",
+    "Schwiegersohn von Shirzad Kemal-ud-Dowlah"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Abu’l Hamed el-Andalusi"
+   ],
+   "beleg": "In the Orient’s motley, twisted annals the tale of Ahmed el-Bagdadi’s—'the Thief of Bagdad,' as he is called in the ancient records—search for happiness...",
+   "anzeige_vorschlag": {
+    "de": "Ahmed",
+    "en": "Ahmed"
+   },
+   "id": "ahmed-el-bagdadi"
+  },
+  {
+   "name": "Zobeid",
+   "aliase": [
+    "Princess Zobeid",
+    "the Princess",
+    "the Heaven-Born",
+    "royal Princess",
+    "Crusher of Hearts",
+    "Model of Ten Thousand Female Generations to Come",
+    "Number-One-Wife",
+    "little daughter"
+   ],
+   "geschlecht": "w",
+   "rolle": "Prinzessin von Bagdad und Thronerbin",
+   "beziehungen": [
+    "Tochter von Shirzad Kemal-ud-Dowlah",
+    "Geliebte und Ehefrau von Ahmed el-Bagdadi",
+    "Herrin von Zemzem und Fount-in-the-Forest"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "Zobeid was his daughter, his only child, and heir to his great kingdom.",
+   "anzeige_vorschlag": {
+    "de": "Prinzessin Zobeid",
+    "en": "Princess Zobeid"
+   },
+   "id": "zobeid"
+  },
+  {
+   "name": "Shirzad Kemal-ud-Dowlah",
+   "aliase": [
+    "the Caliph",
+    "the Caliph of Bagdad",
+    "Caliph of the Faithful",
+    "Caliph of all the Faithful",
+    "twelfth and greatest of the glorious Ghaznavide dynasty",
+    "Imam-ul-Muslemin",
+    "Alem Penah",
+    "Hunkiar",
+    "Ali-Osman Padishahi",
+    "Shahin Shahi Alem",
+    "Hudavendighar",
+    "Shahin Shahi Movazem ve-Hillulah",
+    "High King of Kings",
+    "Shadow of God upon Earth",
+    "father mine",
+    "father dear",
+    "Your Majesty",
+    "Heaven-Born"
+   ],
+   "geschlecht": "m",
+   "rolle": "Kalif von Bagdad und Herrscher über das Reich",
+   "beziehungen": [
+    "Vater von Zobeid",
+    "Schwiegervater von Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Haroun el-Rashid"
+   ],
+   "beleg": "The Caliph in those days was Shirzad Kemal-ud-Dowlah, twelfth and greatest of the glorious Ghaznavide dynasty.",
+   "anzeige_vorschlag": {
+    "de": "Der Kalif",
+    "en": "The Caliph"
+   },
+   "id": "shirzad-kemal-ud-dowlah"
+  },
+  {
+   "name": "Cham Sheng",
+   "aliase": [
+    "Prince of the Mongols",
+    "King of Ho Sho",
+    "Governor of Wah Hoo and the sacred Island of Wak",
+    "Khan of the golden Horde",
+    "Khan of the Silver Horde",
+    "Great Dragon",
+    "the Mongol",
+    "the Mongol pig",
+    "dog-faced Mongol barbarian",
+    "dog-snouted Mongol pig",
+    "Paper tiger"
+   ],
+   "geschlecht": "m",
+   "rolle": "Prinz der Mongolen, grausamer Freier Zobeids und Eroberer Bagdads",
+   "beziehungen": [
+    "Herr von Wong K’ai",
+    "Bruder der künftigen Frau von Yuqluq",
+    "Rivale von Bhartari-hari Vijramukut, Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani und Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "The first of these was Cham Sheng, Prince of the Mongols, King of Ho Sho, Governor of Wah Hoo and the sacred Island of Wak...",
+   "anzeige_vorschlag": {
+    "de": "Prinz Cham Sheng",
+    "en": "Prince Cham Sheng"
+   },
+   "id": "cham-sheng"
+  },
+  {
+   "name": "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani",
+   "aliase": [
+    "Prince and King of Persia",
+    "Prince of Persia",
+    "King of Persia",
+    "Shah-in-Shah of Khorassan and Azerbaian",
+    "Khan of the Kizilbashis and Outer Tartars",
+    "Chief of the Shia Moslems",
+    "Ever-Victorious Lion of Allah",
+    "Conqueror of Russia and of Germany",
+    "Warrior for the Faith of Islam",
+    "Attabeg over all the Cossacks",
+    "Great Shah-in-Shah",
+    "Lion of Allah",
+    "mountain of fat",
+    "great sausage"
+   ],
+   "geschlecht": "m",
+   "rolle": "Fettleibiger Prinz von Persien, Freier Zobeids",
+   "beziehungen": [
+    "Herr seines Leibbarbiers",
+    "Rivale von Cham Sheng, Bhartari-hari Vijramukut und Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Tagi Kahn"
+   ],
+   "beleg": "The second was Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani, Prince and King of Persia...",
+   "anzeige_vorschlag": {
+    "de": "Prinz von Persien",
+    "en": "Prince of Persia"
+   },
+   "id": "khalaf-mansur-nasir-ud-din-nadir-khan-kuli-khan-"
+  },
+  {
+   "name": "Bhartari-hari Vijramukut",
+   "aliase": [
+    "Prince of Hindustan",
+    "Prince of India",
+    "Ruler of the South",
+    "The Harrasser of his Foes",
+    "The Cousin to Vishnu, Shiva, and Brahm",
+    "Rajah",
+    "Heaven-Born"
+   ],
+   "geschlecht": "m",
+   "rolle": "Stolzer Prinz von Indien, Freier Zobeids",
+   "beziehungen": [
+    "Herr von Asoka Kumar Mitra",
+    "Rivale von Cham Sheng, Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani und Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "The third was Bhartari-hari Vijramukut, Prince of Hindustan and the South from the Himalayas to Cape Comorin...",
+   "anzeige_vorschlag": {
+    "de": "Prinz von Indien",
+    "en": "Prince of India"
+   },
+   "id": "bhartari-hari-vijramukut"
+  },
+  {
+   "name": "Hassan el-Toork",
+   "aliase": [
+    "Bird-of-Evil",
+    "ancient and malodorous parrot of my heart",
+    "ancient goat of my soul"
+   ],
+   "geschlecht": "m",
+   "rolle": "Alter Dieb in Bagdad, Ziehvater und Kompagnon von Ahmed",
+   "beziehungen": [
+    "Freund, Partner und Lehrmeister von Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "a certain Hassan el-Toork, nicknamed Bird-of-Evil because of his scrawny neck, his claw like hands, his parrot’s beak...",
+   "anzeige_vorschlag": {
+    "de": "Hassan",
+    "en": "Hassan"
+   },
+   "id": "hassan-el-toork"
+  },
+  {
+   "name": "Wong K’ai",
+   "aliase": [
+    "confidential advisor",
+    "confidential clerk"
+   ],
+   "geschlecht": "m",
+   "rolle": "Vertrauter und Berater des mongolischen Prinzen Cham Sheng",
+   "beziehungen": [
+    "Berater und Erfüllungsgehilfe von Cham Sheng"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "Time and again he had said to Wong K’ai, his confidential advisor, a man educated in the Palace of August and Happy Wisdom in Pekin’s Tartar City...",
+   "anzeige_vorschlag": {
+    "de": "Wong K’ai",
+    "en": "Wong K'ai"
+   },
+   "id": "wong-kai"
+  },
+  {
+   "name": "Fount-in-the-Forest",
+   "aliase": [
+    "the Mongol slave girl",
+    "Daughter of a Mongol Prince"
+   ],
+   "geschlecht": "w",
+   "rolle": "Mongolische Sklavin im Gefolge von Prinzessin Zobeid, Spionin für Cham Sheng",
+   "beziehungen": [
+    "Sklavin von Zobeid",
+    "Verbündete von Cham Sheng und Wong K’ai"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "It was the voice of Fount-in-the-Forest who had been captured in battle seven years ago... Daughter of a Mongol Prince...",
+   "anzeige_vorschlag": {
+    "de": "Fount-in-the-Forest",
+    "en": "Fount-in-the-Forest"
+   },
+   "id": "fount-in-the-forest"
+  },
+  {
+   "name": "Zemzem",
+   "aliase": [
+    "the Arab slave girl",
+    "faithful Arab slave"
+   ],
+   "geschlecht": "w",
+   "rolle": "Treue arabische Leibsklavin von Prinzessin Zobeid",
+   "beziehungen": [
+    "Sklavin und Vertraute von Zobeid"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "turned to Zemzem, another slave girl, an Arab entirely devoted to her mistress...",
+   "anzeige_vorschlag": {
+    "de": "Zemzem",
+    "en": "Zemzem"
+   },
+   "id": "zemzem"
+  },
+  {
+   "name": "Tagi Kahn",
+   "aliase": [
+    "Tagi Khan",
+    "rich merchant",
+    "oppressor of widows and orphans",
+    "worshiper before the unclean gods of compound interest",
+    "Father of a bad Smell",
+    "Goat of an odor most goatish",
+    "Abuser of the Salt",
+    "O Wart"
+   ],
+   "geschlecht": "m",
+   "rolle": "Geiziger und eitler Geldverleiher und Großkaufmann in Bagdad",
+   "beziehungen": [
+    "Gläubiger des Hauptmanns der Wache"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "beleg": "there came out of the Bazar of the Red Sea Traders a rich merchant, a certain Tagi Kahn, well known through all Bagdad...",
+   "anzeige_vorschlag": {
+    "de": "Tagi Khan",
+    "en": "Tagi Kahn"
+   },
+   "id": "tagi-kahn"
+  },
+  {
+   "name": "Captain of the Watch",
+   "aliase": [
+    "gigantic, black-bearded Captain of the Watch",
+    "Protector of the Righteous"
+   ],
+   "geschlecht": "m",
+   "rolle": "Hauptmann der Stadtwache auf dem Markt von Bagdad",
+   "beziehungen": [
+    "Schuldner von Tagi Kahn"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Captain of the Gate Wardens",
+    "Mongol Gate Sentry"
+   ],
+   "beleg": "until finally a gigantic, black-bearded Captain of the Watch shouldered his way through the throng.",
+   "anzeige_vorschlag": {
+    "de": "Hauptmann der Wache",
+    "en": "Captain of the Watch"
+   },
+   "id": "captain-of-the-watch"
+  },
+  {
+   "name": "Vikramavata",
+   "aliase": [
+    "the Swami",
+    "the Yogi",
+    "the greatest miracle-worker out of Hindustan",
+    "Indian sorcerer"
+   ],
+   "geschlecht": "m",
+   "rolle": "Indischer Zauberer und Fakir auf dem Platz des einäugigen Juden",
+   "beziehungen": [
+    "Meister des Akrobatenjungen"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Swami Haridat Rashiq Lall",
+    "Guardian of the Swamp"
+   ],
+   "beleg": "I am Vikramavata, the Swami, the Yogi, the greatest miracle-worker out of Hindustan!",
+   "anzeige_vorschlag": {
+    "de": "Vikramavata",
+    "en": "Vikramavata"
+   },
+   "id": "vikramavata"
+  },
+  {
+   "name": "Nubian Cook",
+   "aliase": [
+    "fat Nubian cook",
+    "plum-colored, obese goddess of wrath"
+   ],
+   "geschlecht": "w",
+   "rolle": "Köchin im Palast eines Paschas in Bagdad",
+   "beziehungen": [
+    "Köchin eines Paschas"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "There, like a plum-colored, obese goddess of wrath, stood the Nubian cook who had come from the interior of the palace.",
+   "anzeige_vorschlag": {
+    "de": "Nubische Köchin",
+    "en": "Nubian Cook"
+   },
+   "id": "nubian-cook"
+  },
+  {
+   "name": "Moslem Priest",
+   "aliase": [
+    "the Holy Man",
+    "green-turbaned Moslem priest",
+    "tall, gentle-eyed, green-turbaned Moslem priest"
+   ],
+   "geschlecht": "m",
+   "rolle": "Gütiger Priester in einer Moschee in Bagdad, weist Ahmed den Weg zur Läuterung und traut ihn",
+   "beziehungen": [
+    "geistlicher Mentor von Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Dying Moslem Priest",
+    "High-Priest of Doorga"
+   ],
+   "beleg": "a tall, gentle-eyed, green-turbaned Moslem priest was addressing a small gathering of devotees.",
+   "anzeige_vorschlag": {
+    "de": "Der Priester",
+    "en": "The Holy Man"
+   },
+   "id": "moslem-priest"
+  },
+  {
+   "name": "Captain of the Gate Wardens",
+   "aliase": [
+    "red-bearded, pot-bellied captain"
+   ],
+   "geschlecht": "m",
+   "rolle": "Wachhabender Offizier am Palasttor des Kalifen",
+   "beziehungen": [
+    "Offizier im Dienst von Shirzad Kemal-ud-Dowlah"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Captain of the Watch",
+    "Mongol Gate Sentry"
+   ],
+   "beleg": "as the captain of the gate wardens saw the porters approaching and motioned to his armed, turbaned assistants.",
+   "anzeige_vorschlag": {
+    "de": "Hauptmann der Torwache",
+    "en": "Captain of the Gate"
+   },
+   "id": "captain-of-the-gate-wardens"
+  },
+  {
+   "name": "Therrya",
+   "aliase": [
+    "the Bedawin fortune-teller",
+    "the fortune-teller"
+   ],
+   "geschlecht": "w",
+   "rolle": "Beduinische Sand-Wahrsagerin von Prinzessin Zobeid",
+   "beziehungen": [
+    "Wahrsagerin für Zobeid"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "Ask Therrya, the Bedawin fortune-teller, Zemzem had suggested. She will read the tale of your Fate in the shifting sands.",
+   "anzeige_vorschlag": {
+    "de": "Therrya",
+    "en": "Therrya"
+   },
+   "id": "therrya"
+  },
+  {
+   "name": "Caliph’s Herald",
+   "aliase": [
+    "the herald"
+   ],
+   "geschlecht": "m",
+   "rolle": "Herold und Zeremonienmeister des Kalifen",
+   "beziehungen": [
+    "Herold im Dienst von Shirzad Kemal-ud-Dowlah"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "The Caliph’s herald turned to the Bagdad dignitaries... 'The Prince of all the Indies!' he announced in a clear, ringing voice...",
+   "anzeige_vorschlag": {
+    "de": "Herold",
+    "en": "Herald"
+   },
+   "id": "caliphs-herald"
+  },
+  {
+   "name": "Hakim Ali",
+   "aliase": [
+    "the Hakim"
+   ],
+   "geschlecht": "m",
+   "rolle": "Uralter weiser Dämonenbastard und Bettler in Schiras, verschafft den fliegenden Teppich",
+   "beziehungen": [
+    "Ratgeber von Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "There, too, lived a certain Hakim Ali who was reputed to he the son of a union between the Archangel Ishrafil and a female desert vampire...",
+   "anzeige_vorschlag": {
+    "de": "Hakim Ali",
+    "en": "Hakim Ali"
+   },
+   "id": "hakim-ali"
+  },
+  {
+   "name": "Wise Hermit",
+   "aliase": [
+    "the hermit"
+   ],
+   "geschlecht": "m",
+   "rolle": "Allwissender Einsiedler, begegnet Ahmed auf seiner Queste und am Tor zur Wüste",
+   "beziehungen": [
+    "Ratgeber und Wegweiser von Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "at the beginning of the third moon he fell in with a wise hermit—a hermit, indeed, so wise that, alone in that part of the world... he knew all...",
+   "anzeige_vorschlag": {
+    "de": "Der Einsiedler",
+    "en": "The Hermit"
+   },
+   "id": "wise-hermit"
+  },
+  {
+   "name": "Swami Haridat Rashiq Lall",
+   "aliase": [
+    "the Swami",
+    "learned Brahmin priest"
+   ],
+   "geschlecht": "m",
+   "rolle": "Gelehrter Brahmane in Puri, Ratgeber des Prinzen von Indien",
+   "beziehungen": [
+    "Berater von Bhartari-hari Vijramukut"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Vikramavata"
+   ],
+   "beleg": "the Prince of India intended taking counsel with the Swami Haridat Rashiq Lall, a learned Brahmin priest...",
+   "anzeige_vorschlag": {
+    "de": "Haridat Rashiq Lall",
+    "en": "Haridat Rashiq Lall"
+   },
+   "id": "swami-haridat-rashiq-lall"
+  },
+  {
+   "name": "Guardian of the Swamp",
+   "aliase": [
+    "the Yogi"
+   ],
+   "geschlecht": "m",
+   "rolle": "Dreckbeschmierter Asket und Wächter des Dschungelsumpfes vor dem Doorga-Heiligtum",
+   "beziehungen": [
+    "Anbeter der Göttin Doorga"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Vikramavata"
+   ],
+   "beleg": "It was guarded by a Yogi, the guardian of the swamp who, dressed in nothing but age-old dirt, squatted on a mound of earth, drumming upon a skull...",
+   "anzeige_vorschlag": {
+    "de": "Wächter des Sumpfes",
+    "en": "Guardian of the Swamp"
+   },
+   "id": "guardian-of-the-swamp"
+  },
+  {
+   "name": "High-Priest of Doorga",
+   "aliase": [
+    "tall, mitred high-priest in white robes"
+   ],
+   "geschlecht": "m",
+   "rolle": "Hohepriester des zerstörerischen Doorga-Kults im afghanischen Dschungel",
+   "beziehungen": [
+    "Priester im Gefolge von Bhartari-hari Vijramukut"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Moslem Priest",
+    "Dying Moslem Priest"
+   ],
+   "beleg": "He was flanked at the left by a tall, mitred high-priest in white robes... 'Hail, Mother! Hail, six-armed goddess of horrid form...'",
+   "anzeige_vorschlag": {
+    "de": "Hohepriester von Doorga",
+    "en": "High Priest of Doorga"
+   },
+   "id": "high-priest-of-doorga"
+  },
+  {
+   "name": "Asoka Kumar Mitra",
+   "aliase": [
+    "young Brahmin from Madras"
+   ],
+   "geschlecht": "m",
+   "rolle": "Sittlich reiner junger Brahmane, holt das Kristallauge Doorgas und stürzt zu Tode",
+   "beziehungen": [
+    "Gefolgsmann von Bhartari-hari Vijramukut"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "There was in the Prince’s entourage a young Brahmin from Madras, called Asoka Kumar Mitra.",
+   "anzeige_vorschlag": {
+    "de": "Asoka Kumar Mitra",
+    "en": "Asoka Kumar Mitra"
+   },
+   "id": "asoka-kumar-mitra"
+  },
+  {
+   "name": "Tree-Man",
+   "aliase": [
+    "gnarled tamala tree",
+    "the tree",
+    "the loquacious tree",
+    "wise tree"
+   ],
+   "geschlecht": "m",
+   "rolle": "Verzauberter sprechender Baum und grüner Greis im Garten der verzauberten Bäume",
+   "beziehungen": [
+    "Prüfer von Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "instead of a tree stood a very old man, with long green, hair, a long green beard, green eyes, green skin.",
+   "anzeige_vorschlag": {
+    "de": "Baumgeist",
+    "en": "Tree-Man"
+   },
+   "id": "tree-man"
+  },
+  {
+   "name": "Yuqluq",
+   "aliase": [
+    "the medicineman",
+    "Tunguz medicineman"
+   ],
+   "geschlecht": "m",
+   "rolle": "Letzter tungusischer Medizinmann auf der Insel Wak, Erschaffer des magischen Apfels",
+   "beziehungen": [
+    "zukünftiger Schwager von Cham Sheng"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "Today there was only one of them left, Yuqluq, the medicineman to whom the Prince had sent word...",
+   "anzeige_vorschlag": {
+    "de": "Yuqluq",
+    "en": "Yuqluq"
+   },
+   "id": "yuqluq"
+  },
+  {
+   "name": "Old Man of the Midnight Sea",
+   "aliase": [
+    "Kismet",
+    "Fate itself",
+    "the old man in the boat",
+    "old white-beard"
+   ],
+   "geschlecht": "m",
+   "rolle": "Fährmann auf dem Meer der Ergebung ins Schicksal, Verkörperung von Kismet",
+   "beziehungen": [
+    "Schicksalslenker und Helfer von Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "Then, all at once, the conviction came to Ahmed that this was the Old Man of the Midnight Sea... 'Am I not Kismet—Fate itself?'",
+   "anzeige_vorschlag": {
+    "de": "Alter vom Mitternachtsmeer",
+    "en": "Old Man of the Midnight Sea"
+   },
+   "id": "old-man-of-the-midnight-sea"
+  },
+  {
+   "name": "Chief Barber of the Prince of Persia",
+   "aliase": [
+    "his chief barber",
+    "chief barber"
+   ],
+   "geschlecht": "m",
+   "rolle": "Leibbarbier des persischen Prinzen in Terek el-Bey",
+   "beziehungen": [
+    "Diener von Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "For his chief barber had told him: 'O Great Shah-in-Shah! O Lion of Allah! It has been my experience in life...'",
+   "anzeige_vorschlag": {
+    "de": "Leibbarbier",
+    "en": "Chief Barber"
+   },
+   "id": "chief-barber-of-the-prince-of-persia"
+  },
+  {
+   "name": "Doctor Johannes Erasmus von Thunichtsgut",
+   "aliase": [
+    "the famous Doctor Johannes Erasmus von Thunichtsgut",
+    "the famous German physician",
+    "the German doctor",
+    "the German professor"
+   ],
+   "geschlecht": "m",
+   "rolle": "Gelehrter deutscher Arzt aus Wittelsbach an Zobeids Krankenbett",
+   "beziehungen": [
+    "Gesandter des deutschen Kaisers"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "from Wittelsbach... had come the famous Doctor Johannes Erasmus von Thunichtsgut... 'Sir!' cried the German professor, turning livid with rage.",
+   "anzeige_vorschlag": {
+    "de": "Dr. von Thunichtsgut",
+    "en": "Dr. von Thunichtsgut"
+   },
+   "id": "doctor-johannes-erasmus-von-thunichtsgut"
+  },
+  {
+   "name": "M. le docteur Henri Toussaint Je-M’en-Moque",
+   "aliase": [
+    "the French professor"
+   ],
+   "geschlecht": "m",
+   "rolle": "Französischer Hofarzt der Bourbonen an Zobeids Krankenbett",
+   "beziehungen": [
+    "Gesandter des Königs von Frankreich"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "the Bourbons of France had sent M. le docteur Henri Toussaint Je-M’en-Moque... 'Sir!' echoed the French professor.",
+   "anzeige_vorschlag": {
+    "de": "Dr. Je-M’en-Moque",
+    "en": "Dr. Je-M'en-Moque"
+   },
+   "id": "m-le-docteur-henri-toussaint-je-men-moque"
+  },
+  {
+   "name": "Horse of Winged Imagination",
+   "aliase": [
+    "Winged Horse of Imagination",
+    "snow-white horse with two immense silver wings"
+   ],
+   "geschlecht": "n",
+   "rolle": "Geflügeltes Zauberpferd, trägt Ahmed durch die Lüfte",
+   "beziehungen": [
+    "Reittier und Ratgeber von Ahmed el-Bagdadi"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "the horse had flown down to earth, and when Ahmed had dismounted had said to him, speaking in fair Arabic: 'I am, as you know, the Horse of Winged Imagination.'",
+   "anzeige_vorschlag": {
+    "de": "Flügelpferd",
+    "en": "Winged Horse"
+   },
+   "id": "horse-of-winged-imagination"
+  },
+  {
+   "name": "Mongol Gate Sentry",
+   "aliase": [
+    "yellow-skinned, flat-nosed, iron-capped warrior",
+    "Mongol captain"
+   ],
+   "geschlecht": "m",
+   "rolle": "Mongolischer Krieger auf der Stadtmauer Bagdads, flieht vor Ahmeds Geisterheer",
+   "beziehungen": [
+    "Krieger von Cham Sheng"
+   ],
+   "spricht": true,
+   "verwechslung": [
+    "Captain of the Watch",
+    "Captain of the Gate Wardens"
+   ],
+   "beleg": "A yellow-skinned, flat-nosed, iron-capped warrior appeared on the wall and looked down. 'Go away!' he said in his loutish Mongol speech.",
+   "anzeige_vorschlag": {
+    "de": "Mongolischer Wachposten",
+    "en": "Mongol Sentry"
+   },
+   "id": "mongol-gate-sentry"
+  },
+  {
+   "name": "Old Refugee",
+   "aliase": [
+    "an old man"
+   ],
+   "geschlecht": "m",
+   "rolle": "Bürger Bagdads auf der Flucht vor den brandschatzenden Mongolen",
+   "beziehungen": [
+    "Bürger von Bagdad"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "Ahmed stopped an old man. 'What has happened?' he demanded. 'The Mongols have taken Bagdad,' came the shattering reply.",
+   "anzeige_vorschlag": {
+    "de": "Alter Flüchtling",
+    "en": "Old Refugee"
+   },
+   "id": "old-refugee"
+  },
+  {
+   "name": "Majordomo of the Caliph",
+   "aliase": [
+    "the majordomo",
+    "a majordomo"
+   ],
+   "geschlecht": "m",
+   "rolle": "Haushofmeister im Palast des Kalifen nach der Befreiung",
+   "beziehungen": [
+    "Bediensteter von Shirzad Kemal-ud-Dowlah"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "He turned to a majordomo. 'Where is this mighty hero who freed us from the Mongol scourge?' 'He is with your daughter, Heaven-Born...'",
+   "anzeige_vorschlag": {
+    "de": "Haushofmeister",
+    "en": "Majordomo"
+   },
+   "id": "majordomo-of-the-caliph"
+  },
+  {
+   "name": "Little Arab Slave Girl in the Garden",
+   "aliase": [
+    "little, golden-skinned Arab slave girl"
+   ],
+   "geschlecht": "w",
+   "rolle": "Junge Sklavin im Palastgarten, verspottet den gehängten Mongolenprinzen",
+   "beziehungen": [
+    "Sklavin am Hof des Kalifen"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Tiger!'—a little, golden-skinned Arab slave girl cried down in the garden, looking up at the Mongol Prince’s dangling corpse. 'Pah! Paper tiger with paper teeth!'",
+   "anzeige_vorschlag": {
+    "de": "Kleine Sklavin",
+    "en": "Little Slave Girl"
+   },
+   "id": "little-arab-slave-girl-in-the-garden"
+  },
+  {
+   "name": "Storytelling Ancient",
+   "aliase": [
+    "another ancient",
+    "white-beards"
+   ],
+   "geschlecht": "m",
+   "rolle": "Alter orientalischer Geschichtenerzähler, der die Taten Ahmeds besingt",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Wah hyat Ullah—as God liveth!' their telling begins... Or, taking a blade of grass between thumb and second finger, another ancient will exclaim: 'Wah hyat hatha el-awd...'",
+   "anzeige_vorschlag": {
+    "de": "Geschichtenerzähler",
+    "en": "Storyteller"
+   },
+   "id": "storytelling-ancient"
+  },
+  {
+   "name": "Stambul Dandy",
+   "aliase": [
+    "visiting Stambul dandy"
+   ],
+   "geschlecht": "m",
+   "rolle": "Eleganter Gast aus Istanbul am Brunnen, den Ahmed bestiehlt",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "rewarded by the other’s courtly: 'May the Prophet Mohammed repay thee for thy kindness!'",
+   "anzeige_vorschlag": {
+    "de": "Stambul-Dandy",
+    "en": "Stambul Dandy"
+   },
+   "id": "stambul-dandy"
+  },
+  {
+   "name": "Tartar Peddler",
+   "aliase": [
+    "enormous Tartar peddler"
+   ],
+   "geschlecht": "m",
+   "rolle": "Dicker tatarischer Händler, dient Ahmed unwissentlich als Gegengewicht zum Balkon",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "and waddled after it with loud shouts of: 'Hey, there! Wait a moment, Long-Ears!'",
+   "anzeige_vorschlag": {
+    "de": "Tatarischer Händler",
+    "en": "Tartar Peddler"
+   },
+   "id": "tartar-peddler"
+  },
+  {
+   "name": "Lemonade Seller",
+   "aliase": [
+    "the sellers of that luxury"
+   ],
+   "geschlecht": "m",
+   "rolle": "Getränkeverkäufer auf dem Platz des einäugigen Juden",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Sweet water! Sweet water, and gladden thy soul! Lemonade! Lemonade here!' cried the sellers of that luxury...",
+   "anzeige_vorschlag": {
+    "de": "Limonadenverkäufer",
+    "en": "Lemonade Seller"
+   },
+   "id": "lemonade-seller"
+  },
+  {
+   "name": "Parched Grains Vendor",
+   "aliase": [
+    "the vendors of parched grains"
+   ],
+   "geschlecht": "m",
+   "rolle": "Händler gerösteter Körner auf dem Festplatz in Bagdad",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'O chick pease! O pips!' shouted the vendors of parched grains. 'Good for the liver—the stomach! To sharpen the teeth!'",
+   "anzeige_vorschlag": {
+    "de": "Körnerverkäufer",
+    "en": "Grains Vendor"
+   },
+   "id": "parched-grains-vendor"
+  },
+  {
+   "name": "Drunk Peasant",
+   "aliase": [
+    "a peasant, drunk with hasheesh"
+   ],
+   "geschlecht": "m",
+   "rolle": "Berauschter Bauer, der von der Polizei ausgepeitscht wird",
+   "beziehungen": [
+    "Ehemann der klagenden Bäuerin"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'In thy protection, O my Head, O my Eyes!' moaned a peasant, drunk with hasheesh, whom a turbanded policeman... was flogging...",
+   "anzeige_vorschlag": {
+    "de": "Berauschter Bauer",
+    "en": "Drunk Peasant"
+   },
+   "id": "drunk-peasant"
+  },
+  {
+   "name": "Peasant's Wife",
+   "aliase": [],
+   "geschlecht": "w",
+   "rolle": "Klagende Ehefrau des ausgepeitschten Bauern",
+   "beziehungen": [
+    "Ehefrau des berauschten Bauern"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "the peasant’s wife following with loud plaints of: 'Yah Gharati—yah Dahwati! O thou my Calamity—O thou my Shame!'",
+   "anzeige_vorschlag": {
+    "de": "Frau des Bauern",
+    "en": "Peasant's Wife"
+   },
+   "id": "peasant-s-wife"
+  },
+  {
+   "name": "Grandee's Black Slave",
+   "aliase": [
+    "the panting, black slave"
+   ],
+   "geschlecht": "m",
+   "rolle": "Läufer neben der Kutsche eines Paschas",
+   "beziehungen": [
+    "Sklave eines Paschas"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Bless the Prophet and give way to our great Pasha!' exclaimed the panting, black slave who was running by the side of a grandee’s carriage...",
+   "anzeige_vorschlag": {
+    "de": "Sklave des Paschas",
+    "en": "Grandee's Slave"
+   },
+   "id": "grandee-s-black-slave"
+  },
+  {
+   "name": "Mother in the Candy Booth",
+   "aliase": [
+    "a woman"
+   ],
+   "geschlecht": "w",
+   "rolle": "Mutter auf dem Festplatz, schimpft und herzt ihr Kind",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'O Daughter of the Devil! O Commodity on which Money is lost!... O Peace of my Soul!' she cooed.",
+   "anzeige_vorschlag": {
+    "de": "Mutter",
+    "en": "Mother"
+   },
+   "id": "mother-in-the-candy-booth"
+  },
+  {
+   "name": "Blind Beggar Woman",
+   "aliase": [],
+   "geschlecht": "w",
+   "rolle": "Blinde Bettlerin auf dem Festplatz",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'The grave is the darkness! Good deeds are the lamps!' wailed the blind beggar woman, rattling two dry sticks.",
+   "anzeige_vorschlag": {
+    "de": "Blinde Bettlerin",
+    "en": "Blind Beggar Woman"
+   },
+   "id": "blind-beggar-woman"
+  },
+  {
+   "name": "Elderly Arab Disputant",
+   "aliase": [
+    "an elderly Arab"
+   ],
+   "geschlecht": "m",
+   "rolle": "Würdevoller Greis, der auf dem Marktplatz in wüste Schimpfwörter ausbricht",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Owl! Donkey! Christian! Jew! Leper!...' This from an elderly Arab whose long white beard gave him an aspect of patriarchal dignity...",
+   "anzeige_vorschlag": {
+    "de": "Alter Araber",
+    "en": "Elderly Arab"
+   },
+   "id": "elderly-arab-disputant"
+  },
+  {
+   "name": "Second Street Disputant",
+   "aliase": [
+    "the reply courteous"
+   ],
+   "geschlecht": "m",
+   "rolle": "Streithahn auf dem Marktplatz, erwidert die Beschimpfungen",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Basest of illegitimate hyenas! Father of seventeen dogs! Bath servant! Seller of pig’s tripe!' Came the reply courteous...",
+   "anzeige_vorschlag": {
+    "de": "Zweiter Streithahn",
+    "en": "Second Disputant"
+   },
+   "id": "second-street-disputant"
+  },
+  {
+   "name": "Muezzin",
+   "aliase": [
+    "a muezzin"
+   ],
+   "geschlecht": "m",
+   "rolle": "Muezzin auf dem Minarett, ruft zum Mittagsgebet",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "a muezzin’s voice drifted out, chanting the call to mid-day prayer: 'Es salat wah es-salaam aleyk, yah auwel khulk Illah...'",
+   "anzeige_vorschlag": {
+    "de": "Muezzin",
+    "en": "Muezzin"
+   },
+   "id": "muezzin"
+  },
+  {
+   "name": "Porter at the Palace Gate",
+   "aliase": [
+    "a loud voice",
+    "porters bringing precious things"
+   ],
+   "geschlecht": "m",
+   "rolle": "Lastenträger vor dem Palasttor Bagdads",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "a loud voice called to the warden to open it: 'Open wide the gates of Bagdad! We are porters bringing precious things...'",
+   "anzeige_vorschlag": {
+    "de": "Lastenträger",
+    "en": "Porter"
+   },
+   "id": "porter-at-the-palace-gate"
+  },
+  {
+   "name": "Palace Guard",
+   "aliase": [
+    "soldiers of the guard"
+   ],
+   "geschlecht": "m",
+   "rolle": "Palastwachen des Kalifen, lassen sich mit Perlen bestechen und befreien Ahmed",
+   "beziehungen": [
+    "Wachen des Kalifen"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "with a kindly: 'May Allah protect you, O Thief of Bagdad!'",
+   "anzeige_vorschlag": {
+    "de": "Palastwache",
+    "en": "Palace Guard"
+   },
+   "id": "palace-guard"
+  },
+  {
+   "name": "Afghan Slave Girl",
+   "aliase": [
+    "a little slave girl"
+   ],
+   "geschlecht": "w",
+   "rolle": "Sklavin zu Füßen des persischen Prinzen, singt Liebeslieder",
+   "beziehungen": [
+    "Sklavin von Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "listening drowsily to a little slave girl curled at his feet, who was crooning him to sleep with a lilting Afghan love song: 'Since my sight fell on those dark eyes of thine...'",
+   "anzeige_vorschlag": {
+    "de": "Afghanische Sklavin",
+    "en": "Afghan Slave Girl"
+   },
+   "id": "afghan-slave-girl"
+  },
+  {
+   "name": "First Rug Merchant of Shiraz",
+   "aliase": [
+    "the merchants"
+   ],
+   "geschlecht": "m",
+   "rolle": "Kaufmann im Basar von Schiras, preist einen Smaragd an",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Behold, Protector of the Pitiful! Only a thousand Persian gold pieces for this priceless emerald!'",
+   "anzeige_vorschlag": {
+    "de": "Erster Teppichhändler",
+    "en": "First Rug Merchant"
+   },
+   "id": "first-rug-merchant-of-shiraz"
+  },
+  {
+   "name": "Second Rug Merchant of Shiraz",
+   "aliase": [],
+   "geschlecht": "m",
+   "rolle": "Kaufmann im Basar von Schiras, preist einen Turmalin an",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Behold, O Heaven-Born! A pink turmaline from Tartary as big as my head!'",
+   "anzeige_vorschlag": {
+    "de": "Zweiter Teppichhändler",
+    "en": "Second Rug Merchant"
+   },
+   "id": "second-rug-merchant-of-shiraz"
+  },
+  {
+   "name": "Third Rug Merchant of Shiraz",
+   "aliase": [],
+   "geschlecht": "m",
+   "rolle": "Kaufmann im Basar von Schiras, preist einen Brokatstoff an",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'Look, look, look, O Great and Exquisite Moon!... This brocade—look, look—it was woven by the daughter of the King of Germany...'",
+   "anzeige_vorschlag": {
+    "de": "Dritter Teppichhändler",
+    "en": "Third Rug Merchant"
+   },
+   "id": "third-rug-merchant-of-shiraz"
+  },
+  {
+   "name": "Dervish in the Crowd",
+   "aliase": [
+    "a Dervish"
+   ],
+   "geschlecht": "m",
+   "rolle": "Derwisch in der Menge, hält den fliegenden Teppich für ein Himmelszeichen",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "'The Day of Judgment is here!' shouted a Dervish. 'Behold—up there flieth the Archangel Gabriel...'",
+   "anzeige_vorschlag": {
+    "de": "Derwisch",
+    "en": "Dervish"
+   },
+   "id": "dervish-in-the-crowd"
+  },
+  {
+   "name": "Dying Moslem Priest",
+   "aliase": [
+    "a Moslem priest"
+   ],
+   "geschlecht": "m",
+   "rolle": "Priester in Bagdad, wird beim Gebet von einem mongolischen Hauptmann erschlagen",
+   "beziehungen": [],
+   "spricht": true,
+   "verwechslung": [
+    "Moslem Priest",
+    "High-Priest of Doorga"
+   ],
+   "beleg": "'Dear Lord God'—came a Moslem priest’s stammered prayer—'against the darkness of the night when it overtaketh me and against the Mongol scourge, I betake me for refuge to Allah...'",
+   "anzeige_vorschlag": {
+    "de": "Sterbender Priester",
+    "en": "Dying Priest"
+   },
+   "id": "dying-moslem-priest"
+  },
+  {
+   "name": "Persian Soldier",
+   "aliase": [
+    "stalwart soldiers"
+   ],
+   "geschlecht": "m",
+   "rolle": "Leibwache des persischen Prinzen, bahnt mit Stöcken den Weg durch den Basar",
+   "beziehungen": [
+    "Soldat von Khalaf Mansur Nasir-ud-din Nadir Khan Kuli Khan Durani"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "the stalwart soldiers who preceded the litter made the air ring with defiant and rude shouts as they cleared the way with: 'O thy right!'... 'O thy left!'...",
+   "anzeige_vorschlag": {
+    "de": "Persischer Soldat",
+    "en": "Persian Soldier"
+   },
+   "id": "persian-soldier"
+  },
+  {
+   "name": "Palace Official",
+   "aliase": [
+    "palace officials"
+   ],
+   "geschlecht": "m",
+   "rolle": "Hofbeamter im Palast des Kalifen, geleitet Ahmed zur Audienz",
+   "beziehungen": [
+    "Beamter von Shirzad Kemal-ud-Dowlah"
+   ],
+   "spricht": true,
+   "verwechslung": [],
+   "beleg": "there came to meet him a number of palace officials who salaamed deeply and spoke polite words: 'We have searched everywhere for you. The Caliph of Bagdad awaits the princely suitors...'",
+   "anzeige_vorschlag": {
+    "de": "Palastbeamter",
+    "en": "Palace Official"
+   },
+   "id": "palace-official"
+  },
+  {
+   "name": "Abu’l Hamed el-Andalusi",
+   "aliase": [
+    "an Arab poet"
+   ],
+   "geschlecht": "m",
+   "rolle": "Arabischer Dichter, beschrieb in einem Brief die unvergleichliche Schönheit Zobeids",
+   "beziehungen": [],
+   "spricht": false,
+   "verwechslung": [
+    "Ahmed el-Bagdadi"
+   ],
+   "beleg": "as contained in the letter of a certain Abu’l Hamed el-Andalusi, an Arab poet who... happened to glance through a slit in the brocaded curtain...",
+   "anzeige_vorschlag": {
+    "de": "Abu’l Hamed el-Andalusi",
+    "en": "Abu'l Hamed el-Andalusi"
+   },
+   "id": "abul-hamed-el-andalusi"
+  },
+  {
+   "name": "Moses Maimonides",
+   "aliase": [
+    "the eminent Jewish philosopher and savant"
+   ],
+   "geschlecht": "m",
+   "rolle": "Bedeutender jüdischer Philosoph und Arzt aus Córdoba, an Zobeids Krankenbett gerufen",
+   "beziehungen": [],
+   "spricht": false,
+   "verwechslung": [],
+   "beleg": "Moses Maimonides, the eminent Jewish philosopher and savant, had made the long journey East from the Moorish University of Cordova...",
+   "anzeige_vorschlag": {
+    "de": "Moses Maimonides",
+    "en": "Moses Maimonides"
+   },
+   "id": "moses-maimonides"
+  },
+  {
+   "name": "Padre Chrysostom",
+   "aliase": [
+    "saintly and sapient Franciscan monk"
+   ],
+   "geschlecht": "m",
+   "rolle": "Franziskanermönch und Exorzist aus Rom an Zobeids Krankenbett",
+   "beziehungen": [],
+   "spricht": false,
+   "verwechslung": [],
+   "beleg": "the Holy Father in Rome had despatched a saintly and sapient Franciscan monk, Padre Chrysostom...",
+   "anzeige_vorschlag": {
+    "de": "Padre Chrysostom",
+    "en": "Padre Chrysostom"
+   },
+   "id": "padre-chrysostom"
+  },
+  {
+   "name": "Haroun el-Rashid",
+   "aliase": [
+    "the great Caliph Haroun el-Rashid"
+   ],
+   "geschlecht": "m",
+   "rolle": "Historischer Kalif von Bagdad, in einer Anekdote von Hassan el-Toork erwähnt",
+   "beziehungen": [],
+   "spricht": false,
+   "verwechslung": [
+    "Shirzad Kemal-ud-Dowlah"
+   ],
+   "beleg": "Once upon a time a Princess was carried off under the very nose of her father, the great Caliph Haroun el-Rashid.",
+   "anzeige_vorschlag": {
+    "de": "Harun al-Raschid",
+    "en": "Haroun el-Rashid"
+   },
+   "id": "haroun-el-rashid"
+  }
+ ],
+ "mehrdeutig": [
+  {
+   "alias": "the Caliph",
+   "kandidaten": [
+    "shirzad-kemal-ud-dowlah",
+    "haroun-el-rashid"
+   ],
+   "regel": "Meist ist der regierende Kalif Shirzad Kemal-ud-Dowlah gemeint; der historische Kalif Haroun el-Rashid wird nur einmal in einer Anekdote erwähnt."
+  },
+  {
+   "alias": "the Prince",
+   "kandidaten": [
+    "cham-sheng",
+    "khalaf-mansur-nasir-ud-din-nadir-khan-kuli-khan-",
+    "bhartari-hari-vijramukut",
+    "ahmed-el-bagdadi"
+   ],
+   "regel": "Erkennbar am Kontext und den Herkunftsbezeichnungen (Mongols, Persia, India/Hindustan, the Isles)."
+  },
+  {
+   "alias": "the Swami",
+   "kandidaten": [
+    "vikramavata",
+    "swami-haridat-rashiq-lall"
+   ],
+   "regel": "Vikramavata tritt als Gaukler in Bagdad auf; Haridat Rashiq Lall ist der gelehrte Brahmane in Puri."
+  },
+  {
+   "alias": "the captain",
+   "kandidaten": [
+    "captain-of-the-watch",
+    "captain-of-the-gate-wardens",
+    "mongol-gate-sentry"
+   ],
+   "regel": "Der Captain of the Watch patrouilliert auf dem Markt; der Captain of the Gate Wardens bewacht das Palasttor; der Mongol Gate Sentry steht auf der belagerten Stadtmauer."
+  },
+  {
+   "alias": "the priest",
+   "kandidaten": [
+    "moslem-priest",
+    "high-priest-of-doorga",
+    "dying-moslem-priest"
+   ],
+   "regel": "Der Moslem Priest (Holy Man) bekehrt und traut Ahmed in Bagdad; der High-Priest of Doorga leitet den Tempelkult in Indien; der Dying Moslem Priest wird beim Mongolensturm in Bagdad ermordet."
+  }
+ ],
+ "schema": 1,
+ "werk": "the-thief-of-bagdad",
+ "datum": "2026-12-09T17:04:07+01:00",
+ "modell": "gemini-3.8-flash",
+ "eingang": "947cb560d526501408e1",
+ "sprachen": [
+  "de",
+  "en"
+ ],
+ "gerettet": false
+}

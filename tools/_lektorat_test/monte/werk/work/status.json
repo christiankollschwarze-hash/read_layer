@@ -1,0 +1,199 @@
+{
+ "schema": 1,
+ "book_id": "le-comte-de-monte-cristo-1-1",
+ "angelegt": "2026-12-09T17:05:10+01:00",
+ "aktualisiert": "2026-12-09T17:09:57+01:00",
+ "stages": {
+  "400": {
+   "zustand": "frei",
+   "gate": {
+    "ergebnis": "auto",
+    "gruende": [],
+    "ruecksprung": null,
+    "wann": "2026-12-09T17:05:10+01:00"
+   },
+   "metriken": {},
+   "hinweise": [],
+   "versuche": 0,
+   "teile": {},
+   "wer": "lektorat_test",
+   "wann": "2026-12-09T17:05:10+01:00",
+   "signatur": "fc68164cbd4d7900",
+   "stand": "2026-12-09T17:05:10+01:00"
+  },
+  "210": {
+   "zustand": "frei",
+   "gate": {
+    "ergebnis": "auto",
+    "gruende": [],
+    "ruecksprung": null,
+    "wann": "2026-12-09T17:05:10+01:00"
+   },
+   "metriken": {},
+   "hinweise": [],
+   "versuche": 0,
+   "teile": {},
+   "wer": "lektorat_test",
+   "wann": "2026-12-09T17:05:10+01:00",
+   "signatur": "fc68164cbd4d7900",
+   "stand": "2026-12-09T17:05:10+01:00"
+  },
+  "420": {
+   "zustand": "mensch",
+   "gate": {
+    "ergebnis": "mensch",
+    "gruende": [
+     "Hoerspiel bestellt: Figuren-Lektorat (Sprecher je Segment, Anzeigenamen) pruefen"
+    ],
+    "ruecksprung": "420",
+    "wann": "2026-12-09T17:09:57+01:00"
+   },
+   "metriken": {
+    "modus": "live",
+    "ziele": {
+     "de": "premium"
+    },
+    "regler": {
+     "modell": null,
+     "teil": 40,
+     "vorfilter": true,
+     "drama": null,
+     "rueckfall_max": 0.01,
+     "unsicher_max": 0.05,
+     "konsistenz_min": 0.98
+    },
+    "gate_400": "frei",
+    "figuren": 36,
+    "figuren_sprechen": 30,
+    "de_spuren": 12,
+    "de_laufzeit_s": 31.6,
+    "de_http_429": 0,
+    "de_erwartet_s": 40,
+    "de_jobs_parallel": 15,
+    "abdeckung_de": 1.0,
+    "rekonstruktion_de": 0,
+    "sprecher_de": [],
+    "nur_erwaehnt_de": {},
+    "aktualitaet_de": 0,
+    "zeichen_de": 0,
+    "rueckfaelle_de": 0.0,
+    "unsicher_de": 0.0005,
+    "anzeige_de": [],
+    "unbekannt_de": {},
+    "pruefen_de": {
+     "einschub": 518,
+     "rede_offen": 146,
+     "zitat_erzaehler": 63,
+     "ohne_zeichen": 68,
+     "zitat_im_zitat": 10,
+     "brief": 8
+    },
+    "korrektur_alt_de": [
+     "c001_00025_dl",
+     "c001_00021_dl",
+     "c001_00023_dl",
+     "c001_00029_dl",
+     "c001_00039_dl"
+    ],
+    "korrektur_de": [],
+    "llm_aufrufe": 59,
+    "je_sprache": {
+     "de": {
+      "stufe": "premium",
+      "kandidaten": 1994,
+      "mit_rede": 1994,
+      "rueckfaelle": 0,
+      "unsicher": 1,
+      "widerspruch": 0,
+      "pruefen": {
+       "einschub": 518,
+       "rede_offen": 146,
+       "zitat_erzaehler": 63,
+       "ohne_zeichen": 68,
+       "zitat_im_zitat": 10,
+       "brief": 8
+      },
+      "segmente": {
+       "Erzaehler": 977,
+       "Edmond Dantès": 543,
+       "L'abbé Faria": 339,
+       "Gérard de Villefort": 329,
+       "Danglars": 200,
+       "Gaspard Caderousse": 170,
+       "M. Morrel": 138,
+       "Louis XVIII": 126,
+       "Noirtier de Villefort": 78,
+       "L'inspecteur général des prisons": 74,
+       "Fernand Mondego": 60,
+       "Duc de Blacas": 50,
+       "Antoine": 44,
+       "Baron Dandré": 43,
+       "Le gouverneur du château d'If": 43,
+       "Mercédès": 40,
+       "La marquise de Saint-Méran": 40,
+       "Le père Dantès": 35,
+       "Le marquis de Saint-Méran": 28,
+       "Renée de Saint-Méran": 28,
+       "Le gendarme": 25,
+       "Le comte de Salvieux": 13,
+       "Le commissaire de police": 12,
+       "Un convive des Saint-Méran": 10,
+       "Un convive de la Réserve": 8,
+       "Germain": 8,
+       "Mademoiselle de Salvieux": 3,
+       "Le caporal": 2,
+       "Le garçon de la Réserve": 1,
+       "L'huissier du cabinet du roi": 1,
+       "Le nouveau geôlier": 1
+      },
+      "anteil": {
+       "edmond-dantes": 19.89,
+       "gerard-de-villefort": 16.12,
+       "l-abbe-faria": 14.3,
+       "danglars": 7.7,
+       "louis-xviii": 5.83,
+       "gaspard-caderousse": 5.53,
+       "m-morrel": 4.98,
+       "noirtier-de-villefort": 4.71,
+       "la-marquise-de-saint-meran": 2.17,
+       "baron-dandre": 2.1,
+       "duc-de-blacas": 1.93,
+       "l-inspecteur-general-des-prisons": 1.9,
+       "mercedes": 1.8,
+       "fernand-mondego": 1.76,
+       "le-gouverneur-du-chateau-d-if": 1.73,
+       "antoine": 1.6,
+       "le-pere-dantes": 1.05,
+       "le-marquis-de-saint-meran": 0.94,
+       "le-comte-de-salvieux": 0.92,
+       "renee-de-saint-meran": 0.85,
+       "le-commissaire-de-police": 0.7,
+       "le-gendarme": 0.58,
+       "un-convive-des-saint-meran": 0.28,
+       "un-convive-de-la-reserve": 0.21,
+       "germain": 0.2,
+       "mademoiselle-de-salvieux": 0.15,
+       "le-garcon-de-la-reserve": 0.02,
+       "le-caporal": 0.02,
+       "l-huissier-du-cabinet-du-roi": 0.02,
+       "le-nouveau-geolier": 0.0
+      }
+     }
+    },
+    "mock": 0,
+    "ausgabe_hash": "ea578db90bf7324cda1d"
+   },
+   "hinweise": [
+    "de: Saetze mit Kennung 'pruefen': brief 8, einschub 518, ohne_zeichen 68, rede_offen 146, zitat_erzaehler 63, zitat_im_zitat 10",
+    "de: 12 Lektorat-Korrektur(en) von vor der Redetrennung: Sprecher uebernommen, Grenzen nach Anfuehrungszeichen (Begleitsatz Erzaehler)"
+   ],
+   "versuche": 0,
+   "teile": {},
+   "wer": "lektorat_test",
+   "wann": "2026-12-09T17:09:57+01:00",
+   "signatur": "c79872eb31692ebc",
+   "stand": "2026-12-09T17:09:57+01:00"
+  }
+ },
+ "protokoll": []
+}

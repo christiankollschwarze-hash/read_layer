@@ -1,0 +1,727 @@
+{
+ "werk": "le-comte-de-monte-cristo-1-1",
+ "kosten_usd": {
+  "210": 0.1156,
+  "420": 0.1245
+ },
+ "figuren": [
+  {
+   "id": "edmond-dantes",
+   "name": "Edmond Dantès",
+   "aliase": [
+    "Dantès",
+    "Edmond",
+    "monsieur Edmond",
+    "mon cher Edmond",
+    "mon cher Dantès",
+    "monsieur Dantès",
+    "ami Edmond",
+    "le jeune marin",
+    "le jeune homme",
+    "second",
+    "capitaine",
+    "mon capitaine",
+    "capitaine Edmond Dantès",
+    "capitaine Dantès",
+    "le fiancé",
+    "mon garçon",
+    "mon fils",
+    "mon enfant",
+    "petit",
+    "le petit",
+    "futur capitaine",
+    "le prévenu",
+    "le prisonnier",
+    "l'accusé",
+    "numéro 34",
+    "no 34",
+    "nº 34",
+    "bonapartiste enragé"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Edmond Dantès",
+    "fr": "Edmond Dantès"
+   }
+  },
+  {
+   "id": "m-morrel",
+   "name": "M. Morrel",
+   "aliase": [
+    "Morrel",
+    "monsieur Morrel",
+    "l'armateur",
+    "l'homme à la barque",
+    "ce bon M. Morrel",
+    "le digne armateur"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Morrel",
+    "fr": "M. Morrel"
+   }
+  },
+  {
+   "id": "danglars",
+   "name": "Danglars",
+   "aliase": [
+    "M. Danglars",
+    "monsieur Danglars",
+    "mon cher monsieur Danglars",
+    "mon cher Danglars",
+    "le comptable",
+    "agent comptable",
+    "l'ami Danglars",
+    "finaud",
+    "malin",
+    "grec",
+    "capitaine par intérim"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Danglars",
+    "fr": "Danglars"
+   }
+  },
+  {
+   "id": "le-pere-dantes",
+   "name": "Le père Dantès",
+   "aliase": [
+    "le vieux Dantès",
+    "le vieillard",
+    "le bonhomme",
+    "mon père",
+    "mon bon père",
+    "le pauvre père"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Vater Dantès",
+    "fr": "Le père Dantès"
+   }
+  },
+  {
+   "id": "gaspard-caderousse",
+   "name": "Gaspard Caderousse",
+   "aliase": [
+    "Caderousse",
+    "voisin Caderousse",
+    "ce bon Caderousse",
+    "l'ami Caderousse",
+    "le tailleur",
+    "ivrogne"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Caderousse",
+    "fr": "Caderousse"
+   }
+  },
+  {
+   "id": "mercedes",
+   "name": "Mercédès",
+   "aliase": [
+    "la belle Mercédès",
+    "la belle Catalane",
+    "la Catalane",
+    "Mlle Mercédès",
+    "mademoiselle Mercédès",
+    "madame Dantès",
+    "la fiancée"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Mercédès",
+    "fr": "Mercédès"
+   }
+  },
+  {
+   "id": "fernand-mondego",
+   "name": "Fernand Mondego",
+   "aliase": [
+    "Fernand",
+    "le Catalan",
+    "monsieur Fernand",
+    "M. Fernand",
+    "cousin",
+    "mon cousin",
+    "mon frère"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Fernand",
+    "fr": "Fernand"
+   }
+  },
+  {
+   "id": "le-garcon-de-la-reserve",
+   "name": "Le garçon de la Réserve",
+   "aliase": [
+    "le garçon"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Kellner",
+    "fr": "Le garçon"
+   }
+  },
+  {
+   "id": "un-convive-de-la-reserve",
+   "name": "Un convive de la Réserve",
+   "aliase": [
+    "un des convives",
+    "une sentinelle",
+    "une voix"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Hochzeitsgast",
+    "fr": "Un convive"
+   }
+  },
+  {
+   "id": "le-commissaire-de-police",
+   "name": "Le commissaire de police",
+   "aliase": [
+    "le commissaire",
+    "l'officier de justice",
+    "l'officier public",
+    "l'homme noir"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Polizeikommissar",
+    "fr": "Le commissaire de police"
+   }
+  },
+  {
+   "id": "le-marquis-de-saint-meran",
+   "name": "Le marquis de Saint-Méran",
+   "aliase": [
+    "M. de Saint-Méran",
+    "monsieur de Saint-Méran",
+    "le marquis",
+    "monsieur le marquis",
+    "le vieillard"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Marquis von Saint-Méran",
+    "fr": "Marquis de Saint-Méran"
+   }
+  },
+  {
+   "id": "la-marquise-de-saint-meran",
+   "name": "La marquise de Saint-Méran",
+   "aliase": [
+    "Mme de Saint-Méran",
+    "madame de Saint-Méran",
+    "la marquise",
+    "madame la marquise",
+    "ma mère"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Marquise von Saint-Méran",
+    "fr": "Marquise de Saint-Méran"
+   }
+  },
+  {
+   "id": "renee-de-saint-meran",
+   "name": "Renée de Saint-Méran",
+   "aliase": [
+    "Renée",
+    "Mlle de Saint-Méran",
+    "mademoiselle de Saint-Méran",
+    "chère Renée",
+    "bonne Renée",
+    "la fiancée"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Renée de Saint-Méran",
+    "fr": "Renée de Saint-Méran"
+   }
+  },
+  {
+   "id": "gerard-de-villefort",
+   "name": "Gérard de Villefort",
+   "aliase": [
+    "Villefort",
+    "M. de Villefort",
+    "monsieur de Villefort",
+    "Gérard",
+    "mon cher Gérard",
+    "mon cher Villefort",
+    "le substitut",
+    "le substitut du procureur du roi",
+    "le jeune magistrat",
+    "monsieur le magistrat",
+    "trancheur de têtes",
+    "coupeur de tête",
+    "soutien de l'État",
+    "Brutus royaliste"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Gérard de Villefort",
+    "fr": "Gérard de Villefort"
+   }
+  },
+  {
+   "id": "le-comte-de-salvieux",
+   "name": "Le comte de Salvieux",
+   "aliase": [
+    "M. de Salvieux",
+    "monsieur de Salvieux",
+    "de Salvieux",
+    "Salvieux",
+    "le comte",
+    "chambellan de M. le comte d'Artois"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Graf von Salvieux",
+    "fr": "Comte de Salvieux"
+   }
+  },
+  {
+   "id": "mademoiselle-de-salvieux",
+   "name": "Mademoiselle de Salvieux",
+   "aliase": [
+    "mademoiselle",
+    "fille du comte de Salvieux"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Mademoiselle de Salvieux",
+    "fr": "Mademoiselle de Salvieux"
+   }
+  },
+  {
+   "id": "un-convive-des-saint-meran",
+   "name": "Un convive des Saint-Méran",
+   "aliase": [
+    "un des convives",
+    "un second",
+    "un troisième",
+    "l'un",
+    "l'autre"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Festgast",
+    "fr": "Un convive"
+   }
+  },
+  {
+   "id": "le-gendarme",
+   "name": "Le gendarme",
+   "aliase": [
+    "un des gendarmes",
+    "camarade"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Gendarm",
+    "fr": "Le gendarme"
+   }
+  },
+  {
+   "id": "le-caporal",
+   "name": "Le caporal",
+   "aliase": [],
+   "spricht": true,
+   "anzeige": {
+    "de": "Korporal",
+    "fr": "Le caporal"
+   }
+  },
+  {
+   "id": "antoine",
+   "name": "Antoine",
+   "aliase": [
+    "le geôlier",
+    "le porte-clefs",
+    "conducteur"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Antoine",
+    "fr": "Antoine"
+   }
+  },
+  {
+   "id": "louis-xviii",
+   "name": "Louis XVIII",
+   "aliase": [
+    "le roi",
+    "Sa Majesté",
+    "Sire",
+    "Louis le Bien-Aimé",
+    "monarque légitime",
+    "digne prince"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Ludwig XVIII.",
+    "fr": "Louis XVIII"
+   }
+  },
+  {
+   "id": "duc-de-blacas",
+   "name": "Duc de Blacas",
+   "aliase": [
+    "M. de Blacas",
+    "monsieur de Blacas",
+    "le duc",
+    "Blacas",
+    "mon cher Blacas",
+    "mon cher duc",
+    "grand louvetier"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Herzog von Blacas",
+    "fr": "Duc de Blacas"
+   }
+  },
+  {
+   "id": "l-huissier-du-cabinet-du-roi",
+   "name": "L'huissier du cabinet du roi",
+   "aliase": [
+    "l'huissier"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Hofbeamter",
+    "fr": "L'huissier"
+   }
+  },
+  {
+   "id": "baron-dandre",
+   "name": "Baron Dandré",
+   "aliase": [
+    "M. Dandré",
+    "monsieur Dandré",
+    "M. le baron Dandré",
+    "baron",
+    "le baron",
+    "monsieur le baron",
+    "ministre de la police",
+    "M. le ministre de la police",
+    "le préfet de police"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Baron Dandré",
+    "fr": "Baron Dandré"
+   }
+  },
+  {
+   "id": "germain",
+   "name": "Germain",
+   "aliase": [
+    "maître Germain",
+    "le valet de chambre",
+    "le domestique"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Germain",
+    "fr": "Germain"
+   }
+  },
+  {
+   "id": "noirtier-de-villefort",
+   "name": "Noirtier de Villefort",
+   "aliase": [
+    "Noirtier",
+    "M. Noirtier",
+    "monsieur Noirtier",
+    "le citoyen Noirtier",
+    "le comte Noirtier",
+    "Noirtier le girondin",
+    "Noirtier le sénateur",
+    "mon père",
+    "le père de Villefort"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Noirtier de Villefort",
+    "fr": "Noirtier de Villefort"
+   }
+  },
+  {
+   "id": "l-inspecteur-general-des-prisons",
+   "name": "L'inspecteur général des prisons",
+   "aliase": [
+    "M. l'inspecteur général des prisons",
+    "l'inspecteur",
+    "monsieur l'inspecteur"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Gefängnisinspektor",
+    "fr": "L'inspecteur des prisons"
+   }
+  },
+  {
+   "id": "le-gouverneur-du-chateau-d-if",
+   "name": "Le gouverneur du château d'If",
+   "aliase": [
+    "le gouverneur",
+    "M. le gouverneur",
+    "monsieur le gouverneur"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Gouverneur",
+    "fr": "Le gouverneur"
+   }
+  },
+  {
+   "id": "l-abbe-faria",
+   "name": "L'abbé Faria",
+   "aliase": [
+    "Faria",
+    "l'abbé",
+    "l'abbé fou",
+    "le fou",
+    "numéro 27",
+    "no 27",
+    "nº 27",
+    "le vieux prisonnier",
+    "le malade",
+    "un savant italien"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Abbé Faria",
+    "fr": "Abbé Faria"
+   }
+  },
+  {
+   "id": "le-nouveau-geolier",
+   "name": "Le nouveau geôlier",
+   "aliase": [
+    "le geôlier",
+    "le porte-clefs"
+   ],
+   "spricht": true,
+   "anzeige": {
+    "de": "Neuer Wärter",
+    "fr": "Le nouveau geôlier"
+   }
+  },
+  {
+   "id": "capitaine-leclere",
+   "name": "Capitaine Leclère",
+   "aliase": [
+    "Leclère",
+    "ce brave capitaine Leclère",
+    "ce pauvre capitaine Leclère",
+    "le capitaine"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "de": "Kapitän Leclère",
+    "fr": "Capitaine Leclère"
+   }
+  },
+  {
+   "id": "napoleon-bonaparte",
+   "name": "Napoléon Bonaparte",
+   "aliase": [
+    "Napoléon",
+    "l'Empereur",
+    "Sa Majesté l'Empereur",
+    "l'usurpateur",
+    "Bonaparte",
+    "M. de Bonaparte",
+    "l'ogre de Corse",
+    "le Corse",
+    "Napoléon le Maudit",
+    "l'autre"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "de": "Napoleon Bonaparte",
+    "fr": "Napoléon Bonaparte"
+   }
+  },
+  {
+   "id": "marechal-bertrand",
+   "name": "Maréchal Bertrand",
+   "aliase": [
+    "le grand maréchal",
+    "le maréchal",
+    "le grand maréchal Bertrand"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "de": "Marschall Bertrand",
+    "fr": "Maréchal Bertrand"
+   }
+  },
+  {
+   "id": "general-quesnel",
+   "name": "Général Quesnel",
+   "aliase": [
+    "le général"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "de": "General Quesnel",
+    "fr": "Général Quesnel"
+   }
+  },
+  {
+   "id": "policar-morrel",
+   "name": "Policar Morrel",
+   "aliase": [
+    "mon oncle",
+    "le vieux grognard",
+    "M. Policar Morrel"
+   ],
+   "spricht": false,
+   "anzeige": {
+    "de": "Policar Morrel",
+    "fr": "Policar Morrel"
+   }
+  },
+  {
+   "id": "le-pere-pamphile",
+   "name": "Le père Pamphile",
+   "aliase": [],
+   "spricht": false,
+   "anzeige": {
+    "de": "Vater Pamphile",
+    "fr": "Le père Pamphile"
+   }
+  }
+ ],
+ "mehrdeutig": [
+  {
+   "alias": "capitaine",
+   "kandidaten": [
+    "capitaine-leclere",
+    "edmond-dantes",
+    "danglars",
+    "policar-morrel"
+   ],
+   "regel": "Capitaine Leclère désigne le commandant décédé du Pharaon ; Edmond Dantès est appelé capitaine par anticipation ou en dérision ; Danglars est qualifié de capitaine par intérim ; Policar Morrel est le capitaine de l'armée impériale évoqué par l'armateur."
+  },
+  {
+   "alias": "mon père",
+   "kandidaten": [
+    "le-pere-dantes",
+    "noirtier-de-villefort"
+   ],
+   "regel": "Désigne le père Dantès dans la bouche d'Edmond Dantès ; désigne Noirtier de Villefort dans la bouche de Gérard de Villefort."
+  },
+  {
+   "alias": "le geôlier",
+   "kandidaten": [
+    "antoine",
+    "le-nouveau-geolier"
+   ],
+   "regel": "Antoine est le premier gardien de Dantès et Faria (chapitres VIII à XIV) ; le nouveau geôlier le remplace après la mutation du gouverneur (à partir du chapitre XV)."
+  },
+  {
+   "alias": "le porte-clefs",
+   "kandidaten": [
+    "antoine",
+    "le-nouveau-geolier"
+   ],
+   "regel": "Antoine est le porte-clefs en poste jusqu'au chapitre XIV ; le nouveau geôlier est celui qui dessert Dantès à partir du chapitre XV."
+  },
+  {
+   "alias": "Morrel",
+   "kandidaten": [
+    "m-morrel",
+    "policar-morrel"
+   ],
+   "regel": "M. Morrel désigne l'armateur marseillais ; Policar Morrel désigne son oncle, ancien capitaine de l'armée impériale."
+  },
+  {
+   "alias": "Villefort",
+   "kandidaten": [
+    "gerard-de-villefort",
+    "noirtier-de-villefort"
+   ],
+   "regel": "Désigne Gérard de Villefort dans le cadre de ses fonctions judiciaires et mondaines ; Noirtier de Villefort est son père, désigné sous son nom complet lorsque Faria révèle l'identité du conspirateur."
+  },
+  {
+   "alias": "un des convives",
+   "kandidaten": [
+    "un-convive-de-la-reserve",
+    "un-convive-des-saint-meran"
+   ],
+   "regel": "Désigne un invité de la noce populaire à la Réserve au chapitre V ; désigne un invité de la société royaliste chez les Saint-Méran aux chapitres VI et IX."
+  }
+ ],
+ "sprachen": {
+  "de": {
+   "figurensegmente_vorher": 2446,
+   "begleitsatz_in_figur_vorher": 208,
+   "figurensegmente_nachher": 2492,
+   "begleitsatz_in_figur_nachher": 0,
+   "segmente_vorher": {
+    "Edmond Dantès": 581,
+    "Abbé Faria": 375,
+    "Gérard de Villefort": 334,
+    "Danglars": 210,
+    "Caderousse": 192,
+    "M. Morrel": 156,
+    "Louis XVIII": 149,
+    "Noirtier": 81,
+    "Fernand": 67,
+    "Mercédès": 56,
+    "M. de Blacas": 50,
+    "M. Dandré": 46,
+    "Marquise de Saint-Méran": 40,
+    "Marquis de Saint-Méran": 29,
+    "Renée de Saint-Méran": 27,
+    "Antoine": 26,
+    "Comte de Salvieux": 12,
+    "Leclère": 6,
+    "Germain": 6,
+    "Napoléon": 3
+   },
+   "segmente_nachher": {
+    "Edmond Dantès [Edmond Dantès]": 543,
+    "L'abbé Faria [Abbé Faria]": 339,
+    "Gérard de Villefort [Gérard de Villefort]": 329,
+    "Danglars [Danglars]": 200,
+    "Gaspard Caderousse [Caderousse]": 170,
+    "M. Morrel [Morrel]": 138,
+    "Louis XVIII [Ludwig XVIII.]": 126,
+    "Noirtier de Villefort [Noirtier de Villefort]": 78,
+    "L'inspecteur général des prisons [Gefängnisinspektor]": 74,
+    "Fernand Mondego [Fernand]": 60,
+    "Duc de Blacas [Herzog von Blacas]": 50,
+    "Antoine [Antoine]": 44,
+    "Baron Dandré [Baron Dandré]": 43,
+    "Le gouverneur du château d'If [Gouverneur]": 43,
+    "Mercédès [Mercédès]": 40,
+    "La marquise de Saint-Méran [Marquise von Saint-Méran]": 40,
+    "Le père Dantès [Vater Dantès]": 35,
+    "Le marquis de Saint-Méran [Marquis von Saint-Méran]": 28,
+    "Renée de Saint-Méran [Renée de Saint-Méran]": 28,
+    "Le gendarme [Gendarm]": 25,
+    "Le comte de Salvieux [Graf von Salvieux]": 13,
+    "Le commissaire de police [Polizeikommissar]": 12,
+    "Un convive des Saint-Méran [Festgast]": 10,
+    "Un convive de la Réserve [Hochzeitsgast]": 8,
+    "Germain [Germain]": 8,
+    "Mademoiselle de Salvieux [Mademoiselle de Salvieux]": 3,
+    "Le caporal [Korporal]": 2,
+    "Le garçon de la Réserve [Kellner]": 1,
+    "L'huissier du cabinet du roi [Hofbeamter]": 1,
+    "Le nouveau geôlier [Neuer Wärter]": 1
+   }
+  }
+ },
+ "stellen": {}
+}

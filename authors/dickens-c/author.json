@@ -1,17 +1,34 @@
 {
-  "wikidata_id": "",
-  "verified": false,
+  "wikidata_id": "Q5686",
+  "verified": true,
   "name_display": "Charles Dickens",
   "name_sort": "",
   "geburtsjahr": 1812,
   "todesjahr": 1870,
-  "geburtsort": "",
+  "geburtsort": "Landport",
   "wirkungssprache": "",
-  "notable_works": [],
+  "notable_works": [
+    "The Pickwick Papers",
+    "Oliver Twist",
+    "A Christmas Carol",
+    "David Copperfield",
+    "Bleak House",
+    "Hard Times: For These Times",
+    "Little Dorrit",
+    "A Tale of Two Cities",
+    "Great Expectations",
+    "Barnaby Rudge",
+    "Our Mutual Friend",
+    "Nicholas Nickleby",
+    "The Old Curiosity Shop",
+    "Dombey and Son",
+    "Martin Chuzzlewit",
+    "The Mystery of Edwin Drood"
+  ],
   "epoche": "",
   "stilrichtung": [],
   "bedeutung_kurz": "",
-  "quelle_weich": "",
+  "quelle_weich": "https://en.wikipedia.org/wiki/Charles_Dickens",
   "werke_im_bestand": [
     "a-christmas-carol-in-prose-being-a-ghost-story-of-christmas",
     "oliver-twist-vol-2-of-3",
@@ -24,5 +41,6 @@
     "nicholas-nickleby",
     "bleak-house",
     "david-copperfield"
-  ]
+  ],
+  "autor_geschlecht": "maennlich"
 }
