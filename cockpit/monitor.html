@@ -27,6 +27,7 @@ details.ausnahme{margin-top:10px}
 .schnitt:hover{color:var(--ink);border-top-color:var(--line)}.schnitt.an{color:var(--s-mensch);border-top:2px solid var(--s-mensch);font-weight:600}
 .liste120{max-height:75vh;overflow:auto;border-top:1px solid var(--line)}
 .naechst{padding:12px 16px;margin-bottom:12px;border:1px solid var(--s-frei,#3a3);border-radius:var(--r-s,8px);background:color-mix(in srgb,var(--s-frei,#3a3) 6%,transparent)}
+.ausl h2{font-size:20px}.ausl.ok{border:2px solid var(--s-frei,#3a3);background:color-mix(in srgb,var(--s-frei,#3a3) 6%,transparent)}
 .naechst.warn{border-color:var(--s-mensch);background:color-mix(in srgb,var(--s-mensch) 8%,transparent)}
 .k120 td{vertical-align:top}.k120 tr.kz-fehlt td{background:color-mix(in srgb,var(--s-stopp) 6%,transparent)}
 .k120 tr.kz-extra td{background:color-mix(in srgb,var(--s-mensch) 8%,transparent)}.k120 tr.kgr td{background:var(--tint);padding-top:10px}
@@ -1747,7 +1748,7 @@ MON["095"]={
   ZEILEN:[
     {g:"i",id:"text",n:"Text"},{g:"i",id:"hb",n:"Hörbuch"},{g:"i",id:"hs",n:"Hörspiel"},{g:"i",id:"teppich",n:"Klangteppich",t:"Ambient-Klang unter den Szenen (Beta). Bei Hörspiel nur dort; sonst im Hörbuch (extern fest eingemischt)"},
     {g:"i",id:"hook",n:"Hook",t:"Köder-Zitat aus dem Teaser (Kurz-Teaser)"},{g:"i",id:"teaser",n:"Teaser",t:"automatisch mit der TÆLLA App"},
-    {g:"e",id:"epub",n:"EPUB"},{g:"e",id:"epub3",n:"EPUB3",t:"mit Hörbuch-Audio"},{g:"e",id:"ab",n:"Audio-Book"},
+    {g:"e",id:"epub",n:"EPUB"},{g:"e",id:"epub3",n:"EPUB3",t:"mit Hörbuch-Audio"},{g:"e",id:"ab",n:"Audio-Book",t:"Paket für Hörbuch-Plattformen. Bisher nur für Hörbuch Basic lieferbar; bei Premium liefert 700 es noch nicht aus (kein Stopp), der Rest schon."},
     {g:"e",id:"hsx",n:"Hörspiel (ext.) – noch nicht lieferbar",t:"Bestellbar, aber die Pipeline baut den Plattform-Export noch nicht: 700 liefert ihn nicht aus (kein Stopp), der Rest schon."}],
   HBK:{hb:"taella",epub3:"epub",ab:"extern"},HSK:{hs:"taella",hsx:"extern"},
   // Kostenposten aus P.angebot -> erste bestellte Zeile der Liste (sonst Grundpaket)
@@ -3896,6 +3897,24 @@ MON["710"]={
     if(!$("hgok710_"+lg).checked){alert("Bitte bestätigen, dass das Paket "+lg+" wirklich hochgeladen ist.");return;}
     if(!g){alert("Bitte angeben, wo hochgeladen (z. B. Google Play, Spotify)");el&&el.focus();return;}
     api(`/api/werk/${B()}/monitor/710`,{extern_hochgeladen:[lg],grund:g,wer:$("wer").value}).then(r=>{if(!r.ok)alert(r.fehler);else laufZeigen(r.lauf);});},
+  // Kopf: wo ist das Werk ausgeliefert? (CK 13.12.2026) – je Ziel eine Zeile, erst danach Regler und Einzelheiten
+  IN:{text:"Text",hoerbuch:"Hörbuch",hoerspiel:"Hörspiel"},
+  SP:{de:"Deutsch",en:"Englisch",es:"Spanisch",fr:"Französisch",it:"Italienisch"},
+  kopf(d){
+    const L=d.lieferung||[];if(!L.length)return "";
+    const sp=lg=>esc(this.SP[lg]||lg),zt=t=>{const m=String(t||"").match(/^\d{4}-(\d\d)-(\d\d)T(\d\d:\d\d)/);return m?`${m[2]}.${m[1]}., ${m[3]} Uhr`:"";};
+    const W={ok:["frei","ausgeliefert"],unsichtbar:["mensch","hochgeladen, aber noch nicht sichtbar"],unvollstaendig:["stopp","unvollständig"],
+      abweichend:["mensch","ausgeliefert, aber anderer Stand"],zurueckgezogen:["mensch","zurückgezogen"],fehlt:["offen","nicht ausgeliefert"]};
+    const was=z=>{const g={};for(const [lg,i] of Object.entries(z.inhalte)){const k=["text","hoerbuch","hoerspiel"].filter(x=>i.includes(x)).map(x=>this.IN[x]).join(", ");(g[k]=g[k]||[]).push(sp(lg));}
+      const t=Object.entries(g).map(([k,l])=>`${l.join(" + ")}: ${k}`);if(z.epub.length)t.push("ePub "+z.epub.map(sp).join(" + "));return t.join(" · ");};
+    const alle=L.every(z=>z.stand=="ok"),keins=L.every(z=>z.stand=="fehlt"),frei=["frei","auto"].includes(M.stage.zustand);
+    const titel=alle?(frei?"Ausgeliefert":"Ausgeliefert – seitdem gibt es Änderungen"):keins?"Noch nicht ausgeliefert":d.zurueckgezogen?"Zurückgezogen":L.every(z=>["ok","abweichend"].includes(z.stand))?"Ausgeliefert, aber nicht überall derselbe Stand":"Noch nicht überall ausgeliefert";
+    const ti=[...new Set(Object.values(d.titel||{}))].filter(Boolean),da=L.some(z=>["ok","abweichend"].includes(z.stand));
+    const ex=d.kanaele.filter(k=>k.kanal=="extern"),exN=ex.filter(k=>k.zustand!="frei");
+    return `<div class="box ausl ${alle&&frei?"ok":""}"><h2>${alle&&frei?"✓ ":""}${titel}</h2>
+     <table class="kapt">${L.map(z=>{const [f,w]=W[z.stand]||["offen",z.stand];return `<tr><td><b>${esc(z.name)}</b></td><td><span class="z ${f}">${w}</span></td><td>${z.stand=="fehlt"?"":esc(zt(z.zeit))}</td><td class="klein">${z.stand=="fehlt"?"":was(z)}${z.fehlt.length?`<br><span class="err">fehlt: ${z.fehlt.map(x=>{const [lg,k]=x.split(":");return `${k=="epub"?"ePub":"TÆLLA-App"} ${sp(lg)}`;}).join(", ")}</span>`:""}</td></tr>`;}).join("")}
+     ${ex.length?`<tr><td><b>Hörbuch-Plattformen</b></td><td><span class="z ${exN.length?(exN.some(k=>k.zustand=="stopp")?"stopp":exN.some(k=>k.zustand=="mensch")?"mensch":"offen"):"frei"}">${!exN.length?"hochgeladen":exN.some(k=>k.zustand=="stopp")?"angehalten":exN.some(k=>k.zustand=="mensch")?"Paket bereit":exN.every(k=>k.zustand=="entfaellt")?"nicht ausgeliefert":"offen"}</span></td><td></td><td class="klein">eigener Weg, ohne Einfluss auf Mockup und Cloud</td></tr>`:""}</table>
+     ${da&&ti.length?`<div class="klein" style="margin-top:6px">In der App suchen nach: ${ti.map(x=>`<b>„${esc(x)}“</b>`).join(" oder ")}. Nicht zu sehen? Seite neu laden bzw. App ganz schließen und neu öffnen.</div>`:""}</div>`;},
   naechster(d){
     const o=this.offen(d),st=M.stage.zustand;
     if(this.geaendert())return schritt(this.E.zurueck?"Werk aus dem Katalog nehmen (Dateien bleiben liegen).":"Du hast Auslieferungs-Regler geändert. Übernehmen startet 710 (0 $ LLM, nur Upload).",`<button class="haupt" onclick="MON['710'].los(false)">Übernehmen und 710 starten</button>`);
@@ -3907,20 +3926,21 @@ MON["710"]={
     if(z7=="stopp")return schritt("Der Auslieferungs-Vertrag meldet Produkte, die noch nicht lieferbar sind. Grund und Abhilfe stehen oben unter „Läuft automatisch mit“.","");
     if(!["frei","auto"].includes(z7))return schritt("Vor der Auslieferung prüft der Auslieferungs-Vertrag, ob für jedes Produkt alles da und freigegeben ist. Er ist noch nicht gelaufen (0 $).",M.rechte.lauf.ok?`<button class="haupt" onclick="laufLos('nur','700')">Vertrag prüfen</button>`:"");
     if(st=="stopp")return schritt("710 ist angehalten. Ursache oben unter „Befunde“ – Upload-Fehler: einfach neu starten; sonst Rücksprung.",`<button class="haupt" onclick="pruefen()">710 neu starten</button>`);
-    if(["frei","auto"].includes(st))return schritt(d.zurueckgezogen?"Das Werk ist zurückgezogen (unsichtbar).":"Ausgeliefert. Das Werk ist im Katalog.","");
+    if(["frei","auto"].includes(st))return schritt(d.zurueckgezogen?"Das Werk ist zurückgezogen (unsichtbar).":(d.lieferung||[]).every(z=>z.stand=="ok")?"Nichts mehr zu tun.":"710 ist frei, aber das Werk ist noch nicht an allen Zielen aktuell (siehe oben). Noch einmal ausliefern – übertragen wird nur, was fehlt oder sich geändert hat.",
+      d.zurueckgezogen||(d.lieferung||[]).every(z=>z.stand=="ok")?"":`<button class="haupt" onclick="pruefen()">710 ausliefern</button>`);
     return schritt("Noch nicht ausgeliefert. Tipp: erst „Probelauf“ unten – er zeigt im Lauf-Log, welche Dateien neu/geändert/verwaist wären.",`<button class="haupt" onclick="pruefen()">710 ausliefern</button>`);
   },
   html(d){
     if(!this.E)this.E=this.leer();
     const E=this.E,admin=M.rolle=="admin";
-    let h=this.naechster(d);
+    let h=this.kopf(d)+this.naechster(d);
     h+=`<div class="box"><h2>1 Anzeigen</h2>
      <div class="feld"><span>Katalog</span><span>${d.privat?"privat (nur für den Nutzer)":d.zurueckgezogen?`<span class="z mensch">zurückgezogen</span> ${esc(d.zurueckgezogen.wer||"")}: ${esc(d.zurueckgezogen.grund||"")}`:d.freigabe?`freigeschaltet von ${esc(d.freigabe.wer)} ${esc((d.freigabe.wann||"").slice(0,16).replace("T"," "))}`:'<span class="klein">noch nicht freigeschaltet</span>'}</span>
       <span>Standardziel</span><span>${esc(d.standardziel)} · Bitrate TÆLLA ${esc(d.bitrate)}</span></div>
      <table class="kapt" style="margin-top:8px"><tr><th>Sprache · Kanal</th><th>Zustand</th><th>lieferbar laut Vertrag</th><th>Hinweis</th></tr>
       ${d.kanaele.map(k=>`<tr><td>${esc(k.sprache)} · ${this.KN[k.kanal]||esc(k.kanal)}</td><td>${zb(k.zustand)}</td><td class="klein">${k.lieferbar_700.map(esc).join(", ")||"–"}</td><td class="klein">${k.gruende.map(esc).join("<br>")}</td></tr>`).join("")}</table></div>`;
-    for(const z of d.ziele)h+=`<div class="box"><h2>Ziel ${esc(z.kennung)} ${z.standard?'<span class="klein">(Standard)</span>':'<span class="klein">(Test, ohne Status)</span>'}</h2>
-     <div class="klein">${esc(z.prefix||"")} · Katalog ${esc(z.katalog||"")} · ${z.sichtbar?"sichtbar":"nicht sichtbar"} · ${esc((z.zeit||"").slice(0,16).replace("T"," "))}</div>
+    for(const z of d.ziele)h+=`<div class="box"><h2>Ziel ${esc(z.name||z.kennung)} <span class="klein">${z.standard?"(Standardziel)":z.zusatz?"(wird bei jeder Auslieferung mitbeliefert)":"(nur Test, zählt nicht als Auslieferung)"}</span></h2>
+     <div class="klein">${esc(z.kennung)} · ${esc(z.prefix||"")} · Katalog ${esc(z.katalog||"")} · ${z.sichtbar?"sichtbar":"nicht sichtbar"} · ${esc((z.zeit||"").slice(0,16).replace("T"," "))}</div>
      <table class="kapt"><tr><th>Scope</th><th>Dateien</th><th>Inhalt</th><th>Ergebnis</th></tr>${Object.entries(z.scopes).map(([s,x])=>`<tr><td>${esc(s)}</td><td>${x.dateien} · ${x.mb} MB</td><td class="klein">${esc((x.inhalte||[]).join(", ")||Object.keys(x.downloads||{}).join(", "))}</td><td>${x.ergebnis?zb({auto:"frei"}[x.ergebnis]||x.ergebnis):""} <span class="klein">${x.gruende.map(esc).join("; ")}</span></td></tr>`).join("")}</table></div>`;
     for(const [lg,x] of Object.entries(d.extern))h+=`<div class="box"><h2>Plattform-Paket ${esc(lg)}</h2>
      <div class="feld"><span>Ordner</span><span>${esc(x.paket||"")}/ · ${x.dateien} Dateien</span>
@@ -3937,7 +3957,7 @@ MON["710"]={
       Bitrate TÆLLA <input type="text" size="5" value="${esc(E.bitrate??d.bitrate)}" onchange="MON['710'].E.bitrate=this.value.trim()==M.daten.bitrate?null:this.value.trim();MON['710'].neuZeichnen()">
       <label><input type="checkbox" ${E.nur_manifest?"checked":""} onchange="MON['710'].E.nur_manifest=this.checked;MON['710'].neuZeichnen()"> nur Manifest (Audio nicht neu)</label>
       · nur Kanal ${["taella","epub","extern"].map(k=>`<label><input type="checkbox" ${E.kanal.has(k)?"checked":""} onchange="MON['710'].tk('${k}',this.checked)"> ${this.KN[k]}</label>`).join(" ")}</div>
-     <div class="klein">Ein anderes Ziel als das Standardziel ist ein Test: es schreibt Dateien, aber keinen Status.</div>
+     <div class="klein">„Standard“ beliefert alle Ziele oben (${(d.lieferung||[]).map(z=>esc(z.name)).join(" und ")}). Ein einzeln gewähltes Ziel schreibt nur dort Dateien und ändert den Status von 710 nicht.</div>
      ${admin&&!d.privat?`<details style="margin-top:6px"><summary class="klein">Werk zurückziehen (Admin)</summary><div class="akt"><label><input type="checkbox" ${E.zurueck?"checked":""} onchange="MON['710'].E.zurueck=this.checked;MON['710'].neuZeichnen()"> aus dem Katalog nehmen</label>
       <input type="text" size="44" placeholder="Grund (Pflicht)" value="${esc(E.grund)}" oninput="MON['710'].E.grund=this.value"></div></details>`:""}</div>
     <div class="box"><h2>3 Speichern</h2><div class="akt"><button onclick="MON['710'].los(false)">Übernehmen und 710 starten</button> <button onclick="MON['710'].los(true)">Probelauf (lädt nichts hoch)</button></div>

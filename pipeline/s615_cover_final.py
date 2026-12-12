@@ -2,7 +2,7 @@
 Funktion:     Fertiges Cover aus der Illustration (610) + Titel je Sprache + Autor + Pflichtvermerke + Imprint
               (+ Sprecherzeile bei der Audio-Variante). Kein EPUB; 620/630/650 uebernehmen die Dateien.
 Varianten:    text    jede Sprache der Bestellung (Ausgangssprache + Zielsprachen), 1000x1500
-              audio   Sprache mit Hoerbuch/Hoerspiel, Sprecherzeile aus casting.json (Freigabe 410), 1000x1500
+              audio   Sprache mit Hoerbuch/Hoerspiel, Zeile "Gelesen von einer KI-Stimme" (410 frei), 1000x1500
               quadrat Sprache mit Kanal extern, 3000x3000 (Illustration mittig, Typo neu gesetzt)
               Cover aus 150 ("uebernehmen", book.json cover = images/cover_source.*) wird nicht ueberzeichnet,
               nur eingepasst und geprueft.
@@ -154,9 +154,12 @@ def vermerke(werk, b, lg, an=True):
 
 
 def sprecher(werk, lg):
-    from pipeline import s410_casting
-    st = s410_casting.stimme(werk, lg)
-    return f"{GELESEN.get(lg, 'Read by')} {st} · {KI.get(lg, 'AI voice')}" if st else ""
+    """Sprecherzeile wie die Ansage 400 ("Gelesen von einer KI-Stimme"); die Stimmen-ids (m_mittel_02, herr_b) sind
+    interne Namen und stehen nie auf dem Cover (CK 13.12.2026). Ohne freigegebene Stimme (410) leer."""
+    from pipeline import s400_regie, s410_casting
+    if not s410_casting.stimme(werk, lg):
+        return ""
+    return s400_regie.ANSAGE.get(lg, s400_regie.ANSAGE["en"])["sprecher"].rstrip(".")
 
 
 def varianten(b):

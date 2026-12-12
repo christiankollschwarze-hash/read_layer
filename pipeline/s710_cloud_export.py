@@ -49,6 +49,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
@@ -247,7 +248,15 @@ class Lokal(Ziel):
         os.makedirs(os.path.dirname(p), exist_ok=True)
         tmp = p + ".tmp710"
         schreib(tmp)
-        os.replace(tmp, p)
+        for i in range(8):       # Windows: kurze Sperre (Virenscanner, Lesezugriff) abwarten, wie manifest.json_atomar
+            try:
+                return os.replace(tmp, p)
+            except PermissionError:
+                time.sleep(0.05 * (i + 1))
+        # Das laufende Mockup (Vite) haelt Dateien dauerhaft offen: Austauschen geht dann nicht, Ueberschreiben schon
+        # (13.12.2026). Groesse/MD5 prueft das Gate danach wie immer.
+        shutil.copyfile(tmp, p)
+        os.remove(tmp)
 
     def hochladen(self, quelle, rel, ctype=None):
         self._ersetzen(rel, lambda t: shutil.copyfile(quelle, t))

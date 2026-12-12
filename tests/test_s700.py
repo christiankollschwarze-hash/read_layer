@@ -1,5 +1,6 @@
 """Stage 700 Auslieferungs-Vertrag.  py -3.11 -m unittest tests.test_s700"""
 import contextlib, hashlib, io, json, os, sys, tempfile, unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
@@ -123,6 +124,8 @@ class T700(Basis):
         g = self.lauf()["en:text:epub"]
         self.assertEqual((g.ergebnis["ergebnis"], g.ergebnis["ruecksprung"]), ("stopp", "600"))
 
+    # Mechanik (Gemini-Regel, Zurueckhalten) unabhaengig davon, dass premium extern derzeit nicht gebaut wird
+    @mock.patch.dict(P.bestellung.NOCH_NICHT_LIEFERBAR, clear=True)
     def test_premium_extern_zurueckhalten_und_liefern(self):
         self.werk(produkte=TEXT_EPUB + [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "premium",
                                          "kanaele": ["extern"]}], motor="gemini")
@@ -151,6 +154,32 @@ class T700(Basis):
         self.lauf()
         self.assertEqual(S.zustand("w", "700"), "stopp")
 
+    def test_premium_extern_halten_laesst_650_frei(self):
+        """650 baut extern nur fuer Basic: Premium extern zurueckhalten/liefern oeffnet 650 (ePub-Audio) nicht (13.12.2026)."""
+        self.werk(produkte=TEXT_EPUB + [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "premium",
+                                         "kanaele": ["epub", "extern"]}])
+        S.ergebnis("w", "650", "auto", scope="en", wer="test")
+        P.zurueckhalten("w", "en:hoerbuch-premium:extern", "CK", "erstmal nur App")
+        self.assertEqual(S.zustand("w", "650", scope="en"), "frei")
+        P.liefern("w", "en:hoerbuch-premium:extern", "CK")
+        self.assertEqual(S.zustand("w", "650", scope="en"), "frei")
+
+    def test_premium_extern_noch_nicht_lieferbar(self):
+        """650 baut extern nur fuer Basic: Premium extern = Hinweis, kein Stopp; 710 laesst den Kanal aus (13.12.2026)."""
+        for w, motor in (("w", None), ("w2", "gemini")):
+            with self.subTest(motor=motor):
+                self.werk(w, produkte=TEXT_EPUB + [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "premium",
+                                                 "kanaele": ["extern"]}], motor=motor)
+                g = self.lauf(w)["en:hoerbuch-premium:extern"]
+                self.assertEqual(g.ergebnis["ergebnis"], "nicht_lieferbar")
+                self.assertIn("nur für Hörbuch Basic", " ".join(g.ergebnis["hinweise"]))
+                self.assertEqual(S.zustand(w, "700"), "frei")
+                self.assertEqual(P.lieferbar(w), ["en:text:epub"])
+                self.assertEqual(P.kanal_stand(w, P.bestellung.lesen(w), "en", "extern")[0], "entfaellt")
+        self.assertIsNone(P.bestellung.noch_nicht_lieferbar({"inhalt": "hoerbuch", "stufe": "basic"}, "extern"))
+        self.assertIsNone(P.bestellung.noch_nicht_lieferbar({"inhalt": "hoerbuch", "stufe": "premium"}, "epub"))
+
+    @mock.patch.dict(P.bestellung.NOCH_NICHT_LIEFERBAR, clear=True)
     def test_fish_premium_extern_ohne_gemini_regel(self):
         """Motor fish (Standard): Premium ist kein Gemini-Audio -> keine Kanalpruefung (CK 08.12.2026)."""
         self.werk(produkte=TEXT_EPUB + [{"sprache": "en", "inhalt": "hoerbuch", "stufe": "premium",
@@ -181,7 +210,7 @@ class T700(Basis):
         z = {p["scope"]: p for p in d["produkte"]}
         self.assertEqual(z["en:text:epub"]["zustand"], "frei")
         self.assertTrue(all(not a["befunde"] for a in z["en:text:epub"]["artefakte"]))
-        self.assertEqual(z["en:hoerbuch-premium:extern"]["zustand"], "offen")      # 520 nie gelaufen -> wartet
+        self.assertEqual(z["en:hoerbuch-premium:extern"]["zustand"], "entfaellt")  # noch nicht lieferbar (13.12.2026)
         a = W._m700_argv("w", {"zurueckhalten": ["en:hoerbuch-premium:extern"], "grund": "kein Gemini extern"}, "CK")
         self.assertEqual(a[-2:], ["--zurueckhalten=en:hoerbuch-premium:extern", "--grund=kein Gemini extern"])
         for e in ({"zurueckhalten": ["en:hoerbuch-premium:extern"]}, {"zurueckhalten": ["fr:text:epub"], "grund": "x"},

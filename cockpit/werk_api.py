@@ -469,6 +469,13 @@ class Laeufe:
                 "log": "\n".join(tail), "logdatei": os.path.relpath(j["log"], BASE).replace("\\", "/")}
 
     def letzter(self, book_id, zeilen=200):
+        """Wie _letzter, dazu ueberholt: Stopp/Entscheidung des Laufs ist inzwischen erledigt (CK 13.12.2026)."""
+        st = self._letzter(book_id, zeilen)
+        if st:
+            st["ueberholt"] = _lauf_ueberholt(book_id, st)
+        return st
+
+    def _letzter(self, book_id, zeilen=200):
         """Log-Fenster (12.12.2026): laufender oder letzter Lauf dieser Sitzung, sonst juengste Logdatei des Werks
         (nach Cockpit-Neustart). Aeltere Logs ohne Ende-Zeile: exit/deutung None. None = nie gelaufen."""
         st = self.state(book_id, zeilen)
@@ -490,6 +497,22 @@ class Laeufe:
                 "start": dt.datetime.strptime(zeit, "%Y%m%d_%H%M%S").isoformat(timespec="seconds"), "ende": ende,
                 "laeuft": False, "exit": rc, "deutung": None if rc is None else EXIT_DEUTUNG.get(rc, "fehler"),
                 "log": "\n".join(alle[-zeilen:]), "logdatei": os.path.relpath(p, BASE).replace("\\", "/")}
+
+
+def _lauf_ueberholt(book_id, st):
+    """True, wenn der Lauf mit stopp/mensch endete, alle Gates, die ihn anhielten, heute aber frei/entfallen sind.
+    Ohne Gate-Zeile im Log (oder bei technischem Fehler) bleibt die Anzeige unveraendert."""
+    if st.get("laeuft") or st.get("deutung") not in ("stopp", "mensch"):
+        return False
+    halt = {(m.group(1), m.group(2)) for m in
+            re.finditer(r"^Gate (\d{3})(?: (.+?))?: (?:STOPP|MENSCH)\s*$", st.get("log") or "", re.M)}
+    if not halt:
+        return False
+    try:
+        d = status.laden(book_id)
+        return all(status.wirksam(book_id, s, sc, d=d)["stand"] in status.WIRKSAM_FREI for s, sc in halt)
+    except Exception:
+        return False
 
 
 LAEUFE = Laeufe()
@@ -5363,6 +5386,50 @@ MONITOR_SPEICHERN["700"] = _m700_argv
 #      Extern-Paket mit Metadaten/Plattformen; Regler Ziel/Bitrate/nur Manifest/Kanal/Probelauf; Freigaben
 #      "Im Katalog freischalten", "Extern hochgeladen" je Sprache; Werk zurueckziehen nur Admin (CK 21.11.2026)).
 #      Daten aus work/710_export.json; Dateien neu/geaendert/verwaist zeigt der Probelauf (--dry) im Lauf-Log.
+ZIEL_NAMEN = {"lokal": "Mockup", "gcs": "Cloud / App"}
+
+
+def _m710_lieferung(b, exp, teile, std, zurueckgezogen):
+    """Wo ist das Werk ausgeliefert (CK 13.12.2026)? Je erwartetem Ziel (Standard + config.AUSLIEFERUNG_ZUSATZ):
+    stand ok | unsichtbar | unvollstaendig | abweichend (anderer Stand als das Standardziel) | zurueckgezogen | fehlt."""
+    from pipeline import s710_cloud_export as P
+    arten = list(dict.fromkeys([std] + [z.split(":", 1)[0] for z in getattr(config, "AUSLIEFERUNG_ZUSATZ", []) or []]))
+    soll = [f"{lg}:{k}" for lg in b.sprachen for k in P.KANAELE if k != "extern" and b.hat(sprache=lg, kanal=k)
+            and (teile.get(f"{lg}:{k}") or {}).get("zustand") != "entfaellt"]
+    ziele = list((exp.get("ziele") or {}).values())
+    hash_std = {}
+    for z in ziele:
+        if z.get("art") == std:
+            hash_std = {s: x.get("ausgabe_hash") for s, x in (z.get("scopes") or {}).items()}
+    out = []
+    for art in arten:
+        z = next((x for x in ziele if x.get("art") == art), None)
+        sc = (z or {}).get("scopes") or {}
+        da = [s for s in soll if s in sc]
+        fehlt = [s for s in soll if s not in sc or sc[s].get("ergebnis") == "stopp"]
+        alt = [s for s in da if hash_std.get(s) and sc[s].get("ausgabe_hash") and sc[s]["ausgabe_hash"] != hash_std[s]]
+        stand = ("fehlt" if not da else "zurueckgezogen" if zurueckgezogen else "unvollstaendig" if fehlt
+                 else "unsichtbar" if not z.get("sichtbar") or any(sc[s].get("ergebnis") == "mensch" for s in da)
+                 else "abweichend" if alt else "ok")
+        out.append({"art": art, "name": ZIEL_NAMEN.get(art, art), "stand": stand, "fehlt": fehlt if da else [],
+                    "zeit": max((sc[s].get("zeit") or "" for s in da), default=None),
+                    "inhalte": {s.split(":")[0]: sc[s].get("inhalte") or [] for s in da if s.endswith(":taella")},
+                    "epub": [s.split(":")[0] for s in da if s.endswith(":epub")]})
+    return out
+
+
+def _m710_titel(exp):
+    """Titel, unter denen das Werk im Mockup steht ({lg: titel}); nur lokaler Katalog, kein Netz."""
+    from pipeline import s710_cloud_export as P
+    for kenn, z in (exp.get("ziele") or {}).items():
+        if z.get("art") == "lokal" and z.get("katalog"):
+            try:
+                return (P.katalog_hat(P.ziel_aus(kenn), z["katalog"], z.get("werk_id")) or {}).get("titel") or {}
+            except Exception:
+                return {}
+    return {}
+
+
 def _m710_daten(book_id):
     from pipeline import s700_guard as P7, s710_cloud_export as P, s710_kanaele as K
     b = bestellung.lesen(book_id)
@@ -5370,6 +5437,7 @@ def _m710_daten(book_id):
     ents = P.entscheidungen(book_id)
     teile = (status.laden(book_id)["stages"].get("710") or {}).get("teile") or {}
     std = P.standardziel()
+    zusatz = {z.split(":", 1)[0] for z in getattr(config, "AUSLIEFERUNG_ZUSATZ", []) or []}
     ziele = []
     for kenn, z in (exp.get("ziele") or {}).items():
         sc = {}
@@ -5378,7 +5446,8 @@ def _m710_daten(book_id):
                      "mb": round(sum((v or {}).get("groesse") or 0 for v in (x.get("dateien") or {}).values()) / 1e6, 1),
                      "zeit": x.get("zeit"), "ergebnis": x.get("ergebnis"), "gruende": x.get("gruende") or [],
                      "inhalte": x.get("inhalte"), "downloads": x.get("downloads")}
-        ziele.append({"kennung": kenn, "art": z.get("art"), "standard": z.get("art") == std, "prefix": z.get("prefix"),
+        ziele.append({"kennung": kenn, "art": z.get("art"), "standard": z.get("art") == std,
+                      "zusatz": z.get("art") in zusatz, "name": ZIEL_NAMEN.get(z.get("art"), z.get("art")), "prefix": z.get("prefix"),
                       "katalog": z.get("katalog"), "sichtbar": z.get("sichtbar"), "bitrate": z.get("bitrate"),
                       "zeit": z.get("zeit"), "scopes": sc})
     extern = {}
@@ -5398,7 +5467,8 @@ def _m710_daten(book_id):
                                 "gruende": (t.get("gate") or {}).get("gruende") or t.get("hinweise") or [],
                                 "wer": t.get("wer"), "wann": t.get("wann"), "art": t.get("art"),
                                 "lieferbar_700": P7.lieferbar(book_id, lg, k)})
-    return {"standardziel": std, "ziele": ziele, "extern": extern, "kanaele": kanaele,
+    return {"lieferung": _m710_lieferung(b, exp, teile, std, ents.get("zurueckgezogen")), "titel": _m710_titel(exp),
+            "standardziel": std, "ziele": ziele, "extern": extern, "kanaele": kanaele,
             "freigabe": ents.get("freigabe"), "zurueckgezogen": ents.get("zurueckgezogen"),
             "bitrate": (ents.get("bitrate") or {}).get("taella") or P.bitrate_std()["taella"],
             "bitrate_std": P.bitrate_std()["taella"], "privat": b.mandant_art == "user", "verlag": b.mandant_art == "verlag",

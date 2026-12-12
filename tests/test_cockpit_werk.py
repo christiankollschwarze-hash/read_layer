@@ -126,6 +126,18 @@ class T(unittest.TestCase):
         self.assertIsNone(A.mitlaufend_in("190", {"190", "195"}))
         self.assertEqual(A.mitlaufend_in("190", {"150", "190"}), "150")
 
+    def test_lauf_ueberholt(self):
+        """Alter Stopp im Log-Fenster: nicht mehr rot, wenn die anhaltenden Gates heute frei sind (CK 13.12.2026)."""
+        self._stand()
+        st = {"laeuft": False, "deutung": "stopp", "log": "Gate 300: AUTO\nGate 310 c002/de: STOPP\n  X   [stopp] Treue"}
+        self.assertFalse(A._lauf_ueberholt(self.w, st))                       # 310 c002/de wartet noch
+        S.ergebnis(self.w, "310", "auto", scope="c002/de")
+        self.assertTrue(A._lauf_ueberholt(self.w, st))
+        S.zuruecksetzen(self.w, "310", wer="CK", grund="neu", scope="c002/de")
+        self.assertFalse(A._lauf_ueberholt(self.w, st))                       # offen ist nicht erledigt
+        self.assertFalse(A._lauf_ueberholt(self.w, dict(st, deutung="fehler")))
+        self.assertFalse(A._lauf_ueberholt(self.w, dict(st, log="Traceback")))
+
     def test_nachbar_monitor(self):
         self._stand()
         S.ergebnis(self.w, "300", "stopp", gruende=["Luecke"], ruecksprung="210")

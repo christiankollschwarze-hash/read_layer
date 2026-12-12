@@ -232,6 +232,18 @@ class T615(unittest.TestCase):
         self.assertEqual(self.man("x")["varianten"]["en:audio"]["sprecher"], "Read by Ava · AI voice")
         self.assertEqual(self.man("x")["varianten"]["en:quadrat"]["sprecher"], "")
 
+    def test_sprecherzeile_ohne_internen_stimmnamen(self):
+        from pipeline import s410_casting
+        alt = s410_casting.stimme
+        try:
+            s410_casting.stimme = lambda w, lg, *a, **k: "m_mittel_02"
+            self.assertEqual(P.sprecher("w", "de"), "Gelesen von einer KI-Stimme")
+            self.assertEqual(P.sprecher("w", "en"), "Read by an AI voice")
+            s410_casting.stimme = lambda w, lg, *a, **k: None
+            self.assertEqual(P.sprecher("w", "de"), "")
+        finally:
+            s410_casting.stimme = alt
+
     def test_folgevarianten_nach_werkfreigabe_auto(self):
         self.lauf()
         with contextlib.redirect_stdout(io.StringIO()):

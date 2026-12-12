@@ -71,15 +71,19 @@ MATRIX = {
 }
 
 # Bestellbar, aber noch nicht lieferbar (CK 08.12.2026, "kein Buergeramt"): kein Stopp, 095 kennzeichnet, 700 setzt den
-# Scope auf 'entfaellt' mit Hinweis. (inhalt, kanal) -> Klartext.
+# Scope auf 'entfaellt' mit Hinweis. (inhalt, stufe, kanal) bzw. (inhalt, kanal) fuer jede Stufe -> Klartext.
+# Hoerbuch premium extern (CK 13.12.2026): 650 baut das Plattform-Paket nur fuer basic (s650_hoerbuch.profile_fuer);
+# wird 650 erweitert, hier die Zeile streichen.
 NOCH_NICHT_LIEFERBAR = {
     ("hoerspiel", "extern"): "Hörspiel-Export für Plattformen baut die Pipeline noch nicht",
+    ("hoerbuch", "premium", "extern"): "Plattform-Paket baut die Pipeline bisher nur für Hörbuch Basic",
 }
 
 
 def noch_nicht_lieferbar(p, kanal):
     """Klartext, wenn Produkt p im Kanal bestellbar, aber noch nicht lieferbar ist; sonst None."""
-    return NOCH_NICHT_LIEFERBAR.get((p.get("inhalt"), kanal))
+    return (NOCH_NICHT_LIEFERBAR.get((p.get("inhalt"), p.get("stufe"), kanal))
+            or NOCH_NICHT_LIEFERBAR.get((p.get("inhalt"), kanal)))
 
 
 def sprachliste():

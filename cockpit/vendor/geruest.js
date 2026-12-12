@@ -73,8 +73,8 @@
   window.logFenster=function(l,opt){
     const p=$("log"),punkt=$("logpunkt");
     if(!l){$("laufinfo").innerHTML=`<div class="klein">kein Lauf</div>`;p.textContent="–";punkt.className="dot";lauf=null;amEnde=true;$("logende").hidden=true;return;}
-    const art=l.laeuft?"laeuft":l.gestoppt?"abbruch":l.deutung||"offen";
-    const wort={laeuft:"läuft",abbruch:"abgebrochen",frei:"fertig",mensch:"fertig – wartet auf Entscheidung",stopp:"fertig – Stopp",fehler:`Fehler (Exit ${l.exit})`}[art]||"beendet – Ergebnis nicht im Log";
+    const art=l.laeuft?"laeuft":l.gestoppt?"abbruch":l.ueberholt?"erledigt":l.deutung||"offen";   // erledigt: alter Stopp, Gates heute frei
+    const wort={laeuft:"läuft",abbruch:"abgebrochen",frei:"fertig",mensch:"fertig – wartet auf Entscheidung",stopp:"fertig – Stopp",erledigt:`alter Lauf – ${l.deutung=="mensch"?"Entscheidung":"Stopp"} inzwischen erledigt`,fehler:`Fehler (Exit ${l.exit})`}[art]||"beendet – Ergebnis nicht im Log";
     $("laufinfo").innerHTML=`<div class="logstage">${esc(stageText(l,opt||{}))}</div>
      <div class="logzeile"><span class="z ${esc(art)}">${esc(wort)}</span><span class="klein">Laufzeit ${dauer(l)}</span></div>
      <div class="klein">${esc(l.art||"letzter Lauf")} · Start ${esc(String(l.start||"").replace("T"," ").slice(0,16))}</div>

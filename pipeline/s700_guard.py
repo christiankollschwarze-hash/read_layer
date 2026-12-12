@@ -15,7 +15,7 @@ Wirkungsweise: Einmal je Werk ueber alle Produkte der Bestellung (book.json). Je
                Alles gruen -> auto; Mandant verlag -> immer Mensch (Endabnahme, gilt bei gleichem ausgabe_hash);
                sonst Stopp mit Ruecksprung auf die Stage des Befunds. Regler: Produkt/Kanal einzeln zurueckhalten
                (Teil 'entfaellt', Rest wird ausgeliefert; Hinweis, kein Stopp). Bestellbar, aber noch nicht
-               lieferbar (bestellung.NOCH_NICHT_LIEFERBAR, z. B. Hoerspiel extern) -> Teil 'entfaellt' mit Hinweis.
+               lieferbar (bestellung.NOCH_NICHT_LIEFERBAR, Hoerspiel extern, Hoerbuch premium extern) -> Teil 'entfaellt'.
                Gemini-Kanalregel nur bei echtem Gemini-Audio (fish_motor.engine). Sonst Admin-Override.
 Komponenten:   pipeline/s700_guard.py
 Eingang:       book.json (Bestellung, quellsprache, Mandant), status.json (Gates aller bestellten Stages), Manifeste/
@@ -694,7 +694,8 @@ def _folgen(werk, b, sc, wer):
     if kanal == "epub" and inhalt in ("text", "hoerbuch"):
         ziele.append(("620" if lg == b.quellsprache else "630", f"{lg}:{'text' if inhalt == 'text' else 'audio'}",
                       gehalten(werk, b, lg, inhalt, "epub")))
-    if inhalt == "hoerbuch" and kanal in ("epub", "extern"):
+    # 650 baut extern nur fuer Basic (profile_fuer) -> Premium extern halten/liefern laesst 650 unberuehrt (13.12.2026)
+    if inhalt == "hoerbuch" and (kanal == "epub" or (kanal == "extern" and rest.endswith("-basic"))):
         from pipeline import s650_hoerbuch
         prof = s650_hoerbuch.profile_fuer(b, lg)
         h = [gehalten(werk, b, lg, "hoerbuch", p, **({"stufe": "basic"} if p == "extern" else {})) for p in prof]

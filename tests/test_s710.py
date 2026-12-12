@@ -436,6 +436,7 @@ class T710(unittest.TestCase):
         self.assertEqual(k["de:extern"]["zustand"], "mensch")
         self.assertEqual(d["extern"]["de"]["meta"]["sprecher"], "margaret (KI-Stimme)")
         self.assertTrue(d["ziele"])
+        self.assertEqual({z["art"] for z in d["lieferung"]} >= {P.standardziel()}, True)
         a = W._m710_argv("w", {"freigeben": True, "extern_hochgeladen": ["de"]}, "CK")
         self.assertEqual(a[-2:], ["--freigeben", "--extern-hochgeladen=de"])
         self.assertEqual(W._m710_argv("w", {"trocken": True, "kanal": ["taella"]}, "CK")[-2:], ["--kanal=taella", "--dry"])
@@ -451,6 +452,68 @@ class T710(unittest.TestCase):
                   {"trocken": True, "freigeben": True}):
             with self.assertRaises((ValueError, PermissionError)):
                 W._m710_argv("w", e, "CK")
+
+    def test_lokal_katalog_kurz_gesperrt(self):
+        """Windows sperrt die Zieldatei kurz (Mockup liest) -> neu versuchen statt Stopp (13.12.2026)."""
+        Z, echt, n = P.Lokal(self.r), os.replace, []
+
+        def gesperrt(a, b):
+            n.append(1)
+            if len(n) < 3:
+                raise PermissionError(5, "Zugriff verweigert")
+            return echt(a, b)
+        os.replace = gesperrt
+        try:
+            Z._ersetzen("demo/katalog.json", lambda t: open(t, "w").close())
+        finally:
+            os.replace = echt
+        self.assertEqual(len(n), 3)
+        self.assertEqual(os.listdir(os.path.join(self.r, "demo")), ["katalog.json"])
+
+        def immer(a, b):
+            raise PermissionError(5, "Zugriff verweigert")
+
+        def neu(t):
+            with open(t, "w") as f:
+                f.write("neu")
+        os.replace = immer                                   # Mockup haelt die Datei dauerhaft offen -> ueberschreiben
+        try:
+            Z._ersetzen("demo/katalog.json", neu)
+        finally:
+            os.replace = echt
+        with open(os.path.join(self.r, "demo", "katalog.json")) as f:
+            self.assertEqual(f.read(), "neu")
+        self.assertEqual(os.listdir(os.path.join(self.r, "demo")), ["katalog.json"])
+
+    def test_monitor_lieferung(self):
+        """Kopf 710: je Ziel ein klarer Stand; die Cloud als Zusatzziel zaehlt mit (CK 13.12.2026)."""
+        from cockpit import werk_api as W
+
+        class B:
+            sprachen = ["en"]
+            def hat(self, sprache=None, kanal=None):
+                return kanal in ("taella", "extern")
+
+        def z(art, **k):
+            return {"art": art, "sichtbar": k.pop("sichtbar", True),
+                    "scopes": {"en:taella": {"ergebnis": "auto", "ausgabe_hash": "a", "zeit": "2026-12-13T00:04:31+01:00",
+                                             "inhalte": ["text"], **k}}}
+        alt = config.AUSLIEFERUNG_ZUSATZ
+        config.AUSLIEFERUNG_ZUSATZ = ["gcs"]
+        try:
+            def st(gcs, lokal=None, weg=None, teile=None):
+                exp = {"ziele": {"l": lokal or z("lokal"), **({"g": gcs} if gcs else {})}}
+                r = W._m710_lieferung(B(), exp, teile or {}, "lokal", weg)
+                self.assertEqual([x["name"] for x in r], ["Mockup", "Cloud / App"])
+                return [x["stand"] for x in r]
+            self.assertEqual(st(z("gcs")), ["ok", "ok"])
+            self.assertEqual(st(None), ["ok", "fehlt"])
+            self.assertEqual(st(z("gcs", sichtbar=False)), ["ok", "unsichtbar"])
+            self.assertEqual(st(z("gcs", ergebnis="stopp")), ["ok", "unvollstaendig"])
+            self.assertEqual(st(z("gcs", ausgabe_hash="b")), ["ok", "abweichend"])
+            self.assertEqual(st(z("gcs"), weg={"wer": "CK"}), ["zurueckgezogen"] * 2)
+        finally:
+            config.AUSLIEFERUNG_ZUSATZ = alt
 
     def test_extern_premium_gemini_regel(self):
         from pipeline import s410_casting
