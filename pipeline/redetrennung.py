@@ -8,7 +8,8 @@ Zeichen: „…“ ‚…‘ »…« «…» “…” ‘…’ "…" ‹…›
 Einschub "dit-il"), Rede ueber mehrere Saetze (Zustand je Kapitel, Absatzwechsel ohne neues Zeichen beendet die
 Rede). Einfache Zeichen nur am Wortanfang/-ende (’ in "don’t" ist Apostroph).
 Kennung `p` (pruefen) an Segment bzw. Satz: zitat_im_zitat, brief (qt), ohne_zeichen (dl ohne Zeichen),
-rede_offen (Rede am Absatzende nicht geschlossen), einschub (Gedankenstrich-Dialog mit erkanntem Einschub).
+rede_offen (Rede am Absatzende nicht geschlossen), einschub (Begleitsatz ohne Schliesser in der Rede erkannt),
+grenze_unklar (Regel entscheidet die Grenze nicht sicher -> 420 fragt das Modell, pipeline/einschub).
 
   trennen(text, lg, zustand=None, absatz_anfang=False, typ=None) -> (segmente, zustand_danach, pruefen[])
      segmente [{t, rede: bool, p?}] – aneinandergereiht exakt = text
@@ -16,24 +17,17 @@ rede_offen (Rede am Absatzende nicht geschlossen), einschub (Gedankenstrich-Dial
 """
 import re
 
+from pipeline import einschub
+
 PAARE = {
     "en": [("“", "”"), ('"', '"'), ("‘", "’"), ("«", "»"), ("‹", "›")],
     "de": [("„", "“"), ("»", "«"), ('"', '"'), ("‚", "‘"), ("“", "”"), ("«", "»"), ("›", "‹")],
     "fr": [("«", "»"), ("“", "”"), ('"', '"'), ("‹", "›"), ("‘", "’")],
+    "es": [("«", "»"), ("“", "”"), ('"', '"'), ("‘", "’")],
+    "it": [("«", "»"), ("“", "”"), ('"', '"'), ("‘", "’")],
 }
 EINFACH_AUF = set("‘‚‹›")          # nur am Wortanfang oeffnend
 STRICH = ("—", "–", "--", "―")
-EINSCHUB_FR = re.compile(
-    r"(?<=[,!?…;])(\s+(?:dit|répondit|reprit|demanda|s['’]écria|cria|murmura|ajouta|continua|fit|répliqua|"
-    r"interrompit|poursuivit|balbutia|s['’]exclama|observa|insista|répéta|hurla|soupira|lança|dit-il|"
-    r"dit-elle)\b[^,.;:!?…»]*?[,.;:])", re.I)
-EINSCHUB = {
-    "fr": EINSCHUB_FR,
-    "de": re.compile(
-        r"(?<=[,!?…;])(\s+(?:sagte|fragte|rief|antwortete|erwiderte|entgegnete|versetzte|fuhr|murmelte|flüsterte|"
-        r"schrie|fügte|unterbrach|bemerkte|wiederholte|meinte|setzte|seufzte|stammelte|sprach|stöhnte|"
-        r"brummte|lachte|beharrte|beteuerte|drängte|wandte)\b[^,.;:!?…»«“„]*?[,.;:])"),
-}
 TYPEN = {"s", "dl", "qt", "vs"}
 GRENZE = {"p", "h"}
 
@@ -54,6 +48,7 @@ def _scan(text, lg, stapel, ignorieren):
     """-> (grenzen [(pos, 'auf'|'zu', tiefe_vorher)], stapel, auf_pos {pos: index im Stapel})."""
     pp = paare(lg)
     oeffner = {a: z for a, z in pp}
+    zu_ohne = {z for _a, z in pp if z in "“”»«"}
     ereignisse, auf_pos = [], []
     stapel = list(stapel)
     for i, c in enumerate(text):
@@ -77,6 +72,10 @@ def _scan(text, lg, stapel, ignorieren):
                     ereignisse.append((i, "zu", len(stapel)))
                     stapel.pop()
                 continue
+        if not stapel and c in zu_ohne and i > 0 and (text[i - 1].isalnum() or text[i - 1] in ".,;:!?…") \
+                and (i + 1 >= len(text) or text[i + 1].isspace() or text[i + 1] in ".,;:!?…"):
+            ereignisse.append((i, "zu_ohne", 0))           # Schliesser ohne Oeffner ("Und nun, meine Herren“, fuhr …")
+            continue
         if c in oeffner:
             if c in EINFACH_AUF | {"‘"} and not _wortanfang(text, i):
                 continue
@@ -133,6 +132,11 @@ def trennen(text, lg, zustand=None, absatz_anfang=False, typ=None):
     rede = bool(stapel0)
     tiefe = len(stapel0)
     for pos, art, vorher in ereignisse:
+        if art == "zu_ohne":
+            segs.append({"t": text[start:pos + 1], "rede": True})
+            start = pos + 1
+            pruefen.append("grenze_unklar")
+            continue
         if art == "auf":
             if tiefe == 0:
                 if pos > start:
@@ -162,22 +166,20 @@ def _strich(text, lg="fr"):
 def _einschub(segs, lg):
     """Franzoesische Setzweise (auch in Uebersetzungen daraus): Einschub "dit Danglars," steht innerhalb der Rede
     ohne Schliesser -> Erzaehler. -> (segmente, pruefen)."""
-    rx = EINSCHUB.get((lg or "")[:2])
-    if not rx:
-        return segs, []
     out, p = [], []
     for s in segs:
         if not s["rede"]:
             out.append(s)
             continue
         text, start = s["t"], 0
-        for m in rx.finditer(text):
-            a, z = m.start(1), m.end(1)
+        for a, z, sicher in einschub.finden(text, lg):
             if a > start:
                 out.append(dict(s, t=text[start:a]))
             out.append({"t": text[a:z], "rede": False})
             start = z
             p.append("einschub")
+            if not sicher:
+                p.append("grenze_unklar")
         if start < len(text):
             out.append(dict(s, t=text[start:]))
     return out, p
@@ -211,6 +213,7 @@ def kapitel(eintraege, lg, text_fn=None):
     Saetze mit Rede oder Pruefkennung. text_fn(tid, e) liefert den Text der Sprache (Standard e[lg])."""
     text_fn = text_fn or (lambda tid, e: e.get(lg) or "")
     out, zustand, absatz, vorige = {}, {}, True, None
+    lauf = []                                              # Saetze ganz in offener Rede seit dem letzten Oeffner
     for tid, e in eintraege:
         typ = e.get("type")
         if typ in GRENZE:
@@ -228,9 +231,18 @@ def kapitel(eintraege, lg, text_fn=None):
                 v = out.setdefault(vorige[0], {"seg": vorige[1], "pruefen": []})
                 if "rede_offen" not in v["pruefen"]:
                     v["pruefen"].append("rede_offen")
+                for x in lauf:                             # Schliesser fehlte: Erzaehltext im Lauf? -> Modell
+                    if einschub.wie_erzaehlt("".join(s["t"] for s in out[x]["seg"]), lg) \
+                            and "grenze_unklar" not in out[x]["pruefen"]:
+                        out[x]["pruefen"].append("grenze_unklar")
         absatz = False
+        if "ohne_zeichen" in pr:                           # Dialogzeile ohne Zeichen: Modell schlaegt die Grenze vor
+            pr = sorted(set(pr) | {"grenze_unklar"})
         if any(s["rede"] for s in segs) or pr:
             out[tid] = {"seg": segs, "pruefen": pr}
+        ganz = typ != "dl" and len(segs) == 1 and segs[0]["rede"] and bool(zustand.get("stapel")) \
+            and "grenze_unklar" not in pr and not any(c in t for c in einschub.OEFFNER)
+        lauf = lauf + [tid] if ganz else lauf if zustand.get("stapel") and not any(not s["rede"] for s in segs) else []
         vorige = (tid, segs)
     return out
 

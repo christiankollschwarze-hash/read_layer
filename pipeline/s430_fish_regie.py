@@ -275,8 +275,8 @@ def beitraege_bauen(data, lg, segs_fn=None, cast=None):
     out, bef = [], {"unbekannt": {}, "veraltet": [], "statist": 0}
     absatz = True
 
-    def neu(tid, k, fig, text, typ, abs_):
-        out.append({"id": f"{tid}_{k:02d}", "tid": tid, "seg": k, "fig": fig, "text": text.strip(), "typ": typ,
+    def neu(tid, k, fig, text, typ, abs_, g=None):
+        out.append({**({"c": list(g["c"])} if g and g.get("c") else {}), "id": f"{tid}_{k:02d}", "tid": tid, "seg": k, "fig": fig, "text": text.strip(), "typ": typ,
                     "absatz": abs_, "anweisung": "", "block": None})
 
     for k in an:
@@ -316,8 +316,10 @@ def beitraege_bauen(data, lg, segs_fn=None, cast=None):
                     fig = ERZ
                 if out and out[-1]["tid"] == tid and out[-1]["fig"] == fig == ERZ:
                     out[-1]["text"] += " " + g["t"].strip()           # Erzaehler-Stuecke eines Satzes zusammen
+                    if g.get("c") and out[-1].get("c"):
+                        out[-1]["c"][1] = g["c"][1]
                     continue
-                neu(tid, i, fig, g["t"], typ, absatz if i == 0 else False)
+                neu(tid, i, fig, g["t"], typ, absatz if i == 0 else False, g)
         if typ == "h":
             out[-1]["absatz"] = True
             absatz = True

@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
 from pipeline import api_layer, bestellung, gate, manifest, mock, status, usage_log
 from pipeline import figuren as F
+from pipeline import redegrenzen as RG
 from pipeline import redetrennung as R
 from pipeline import spuren as SP
 
@@ -463,6 +464,7 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
     ausgabe = {"schema": SCHEMA, "werk": werk, "datum": status.jetzt(), "quelle": "work/400_regie.json",
                "sprachen": {}, "saetze": {}}
     pruef, je_sprache, ck_soll, n_llm = {}, {}, [], 0
+    grenz_ablage = RG.laden(werk)
     tab_h = manifest.hash_obj([(f["id"], f["name"], f.get("aliase"), f.get("spricht")) for f in tab["figuren"]]
                               + [tab.get("mehrdeutig")])
 
@@ -477,6 +479,7 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
         usage_log.set_context(werk, STAGE, sprache=lg)
         recs_lg, texte, n_kand, offen_trocken, drama_fremd = {}, {}, 0, 0, []
         pruef_satz, llm_jobs, kap_fertig, regel_lg = {}, [], [], {}
+        grenz_n = grenz_ok = grenz_offen = 0
         for kap in kap_alle:
             ck_soll.append((kap, lg))
             alles = [(t, e) for t, e in content.items() if t.startswith(kap) and isinstance(e, dict)]
@@ -485,6 +488,21 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
                            for t, e in alles if e.get("type") == "dl" and e.get("sprecher")}
             else:
                 zerlegt = R.kapitel(alles, lg, text)
+                # 13.12.2026: unklare Grenzen (Einschub, fehlende Zeichen) -> gespeicherter bzw. neuer Modellvorschlag
+                alles_g = dict(alles)
+
+                def text_g(t, alles_g=alles_g):
+                    return text(t, alles_g[t])
+                unklar = RG.anwenden(zerlegt, lg, text_g, grenz_ablage)
+                if unklar and not trocken and not mock.aktiv():
+                    usage_log.set_context(werk, STAGE, sprache=lg)
+                    a_, o_ = RG.vorschlagen(unklar, zerlegt, [t for t, e in alles if e.get("type") in TYPEN], text_g,
+                                            LANG_NAME.get(lg, lg), lg, lambda p: _llm(p, rg.get("modell")), grenz_ablage)
+                    n_llm += a_
+                    grenz_n, grenz_ok = grenz_n + len(unklar), grenz_ok + o_
+                    manifest.json_atomar(RG.pfad(werk), grenz_ablage, indent=1)
+                    unklar = RG.anwenden(zerlegt, lg, text_g, grenz_ablage)
+                grenz_offen += len(unklar)
             kand = [(t, e) for t, e in alles if t in zerlegt]
             regel_lg.update({t: z["seg"] for t, z in zerlegt.items()})
             n_kand += sum(1 for t, _ in kand if any(x["rede"] for x in zerlegt[t]["seg"]))
@@ -495,7 +513,8 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
                 h[t] = manifest.hash_text(texte[t] + "\x1f" + ((e.get(ref_lg) or "") if ref_lg else ""))
             alt_ck = (None if (neu or kap in kap_neu) else ck.lesen(kap, lg, eingang_h)) or {}
             a_recs, a_h = alt_ck.get("recs") or {}, alt_ck.get("h") or {}
-            recs = {t: a_recs[t] for t, _ in kand if t in a_recs and a_h.get(t) == h[t] and t not in saetze}
+            recs = {t: a_recs[t] for t, _ in kand if t in a_recs and a_h.get(t) == h[t] and t not in saetze
+                    and (drama or a_recs[t].get("q") == "mock" or RG.passt(a_recs[t], zerlegt[t]["seg"], ERZ))}
             for t, _e in kand:                         # Saetze nur mit Pruefkennung, ohne Rede: ganz Erzaehler
                 if t not in recs and not any(x["rede"] for x in zerlegt[t]["seg"]):
                     recs[t] = {"seg": [{"t": texte[t], "s": ERZ}], "q": "regel"}
@@ -666,6 +685,11 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
                   text=f"{lg}: genannte Sprecher nicht in der Figurentabelle (Rueckfall Erzaehler): "
                        + ", ".join(f"{n} ({k}x)" for n, k in sorted(fremd.items(), key=lambda x: -x[1])[:8])
                        + " -> im Lektorat Figur aufteilen/ergaenzen")
+        if grenz_n or grenz_offen:
+            g.hinweis(f"grenzen_{lg}", grenz_offen == 0, wert={"gefragt": grenz_n, "uebernommen": grenz_ok,
+                                                               "offen": grenz_offen},
+                      text=f"{lg}: unklare Redegrenzen – Modell gefragt {grenz_n}, uebernommen {grenz_ok}, "
+                           f"nach Regel belassen {grenz_offen} (Kennung 'grenze_unklar' im Lektorat pruefen)")
         pr_n = {}
         for t, r in mit.items():
             for p in (r.get("pruefen") or []) + [x["p"] for x in r["seg"] if x.get("p")]:
@@ -693,6 +717,7 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
                                    "besetzung": [x for x in figs if x["id"] in gehoert],
                                    "text": "sprechtext" if mit_sp else "lesetext"}
         for t, r in mit.items():
+            r["seg"] = RG.abschnitte(t, [dict(x) for x in r["seg"]], texte.get(t, ""))
             ausgabe["saetze"].setdefault(t, {})[lg] = {k: v for k, v in r.items()
                                                        if k in ("seg", "h", "q", "rf", "unbekannt", "pruefen")}
 
@@ -721,7 +746,7 @@ def run(werk, wer=None, kapitel=None, neu=False, saetze=None, regler=None, trock
     g.mock(0 if mock.aktiv() else sum(1 for v in ausgabe["saetze"].values() for r in v.values() if r.get("q") == "mock"),
            ruecksprung="420")
     ausgabe["saetze"] = dict(sorted(ausgabe["saetze"].items()))
-    aus_hash = manifest.hash_obj({"s": {t: {lg: r["seg"] for lg, r in v.items()} for t, v in ausgabe["saetze"].items()},
+    aus_hash = manifest.hash_obj({"s": {t: {lg: RG.ohne_kennung(r["seg"]) for lg, r in v.items()} for t, v in ausgabe["saetze"].items()},
                                   "a": {lg: [(x["id"], x["name"]) for x in v["besetzung"]]
                                         for lg, v in ausgabe["sprachen"].items()}})
     g.metrik("ausgabe_hash", aus_hash)

@@ -245,8 +245,21 @@ def woerter(text):
     return [x["w"] for x in lautwoerter(text)]
 
 
-def grenzen(zeit, zu, n_samples, idxs):
-    """Schnittgrenzen {k: (a, b)} in Samples je Segment k (Mitte zwischen Nachbarwoertern), None = kein Schnitt."""
+def _pausenschnitt(ende, anf, pegel):
+    """Schnitt (s) zwischen Wortende und naechstem Wortanfang: Mitte der Pause, sonst leisester Punkt, sonst Mitte."""
+    if pegel is None or anf <= ende:
+        return (ende + anf) / 2
+    from pipeline import s503_vertonung_fish as s503
+    m = s503._pausenmitte(pegel, ende - 0.02, anf + 0.02)
+    if m is not None and ende - 0.05 <= m <= anf + 0.05:
+        return m
+    i, j = int(ende / 0.01), min(len(pegel), int(anf / 0.01) + 1)
+    return (i + int(np.argmin(pegel[i:j])) + 0.5) * 0.01 if j - i >= 2 else (ende + anf) / 2
+
+
+def grenzen(zeit, zu, n_samples, idxs, pegel=None):
+    """Schnittgrenzen {k: (a, b)} in Samples je Segment k (in der Pause zwischen den Nachbarwoertern, ohne Pegel deren
+    Mitte), None = kein Schnitt."""
     ab = {}
     for k in idxs:
         z = [zeit[i] for i in range(len(zu)) if zu[i] == k and i < len(zeit) and zeit[i]]
@@ -259,8 +272,8 @@ def grenzen(zeit, zu, n_samples, idxs):
             continue
         vor = next((ab[i] for i in reversed(reihe[:j]) if ab[i]), None)
         nach = next((ab[i] for i in reihe[j + 1:] if ab[i]), None)
-        a = 0.0 if vor is None else (vor[1] + z[0]) / 2
-        b = n_samples / SR if nach is None else (z[1] + nach[0]) / 2
+        a = 0.0 if vor is None else _pausenschnitt(vor[1], z[0], pegel)
+        b = n_samples / SR if nach is None else _pausenschnitt(z[1], nach[0], pegel)
         out[k] = (max(0, int(a * SR)), min(n_samples, int(b * SR)))
     return out
 
@@ -299,9 +312,10 @@ def montage(seg, w_q, wavs, zt, rg, korr, manuell=None):
     """-> (audio | None, grund, protokoll, werte). wavs {quelle: pfad} (+ 'erz' = Lautheitsbezug),
     zt {quelle: zeiten}, manuell {k: [a, b]} s in der Quelle."""
     xs = {q: lesen(p) for q, p in wavs.items()}
+    from pipeline import s503_vertonung_fish as s503
     gz, prot, teile = {}, [], []
     for q, (ww, zu) in w_q.items():
-        gz[q] = grenzen(zt.get(q) or [], zu, len(xs[q]), sorted(set(zu)))
+        gz[q] = grenzen(zt.get(q) or [], zu, len(xs[q]), sorted(set(zu)), s503._pegel(xs[q], SR))
     fa_min = 1.0
     for k, s in enumerate(seg):
         if not s["w"]:

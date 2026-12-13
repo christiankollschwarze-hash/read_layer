@@ -31,7 +31,7 @@ import unicodedata
 import numpy as np
 
 from config import config
-from pipeline import fish_motor, manifest, mock, status, usage_log
+from pipeline import fish_motor, kanten, manifest, mock, status, usage_log
 from pipeline import s410_casting as s410
 from pipeline import s430_fish_regie as s430
 
@@ -380,6 +380,7 @@ def _klang_anfang(rms, thr, s, grenze):
 
 
 PAUSE_DB = -30.0            # 05.12.2026: CK-Korrekturen (36 Kanten) liegen im Mittel 10 ms neben der Mitte der Pause
+AUSLAUT_S = 0.8             # so weit hinter einem zu frueh gemeldeten Wortende wird die Pause gesucht
 PAUSE_MIN_S = 0.12          # kuerzere Stille = Plosiv-Verschluss/Wortluecke, keine Satzpause
 
 
@@ -435,6 +436,10 @@ def _grenze(x, e, s, text_vor, letztes_erkannt, rms, thr, sr=SR, pegel=None, vor
     m_ = _pausenmitte(pegel, min(e, s) - 0.15, max(s, e + 0.3) + 0.15, vor, erste)
     if m_ is not None:
         return m_
+    if s <= e + 0.02:                                    # 13.12.2026: Whisper-Wortende zu frueh = Anfang des naechsten
+        m_ = _pausenmitte(pegel, e, e + AUSLAUT_S, vor, True)         # Worts -> naechste Pause hinter dem Auslaut
+        if m_ is not None:
+            return m_
     if s <= e:
         return (e + s) / 2
     e2 = _klang_ende(rms, thr, e, s if not letztes_erkannt else min(s, e + KLANG_NACH_S))
@@ -788,9 +793,10 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None, schuetzen=()):
     whisper: Wortzeiten -> Schnitt nach Whisper (schnitt_whisper); sonst MMS_FA."""
     whisper_alle = whisper or []
     x = _lesen(wav)
-    je_w = {}
+    je_w, kante_bef = {}, {}
     g_w, je_w, tr_w = schnitt_whisper(b_["beitraege"], whisper, x, lg=lg) if whisper else (None, {}, None)
     if g_w is not None:                                       # Whisper-Schnitt (Salami); MMS_FA nicht noetig
+        g_w, kante_bef = kanten.pruefen_datei(wav, b_["beitraege"], whisper, x, SR, g_w, je_w, _pegel(x))   # MMS_FA bei Zweifel
         grenzen = g_w
         abd = 1.0 if tr_w >= ANKER_TREFFER_MIN else 0.0
         if tr_w < ANKER_TREFFER_MIN:
@@ -814,7 +820,7 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None, schuetzen=()):
             abd = 0.0
     hg = hand_grenzen(werk, lg, b_) if b_.get("soll") else None
     if hg is not None:                                        # Handschnitt gilt (Schnitt-Monitor)
-        grenzen, abd, g_w = hg, 1.0, g_w if g_w is not None else []
+        grenzen, abd, g_w, kante_bef = hg, 1.0, g_w if g_w is not None else [], {}
     ok_t, n_schnell = (True, 0) if g_w is not None else \
         tempo_ok(b_["beitraege"], grenzen, max((float(w["b"]) for w in woerter), default=0.0))
     if not ok_t:                                              # Zeitmarken unplausibel -> wie Abdeckung durchgefallen
@@ -840,6 +846,7 @@ def _schneiden(werk, lg, b_, wav, woerter, adir, whisper=None, schuetzen=()):
             gehoert = " ".join(w["w"] for w in whisper_alle if ta - 0.05 <= float(w["a"]) < tb)
         voll = bool(sp_) and len(sp_) == len(teil) and all(j.get("laut") or j["treffer"] >= 0.8 for j in sp_)
         out[tid] = {"befund": "nicht_gehoert" if ng else None, "gehoert": gehoert, "sprech": sprech, "voll": voll,
+                    "kanten": {bt["id"]: kante_bef[bt["id"]] for bt in teil if bt["id"] in kante_bef} or None,
                     "pfad": pf, "dauer": round((a1 - a0) / SR, 3), "spannen": [{"id": bt["id"], "fig": bt["fig"], "a": round((st[bt["id"]][0] - a0) / SR, 3),
                                              "b": round((st[bt["id"]][1] - a0) / SR, 3)} for bt in teil]}
     return out, abd
@@ -901,7 +908,7 @@ def vertonen(werk, lg, plan, info, m, rg, adir, units, versuche=2):
                          modell=f"fish-{fish_motor.MODELL}", q="mock" if mock.aktiv() else "neu",
                          pruefung=s_.get("befund") or (None if ok else "zeitmarken"), versuche=runde,
                          block=b_["ids"][0], spannen=s_["spannen"], pause_ms=pause.get(tid), dauer=s_["dauer"],
-                         gehoert=s_.get("gehoert"), sprech=s_.get("sprech"), voll=s_.get("voll"))
+                         gehoert=s_.get("gehoert"), sprech=s_.get("sprech"), voll=s_.get("voll"), kanten=s_.get("kanten"))
                 befund[tid] = s_.get("befund") or (None if ok else "zeitmarken")
             if not ok:
                 schlecht.append(b_)
@@ -1003,6 +1010,11 @@ def nachvertonen(werk, lg, plan, info, m, adir, befund):
             p, _w, inf = erg[mb["key"]]
             q, span = gehoert_im_clip(mb["beitraege"], inf.get("whisper"), lg)
             x = _lesen(p)
+            sch = kanten.satz_schneiden(x, SR, mb["beitraege"], rahmen_text(mb["beitraege"], lg), inf.get("whisper"),
+                                        lg) if q >= 0.6 else None
+            if sch is None and q >= 0.6 and len(mb["beitraege"]) > 1 and kanten.trennen_noetig(mb["beitraege"]):
+                noch.append(t)                           # 13.12.2026: Mischsatz ohne sichere Kanten nie als Ganzes je
+                continue                                 # Abschnitt verbuchen (wurde im Hoerspiel doppelt gebaut)
             if span is not None:                         # Rahmen abschneiden: Mitte der Pause vor dem Zieltext
                 mp = _pausenmitte(_pegel(x), max(0.0, span[0] - 0.8), span[0] + 0.05)
                 if mp is not None and mp < span[0]:
@@ -1015,15 +1027,18 @@ def nachvertonen(werk, lg, plan, info, m, adir, befund):
             if q < 0.6 or span is None:
                 noch.append(t)
                 continue
-            a0, a1 = max(0, int((span[0] - 0.15) * SR)), min(len(x), int((span[1] + 0.3) * SR))
+            a, b, kt = (sch[0], sch[1], sch[2]) if sch else (
+                max(0.0, span[0] - 0.15), min(len(x) / SR, span[1] + 0.3), [])
             pf = os.path.join(adir, f"{t}.wav")
+            a0, a1 = int(a * SR), min(len(x), int(b * SR))
             _schreiben(pf, x[a0:a1])
             b_ = block_von[t]
             dauer = round((a1 - a0) / SR, 3)
             m.setzen(f"{lg}/{t}", manifest.hash_obj({"b": b_["soll"], "tid": t}), datei=pf, engine="fish",
                      stimme=info["stimme"], modell=f"fish-{fish_motor.MODELL}", q="nachvertont", pruefung=None,
                      versuche=runde + 1, block=b_["ids"][0], dauer=dauer,
-                     spannen=[{"id": bt["id"], "fig": bt["fig"], "a": 0.0, "b": dauer} for bt in mb["beitraege"]],
+                     spannen=kanten.spannen(mb["beitraege"], a, b, kt) if len(kt) == len(mb["beitraege"]) - 1
+                     else kanten.ein_abschnitt(mb["beitraege"], dauer), schnitt_weg=sch[3] if sch else None,
                      gehoert=" ".join(w["w"] for w in inf.get("whisper") or []))
             befund[t] = None
             repariert += 1
@@ -1059,6 +1074,8 @@ def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
             grund = None                                  # 04.12.2026: Whisper hat den ganzen Satz im Clip gehoert
         if not trocken:
             e["dauer"], e["pruefung"] = inf["dauer"], grund
+            if not grund and "unsicher" in (e.get("kanten") or {}).values():
+                grund = "kante_unsicher"                  # 13.12.2026: Whisper und MMS_FA uneinig, keine Pause
         if not grund or grund == "nachklang":
             continue
         z = {"id": t, "grund": grund, "block": e.get("block"), "datei": e["datei"], "dauer": inf["dauer"],
@@ -1098,8 +1115,9 @@ def gate_sprache(g, m, lg, plan, units, befund, rg, trocken, probe, werk=None):
     return out
 
 
-def _rep_wiederherstellen(werk, lg, tid, adir, m):
-    """Nachvertonten Clip aus work/_500/<lg>/fish/rep_<tid>.wav + Whisper neu erzeugen (lokal, 0 $). -> bool."""
+def _rep_wiederherstellen(werk, lg, tid, adir, m, beitraege=None):
+    """Nachvertonten Clip aus work/_500/<lg>/fish/rep_<tid>.wav neu schneiden (lokal, 0 $): Rahmen ab, Abschnitte an den
+    Wortzeiten. Ohne sichere Kanten bleibt der Clip, wie er ist. -> bool."""
     rep = os.path.join(block_dir(werk, lg), f"rep_{tid}.wav")
     js = rep[:-4] + ".json"
     e = m.get(f"{lg}/{tid}") or {}
@@ -1108,14 +1126,24 @@ def _rep_wiederherstellen(werk, lg, tid, adir, m):
     with open(js, encoding="utf-8") as f:
         o = json.load(f)
     x = _lesen(rep)
-    w = o.get("whisper") or []
-    span = (float(w[0]["a"]), float(w[-1]["b"])) if w else (0.0, len(x) / SR)
-    a0, a1 = max(0, int((span[0] - 0.15) * SR)), min(len(x), int((span[1] + 0.3) * SR))
+    w = o.get("whisper") or (o.get("woerter") if not (o.get("info") or {}).get("weg") == "modal" else None) or []
+    sch = kanten.satz_schneiden(x, SR, beitraege, rahmen_text(beitraege, lg), w, lg) if beitraege else None
+    if sch is None:
+        if os.path.exists(os.path.join(adir, f"{tid}.wav")) or beitraege and kanten.trennen_noetig(beitraege):
+            return False
+        _q, span = gehoert_im_clip(beitraege, w, lg) if beitraege else (0, None)
+        span = span or ((float(w[0]["a"]), float(w[-1]["b"])) if w else (0.0, len(x) / SR))
+        sch = (max(0.0, span[0] - 0.15), min(len(x) / SR, span[1] + 0.3), [], None)
+    a, b, kt, weg = sch
+    a0, a1 = int(a * SR), min(len(x), int(b * SR))
     pf = os.path.join(adir, f"{tid}.wav")
     _schreiben(pf, x[a0:a1])
     dauer = round((a1 - a0) / SR, 3)
-    m.setzen(f"{lg}/{tid}", e.get("eingang"), datei=pf, **{k: v for k, v in e.items()
-             if k not in ("eingang", "zeit", "datei", "datei_hash", "datei_sig", "dauer")}, dauer=dauer)
+    felder = {k: v for k, v in e.items()
+              if k not in ("eingang", "zeit", "datei", "datei_hash", "datei_sig", "dauer", "spannen", "schnitt_weg")}
+    sp = kanten.spannen(beitraege, a, b, kt) if beitraege and len(kt) == len(beitraege) - 1 else \
+        kanten.ein_abschnitt(beitraege, dauer) if beitraege else e.get("spannen")
+    m.setzen(f"{lg}/{tid}", e.get("eingang"), datei=pf, **felder, dauer=dauer, spannen=sp, schnitt_weg=weg)
     print(f"[503] {lg}: {tid} aus Nachvertonung wiederhergestellt", flush=True)
     return True
 
@@ -1140,21 +1168,25 @@ def schneiden_neu(werk, lg, p, m, adir, nur_block=None):
         if not saetze:
             continue
         for t in schutz:
-            if not m.datei_aktuell(f"{lg}/{t}"):
-                _rep_wiederherstellen(werk, lg, t, adir, m)
+            e = m.get(f"{lg}/{t}") or {}
+            teil = [bt for bt in b_["beitraege"] if bt["tid"] == t]
+            if not m.datei_aktuell(f"{lg}/{t}") or kanten.spannen_fehler(e.get("spannen"), e.get("dauer")) \
+                    or kanten.zu_kurz(teil, e.get("dauer")):
+                _rep_wiederherstellen(werk, lg, t, adir, m, teil)
         n += 1
         ok = ABDECKUNG[0] <= abd <= ABDECKUNG[1]
         alt_v = (m.get(b_["key"]) or {}).get("versuche") or 0
         for tid, s_ in saetze.items():
-            if tid in schutz:
-                befund[tid] = None                        # Nachvertonung bleibt
+            if tid in schutz:                             # Nachvertonung bleibt; nicht trennbar -> Hoerliste
+                e = m.get(f"{lg}/{tid}") or {}
+                befund[tid] = "abschnitte" if kanten.spannen_fehler(e.get("spannen"), e.get("dauer")) else None
                 continue
             h = manifest.hash_obj({"b": b_["soll"], "tid": tid})
             m.setzen(f"{lg}/{tid}", h, datei=s_["pfad"], engine="fish", stimme=p["info"]["stimme"],
                      modell=f"fish-{fish_motor.MODELL}", q="neu_geschnitten",
                      pruefung=s_.get("befund") or (None if ok else "zeitmarken"), versuche=alt_v,
                      block=b_["ids"][0], spannen=s_["spannen"], dauer=s_["dauer"],
-                     gehoert=s_.get("gehoert"), sprech=s_.get("sprech"), voll=s_.get("voll"))
+                     gehoert=s_.get("gehoert"), sprech=s_.get("sprech"), voll=s_.get("voll"), kanten=s_.get("kanten"))
             befund[tid] = s_.get("befund") or (None if ok else "zeitmarken")
     m.speichern()
     print(f"[503] {lg}: neu geschnitten {n} Bloecke, nicht gehoert "

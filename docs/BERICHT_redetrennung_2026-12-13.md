@@ -265,7 +265,7 @@ MMS_FA legt die Wortzeiten fest. Ein Wort zählt als falsch, wenn seine Mitte je
 - **540:** misst die Stimme über viele Stücke einer Figur. Ein einzelnes falsches Wort geht darin unter.
 - **710:** Die App bekommt den Sprecherwechsel anteilig nach Zeichenzahl, nicht nach den echten Schnittzeiten.
 
-## 6. Umbauvorschlag (noch nicht freigegeben)
+## 6. Umbau (Punkte 1 bis 5 am 13.12.2026 im Code umgesetzt, kein Werk neu gebaut)
 
 1. **Doppelte Sätze beheben.** `nachvertonen` schneidet Mischsätze an den Wortzeiten in ihre Abschnitte. 511 hält an, wenn ein Satz deutlich länger oder kürzer wird als seine Vorlage. Danach die 34 Sätze und die 13 zu kurzen Clips reparieren.
 2. **Kante genauer setzen.** Das Wortende kommt aus dem späteren Wert von Whisper und MMS_FA, geschnitten wird in der Pause danach. Eine künstliche Pause bei der Vertonung ist nicht nötig: Innerhalb der Sätze fehlt sie fast nie.
@@ -280,7 +280,21 @@ Punkte 1 bis 5 kosten in der Entwicklung nichts. Reparatur und VC-Vergleich lauf
 ## 7. Offen
 
 - Hörproben durch CK: `Claude outputs/redetrennung_hoerproben/hoerproben.html` (15 Stellen, nicht im Git).
-- Freigabe des Umbaus und Wahl des Testkapitels.
+- Reparatur der 34 Sätze und 13 kurzen Clips in den Werken, danach VC. Wahl des Testkapitels.
+- Punkte 6 und 7.
+
+### Messung nach dem Umbau (trocken, nichts an Werken geändert)
+
+| | vorher | nachher |
+|---|---:|---:|
+| Wort auf der falschen Seite (488 Kanten) | 16 | 3 |
+| Wort angeschnitten (488 Kanten) | 24 | 4 |
+| Mischsätze mit falschen Abschnitten | 34 | 0 |
+| Zu kurze nachvertonte Clips | 13 | 0 |
+
+- Die 488 Kanten stammen überwiegend aus Verdachtsfällen und sind mit MMS_FA gemessen, das auch die neue Regel benutzt. Die Zahlen zeigen die Wirkung, sind aber keine unabhängige Prüfung.
+- Unabhängig sind die 384 Handschnitte von CK: Abweichungen über 0,2 s gehen von 14 auf 11 zurück. Die neue Regel verschiebt dort 3 Kanten, alle näher an den Handschnitt.
+- Die 34 Sätze und 13 Clips sind an den vorhandenen Aufnahmen rechnerisch neu geschnitten, nicht angehört.
 
 ## Anhang: vollständige Satzlisten
 

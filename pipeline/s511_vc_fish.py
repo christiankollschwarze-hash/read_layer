@@ -24,7 +24,8 @@ import zipfile
 import numpy as np
 
 from config import config
-from pipeline import manifest, mock, status, usage_log
+from pipeline import abschnitt_pruefung as AP
+from pipeline import kanten, manifest, mock, status, usage_log
 from pipeline import s410_casting as s410
 
 VERSION = 1
@@ -76,12 +77,14 @@ def planen(werk, lg, stufe, c, m500, m, rg, ent, saetze, kap, neu, probe):
         if figs:
             sel[tid] = e5
     korr = {f: (e.get("korrektur") or {}) for f, e in ens.items()}
-    soll, vc_soll, ohne500 = {}, {}, []
+    soll, vc_soll, ohne500, schief = {}, {}, [], []
     for tid, e5 in sel.items():
         k5 = f"{lg}/{tid}"
         if not m500.datei_aktuell(k5) or (e5.get("q") == "mock" and not mock.aktiv()):
             ohne500.append(tid)
             continue
+        if kanten.spannen_fehler(e5["spannen"], e5.get("dauer")):     # 13.12.2026: sonst wird der Satz mehrfach gebaut
+            schief.append(tid)
         figs = sorted({s_["fig"] for s_ in e5["spannen"] if s_["fig"] in ens})
         for s_ in e5["spannen"]:
             if s_["fig"] in ens:
@@ -115,8 +118,11 @@ def planen(werk, lg, stufe, c, m500, m, rg, ent, saetze, kap, neu, probe):
     dial = sum(s_["b"] - s_["a"] for _, s_ in vc_neu)
     gpu_s = dial * RTF + (LADEZEIT_S * teile_zahl(dial) if vc_neu else 0)
     usd = round(gpu_s / 3600 * float(getattr(config, "MODAL_A10G_USD_H", 1.10)), 4)
+    if vc_neu:                                            # Wortpruefung der gemischten Saetze (Whisper) laeuft mit
+        usd = round(usd + AP.kosten_usd(sum(len(sel[t]["spannen"]) for t in offen
+                                            if AP.gemischt(sel[t]["spannen"], ens))), 4)
     return {"ens": ens, "korr": korr, "sel": sel, "soll": soll, "vc_soll": vc_soll, "offen": offen, "vc_neu": vc_neu,
-            "ohne500": ohne500, "dial_s": round(dial, 1), "gpu_s": round(gpu_s), "usd": usd, "idx": idx}
+            "ohne500": ohne500, "schief": schief, "dial_s": round(dial, 1), "gpu_s": round(gpu_s), "usd": usd, "idx": idx}
 
 
 def _json(p, leer=None):
@@ -237,6 +243,8 @@ def montage(x, spannen, vc, korr, rg):
     y = np.concatenate(out) if out else x
     if naht > float(rg["naht_db"]):
         grund = grund or "naht"
+    if len(x) and not (dmin <= len(y) / len(x) <= dmax):  # 13.12.2026: ganzer Satz gegen seine Vorlage
+        grund = "gesamtdauer"
     return y, grund, {"naht_db": round(naht, 2), "dauer": round(len(y) / SR, 3)}, prot
 
 
@@ -283,6 +291,10 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
         _txt = f"{lg}: Figurensaetze mit aktueller Fish-Aufnahme {len(p['soll'])}/{len(p['sel'])}"
         if p["ohne500"]:
             s510._pf(g, trocken, f"quelle_{lg}", False, ruecksprung="500", text=_txt + f" – fehlt {p['ohne500'][:4]}")
+        if p["schief"]:
+            s510._pf(g, trocken, f"abschnitte_{lg}", False, ruecksprung="500",
+                     text=f"{lg}: {len(p['schief'])} Saetze, deren Abschnitte nicht zur Aufnahme passen {p['schief'][:4]} "
+                          f"– 500 mit --neu-schneiden --lang {lg} (0 $), sonst waeren sie mehrfach zu hoeren")
         plan[lg] = p
     usd = round(sum(p["usd"] for p in plan.values()), 4)
     g.metrik("kosten_usd", usd)
@@ -358,12 +370,20 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
                 m.speichern()
         # Gate je Sprache
         ids = list(p["soll"])
+        wp, wp_offen = {}, []
+        if not trocken and ausfall is None and not p.get("gesperrt"):
+            wp, wp_offen = AP.lauf(werk, lg, p["sel"], [t for t in ids if f"{lg}/{t}" not in ent["behalten"]
+                                                         and m.datei_aktuell(f"{lg}/{t}") and (not probe or t in p["offen"])],
+                                   p["ens"], m500, vc_dir(werk, lg), modal_ok=n_vc > 0)
         fehlt = [t for t in ids if not m.datei_aktuell(f"{lg}/{t}")]
         hoer = []
         for t in ids:
             e = m.get(f"{lg}/{t}") or {}
             if e.get("pruefung"):
                 hoer.append({"id": t, "grund": e["pruefung"], "werte": e.get("werte"), "datei": e.get("datei")})
+            elif (wp.get(t) or {}).get("grund"):
+                hoer.append({"id": t, "grund": wp[t]["grund"], "werte": e.get("werte"), "datei": e.get("datei"),
+                             "woerter": {k: wp[t][k] for k in ("seite", "fehlt", "zuviel", "ist")}})
         beitraege = [{"tid": t, "id": s_["id"], "fig": s_["fig"],
                       "vorher": os.path.relpath(os.path.join(src_dir(werk, lg), f"{s_['id']}.wav"),
                                                 config.book_dir(werk)).replace(os.sep, "/"),
@@ -382,7 +402,18 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
         if not trocken:
             g.pruefe(f"auffaellig_{lg}", anteil <= float(rg["auffaellig_max"]), wert=round(anteil, 4),
                      bei_fehler="mensch", ruecksprung="510",
-                     text=f"{lg}: auffaellige Hoerspielsaetze {len(hoer)} ({anteil:.1%}; Laenge VC/Quelle, Naht, VC fehlt)")
+                     text=f"{lg}: auffaellige Hoerspielsaetze {len(hoer)} ({anteil:.1%}; Laenge VC/Quelle, Naht, VC fehlt, Woerter je Abschnitt)")
+            if wp:
+                n_w, n_s = sum(u["n"] for u in wp.values()), sum(len(u["seite"]) for u in wp.values())
+                g.metrik(f"woerter_{lg}", {"saetze": len(wp), "woerter": n_w, "falsche_seite": n_s,
+                                           "fehlt": sum(len(u["fehlt"]) for u in wp.values()),
+                                           "zuviel": sum(1 for u in wp.values() if u["zuviel"])})
+                g.hinweis(f"woerter_{lg}", not n_s, wert=n_s,
+                          text=f"{lg}: Wortpruefung {len(wp)} gemischte Saetze, {n_s} von {n_w} Woertern in der falschen Stimme")
+            if wp_offen:
+                g.hinweis(f"woerter_offen_{lg}", False, wert=len(wp_offen),
+                          text=f"{lg}: {len(wp_offen)} gemischte Saetze ohne Wortpruefung (Whisper laeuft nur mit einem "
+                               f"freigegebenen VC-Lauf)")
         if fehler:
             g.hinweis(f"vc_fehler_{lg}", False, wert=len(fehler), text=f"{lg}: VC ohne Ergebnis {len(fehler)} ({fehler[:3]})")
         pruef[lg] = {"auffaellig": hoer, "beitraege": beitraege, "korrektur": p["korr"], "motor": "fish"}

@@ -2444,7 +2444,7 @@ MON["420"]={
   // Anzeigename wählen/hart setzen. Ablage 420_korrekturen.json / 210_figuren_fest.json (Neulauf überschreibt nicht).
   E:null,lg:null,fa:"lesen",kap:"",seite:0,N:30,T:{},K:{},pop:null,
   FARBEN:["#c0392b","#2471a3","#7d3c98","#1e8449","#b9770e","#a04000","#117a65","#6c3483","#2e4053","#922b21","#1f618d","#7e5109","#196f3d","#884ea0","#ca6f1e","#5d6d7e"],
-  FILTER:{pruefen:"Kennung prüfen",mehrdeutig:"mehrdeutige Aliasse",wechsel:"Wechsel ohne Redeeinleitung",unsicher:"unsicher",
+  FILTER:{pruefen:"Kennung prüfen",grenze:"Redegrenze unklar",mehrdeutig:"mehrdeutige Aliasse",wechsel:"Wechsel ohne Redeeinleitung",unsicher:"unsicher",
           rueckfall:"Rückfall (Figur unbekannt)",widerspruch:"Segment ≠ Anführungszeichen",nur_erwaehnt:"Rede bei „nur erwähnt“",manuell:"von Hand gesetzt"},
   QUELLE:{fest:"hart gesetzt",vorschlag:"Vorschlag",name:"Name"},
   leer(){return {seg:{},weg:new Set(),satz:new Set(),kapitel:new Set(),regler:{},drama:null,neu:false,anzeige:{},zusammen:{},spricht:{},aufteilen:[]};},
@@ -2838,7 +2838,8 @@ MON["500"]={
 MON["510"]={
   E:null,lg:null,fa:"",ed:null,
   ART:{auffaellig:["mensch","auffällig"],probe:["","Probe"],behalten:["frei","Erzählerfassung behalten"],grenze:["frei","Grenze von Hand"],stichprobe:["","Stichprobe"]},
-  BEF:{naht:"Nahtsprung",dauer:"Dauer",fa:"FA-Wörter",kein_schnitt:"kein Schnitt",policy:"Policy",fehlt:"fehlt"},
+  BEF:{naht:"Nahtsprung",dauer:"Dauer",fa:"FA-Wörter",kein_schnitt:"kein Schnitt",policy:"Policy",fehlt:"fehlt",gesamtdauer:"Satz zu lang/zu kurz (doppelt?)",wort_seite:"Wort in der falschen Stimme",wort_fehlt:"Wörter fehlen",wort_zuviel:"Wörter zu viel (doppelt?)"},
+  woerter(x){const w=x.woerter;if(!w)return "";return `<br><span class="klein">${(w.seite||[]).length?"falsche Seite: "+w.seite.map(s=>esc(s[0])).join(", ")+"<br>":""}gehört: ${Object.values(w.ist||{}).map(t=>esc(t||"–")).join(" | ")}</span>`;},
   FARBEN:["#c0392b","#2471a3","#7d3c98","#1e8449","#b9770e","#a04000","#117a65","#6c3483","#2e4053","#922b21"],
   leer(){return {neu:{},beh:{},bau:{},gr:{},kf:{},regler:{},probe:5,probeLg:""};},
   set(o,lg){return o[lg]=o[lg]||new Set();},
@@ -2896,7 +2897,8 @@ MON["510"]={
      ${l.length?`<table class="kapt"><tr><th>Satz</th><th>Befund</th><th>Drehbuch · Schnitt</th><th>Hörspiel</th><th>Quellen</th><th></th></tr>
       ${l.map(x=>{const ed=this.ed==x.id,geaendert=n.has(x.id)||be.has(x.id)||ba.has(x.id)||G[x.id];
         return `<tr class="${geaendert?"sel":""}" style="vertical-align:top"><td class="klein">${esc(x.id)}<br>${esc(x.q||"")}</td>
-         <td><span class="z ${this.ART[x.art][0]}">${this.ART[x.art][1]}</span>${x.grund?`<br><b>${esc(this.BEF[x.grund]||x.grund)}</b>`:""}<br><span class="klein">${esc(this.werte(x))}${x.versuche?" · "+x.versuche+" Versuche":""}</span>
+         <td><span class="z ${this.ART[x.art][0]}">${this.ART[x.art][1]}</span>${x.grund?`<br><b>${esc(this.BEF[x.grund]||x.grund)}</b>`:""}<br><span class="klein">${esc(this.werte(x))}${x.versuche?" · "+x.versuche+" Versuche":""}</span>${this.woerter(x)}
+          ${x.block?`<br><button onclick="SM.oeffnen('${esc(this.lg)}','${esc(x.block)}','${esc(x.id)}')">Schnitt-Monitor</button>`:""}
           ${x.behalten?`<br><span class="klein">behalten: ${esc(x.behalten.wer||"")} ${esc((x.behalten.wann||"").slice(0,16).replace("T"," "))}</span>`:""}</td>
          <td style="max-width:440px">${this.segHtml(x,ed)}</td>
          <td>${this.pl(x.audio)}<br><span class="klein">${x.dauer!=null?(+x.dauer).toFixed(1)+" s":""}</span></td>

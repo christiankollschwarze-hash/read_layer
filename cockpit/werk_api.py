@@ -3414,6 +3414,8 @@ def _m420_daten(book_id):
                 arten.append("rueckfall")
             if r.get("pruefen") or any(x.get("p") for x in seg):
                 arten.append("pruefen")
+            if "grenze_unklar" in (r.get("pruefen") or []) and r.get("q") != "manuell":
+                arten.append("grenze")
             if r.get("q") == "manuell":
                 arten.append("manuell")
             if t in widers.get(lg, set()):
@@ -3441,7 +3443,7 @@ def _m420_daten(book_id):
         sprachen[lg] = {"stufe": stufe, "referenz": src if src != lg else None, "befunde": befunde,
                         "saetze": saetze_n, "anteil": {k: round(100 * v / ges, 1) for k, v in anteil.items()},
                         "zaehler": {a: sum(1 for x in befunde if a in x["arten"]) for a in
-                                    ("unsicher", "rueckfall", "pruefen", "mehrdeutig", "wechsel", "widerspruch",
+                                    ("unsicher", "rueckfall", "pruefen", "grenze", "mehrdeutig", "wechsel", "widerspruch",
                                      "nur_erwaehnt", "manuell")},
                         "korrekturen": sorted(k for k in (korr.get(lg) or {})),
                         "kosten_neu": round(P.kosten_schaetzen(zeichen, n_rede, 1, rg["modell"], rg["teil"]), 4),
@@ -3775,6 +3777,7 @@ def _m500_teil(book_id, q):
     auto = None
     if o.get("whisper"):
         auto, _je, _tr = F.schnitt_whisper(blk, o["whisper"], F._lesen(wav), lg=lg)
+        auto = F.kanten.gespeichert(wav, auto)                # 13.12.2026: mit MMS_FA nachgemessene Kanten
     if auto is None:
         auto = []
     pr = {}
@@ -3979,7 +3982,8 @@ def _m510_daten(book_id):
                         **(extra or {}))
         liste, ids = [], set()
         for x in p.get("auffaellig") or []:
-            liste.append(detail(x["id"], "auffaellig", x.get("grund")))
+            liste.append(detail(x["id"], "auffaellig", x.get("grund"),
+                                {"woerter": x.get("woerter"), "block": (m5.get(f"{lg}/{x['id']}") or {}).get("block")}))
         for x in p.get("probe") or []:
             if x["id"] not in {y["id"] for y in liste}:
                 liste.append(detail(x["id"], "probe"))

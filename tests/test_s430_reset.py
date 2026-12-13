@@ -1,4 +1,6 @@
+import os
 import unittest
+os.environ["READLAYER_KANTEN_FA"] = "aus"
 from pipeline import s430_fish_regie as S
 
 

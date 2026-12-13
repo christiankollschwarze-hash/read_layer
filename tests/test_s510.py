@@ -395,7 +395,7 @@ class T510(unittest.TestCase):
             w.writeframes(laut + leise)
         wav(f_p, 2.0, 20000)
         alt = (P.grenzen, P.abdeckung_seg)
-        P.grenzen = lambda zeit, zu, n, idxs: {0: (0, n // 2), 1: (n // 2, n)}
+        P.grenzen = lambda zeit, zu, n, idxs, pegel=None: {0: (0, n // 2), 1: (n // 2, n)}
         P.abdeckung_seg = lambda zeit, zu, k: 1.0
         try:
             rg = dict(P.REGLER_STD)

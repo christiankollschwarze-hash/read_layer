@@ -145,7 +145,7 @@ class TRedetrennung(unittest.TestCase):
         self.assertEqual(sorted(k), ["a", "b", "d", "f", "g"])
         self.assertEqual([x["rede"] for x in k["b"]["seg"]], [True, False])
         self.assertEqual(k["d"]["pruefen"], ["rede_offen"])
-        self.assertEqual(k["f"]["pruefen"], ["ohne_zeichen"])
+        self.assertEqual(k["f"]["pruefen"], ["grenze_unklar", "ohne_zeichen"])
         self.assertEqual(k["g"]["pruefen"], ["brief"])
         # mehrabsaetzige Rede: neuer Absatz mit Oeffner setzt fort, ohne zu verschachteln
         e2 = [("a", {"type": "s", "en": "“First part."}), ("p", {"type": "p"}), ("b", {"type": "s", "en": "“Second part.”"})]

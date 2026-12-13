@@ -4,6 +4,7 @@ import base64, contextlib, io, json, os, sys, unittest, wave
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.environ["READLAYER_WHISPER_ANKER"] = "aus"      # sonst ruft 503 im Test echtes Whisper auf Modal (13.12.2026)
+os.environ["READLAYER_KANTEN_FA"] = "aus"          # kein MMS_FA im Test (Attrappe in test_redeabschnitte)
 from config import config
 from pipeline import fish_motor as F
 from pipeline import status as S

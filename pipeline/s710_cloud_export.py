@@ -423,14 +423,21 @@ class Daten:
         return out
 
     def hoerspiel_segmente(self, lg, tids):
-        """{tag: [{a, e, s}]} je Segment: a/e = Anteil am Satz (0..1, nach Zeichen des Sprechtexts), s = Anzeigename
-        der Figur bzw. null (Erzaehler). Nur Saetze mit Figurenrede."""
+        """{tag: [{a, e, s}]} je Segment: a/e = Anteil an der Spieldauer (0..1), s = Anzeigename der Figur bzw. null
+        (Erzaehler). Nur Saetze mit Figurenrede. 13.12.2026: aus den Wortzeiten 530 der Hoerspiel-Endfassung; nur ohne
+        Wortzeiten wie bisher nach Zeichen des Sprechtexts."""
         an = self.anzeige(lg)
         out = {}
         saetze = self.d420.get("saetze") or {}
         for t in tids:
             seg = ((saetze.get(t) or {}).get(lg) or {}).get("seg") or []
             if not any(x.get("s") and x["s"].lower() not in ERZ_NAMEN for x in seg):
+                continue
+            namen = {x["s"]: an[x["f"]] for x in seg if x.get("f") and an.get(x["f"])}
+            echt = self._segment_zeiten(lg, t, seg)
+            if echt:
+                out[t] = [{"a": a, "e": e, "s": None if (not s or s.lower() in ERZ_NAMEN) else namen.get(s) or an.get(s) or s}
+                          for a, e, s in echt]
                 continue
             ges = sum(len(x.get("t") or "") for x in seg) or 1
             pos, liste = 0, []
@@ -442,6 +449,31 @@ class Daten:
                 pos += n
             out[t] = liste
         return out
+
+    def _segment_zeiten(self, lg, tid, seg):
+        """[(a, e, Sprecher)] aus den Regionen der Endfassung (wie 540) oder None."""
+        m = self.manifest520(lg) if getattr(self, "m520", None) is not None else None
+        dauer = float(((m.get(f"hoerspiel/{tid}") if m else None) or {}).get("dauer") or 0)
+        if not dauer:
+            return None
+        from pipeline import s530_wortzeiten as s530, s540_trennung as s540
+        if not hasattr(self, "_s530_texte"):
+            self._s530_texte = {}
+        if lg not in self._s530_texte:
+            self._s530_texte[lg] = s530.saetze_text(self.d400, lg)
+        lese, sprech, abb = self._s530_texte[lg].get(tid, ("", "", []))
+        tags = (self.d530.get((lg, "hoerspiel")) or {}).get(tid)
+        alle = {x.get("s") for x in seg}
+        reg, _q = s540.regionen(seg, alle, lese, sprech, abb, tags, dauer)
+        wer = []                                          # gesprochene Reihenfolge laut 420 (gleiche Nachbarn zusammen)
+        for x in seg:
+            q = x.get("s") if x.get("s") else s540.ERZ
+            if any(c.isalnum() for c in x.get("t") or "") and (not wer or wer[-1] != q):
+                wer.append(q)
+        if [r["q"] for r in reg] != wer:                  # ein Abschnitt ohne Wortzeit: lieber die Naeherung
+            return None
+        g = [0.0] + [(reg[i]["t1"] + reg[i + 1]["t0"]) / 2 for i in range(len(reg) - 1)] + [dauer]
+        return [(round(g[i] / dauer, 4), round(g[i + 1] / dauer, 4), r["q"]) for i, r in enumerate(reg)]
 
     def hoerspiel_sprecher(self, lg, tids):
         """Altfeld je Satz: Anzeigename der ersten Figur (App vor Segment-Anzeige)."""
