@@ -76,6 +76,13 @@ def gemischt(spannen, ens):
     return len({s["fig"] if s["fig"] in ens else None for s in spannen}) > 1
 
 
+def anzahl_offen(werk, lg, sel, ens, offen):
+    """Abschnitte, die der naechste Lauf abhoert: neu gebaute Saetze und alle noch nie geprueften (fuer die Kosten)."""
+    from pipeline import s511_vc_fish as s511
+    alt, offen = s511._json(pfad(werk, lg), {}) or {}, set(offen)
+    return sum(len(e["spannen"]) for t, e in sel.items() if gemischt(e["spannen"], ens) and (t in offen or t not in alt))
+
+
 def lauf(werk, lg, sel, tids, ens, m500, vdir, modal_ok, hoeren=None):
     """Offene gemischte Saetze pruefen. modal_ok=False: nur lokale Kleinlaeufe (kein ungefragter Modal-Lauf).
     hoeren(jobs) -> {key: {text}} (Test). -> (ergebnisse {tid: urteil + ist}, offen [tid])."""

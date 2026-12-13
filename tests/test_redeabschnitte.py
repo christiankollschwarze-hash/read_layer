@@ -174,6 +174,17 @@ class TKanten(unittest.TestCase):
         finally:
             K.ausrichten = alt
 
+    def test_lachen(self):
+        bt = [dict(self.BT[0], text="»Ha, ha!«"), dict(self.BT[1], text="lachte Scrooges Neffe.")]
+        x = np.concatenate([ton(0.6), stille(0.6), ton(1.1, 300), stille(0.3)])
+        alt, K.ausrichten = K.ausrichten, lambda x_, sr, w: [(1.0, 1.1, 0.0), (1.1, 1.2, 0.0), (1.2, 1.5, .9), (1.6, 1.9, .5), (2.0, 2.3, .8)]
+        try:
+            _a, _b, k, _w = K.satz_schneiden(x, SR, bt, "", [])
+            self.assertAlmostEqual(k[0], 0.9, delta=0.05)
+            self.assertIsNone(K.satz_schneiden(np.concatenate([stille(1.2), x[int(1.2 * SR):]]), SR, bt, "", []))   # kein Lachen da
+        finally:
+            K.ausrichten = alt
+
     def test_ohne_brauchbare_zeiten_nicht_trennen(self):
         w = [{"w": "Scrooge", "a": 0.0, "b": 0.4}, {"w": "says", "a": 0.5, "b": 1.0}, {"w": "Half", "a": 1.6, "b": 2.08},
              {"w": "past", "a": 2.08, "b": 2.08}, {"w": "said", "a": 2.08, "b": 2.08}, {"w": "Scrooge", "a": 2.08, "b": 2.08}]
@@ -220,7 +231,8 @@ class TReparatur(unittest.TestCase):
                "de/z": {"q": "nachvertont", "spannen": sp, "dauer": 2.0}})
         bt = [dict(b, tid=t) for t in "xyz" for b in TKanten.BT]
         p = {"bloecke": [{"tids": list("xyz"), "beitraege": bt}]}
-        ruf, alt = [], V._rep_wiederherstellen
+        ruf, alt, alt_b = [], V._rep_wiederherstellen, V._aus_block
+        V._aus_block = lambda w, lg, b_, t, adir, m_: False
         V._rep_wiederherstellen = lambda w, lg, t, adir, m_, teil: ruf.append((t, len(teil))) or t == "x"
         try:
             self.assertEqual(V.abschnitte_reparieren("w", "de", p, m, "d"), ({"z": "abschnitte"}, 1))
@@ -229,7 +241,7 @@ class TReparatur(unittest.TestCase):
             V.abschnitte_reparieren("w", "de", p, m, "d", {"x"})
             self.assertEqual(ruf, [("x", 2)])
         finally:
-            V._rep_wiederherstellen = alt
+            V._rep_wiederherstellen, V._aus_block = alt, alt_b
 
 
 class T511(unittest.TestCase):

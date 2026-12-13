@@ -8,12 +8,14 @@ Abschalten:   READLAYER_KANTEN_FA=aus.
 """
 import json
 import os
+import re
 import tempfile
 
 from pipeline import manifest, mock
 
 AN = os.environ.get("READLAYER_KANTEN_FA", "an") != "aus"
 GUETE_MIN = 0.5             # MMS_FA-Trefferguete: gesprochener Text 0.59-1.0, fehlender 0.0-0.33 (42 Aufnahmen)
+LACHEN_MIN_S = 0.2          # so viel Klang muss ein Lacher ("Ha, ha!") mindestens haben
 REST_MAX_S = 0.6            # so viel Klang darf neben dem Satz uebrig bleiben (sonst doppelt gesprochen)
 TEMPO_CLIP = 22.0           # Buchstaben/s der Sprechzeit
 RAND_CLIP_S = 0.45          # Raender eines nachvertonten Clips (0.15 + 0.3)
@@ -195,6 +197,10 @@ def _guete(z):
     return sum(q) / len(z) if z and q else 0.0
 
 
+def _lachen(woerter):
+    return bool(woerter) and all(re.fullmatch(r"(h+[aeiou]+h*)+", w) for w in woerter)
+
+
 def _klang_s(pegel, a, b):
     from pipeline import s503_vertonung_fish as s503
     return 0.01 * sum(1 for p in pegel[max(0, int(a / 0.01)):max(0, int(b / 0.01))] if p >= s503.PAUSE_DB)
@@ -224,14 +230,29 @@ def satz_schneiden(x, sr, beitraege, rahmen, whisper, lg=None):
     raender = []
     for t in teile:
         w = [q for q in z[pos:pos + len(t)] if q]
+        if _lachen(t) and _guete(z[pos:pos + len(t)]) < GUETE_MIN:
+            pos += len(t)
+            raender.append(None)                          # Lachen kennt MMS_FA nicht: Klang neben dem Nachbarn
+            continue
         pos += len(t)
-        if not w or _guete(z[pos - len(t):pos]) < GUETE_MIN:
+        laut = s503._ist_laut(beitraege[len(raender)]["text"]) and _klang_s(pegel, w[0][0], w[-1][1]) >= 0.1 if w else False
+        if not w or not laut and _guete(z[pos - len(t):pos]) < GUETE_MIN:
             return None                                   # Woerter fehlen in der Aufnahme
         raender.append((w[0][0], w[-1][1]))
+    r_ende = max([q[1] for q in z[:len(rw)] if q] or [0.0])
+    for i, r in enumerate(raender):
+        if r is None:
+            li = raender[i - 1][1] if i else r_ende
+            re_ = raender[i + 1] if i + 1 < len(raender) else (ges, ges)
+            if re_ is None:
+                return None                               # zwei Lacher hintereinander: nicht trennbar
+            k = [q for q in range(int(li / 0.01), min(len(pegel), int(re_[0] / 0.01))) if pegel[q] >= s503.PAUSE_DB]
+            if len(k) * 0.01 < LACHEN_MIN_S:
+                return None
+            raender[i] = (k[0] * 0.01, (k[-1] + 1) * 0.01)
     if weg == "fa" and (_klang_s(pegel, raender[-1][1] + 0.3, ges) > REST_MAX_S
                         or not rw and _klang_s(pegel, 0.0, raender[0][0] - 0.1) > REST_MAX_S):
         return None                                       # Satz doppelt oder etwas anderes gesprochen
-    r_ende = max([q[1] for q in z[:len(rw)] if q] or [0.0])
     if rw:
         a = _schnitt(x, sr, pegel, r_ende, raender[0][0])
         a = max(a, raender[0][0] - 0.15)

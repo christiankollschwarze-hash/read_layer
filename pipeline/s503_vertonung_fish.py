@@ -1148,6 +1148,36 @@ def _rep_wiederherstellen(werk, lg, tid, adir, m, beitraege=None):
     return True
 
 
+def _aus_block(werk, lg, b_, tid, adir, m):
+    """Nachvertonter Satz, dessen Aufnahme unbrauchbar ist: Satz aus der urspruenglichen Blockaufnahme schneiden. Er galt
+    dort oft nur als nicht gehoert, weil Whisper ihn anders schreibt ("nichts desto weniger"). MMS_FA muss jeden
+    Abschnitt sicher finden. -> bool."""
+    wav = os.path.join(block_dir(werk, lg), f"{b_['ids'][0]}.wav")
+    if not (os.path.exists(wav) and os.path.exists(wav[:-4] + ".json")) or m.braucht_neu(b_["key"], b_["soll"]):
+        return False
+    with open(wav[:-4] + ".json", encoding="utf-8") as f:
+        whisper = json.load(f).get("whisper") or []
+    x, bts = _lesen(wav), b_["beitraege"]
+    g = schnitt_whisper(bts, whisper, x, lg=lg)[0] if whisper else None
+    if g is None:
+        return False
+    i = [k for k, bt in enumerate(bts) if bt["tid"] == tid]
+    a = g[i[0] - 1] if i[0] else 0.0
+    b = g[i[-1]] if i[-1] < len(g) else len(x) / SR
+    y, teil = x[int(a * SR):int(b * SR)], [bts[k] for k in i]
+    sch = kanten.satz_schneiden(y, SR, teil, "", [], lg)
+    if sch is None or sch[3] != "fa":
+        return False
+    e, pf, dauer = m.get(f"{lg}/{tid}") or {}, os.path.join(adir, f"{tid}.wav"), round(len(y) / SR, 3)
+    _schreiben(pf, y)
+    felder = {k: v for k, v in e.items()
+              if k not in ("eingang", "zeit", "datei", "datei_hash", "datei_sig", "dauer", "spannen", "schnitt_weg")}
+    m.setzen(f"{lg}/{tid}", e.get("eingang"), datei=pf, **felder, dauer=dauer, schnitt_weg="block",
+             spannen=kanten.spannen(teil, 0.0, dauer, sch[2]))
+    print(f"[503] {lg}: {tid} aus der Blockaufnahme geschnitten", flush=True)
+    return True
+
+
 def abschnitte_reparieren(werk, lg, p, m, adir, saetze=None):
     """--abschnitte-reparieren (13.12.2026): nur nachvertonte Saetze mit falschen Abschnitten oder zu kurzem Clip aus ihrer
     gespeicherten Aufnahme neu schneiden (saetze = Auswahl). Alle anderen Clips bleiben unberuehrt, 0 $. Fehlen in der
@@ -1162,7 +1192,7 @@ def abschnitte_reparieren(werk, lg, p, m, adir, saetze=None):
             teil = [bt for bt in b_["beitraege"] if bt["tid"] == t]
             if not kanten.spannen_fehler(e.get("spannen"), e.get("dauer")) and not kanten.zu_kurz(teil, e.get("dauer")):
                 continue
-            if _rep_wiederherstellen(werk, lg, t, adir, m, teil):
+            if _rep_wiederherstellen(werk, lg, t, adir, m, teil) or _aus_block(werk, lg, b_, t, adir, m):
                 n += 1
             else:
                 befund[t] = "abschnitte"

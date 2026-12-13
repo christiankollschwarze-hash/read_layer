@@ -50,7 +50,9 @@ def vc(paket_zip: bytes) -> bytes:
     zipfile.ZipFile(io.BytesIO(paket_zip)).extractall(d)
     os.makedirs("/out", exist_ok=True)
     t0 = time.time()
-    subprocess.run(["python", "/code/overlay_gpu.py", d], check=False)
+    r = subprocess.run(["python", "/code/overlay_gpu.py", d], check=False)
+    if r.returncode:
+        print(f"FEHLER: overlay_gpu.py Exit {r.returncode} - Teil unvollstaendig", flush=True)
     with open("/out/bericht.txt", "a", encoding="utf-8") as f:
         f.write(f"WALL {time.time() - t0:.1f} s\n")
     shutil.make_archive("/tmp/ergebnis", "zip", "/out")
@@ -101,6 +103,34 @@ def main(paket: str, teile: int = 1):
     q = HIER / paket
     meta = json.loads((q / "jobs.json").read_text(encoding="utf-8"))
     jobs = meta["jobs"]
+    jobs_alle, erg = jobs, []
+    for versuch in (1, 2):                                 # 13.12.2026: Ausfall eines Containers blieb unbemerkt
+        erg += _lauf(q, meta, jobs, teile if versuch == 1 else 1)
+        da = {os.path.basename(n)[:-4] for daten in erg for n in zipfile.ZipFile(io.BytesIO(daten)).namelist()
+              if n.startswith("vc/") and n.endswith(".wav")}
+        jobs = [j for j in jobs_alle if j["id"] not in da]
+        if not jobs:
+            break
+        print(f"Modal-VC: {len(jobs)} von {len(jobs_alle)} Beitraegen fehlen nach Versuch {versuch}", flush=True)
+    out, berichte, namen = io.BytesIO(), [], set()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zo:
+        for daten in erg:
+            zi = zipfile.ZipFile(io.BytesIO(daten))
+            for n in zi.namelist():
+                if n == "bericht.txt":
+                    berichte.append(zi.read(n).decode("utf-8", "replace"))
+                elif not n.endswith("/") and n not in namen:
+                    namen.add(n)
+                    zo.writestr(n, zi.read(n))
+        zo.writestr("bericht.txt", bericht_zusammen(berichte) if len(berichte) > 1 else (berichte or [""])[0])
+    ziel = q / "ergebnis.zip"
+    ziel.write_bytes(out.getvalue())
+    print(f"Heruntergeladen: {ziel} ({len(out.getvalue()) // 1024} KB)")
+
+
+def _lauf(q, meta, jobs, teile):
+    """Ein Durchgang: jobs auf teile Container verteilt -> [ergebnis-zip, ...]."""
+    import json
     gew = [(q / "src" / f"{j['id']}.wav").stat().st_size if (q / "src" / f"{j['id']}.wav").exists() else 1
            for j in jobs]
     pakete = []
@@ -114,17 +144,4 @@ def main(paket: str, teile: int = 1):
                 z.write(q / "ref" / f"{st}.wav", f"ref/{st}.wav")
         pakete.append(bio.getvalue())
     print(f"Modal-VC: {len(jobs)} Beitraege in {len(pakete)} Container(n)", flush=True)
-    erg = list(vc.map(pakete)) if len(pakete) > 1 else [vc.remote(pakete[0])]
-    out, berichte = io.BytesIO(), []
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zo:
-        for daten in erg:
-            zi = zipfile.ZipFile(io.BytesIO(daten))
-            for n in zi.namelist():
-                if n == "bericht.txt":
-                    berichte.append(zi.read(n).decode("utf-8", "replace"))
-                elif not n.endswith("/"):
-                    zo.writestr(n, zi.read(n))
-        zo.writestr("bericht.txt", bericht_zusammen(berichte) if len(berichte) > 1 else (berichte or [""])[0])
-    ziel = q / "ergebnis.zip"
-    ziel.write_bytes(out.getvalue())
-    print(f"Heruntergeladen: {ziel} ({len(out.getvalue()) // 1024} KB)")
+    return list(vc.map(pakete)) if len(pakete) > 1 else [vc.remote(pakete[0])]

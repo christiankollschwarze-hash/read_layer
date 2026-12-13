@@ -99,7 +99,8 @@ def planen(werk, lg, stufe, c, m500, m, rg, ent, saetze, kap, neu, probe):
     for tid in soll:
         k = f"{lg}/{tid}"
         mock_alt = (m.get(k) or {}).get("q") == "mock" and not mock.aktiv()
-        if neu or tid in saetze or mock_alt or m.braucht_neu(k, soll[tid]) or not m.datei_aktuell(k):
+        if neu or tid in saetze or mock_alt or m.braucht_neu(k, soll[tid]) or not m.datei_aktuell(k) \
+                or (m.get(k) or {}).get("pruefung") == "vc_fehlt":     # 13.12.2026: ohne VC gebaut = nicht fertig
             if kap and tid[:4] not in kap and tid not in saetze:
                 continue
             offen.append(tid)
@@ -119,8 +120,7 @@ def planen(werk, lg, stufe, c, m500, m, rg, ent, saetze, kap, neu, probe):
     gpu_s = dial * RTF + (LADEZEIT_S * teile_zahl(dial) if vc_neu else 0)
     usd = round(gpu_s / 3600 * float(getattr(config, "MODAL_A10G_USD_H", 1.10)), 4)
     if vc_neu:                                            # Wortpruefung der gemischten Saetze (Whisper) laeuft mit
-        usd = round(usd + AP.kosten_usd(sum(len(sel[t]["spannen"]) for t in offen
-                                            if AP.gemischt(sel[t]["spannen"], ens))), 4)
+        usd = round(usd + AP.kosten_usd(AP.anzahl_offen(werk, lg, sel, ens, offen)), 4)
     return {"ens": ens, "korr": korr, "sel": sel, "soll": soll, "vc_soll": vc_soll, "offen": offen, "vc_neu": vc_neu,
             "ohne500": ohne500, "schief": schief, "dial_s": round(dial, 1), "gpu_s": round(gpu_s), "usd": usd, "idx": idx}
 
@@ -398,6 +398,15 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
             g.pruefe(f"abdeckung_{lg}", not fehlt, wert=len(fehlt), bei_fehler="stopp", ruecksprung="510",
                      text=f"{lg}: Hoerspielsaetze aktuell {len(ids) - len(fehlt)}/{len(ids)}"
                           + (f" – fehlt {fehlt[:4]}" if fehlt else ""))
+        ohne_vc = [x["id"] for x in hoer if x["grund"] == "vc_fehlt"]
+        if trocken:
+            if ohne_vc:
+                g.hinweis(f"vc_fehlt_{lg}", False, wert=len(ohne_vc),
+                          text=f"{lg}: {len(ohne_vc)} Saetze ohne VC gebaut (Figur spricht mit Erzaehlerstimme) – 510 neu starten")
+        elif not probe and not p.get("gesperrt"):
+            g.pruefe(f"vc_fehlt_{lg}", not ohne_vc, wert=len(ohne_vc), bei_fehler="stopp", ruecksprung="510",
+                     text=f"{lg}: Saetze ohne VC (Figur spricht mit Erzaehlerstimme) {len(ohne_vc)}"
+                          + (f" – {ohne_vc[:3]}, 510 neu starten" if ohne_vc else ""))
         anteil = len(hoer) / max(1, len(ids))
         if not trocken:
             g.pruefe(f"auffaellig_{lg}", anteil <= float(rg["auffaellig_max"]), wert=round(anteil, 4),

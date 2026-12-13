@@ -297,7 +297,7 @@ Punkte 1 bis 5 kosten in der Entwicklung nichts. Reparatur und VC-Vergleich lauf
 - **Berichtigt am Abend:** Zuerst galten alle 34 Sätze und 13 Clips (zusammen 42) als reparierbar. Beim Abhören mit Whisper waren mehrere Schnitte falsch: Fish hatte den Hilfstext oder Teile des Satzes nicht gesprochen, und MMS_FA verteilte die Wörter trotzdem. Jetzt zählt die Trefferquote je Abschnitt. 35 Sätze sind schneidbar, 7 müssen neu gesprochen werden:
   - Christmas Carol DE `c001_00462_s` („sagte der Geist“ fehlt), `c003_00336_dl` (zweimal gesprochen)
   - Thief DE `c007_00042_s`, `c007_00061_dl`; Thief EN `c003_00243_dl`, `c007_00042_s`, `c009_00092_s`
-- Christmas Carol: 9 der 11 Sätze sind in Stufe 500 neu geschnitten und mit Whisper je Abschnitt geprüft.
+- Christmas Carol: alle 11 Sätze sind neu geschnitten. Die zwei mit unbrauchbarer Nachvertonung waren in der ursprünglichen Blockaufnahme vollständig und kommen jetzt von dort; für Thief ist das noch nicht versucht.
 
 ## Anhang: vollständige Satzlisten
 
