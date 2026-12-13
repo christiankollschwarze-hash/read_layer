@@ -22,7 +22,8 @@
   - Märzhase: nach 2 Runden Mensch, alle 6 Kandidaten zu nah an der Haselmaus. Haselmaus: Mensch, aber ungültig (siehe Fehler).
   - Sprachprüfung bei allen Clips bestanden. Der Hinweis der zweiten Runde brachte kaum mehr Abstand (kleinster Abstand 0,41 → 0,42).
   - **Fehler gefunden und behoben:** `s410._abgleich` ordnete Steckbriefe über Teilnamen zu, „Mouse" nahm „Dormouse" den Steckbrief weg. Gleiche Namen gehen jetzt vor. Vergleich über alle Werke: freigegebene Castings nicht betroffen; Baskerville (nicht freigegeben) bekam für Miss Stapleton den Steckbrief von Mr. Stapleton, das stimmt ab dem nächsten 410-Lauf.
-  - Offen: Haselmaus mit richtigem Steckbrief neu (etwa 0,13 $, höchstens 0,20 $).
+  - **Haselmaus mit richtigem Steckbrief neu entworfen** (CK: „Ja, neu entwerfen"; 0,08 $, Test gesamt 0,30 $): r1_s11 ohne Befund nach einer Runde, kleinster Abstand 0,71. Damit ist auch der Märzhase (r2_s11) ohne Befund; die Nähe im ersten Lauf kam von der falschen Haselmaus. Alle drei Figuren warten auf die Probe von CK.
+  - Grenze: Der Lauf prüft nicht, ob die Tonhöhe zum Geschlecht passt. Haselmaus 253 Hz und Märzhase 216 Hz sind für Männerstimmen sehr hoch (Steckbrief „high"), nur das Ohr entscheidet. Tiefere Alternative Haselmaus: r1_s22, 97 Hz, ohne Befund.
 - GATE_KATALOG, GATE_MONITORE und GATE_NACHTRAG_FISH liegen nicht im Repo und wurden nicht gelesen. Der Abschnitt „Nicht Teil" des Prompts kam leer an.
 - Cockpit-Server neu starten (werk_api.py geändert).
 
