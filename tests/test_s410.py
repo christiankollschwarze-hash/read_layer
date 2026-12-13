@@ -486,6 +486,12 @@ class T410(unittest.TestCase):
         self.assertFalse(P._regler_gueltig(dict(P.REGLER_STD, geschichten="c1-c3")))
         self.assertEqual([x["kapitel"] for x in P.geschichten_bauen(data, "en", "c002")], [["c001"], ["c002"]])
 
+    def test_abgleich_gleicher_name_zuerst(self):
+        """13.12.2026 (Alice Kap. 7): „Mouse“ stand vor „Dormouse“ und gab der Haselmaus ihren Steckbrief."""
+        fig = [{"name": "Mouse", "kurz": "Maus"}, {"name": "Dormouse", "kurz": "Haselmaus"}, {"name": "Mad Hatter", "kurz": "H"}]
+        je, fremd, fehlt = P._abgleich({"figuren": fig}, ["Dormouse", "Hatter"])
+        self.assertEqual((je["Dormouse"]["kurz"], je["Hatter"]["kurz"], fremd, fehlt), ("Haselmaus", "H", ["Mouse"], []))
+
     def test_unterscheidbar_mindestabstand(self):
         """12.12.2026: Monitor 410 markiert zu nahe Stimmen vorab – gleiche Regel wie das Gate, Abstand als Parameter."""
         m = {"geschlecht": "m", "tonlage": "mittel"}

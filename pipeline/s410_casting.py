@@ -357,10 +357,13 @@ def _abgleich(sb, figuren):
         return {f.get("name"): f for f in sb.get("figuren") or [] if f.get("name")}, [], []
     norm = {n.casefold(): n for n in figuren}
     je, fremd = {}, []
-    for f in sb.get("figuren") or []:
+    alle = sb.get("figuren") or []
+    # Gleiche Namen zuerst: "Mouse" darf "Dormouse" nicht den Steckbrief wegnehmen (Alice Kap. 7, 13.12.2026)
+    exakt = {norm[k] for f in alle if (k := (f.get("name") or "").strip().casefold()) in norm}
+    for f in alle:
         n = (f.get("name") or "").strip()
-        z = norm.get(n.casefold()) or next((m for m in figuren if n and (n.casefold() in m.casefold()
-                                                                         or m.casefold() in n.casefold())), None)
+        z = norm.get(n.casefold()) or next((m for m in figuren if n and m not in exakt and (
+            n.casefold() in m.casefold() or m.casefold() in n.casefold())), None)
         if z and z not in je:
             je[z] = dict(f, name=z)
         elif n:

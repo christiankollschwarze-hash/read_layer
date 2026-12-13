@@ -2,7 +2,7 @@
 
 ## 410: Stimmen automatisch erzeugen (13.12.2026, CK: Prompt „Casting 410")
 
-- Neu `pipeline/stimmen_lauf.py` (Kommando in 410, kein eigenes Gate), Kasten „Stimmen automatisch erzeugen" im Monitor 410, Ausgabe `work/410_stimmen.json`. Sicherung `archive/2026-12-13_410_stimmen/`. Noch kein echter Stimmen-Lauf, Live-Test Alice Kap. 7 steht aus.
+- Neu `pipeline/stimmen_lauf.py` (Kommando in 410, kein eigenes Gate), Kasten „Stimmen automatisch erzeugen" im Monitor 410, Ausgabe `work/410_stimmen.json`. Sicherung `archive/2026-12-13_410_stimmen/`. Live-Test an Alice Kap. 7 siehe unten.
 - **410 nicht geteilt:** 420 läuft schon seit 09.12. vor 410 (`VORGAENGER["410"]` = 400, 420), die Sprecherzuordnung liegt also vor. 410 macht Steckbriefe und Erzähler, der Lauf schlägt Figurenstimmen vor. Offene Vorschläge halten Gate 410 auf „Mensch"; 430/500 warten wie bisher auf 410.
 - **Ablauf je Figur**, für alle bestellten Audiosprachen: Sprechzeit aus 420 → Schranke 0:30 (längste Sprache zählt) → Katalog → sonst Qwen-Entwurf (3 Seeds) → Prüfung Abstand und Sprache → zweite Runde mit dem Verstoß als Hinweis → Probe. `runden` 2 heißt zwei Runden insgesamt, danach Mensch.
 - **Startwerte Tempo** aus den 530-Wortzeiten aller Hörspiele: de 13,3, en 13,7 Zeichen/s.
@@ -17,7 +17,12 @@
 - **Kosten:** Schätzung für ein ganz unbesetztes Werk 0,5–0,6 $, höchstens etwa 1 $ (Christmas Carol, Thief of Bagdad, Happy Prince, nur gerechnet). Modal-Sekunden je Teil design/referenz/messung unter Stage 410.
 - **Tests:** test_s410 39 grün (18 neu, Modal/ECAPA/Whisper als Attrappe), dazu test_qwen_design, test_s520, test_s540, test_fish, test_cockpit_werk, test_kette, test_resilienz. Rot bleibt test_eu_modus `test_alle_modal_funktionen_mit_region` (Altbefund). Monitor im Browser an Christmas Carol mit Beispieldaten geprüft, Anfragen abgefangen.
 - **Nebenbefund test_fish:** `test_500_fish_modal` rief echtes Whisper auf Modal auf und blieb hängen. Zwei Apps liefen dadurch am 13.12. (10:07–10:15), von Hand gestoppt; Kosten nicht gemessen. Der Test schaltet Whisper jetzt ab.
-- **Alice Kap. 7 (offen, wartet auf CK):** Das Werk hat keine Bestellung und keine 420, der Lauf würde stoppen. Vorschlag: Testwerk aus `tools/alice_hoertest/zeilen.json`, 3 Figuren DE+EN, etwa 0,20 $, höchstens 0,31 $.
+- **Live-Test Alice Kap. 7 (13.12., CK: „Ja"):** Testwerk `alice-kap7-stimmentest` (Kap. 7 aus dem Alice-Werk, 400/420 übernommen statt gelaufen, nicht ausliefern), DE+EN, Erzähler w_tief_02, Alice w_hoch_02. Lauf 14,5 min, 0,22 $ (Schätzung 0,17, höchstens 0,27).
+  - Hutmacher: Katalogstimme m_mittel_05, Abstand und Sprache ohne Befund.
+  - Märzhase: nach 2 Runden Mensch, alle 6 Kandidaten zu nah an der Haselmaus. Haselmaus: Mensch, aber ungültig (siehe Fehler).
+  - Sprachprüfung bei allen Clips bestanden. Der Hinweis der zweiten Runde brachte kaum mehr Abstand (kleinster Abstand 0,41 → 0,42).
+  - **Fehler gefunden und behoben:** `s410._abgleich` ordnete Steckbriefe über Teilnamen zu, „Mouse" nahm „Dormouse" den Steckbrief weg. Gleiche Namen gehen jetzt vor. Vergleich über alle Werke: freigegebene Castings nicht betroffen; Baskerville (nicht freigegeben) bekam für Miss Stapleton den Steckbrief von Mr. Stapleton, das stimmt ab dem nächsten 410-Lauf.
+  - Offen: Haselmaus mit richtigem Steckbrief neu (etwa 0,13 $, höchstens 0,20 $).
 - GATE_KATALOG, GATE_MONITORE und GATE_NACHTRAG_FISH liegen nicht im Repo und wurden nicht gelesen. Der Abschnitt „Nicht Teil" des Prompts kam leer an.
 - Cockpit-Server neu starten (werk_api.py geändert).
 
