@@ -2881,7 +2881,8 @@ def _m410_stimmen(book_id):
             "kandidaten": [{"id": q["id"], "f0": q.get("f0"), "bestanden": q.get("bestanden"), "reserve": q.get("reserve"),
                             "befunde": [v["text"] for v in q.get("verstoesse") or []],
                             "clips": {lg: datei(c_) for lg, c_ in q["clips"].items()}} for q in x.get("kandidaten") or []]})
-    katalog = sorted(n for n, s in ctx.reg.items() if s.get("status") != "abgelehnt"
+    from pipeline import voice_registry as vr
+    katalog = sorted(n for n, s in ctx.reg.items() if vr.vorschlagbar(s)
                      and ctx.sichtbar(s) and L.katalog_clips(ctx, n))
     return {"sprachen": ctx.sprachen, "zeilen": zeilen, "regler": ctx.rg, "schwelle": ctx.schwelle,
             "tempo": {lg: L.tempo(ctx.rg, lg) for lg in ctx.sprachen}, "kosten": p["kosten"], "design": p["design"],
@@ -2978,7 +2979,8 @@ def _m410_daten(book_id):
     def kurz(name):
         if name in reg:
             s = reg[name]
-            return {"art": "archiv", "quelle": vr.quelle(s), "status": s.get("status"), "kurz": s.get("kurz") or "",
+            return {"art": "archiv", "quelle": vr.quelle(s), "status": s.get("status"),
+                    "kurz": " · ".join(t for t in ((f"ungeeignet: {s['ungeeignet']}" if s.get("ungeeignet") else ""), s.get("kurz")) if t),
                     "rufname": s.get("rufname"), "casting": s.get("casting"),
                     "rolle_typ": s.get("rolle_typ"), "geschlecht": (s.get("merkmale") or {}).get("geschlecht"),
                     "grundton_hz": s.get("grundton_hz"), "merkmale": vr.normalisieren(s.get("merkmale"))}

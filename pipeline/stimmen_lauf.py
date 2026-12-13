@@ -64,8 +64,9 @@ REGLER_STD = {"eigene_stimme_ab": 30.0, "kandidaten": 3, "runden": 2, "probe_max
               "herkunft": None, "auto": False, "archiv_abstand": 0.30}
 ERZ = QD.ERZAEHLER                                     # Erzaehler als Rolle im Lauf (Name wie in 420)
 # Grundton-Bereich je Steckbrief (Hz). Archiv 13.12.2026: Maenner 87-198, Frauen 176-338, Kinder 153-333
-TONHOEHE = {"m": (65, 200, "Maennerstimme"), "w": (150, 340, "Frauenstimme"), "kind": (150, 270, "Kinderstimme")}
-# Kind: CK hat Alice mit 279/338 Hz als zu hoch und piepsig verworfen (13.12.2026)
+TONHOEHE = {"m": (65, 200, "Maennerstimme"), "w": (150, 340, "Frauenstimme"), "kind": (150, 235, "Kinderstimme")}
+# Kind: CK (13.12.2026) hat Alice (279/338 Hz) und alle bisherigen Kinderstimmen k_* verworfen, "Frequenzbereich meiden":
+# k_03-k_06 liegen bei 240-338 Hz -> Grenze darunter. (k_01/k_02 mit 153-214 Hz sind nur als Stimme gesperrt.)
 # archiv_abstand: Startwert. Dieselbe Stimme de/en liegt im Median bei 0,23, die naechste fremde Archivstimme bei 0,30;
 # noch nicht am Gehoer geeicht.
 SPRACHE_P_MIN = 0.90        # saubere Archivclips: p 0,957-0,995 und CER <= 0,02 (Stichprobe 24 Clips, 13.12.2026)
@@ -289,10 +290,10 @@ def prompt_bauen(sb, notiz="", hinweise=(), vorgabe=None):
         basis = _merkmal_text(m)
     elif m["geschlecht"] in "wm":
         basis = f"{'Female' if m['geschlecht'] == 'w' else 'Male'} voice. {basis}"
-    if any(h.startswith("Unmistakably") for h in hinweise):
+    if m["alter"] == "kind" or any(h.startswith("Unmistakably") for h in hinweise):
         basis = ohne_hoehe(basis)
     if m["alter"] == "kind":
-        basis += " A real child's natural speaking pitch, never squeaky or shrill."
+        basis += " A real child's natural, medium speaking pitch around 200 Hz, never high, squeaky or shrill."
     teile = []
     if notiz:
         n, w2 = namensfilter(notiz)
@@ -311,7 +312,7 @@ def hinweise_aus(kandidaten):
             if v["art"] == "tonhoehe":
                 h = {"m": "Unmistakably an adult man: clearly lower pitch, around 120 Hz, masculine resonance.",
                      "w": f"Unmistakably an adult woman: clearly {'higher' if v['zu_tief'] else 'lower'} pitch, around 210 Hz.",
-                     "kind": "Unmistakably a real child with a natural, relaxed speaking voice around 230 Hz"
+                     "kind": "Unmistakably a real child with a natural, relaxed speaking voice around 200 Hz"
                              + ("." if v["zu_tief"] else ": clearly lower than before, never squeaky or shrill.")}[v["soll"]]
             elif v["art"] == "archiv":
                 h = "A highly individual, distinctive voice with an unusual timbre, unlike a typical audiobook narrator."
@@ -619,7 +620,7 @@ def katalog_suchen(ctx, f, gewaehlt, belegt, pruefen=True):
         return None
     matrix, treffer = _matrix(), []
     for n, s in ctx.reg.items():
-        if n in belegt or s.get("status") == "abgelehnt" or not ctx.sichtbar(s):
+        if n in belegt or not vr.vorschlagbar(s) or not ctx.sichtbar(s):
             continue
         p = katalog_passung(m, s, matrix, f == ERZ)
         if p >= float(ctx.rg["katalog_schwelle"]):

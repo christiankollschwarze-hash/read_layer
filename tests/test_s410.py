@@ -925,8 +925,19 @@ class TStimmenLauf(unittest.TestCase):
         self.assertNotIn("high-pitched", self.L.prompt_bauen(sb, hinweise=h)[0])
         ctx = self.L.Ctx("w")
         ctx.sb["Alice"] = {"merkmale": {"geschlecht": "w", "alter": "kind"}}
-        self.assertEqual([v["lg"] for v in self.L.tonhoehe(ctx, "Alice", {"de": 279, "en": 240})], ["de"])
-        self.assertIn("never squeaky", self.L.prompt_bauen(ctx.sb["Alice"])[0])
+        self.assertEqual([v["lg"] for v in self.L.tonhoehe(ctx, "Alice", {"de": 240, "en": 233})], ["de"])
+        self.assertIn("never high, squeaky", self.L.prompt_bauen(ctx.sb["Alice"])[0])
+
+    def test_ungeeignete_stimme_nur_nicht_neu_anbieten(self):
+        """CK 13.12.2026: Kinderstimmen k_* nie neu vorschlagen, besetzte Werke behalten sie."""
+        m = {"geschlecht": "w", "alter": "jung", "tonlage": "hoch", "klangfarbe": ["hell"], "temperament": ["neugierig"]}
+        self.stimme("q_gut", [0, 0, 0, 0, 1, 0], m)
+        ctx = self.L.Ctx("w")
+        ctx.sb["Alice"] = {"merkmale": m}
+        self.assertEqual(self.L.katalog_suchen(ctx, "Alice", {}, set(), pruefen=False)["stimme"], "q_gut")
+        ctx.reg["q_gut"]["ungeeignet"] = "piepsig"
+        self.assertIsNone(self.L.katalog_suchen(ctx, "Alice", {}, set(), pruefen=False))
+        self.assertNotIn("abgelehnt", P.nutzbar("q_gut", "de", "fish", ctx.reg)[2] or "")
 
     def test_auto_bis_gate_frei(self):
         self.ohne_erzaehler(stimmen_regler={"auto": True})

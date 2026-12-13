@@ -83,7 +83,7 @@ def verfuegbar(reg: dict, rolle_typ: str = None) -> list:
     Geschlecht + Stimmlage) -> nie automatisch besetzen, nur per Hoertest."""
     out = []
     for name, s in reg.items():
-        if s.get("status") == "abgelehnt" or s.get("casting") == "hoertest":
+        if not vorschlagbar(s) or s.get("casting") == "hoertest":
             continue
         if rolle_typ and s.get("rolle_typ") not in (rolle_typ, "beides"):
             continue
@@ -113,6 +113,12 @@ def sichtbar_fuer(s: dict, mandant, werk=None, reihe=None) -> bool:
         return False
     v = str((s or {}).get("sichtbarkeit") or "katalog")
     return not v.startswith("exklusiv:") or v.split(":", 1)[1] == str(mandant or "")
+
+
+def vorschlagbar(s: dict) -> bool:
+    """Neu anbieten? Feld `ungeeignet` (Grund als Text, z. B. Kinderstimmen k_01-k_06, CK 13.12.2026) nimmt eine Stimme
+    aus allen neuen Vorschlaegen. Anders als status "abgelehnt" bleibt sie dort nutzbar, wo sie schon besetzt ist."""
+    return (s or {}).get("status") != "abgelehnt" and not (s or {}).get("ungeeignet")
 
 
 def belegte_plaetze(reg: dict) -> int:
