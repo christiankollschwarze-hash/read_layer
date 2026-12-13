@@ -1,5 +1,15 @@
 # PROJEKTSTAND — Read Layer
 
+## Redetrennung 420 → 430/503 → 511: Schritt 1 geprüft (13.12.2026, CK: Prompt „Wörtliche Rede sauber trennen")
+
+- Nur gelesen und gemessen (0 $), nichts an Werken oder Code geändert. Protokoll mit Satzlisten und Umbauvorschlag: `docs/BERICHT_redetrennung_2026-12-13.md`. Hörproben (nicht im Git): `Claude outputs/redetrennung_hoerproben/hoerproben.html`.
+- **Fehler in `s503.nachvertonen`:** Mischsätze bekommen je Abschnitt die Spanne „ganzer Satz". 34 Sätze sind falsch gebaut (Christmas Carol DE 5, EN 4, Thief DE 7, EN 18), in der Endfassung 29 davon doppelt oder dreifach. Dazu 13 nachvertonte Clips, die für ihren Text zu kurz sind (nicht angehört).
+- **Thief:** rund die Hälfte der Redesätze hat eine andere Figur als der Lauf vom 09.12.
+- **Schnittkanten:** Wort auf der falschen Seite bei hochgerechnet unter 1 % der Kanten. Ursache meist ein zu frühes Wortende von Whisper.
+- **`redetrennung.py`:** Monte Cristo nicht neu zuordnen, bevor Einschub, Abkürzungen und Rede ohne Zeichen behoben sind.
+- **Offen:** Hörproben CK, Freigabe Schritt 2, Testkapitel.
+
+
 ## 410: Charakterprofil je Figur (13.12.2026, CK: „Ja, einbauen")
 
 - Ziel (CK): Figuren nicht nur über die Tonhöhe unterscheiden, sondern über Klangfarbe, Sprechweise und Auftreten. Neues Modul `pipeline/charakter.py`, Sicherung `archive/2026-12-13_410_charakter/`.
