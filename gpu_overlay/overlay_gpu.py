@@ -36,7 +36,12 @@ t_vc = t_tts = dauer = 0.0
 for n, j in enumerate(jobs):
     src = os.path.join(PAKET, "src", j["id"] + ".wav")
     ref = os.path.join(PAKET, "ref", j["stimme"] + ".wav")
-    orig, sr0 = torchaudio.load(src)
+    try:
+        orig, sr0 = torchaudio.load(src)
+    except Exception as ex:                                # eine unlesbare Quelle darf die uebrigen nicht mitreissen
+        bericht.append(f"VC  {j['id']}: Quelle nicht lesbar ({ex})")
+        print(f"[{n + 1}/{len(jobs)}] {j['id']} Quelle nicht lesbar", flush=True)
+        continue
     dauer += orig.shape[-1] / sr0
     try:
         t = time.time()

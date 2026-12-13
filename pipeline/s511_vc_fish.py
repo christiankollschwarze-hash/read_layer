@@ -34,12 +34,19 @@ ERZ = "Erzaehler"
 RTF = 0.25
 LADEZEIT_S = 90
 VC_TEIL_S = 600             # 05.12.2026: je Container mind. ~10 min Dialog-Audio (sonst frisst die Ladezeit den Gewinn)
+TON_MIN_S = 0.05
 VC_MAX_TEILE = 4            # parallele Container (gleiche Kosten, ~1/4 Laufzeit)
 
 
 def teile_zahl(dial_s):
     """Zahl paralleler VC-Container fuer dial_s Sekunden Dialog-Audio."""
     return max(1, min(VC_MAX_TEILE, int(round(dial_s / VC_TEIL_S))))
+
+
+def hat_ton(s_):
+    """Abschnitt mit Ton? Alte Zuordnungen (420) enthalten Abschnitte, die nur aus einem Anfuehrungszeichen bestehen: 0 s
+    Audio. Eine solche leere Datei brach am 25.11. und 12.12.2026 den VC-Lauf ab, alle Saetze danach blieben ohne VC."""
+    return s_["b"] - s_["a"] >= TON_MIN_S
 
 
 def vc_dir(werk, lg):
@@ -113,7 +120,7 @@ def planen(werk, lg, stufe, c, m500, m, rg, ent, saetze, kap, neu, probe):
         if f"{lg}/{tid}" in ent["behalten"]:
             continue
         for s_ in sel[tid]["spannen"]:
-            if s_["fig"] in ens and (neu or tid in saetze or idx.get(s_["id"]) != vc_soll[s_["id"]]
+            if s_["fig"] in ens and hat_ton(s_) and (neu or tid in saetze or idx.get(s_["id"]) != vc_soll[s_["id"]]
                                      or not os.path.exists(os.path.join(vdir, f"{s_['id']}.wav"))):
                 vc_neu.append((tid, s_))
     dial = sum(s_["b"] - s_["a"] for _, s_ in vc_neu)
@@ -360,7 +367,7 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
                             if s_["fig"] in p["ens"] and os.path.exists(q):
                                 vc[s_["id"]] = s510.lesen(q)
                         y, grund, werte, prot = montage(x, e5["spannen"], vc, p["korr"], rg)
-                        if any(s_["fig"] in p["ens"] and s_["id"] not in vc for s_ in e5["spannen"]):
+                        if any(s_["fig"] in p["ens"] and hat_ton(s_) and s_["id"] not in vc for s_ in e5["spannen"]):
                             grund = grund or "vc_fehlt"
                     s510.schreiben(pf, y)
                     m.setzen(f"{lg}/{tid}", p["soll"][tid], datei=pf, engine="fish-vc",

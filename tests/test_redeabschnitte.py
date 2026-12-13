@@ -252,6 +252,11 @@ class T511(unittest.TestCase):
         sp = [{"id": "a", "fig": "A", "a": 0.0, "b": 2.0}, {"id": "b", "fig": "Erzaehler", "a": 0.0, "b": 2.0}]
         self.assertEqual(VC.montage(x, sp, {"a": ton(2.0, 300)}, {}, self.RG_)[1], "gesamtdauer")
 
+    def test_abschnitt_ohne_ton(self):
+        """Christmas Carol DE c004_00503_s: Figurenabschnitt nur aus Schlusszeichen."""
+        self.assertFalse(VC.hat_ton({"a": 1.33, "b": 1.33}))
+        self.assertTrue(VC.hat_ton({"a": 0.0, "b": 0.4}))
+
     def test_wortpruefung(self):
         gut = [("a", "“Half past!”", "Half past."), ("b", "said Scrooge.", "said Scrooge")]
         self.assertIsNone(AP.urteil(gut, "en")["grund"])

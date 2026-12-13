@@ -11,9 +11,12 @@
 - **Messung:** falsche Wörter 16 → 3, angeschnittene 24 → 4 (488 Kanten). Von den 42 defekten Nachvertonungen sind 35 ohne neue Aufnahme schneidbar, 7 müssen neu gesprochen werden (Liste im Bericht).
 - **Achtung:** Ein neuer Lauf von 420 ordnet Sätze, deren Grenzen sich ändern, neu zu (Monte Cristo rund 120, Thief 15) und fragt das Modell, kostet also etwas. Altwerke nur nach Freigabe. Christmas Carol und Thief stoppen in 511, bis 500 neu geschnitten ist.
 - **Christmas Carol (CK: „Ja, starten“):** alle 11 Sätze in 500 neu geschnitten und in 510 mit Figurenstimmen gebaut. `c001_00462_s` und `c003_00336_dl` stammen aus der ursprünglichen Blockaufnahme: Sie waren dort gut und galten nur wegen Whispers Schreibweise als nicht gehört. Wortprüfung über das ganze Werk: 0 von 5.598 Wörtern in der falschen Stimme. Kosten bisher 0,15 $. Sicherung `archive/2026-12-13_cc_reparatur/`.
-- **Neuer Fund, VC-Teil verloren:** In 165 deutschen Sätzen von Christmas Carol (`c004_00503_s` bis `c005_00286_s`) und 300 von Monte Cristo DE (`c014_00289_dl` bis `c015_00497_dl`) spricht die Figur mit der Erzählerstimme. Vermutlich ist je ein Modal-Container ausgefallen; der Fehler wurde verschluckt, die Sätze galten als fertig und die Gates waren freigegeben.
-  - Behoben: `vc_modal.py` baut fehlende Beiträge ein zweites Mal, 511 hält solche Sätze offen und stoppt (`vc_fehlt_<lg>`).
-  - Offen: VC für die 165 Sätze (rund 0,13 $), Monte Cristo nur nach Freigabe.
+- **Neuer Fund, VC abgebrochen:** In 165 deutschen Sätzen von Christmas Carol (ab `c004_00503_s`) und 300 von Monte Cristo DE (ab `c014_00289_dl`) sprach die Figur mit der Erzählerstimme. Die Sätze galten als fertig und die Gates waren freigegeben.
+  - Ursache: alte 420-Abschnitte, die nur aus einem Anführungszeichen bestehen (0 s Ton). Die leere Datei brach das Skript im Container ab, alle Sätze danach fehlten.
+  - Behoben: 511 überspringt Abschnitte ohne Ton, `overlay_gpu.py` überspringt unlesbare Dateien, `vc_modal.py` baut Fehlendes ein zweites Mal, 511 hält solche Sätze offen und stoppt (`vc_fehlt_<lg>`).
+  - Christmas Carol: alle 165 Sätze neu gebaut, auffällig DE 4 statt 168. Monte Cristo unverändert, nur nach Freigabe.
+  - Rest: `c004_00503_s` („Kommt doch zu mir.«“) gehört laut Zeichen zur Rede, liegt in 420 aber beim Erzähler.
+- **Stand:** Gate 510 wartet auf CK (Hörseite `Claude outputs/cc_reparatur/hoerseite_freigabe_510.html`). Kosten bisher 0,26 $.
 - **Ausgeliefert ist noch die alte Fassung.** Danach 520 bis 540 und 710 an Mockup und App-Cloud.
 - **Offen:** Reparatur in den Werken und VC (Modal, Preis vorher), Testkapitel, Punkte 6 und 7. Cockpit-Server neu starten.
 
