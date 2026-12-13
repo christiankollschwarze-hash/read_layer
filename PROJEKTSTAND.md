@@ -1,5 +1,27 @@
 # PROJEKTSTAND — Read Layer
 
+## 410: Stimmen automatisch erzeugen (13.12.2026, CK: Prompt „Casting 410")
+
+- Neu `pipeline/stimmen_lauf.py` (Kommando in 410, kein eigenes Gate), Kasten „Stimmen automatisch erzeugen" im Monitor 410, Ausgabe `work/410_stimmen.json`. Sicherung `archive/2026-12-13_410_stimmen/`. Noch kein echter Stimmen-Lauf, Live-Test Alice Kap. 7 steht aus.
+- **410 nicht geteilt:** 420 läuft schon seit 09.12. vor 410 (`VORGAENGER["410"]` = 400, 420), die Sprecherzuordnung liegt also vor. 410 macht Steckbriefe und Erzähler, der Lauf schlägt Figurenstimmen vor. Offene Vorschläge halten Gate 410 auf „Mensch"; 430/500 warten wie bisher auf 410.
+- **Ablauf je Figur**, für alle bestellten Audiosprachen: Sprechzeit aus 420 → Schranke 0:30 (längste Sprache zählt) → Katalog → sonst Qwen-Entwurf (3 Seeds) → Prüfung Abstand und Sprache → zweite Runde mit dem Verstoß als Hinweis → Probe. `runden` 2 heißt zwei Runden insgesamt, danach Mensch.
+- **Startwerte Tempo** aus den 530-Wortzeiten aller Hörspiele: de 13,3, en 13,7 Zeichen/s.
+- **Abstand:** ECAPA ≥ 0,599 (`ecapa.clip`) zum Erzähler und zu Figuren im selben Kapitel. Nähe ist markiert, nie gesperrt (CK 12.12.): Einzeln benannte Figuren lassen sich mit Befund freigeben, „Alle freigeben" nimmt nur solche ohne Befund. Im heutigen Archiv halten nur 32–46 % der Paare gleichen Geschlechts den Abstand; große Ensembles landen also oft beim Menschen.
+- **H-6:** Der Lauf ändert casting.json nie, nur „Freigeben" und „Erzähler spricht die Figur" (über s410, mit Protokoll). Freigegebene und von Hand gesetzte Figuren bleiben.
+- **Abweichungen vom Prompt:**
+  - Probe wird nicht ins fertige Audio übernommen: Bei Fish/Chatterbox entsteht die Figur durch Stimmwandlung der Erzähleraufnahme. Sie liegt im Cache (Wiederholung 0 $) und nach Freigabe als `probe_<lg>.wav` im Archiv.
+  - „katalog / exklusiv:<mandant>" steht im vorhandenen Feld `sichtbarkeit`; `status` bleibt kandidat/freigegeben. Exklusive Stimmen sieht nur ihr Mandant.
+  - Stopps des Laufs stehen in 410_stimmen.json und im Log, nicht in status.json: Ein falsch gestarteter Lauf soll ein freigegebenes 410 nicht anhalten.
+  - Kostenfreigabe nutzt die vorhandene Grenze `KOSTEN_KLEINBETRAG_USD`; die steht seit 26.11. praktisch auf unbegrenzt. Die Schätzung erscheint vor dem Start.
+- **Grenzen:** Akzent wird nur indirekt geprüft (Spracherkennung p ≥ 0,90, Textabweichung < 15 %). Alter und Charakter der Katalogstimmen stammen aus der Entwurfs-Matrix, nicht aus dem Gehörten. Für Exklusivstimmen fehlt der Abgleich gegen den ganzen Katalog (PROMPT_qwen_stimmdesign).
+- **Kosten:** Schätzung für ein ganz unbesetztes Werk 0,5–0,6 $, höchstens etwa 1 $ (Christmas Carol, Thief of Bagdad, Happy Prince, nur gerechnet). Modal-Sekunden je Teil design/referenz/messung unter Stage 410.
+- **Tests:** test_s410 39 grün (18 neu, Modal/ECAPA/Whisper als Attrappe), dazu test_qwen_design, test_s520, test_s540, test_fish, test_cockpit_werk, test_kette, test_resilienz. Rot bleibt test_eu_modus `test_alle_modal_funktionen_mit_region` (Altbefund). Monitor im Browser an Christmas Carol mit Beispieldaten geprüft, Anfragen abgefangen.
+- **Nebenbefund test_fish:** `test_500_fish_modal` rief echtes Whisper auf Modal auf und blieb hängen. Zwei Apps liefen dadurch am 13.12. (10:07–10:15), von Hand gestoppt; Kosten nicht gemessen. Der Test schaltet Whisper jetzt ab.
+- **Alice Kap. 7 (offen, wartet auf CK):** Das Werk hat keine Bestellung und keine 420, der Lauf würde stoppen. Vorschlag: Testwerk aus `tools/alice_hoertest/zeilen.json`, 3 Figuren DE+EN, etwa 0,20 $, höchstens 0,31 $.
+- GATE_KATALOG, GATE_MONITORE und GATE_NACHTRAG_FISH liegen nicht im Repo und wurden nicht gelesen. Der Abschnitt „Nicht Teil" des Prompts kam leer an.
+- Cockpit-Server neu starten (werk_api.py geändert).
+
+
 ## Resiliente Kette: bindende Freigaben, Ausnahmen, Platzhalter (12.12.2026, CK: „Ja, so bauen")
 
 - Sicherung `archive/2026-12-12_resilienz/`. Keine Werkdatei geändert, nichts hochgeladen, 0 $.

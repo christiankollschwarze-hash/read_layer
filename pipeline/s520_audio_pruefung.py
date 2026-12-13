@@ -359,7 +359,7 @@ def _whisper(m, quelle, lg):
             "text": " ".join(s.text.strip() for s in segs), "dauer": round(len(a) / 16000, 2)}
 
 
-def sprache_modal(jobs, werk, lg):
+def sprache_modal(jobs, werk, lg, stage=STAGE, teil="whisper"):
     from gpu_sprache.sprache_modal import app, pruefen
     t0 = time.time()
     arbeit = [{"key": k, "wav": _wav16(p), "lg": l2} for k, p, l2 in (_job_lg(j, lg) for j in jobs)]
@@ -372,11 +372,11 @@ def sprache_modal(jobs, werk, lg):
         for res in SP.modal_map(pruefen, stuecke):
             out.update(res)
     print(f"[520] Whisper {lg} fertig ({(time.time() - t0) / 60:.1f} min)", flush=True)
-    usage_log.log_gpu(werk, STAGE, time.time() - t0, extra={"sprache": lg, "teil": "whisper"})
+    usage_log.log_gpu(werk, stage, time.time() - t0, extra={"sprache": lg, "teil": teil})
     return out
 
 
-def sprache(jobs, werk, lg, art):
+def sprache(jobs, werk, lg, art, stage=STAGE, teil="whisper"):
     """jobs [(key, wav)] -> {key: {top, p, text, dauer} | {fehler}}; Modal mit CPU-Rueckfall."""
     if not jobs:
         return {}
@@ -386,7 +386,7 @@ def sprache(jobs, werk, lg, art):
         art = "cpu"
     if art == "modal":
         try:
-            return sprache_modal(jobs, werk, lg)
+            return sprache_modal(jobs, werk, lg, stage, teil)
         except Exception as e:
             print(f"[520] Modal-Whisper nicht nutzbar -> CPU: {type(e).__name__}: {str(e)[:120]}")
     return sprache_cpu(jobs, lg)

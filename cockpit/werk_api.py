@@ -2841,6 +2841,111 @@ def _m410_figuren(c, figuren210):
     return out + [ich] * bool(ich and ich not in out) if out else list(figuren210)
 
 
+def _m410_stimmen(book_id):
+    """Kasten „Stimmen automatisch erzeugen“: Stand des Laufs, sonst Plan mit Kostenschaetzung (liest nur, 0 $)."""
+    from pipeline import stimmen_lauf as L
+    try:
+        p = L.plan(book_id)
+    except Exception as ex:                                  # Kasten darf den Monitor 410 nicht mitreissen
+        return {"fehler": f"{type(ex).__name__}: {str(ex)[:200]}"}
+    ctx, stand = p["ctx"], L.laden(book_id) or {}
+    if not ctx.hoerspiel:
+        return None
+
+    def datei(p_):
+        return p_ if p_ and os.path.isfile(os.path.join(BASE, p_)) else None
+    zeilen, (gew, _b) = [], L._belegung(ctx, p["daten"])
+    for f, i in ctx.figuren.items():
+        x = (stand.get("figuren") or {}).get(f) or {}
+        if x.get("status") not in L.OFFEN + ("freigegeben", "neu"):
+            x = p["daten"]["figuren"].get(f) or {}
+        k = L.gewaehlter(x)
+        mw = (k or x).get("messwerte") or {}
+        clips = L.aktuelle_clips(x)
+        if x.get("status") in ("bestand", "freigegeben") and x.get("stimme"):      # besetzt: aus dem Archiv gemessen
+            n, sp = x["stimme"], {lg: v.get("sprache") for lg, v in mw.items()}
+            mw = L.messen(ctx, f, ctx.emb(n), ctx.f0(n), {g: v for g, v in gew.items() if g != f}, sp)[0]
+            clips = L.katalog_clips(ctx, n) or clips
+        zeilen.append({
+            "figur": f, "ueber": ctx.ueber(f), "override": p["daten"]["figuren"][f].get("override"),
+            "entscheidung": x.get("entscheidung"), "status": x.get("status"), "stimme": x.get("stimme"),
+            "geplant": f in p["design"] or f in p["katalog"], "passung": x.get("passung"), "runde": x.get("runde"),
+            "gewaehlt": x.get("gewaehlt"), "notiz": x.get("notiz"), "prompt_de": x.get("prompt_de"),
+            "prompt_en": x.get("prompt_en"), "namen_entfernt": x.get("namen_entfernt"), "freigabe": x.get("freigabe"),
+            "befunde": [v["text"] for v in (k or x).get("verstoesse") or []], "unklar": (k or x).get("unklar") or [],
+            "je": {lg: {"s": i["sprechzeit"].get(lg), "erz": (mw.get(lg) or {}).get("erzaehler"),
+                        "nah": (mw.get(lg) or {}).get("naechste"), "sprache": (mw.get(lg) or {}).get("sprache"),
+                        "referenz": datei(clips.get(lg)),
+                        "probe": {a: dict(q, datei=datei(q.get("datei")))
+                                  for a, q in ((x.get("probe") or {}).get(lg) or {}).items()}} for lg in ctx.sprachen},
+            "kandidaten": [{"id": q["id"], "f0": q.get("f0"), "bestanden": q.get("bestanden"), "reserve": q.get("reserve"),
+                            "befunde": [v["text"] for v in q.get("verstoesse") or []],
+                            "clips": {lg: datei(c_) for lg, c_ in q["clips"].items()}} for q in x.get("kandidaten") or []]})
+    katalog = sorted(n for n, s in ctx.reg.items() if s.get("status") != "abgelehnt"
+                     and vr_sichtbar(s, ctx.b.mandant) and L.katalog_clips(ctx, n))
+    return {"sprachen": ctx.sprachen, "zeilen": zeilen, "regler": ctx.rg, "schwelle": ctx.schwelle,
+            "tempo": {lg: L.tempo(ctx.rg, lg) for lg in ctx.sprachen}, "kosten": p["kosten"], "design": p["design"],
+            "katalog": p["katalog"], "stopps": [x["text"] for x in p["gate"].fehler()], "gate": stand.get("gate"),
+            "somnio": ctx.b.mandant_art == "somnio", "stimmen": katalog, "casting_frei": ctx.casting_frei,
+            "offen": L.offene(book_id)}
+
+
+def vr_sichtbar(s, mandant):
+    from pipeline import voice_registry as vr
+    return vr.sichtbar_fuer(s, mandant)
+
+
+def _m410_stimmen_argv(book_id, q, wer):
+    from pipeline import stimmen_lauf as L
+    ctx = L.Ctx(book_id)
+
+    def fig(f):
+        f = str(f or "").strip()
+        if f not in ctx.figuren:
+            raise ValueError(f"Figur {f!r} steht nicht in 420")
+        return f
+    art = str(q.get("art") or "")
+    a = [PY, "-m", "pipeline.stimmen_lauf", book_id, art]
+    if art == "lauf":
+        r = q.get("regler") or {}
+        for k in ("kandidaten", "runden", "probe_max_s"):
+            if r.get(k) not in (None, ""):
+                a.append(f"--{k.replace('_', '-')}={float(r[k]):g}")
+        if r.get("eigene_stimme_ab") not in (None, ""):
+            a.append(f"--eigene-stimme-ab={L.sekunden(r['eigene_stimme_ab']):g}")
+        if r.get("katalog_auto") is not None:
+            a.append(f"--katalog-auto={'an' if r['katalog_auto'] else 'aus'}")
+        for lg, v in (r.get("tempo") or {}).items():
+            if lg not in ctx.sprachen:
+                raise ValueError(f"Sprache {lg!r} nicht bestellt")
+            a.append(f"--tempo={lg}={float(v):g}")
+        for f, o in (q.get("override") or {}).items():
+            if o not in ("erzwingen", "keine", "automatik"):
+                raise ValueError("Override: erzwingen | keine | automatik")
+            a.append(f"--{o}={fig(f)}")
+        L.regler_anwenden(ctx.rg, {k: (L.sekunden(v) if k == "eigene_stimme_ab" else v) for k, v in r.items()
+                                   if v not in (None, "")})            # Grenzen schon hier melden
+        if q.get("usd_max") is not None:
+            a.append(f"--kosten-freigeben={float(q['usd_max']):.3f}")
+    elif art == "freigeben":
+        a += [fig(f) for f in q.get("figuren") or []]
+    elif art in ("waehlen", "neu", "katalog", "erzaehler"):
+        a.append(fig(q.get("figur")))
+        if art == "waehlen":
+            if not re.fullmatch(r"r\d+_s\d+", str(q.get("kandidat") or "")):
+                raise ValueError("Kandidat fehlt")
+            a.append(f"--kandidat={q['kandidat']}")
+        elif art == "neu":
+            a.append(f"--notiz={' '.join(str(q.get('notiz') or '').split())[:300]}")
+        elif art == "katalog":
+            if q.get("stimme") not in ctx.reg:
+                raise ValueError("Katalogstimme fehlt")
+            a.append(f"--stimme={q['stimme']}")
+    else:
+        raise ValueError("Stimmen: lauf | freigeben | waehlen | neu | katalog | erzaehler")
+    return a + ["--wer", wer]
+
+
 def _m410_daten(book_id):
     from pipeline import s410_casting as P, voice_registry as vr, trennung as T, qwen_design as _QD, fish_motor as _FM
     b = bestellung.lesen(book_id)
@@ -2890,7 +2995,7 @@ def _m410_daten(book_id):
     def pool(lg, engine):
         k = (lg, engine)
         if k not in pool_cache:
-            namen = [n for n, s in reg.items() if s.get("status") != "abgelehnt"]
+            namen = [n for n, s in reg.items() if s.get("status") != "abgelehnt" and vr.sichtbar_fuer(s, b.mandant)]
             namen += list(std) if engine == "gemini" else [P.CB_STANDARD]
             pool_cache[k] = {}
             for n in namen:
@@ -3047,6 +3152,7 @@ def _m410_daten(book_id):
     fr = fr if isinstance(fr, dict) else {}                  # Altfassung: Freigabe als Text
     return {"vorhanden": bool(c), "schema_ok": schema_ok, "regie_fehlt": not data, "hoerspiel": hoerspiel,
             "ziele": ziele, "unbekannt": unbekannt, "gruppen": gruppen, "nahe": nahe, "trenn": trenn,
+            "stimmen": _m410_stimmen(book_id) if hoerspiel and schema_ok else None,
             "freigabe": {"wer": fr.get("wer"), "wann": fr.get("wann"), "gilt": P.freigegeben(c) if schema_ok else False,
                          "tor": (c or {}).get("tor")},
             "protokoll": ((c or {}).get("protokoll") or [])[-15:],
@@ -3077,6 +3183,8 @@ def _m410_argv(book_id, e, wer):
     from pipeline import s410_casting as P, voice_registry as vr
     b = bestellung.lesen(book_id)
     ziele, _u = P._ziele(b)
+    if e.get("stimmen"):                                      # Stimmen automatisch erzeugen (CK 13.12.2026)
+        return _m410_stimmen_argv(book_id, e["stimmen"], wer)
     reg, std = vr.laden(), P._standard()
     data = _m200_lesen(book_id, "400_regie.json") or {}
     profil = (data.get("meta") or {}).get("profile") or {}
@@ -3089,6 +3197,8 @@ def _m410_argv(book_id, e, wer):
         if n == P.NEU or n in reg or n in std or n == P.CB_STANDARD:
             if n in reg and reg[n].get("status") == "abgelehnt":
                 raise ValueError(f"{wo}: Stimme {n} im Archiv abgelehnt")
+            if n in reg and not vr.sichtbar_fuer(reg[n], b.mandant):
+                raise ValueError(f"{wo}: Stimme {n} gehoert exklusiv einem anderen Mandanten")
             return n
         raise ValueError(f"{wo}: Stimme {n!r} nicht im Archiv")
 

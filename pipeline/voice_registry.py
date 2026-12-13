@@ -106,6 +106,12 @@ def quelle(s: dict) -> str:
     return "qwen" if ist_qwen(s) else "gemini_design"
 
 
+def sichtbar_fuer(s: dict, mandant) -> bool:
+    """Exklusive Stimme (sichtbarkeit exklusiv:<mandant>, Kundenwerk) nur fuer diesen Mandanten anbieten."""
+    v = str((s or {}).get("sichtbarkeit") or "katalog")
+    return not v.startswith("exklusiv:") or v.split(":", 1)[1] == str(mandant or "")
+
+
 def belegte_plaetze(reg: dict) -> int:
     return sum(1 for s in reg.values() if s.get("status") != "geloescht")
 

@@ -26,6 +26,8 @@ Mensch; Passung < Schwelle bei Vorgabe, D knapp (Korrektur vorgeschlagen), Figur
 Mensch-Freigabe gilt, solange ausgabe_hash gleich bleibt. Freigegebenes Casting nur mit --neu --grund ueberschreibbar
 (Protokoll); Korrekturstufe (540) per korrektur_setzen ohne --neu, mit Protokoll.
 
+Figurenstimmen automatisch erzeugen (Katalog, sonst Qwen-Design, geprueft): pipeline/stimmen_lauf.py (13.12.2026).
+
 CLI: py -3.11 -m pipeline.s410_casting <werk> [--design] [--neu [--grund TEXT]] [--neu-steckbriefe]
      [--erzaehler [LG=]STIMME] [--figur NAME=STIMME] [--figur-weg NAME] [--statist NAME] [--statist-weg NAME]
      [--design-prompt NAME=TEXT] [--schwelle 70] [--f0-abstand 0.12] [--max-ensemble 15] [--min-anteil 2]
@@ -474,6 +476,7 @@ def _rolle(ctx, rolle, figur, stimme_, quelle, lg, engine, merk, **extra):
 
 def _usable_reg(ctx, lg, engine):
     return {n: s for n, s in ctx.reg.items() if s.get("status") != "abgelehnt"
+            and vr.sichtbar_fuer(s, ctx.roh.get("mandant"))
             and nutzbar(n, lg, engine, ctx.reg, ctx.std)[0]}
 
 
@@ -1204,6 +1207,12 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
     g.metrik("je_sprache", je_sprache)
     aus_hash = kern(rollen)
     g.metrik("ausgabe_hash", aus_hash)
+    if hoerspiel:                                      # Vorschlaege aus „Stimmen automatisch erzeugen“ (13.12.2026)
+        from pipeline import stimmen_lauf
+        vorschl = stimmen_lauf.offene(werk)
+        g.pruefe("stimmen_lauf", not vorschl, wert=vorschl, bei_fehler="mensch", ruecksprung="410",
+                 text=f"Stimmen-Lauf: {len(vorschl)} Vorschlaege anhoeren und freigeben ({', '.join(vorschl[:5])})"
+                 if vorschl else "Stimmen-Lauf: keine offenen Vorschlaege")
 
     freigabe_gilt = g.freigabe(aus_hash, "Besetzung unveraendert") \
         or ((alt or {}).get("freigabe") or {}).get("hash") == aus_hash

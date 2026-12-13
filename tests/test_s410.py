@@ -509,5 +509,332 @@ class T410(unittest.TestCase):
         self.assertEqual(self.bj()["casting_regler"]["schwelle"], 60)
 
 
+class TStimmenLauf(unittest.TestCase):
+    """410 „Stimmen automatisch erzeugen“ (pipeline/stimmen_lauf.py, CK 13.12.2026). Modal, ECAPA und Whisper sind
+    Attrappen: Der Stimmabdruck kommt aus self.emb(key), die Sprachpruefung aus self.sprache(key)."""
+    tearDown, werk, lauf, bj = T410.tearDown, T410.werk, T410.lauf, T410.bj
+    HS = [{"sprache": lg, "inhalt": i, "stufe": "basic", "kanaele": ["taella"]}
+          for lg in ("de", "en") for i in ("hoerbuch", "hoerspiel")]
+
+    def setUp(self):
+        from pipeline import qwen_design as QD
+        from pipeline import stimmen_lauf as L
+        self.L, self.QD = L, QD
+        T410.setUp(self)
+        config.AUDIO_MOTOR_STANDARD = "fish"
+        P.VC_QUELLEN = ("qwen",)
+        config.TTS_LORA = dict(config.TTS_LORA, en="mix_v1")
+        self.stimme("q_erz", [1, 0, 0, 0, 0, 0], {"geschlecht": "m", "alter": "alt", "tonlage": "tief"})
+        T410.werk(self, produkte=self.HS, extra={"casting_regler": {"erzaehler": {"de": "q_erz", "en": "q_erz"}}})
+        self.saetze({"Alice": 900, "Hatter": 600, "Cat": 100})
+        self.modal, self.whisper, self.schlecht = [], [], set()
+        self.emb = lambda k, n: [0, 0, 1, 0, 0, 0] if k.startswith("alice") else [0, 0, 0, 1, 0, 0]
+        for obj, name, neu in ((QD, "_modal", self._modal), (L, "sprache_pruefen", self._sprache),
+                               (L, "_modul_da", lambda n: True), (vr, "grundton", lambda p: 150.0)):
+            alt = getattr(obj, name)
+            setattr(obj, name, neu)
+            self.addCleanup(setattr, obj, name, alt)
+        self.lauf()                                    # Grundcasting: Steckbriefe und Erzaehler
+
+    def saetze(self, zeichen, kap=None):
+        d, sa = (kap or {}), {}
+        for i, (f, n) in enumerate(zeichen.items()):
+            satz = (f"{f} spricht hier einen ganzen Satz. " * 60)[:n]
+            sa[f"{d.get(f, 'c001')}_{i:05d}_dl"] = {lg: {"seg": [{"t": satz, "s": f}]} for lg in ("de", "en")}
+        with open(os.path.join(self.d, "work", "420_sprecher.json"), "w", encoding="utf-8") as fh:
+            json.dump({"schema": 2, "saetze": sa}, fh)
+
+    def stimme(self, name, emb, merkmale, **mehr):
+        T410._qwen(self, name)
+        reg = vr.laden()
+        reg[name].update(merkmale=merkmale, **mehr)
+        vr.speichern(reg)
+        for lg in ("de", "en"):                        # Inhalt je Stimme verschieden (Pruefung merkt sich den Hash)
+            with open(os.path.join(vr.STIMMEN_DIR, name, f"klon_{lg}.wav"), "w") as f:
+                f.write(name + lg)
+        with open(os.path.join(vr.STIMMEN_DIR, name, "steckbrief.json"), "w") as f:
+            json.dump({"speaker_embedding": {"modell": "x", "de": emb, "en": emb}}, f)
+
+    def _modal(self, werk, paket, jobs):
+        self.modal.append(jobs)
+        out = os.path.join(config.BASE_DIR, "gpu_qwen", paket, "out")
+        os.makedirs(out, exist_ok=True)
+        for j in jobs["design"] + jobs["klon"]:
+            with open(os.path.join(out, j["key"] + ".wav"), "w") as f:
+                f.write(j["key"])
+            if jobs["embed"]:
+                with open(os.path.join(out, j["key"] + ".emb.json"), "w") as f:
+                    json.dump(self.emb(j["key"], len(self.modal)), f)
+        return out
+
+    def _sprache(self, werk, jobs):
+        self.whisper.append(jobs)
+        return {k: {"top": "nl" if k in self.schlecht else lg, "p": 0.6 if k in self.schlecht else 0.99, "cer": 0.0,
+                    "ok": k not in self.schlecht} for lg, js in jobs.items() for k, _w, _s in js}
+
+    def st(self, **kw):
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            rc, d = self.L.lauf("w", "CK", **kw)
+        self.text = o.getvalue()
+        return rc, d
+
+    def cli(self, *a):
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            rc = self.L.main(["w", *a, "--wer", "CK"])
+        self.text = o.getvalue()
+        return rc
+
+    def designs(self):
+        return [j for j in self.modal if j["design"]]
+
+    # ------------------------------------------------------------------
+    def test_schranke_und_override(self):
+        rc, d = self.st(trocken=True)
+        f = d["figuren"]
+        self.assertEqual(rc, 0, self.text)
+        self.assertEqual(f["Alice"]["sprechzeit"], {"de": round(900 / 13.3, 1), "en": round(900 / 13.7, 1)})
+        self.assertEqual([f[x]["entscheidung"] for x in ("Alice", "Hatter", "Cat")], ["design", "design", "erzaehler"])
+        self.assertEqual(self.modal, [])                                          # trocken kostet nichts
+        self.assertFalse(os.path.exists(self.L.pfad("w")))
+        _rc, d = self.st(trocken=True, aend={"erzwingen": ["Cat"], "keine": ["Hatter"], "eigene_stimme_ab": 300})
+        self.assertEqual([d["figuren"][x]["entscheidung"] for x in ("Alice", "Hatter", "Cat")],
+                         ["erzaehler", "erzaehler", "design"])
+        self.assertNotIn("stimmen_regler", self.bj())                             # trocken merkt sich nichts
+        self.assertEqual(self.cli("lauf", "--erzwingen=Niemand", "--trocken"), 1)
+        self.assertEqual(self.L.sekunden("1:05"), 65)
+
+    def test_sprachen_aus_bestellung(self):
+        _rc, d = self.st()
+        self.assertEqual(d["sprachen"], ["de", "en"])
+        j = self.designs()[0]
+        self.assertEqual((len(j["design"]), len(j["klon"])), (6, 6))              # 2 Figuren x 3 Seeds, je DE + Klon EN
+        b = self.bj()
+        b["produkte"] = [p for p in self.HS if p["sprache"] == "en"]
+        with open(os.path.join(self.d, "book.json"), "w", encoding="utf-8") as f:
+            json.dump(b, f)
+        os.remove(self.L.pfad("w"))
+        self.modal.clear()
+        _rc, d = self.st()
+        self.assertEqual(d["sprachen"], ["en"])
+        j = self.designs()[0]
+        self.assertEqual({x["language"] for x in j["design"]}, {"English"})       # nur bestellte Sprache, kein DE-Anker
+        self.assertEqual(j["klon"], [])
+
+    def test_katalog_zuerst(self):
+        m = {"geschlecht": "w", "alter": "jung", "tonlage": "hoch", "klangfarbe": ["hell"], "temperament": ["neugierig"]}
+        self.stimme("q_nah", [1, 0.1, 0, 0, 0, 0], m)                             # passt, aber zu nah am Erzaehler
+        self.stimme("q_fremd", [0, 1, 0, 0, 0, 0], m, sichtbarkeit="exklusiv:kunde")
+        self.stimme("q_gut", [0, 0, 0, 0, 1, 0], m)
+        rc, d = self.st()
+        a = d["figuren"]["Alice"]
+        self.assertEqual((a["entscheidung"], a["stimme"], a["status"]), ("katalog", "q_gut", "vorschlag"))
+        self.assertEqual(rc, 3)
+        self.assertTrue(all(x["key"].startswith("hatter") for x in self.designs()[0]["design"]))
+        self.assertTrue(a["probe"]["de"]["passage"]["text"].startswith("Alice spricht"))
+        self.assertLessEqual(len(a["probe"]["de"]["passage"]["text"]), 30 * 13.3)
+
+    def test_katalog_auto_nur_mit_regler(self):
+        m = {"geschlecht": "w", "alter": "jung", "tonlage": "hoch", "klangfarbe": ["hell"], "temperament": ["neugierig"]}
+        self.stimme("q_gut", [0, 0, 0, 0, 1, 0], m)
+        _rc, d = self.st(aend={"katalog_auto": True})
+        self.assertEqual([d["figuren"][x]["status"] for x in ("Alice", "Hatter")], ["freigegeben", "vorschlag"])
+        self.assertEqual(self.bj()["casting_regler"]["figuren"], {"Alice": "q_gut"})   # Design nie automatisch
+
+    def test_neudesign_mit_hinweis_dann_gut(self):
+        self.emb = lambda k, n: ([1, 0, 0, 0, 0, 0] if k.startswith("alice") and "__r1_" in k else
+                                 [0, 0, 1, 0, 0, 0] if k.startswith("alice") else [0, 0, 0, 1, 0, 0])
+        _rc, d = self.st()
+        a = d["figuren"]["Alice"]
+        self.assertEqual((a["status"], a["runde"], len(a["kandidaten"])), ("vorschlag", 2, 6))
+        self.assertTrue(a["gewaehlt"].startswith("r2_"))
+        zwei = self.designs()[1]["design"]
+        self.assertTrue(all(x["key"].startswith("alice") for x in zwei))          # Hatter nicht noch einmal
+        self.assertIn("than the narrator voice", zwei[0]["instruct"])
+
+    def test_zwei_runden_dann_mensch_und_trotzdem_freigebbar(self):
+        self.emb = lambda k, n: [1, 0, 0, 0, 0, 0] if k.startswith("alice") else [0, 0, 0, 1, 0, 0]
+        rc, d = self.st()
+        a = d["figuren"]["Alice"]
+        self.assertEqual((rc, a["status"], a["runde"], len(self.designs())), (3, "mensch", 2, 2))
+        self.cli("freigeben")                                                     # Sammelfreigabe nur ohne Befund
+        self.assertEqual([self.L.laden("w")["figuren"][x]["status"] for x in ("Alice", "Hatter")],
+                         ["mensch", "freigegeben"])
+        self.cli("freigeben", "Alice")                                            # Naehe ist keine Sperre (CK 12.12.)
+        x = self.L.laden("w")["figuren"]["Alice"]
+        self.assertEqual(x["status"], "freigegeben")
+        self.assertTrue(any("zu nah" in t for t in x["freigabe"]["trotz"]))
+
+    def test_sprache_unsicher_hinweis(self):
+        s = self.L._slug("Alice")
+        self.schlecht = {f"{s}__r1_s{n}_en" for n in (11, 22, 33)}
+        _rc, d = self.st()
+        self.assertEqual(d["figuren"]["Alice"]["runde"], 2)
+        self.assertIn("accent-free English", self.designs()[1]["design"][0]["instruct"])
+
+    def test_freigabe_archiv_und_gate(self):
+        self.st()
+        g = self.lauf()
+        self.assertEqual(g.ergebnis["ergebnis"], "mensch")
+        self.assertTrue(any("Stimmen-Lauf" in t for t in g.ergebnis["gruende"]), g.bericht())
+        self.cli("freigeben")
+        n = self.L.laden("w")["figuren"]["Alice"]["stimme"]
+        s = vr.laden()[n]
+        self.assertEqual((vr.quelle(s), s["sichtbarkeit"], s["herkunft_410"]["figur"]), ("qwen", "katalog", "Alice"))
+        self.assertTrue(os.path.exists(os.path.join(vr.STIMMEN_DIR, n, "probe_de.wav")))
+        for lg in ("de", "en"):
+            e = {x["figur"]: x["stimme"] for x in P.laden("w")["rollen"][lg]["basic"]["ensemble"]}
+            self.assertEqual(e["Alice"], n)
+        self.assertEqual(self.L.offene("w"), [])
+
+    def test_h6_freigegebenes_bleibt(self):
+        self.st()
+        self.cli("freigeben")
+        S.entscheiden("w", "410", "frei", "CK", "ok")
+        self.lauf()
+        self.assertTrue(P.freigegeben(P.laden("w")))
+        pf = os.path.join(self.d, "work", "casting.json")
+        with open(pf, "rb") as f:
+            vorher = f.read()
+        self.modal.clear()
+        self.st()
+        self.st(aend={"eigene_stimme_ab": 1})                                     # Cat ist entschiedener Statist
+        with open(pf, "rb") as f:
+            self.assertEqual(f.read(), vorher)
+        self.assertEqual(self.modal, [])
+        self.assertIn(S.zustand("w", "410"), S.FREI)
+
+    def test_besetzte_figur_aendern_ohne_vorigen_lauf(self):
+        from cockpit import werk_api as W
+        self.st()
+        self.cli("freigeben")
+        S.entscheiden("w", "410", "frei", "CK", "ok")
+        self.lauf()
+        os.remove(self.L.pfad("w"))                                               # z. B. Werk von vor dem 13.12.2026
+        z = {x["figur"]: x for x in W._m410_daten("w")["stimmen"]["zeilen"]}
+        self.assertEqual((z["Alice"]["status"], z["Alice"]["je"]["de"]["erz"]), ("bestand", 1.0))
+        self.assertTrue(z["Alice"]["je"]["en"]["referenz"])
+        m = {"geschlecht": "w", "alter": "jung", "tonlage": "hoch"}
+        self.stimme("q_gut", [0, 0, 0, 0, 1, 0], m)
+        self.assertEqual(self.cli("katalog", "Alice", "--stimme", "q_gut"), 3)
+        self.st()                                                                 # Neulauf behaelt die Wahl
+        self.assertEqual(self.L.offene("w"), ["Alice"])
+        self.assertTrue(P.freigegeben(P.laden("w")))                              # bis zur Freigabe bleibt casting.json
+        self.cli("freigeben", "Alice")
+        e = {x["figur"]: x["stimme"] for x in P.laden("w")["rollen"]["de"]["basic"]["ensemble"]}
+        self.assertEqual(e["Alice"], "q_gut")
+        self.cli("neu", "Hatter")
+        self.assertEqual(self.L.offene("w"), ["Hatter"])
+
+    def test_hash_resume_und_notiz(self):
+        _rc, d = self.st()
+        h, n = d["figuren"]["Alice"]["ausgabe_hash"], len(self.modal)
+        _rc, d = self.st()                                                        # Eingang gleich -> kein Lauf
+        self.assertEqual((len(self.modal), d["figuren"]["Alice"]["ausgabe_hash"]), (n, h))
+        self.cli("neu", "Alice", "--notiz", "older and rougher")
+        neu = self.designs()[-1]["design"]
+        self.assertTrue(all(x["key"].startswith("alice") for x in neu))
+        self.assertTrue(neu[0]["instruct"].startswith("DIRECTOR'S NOTE"))
+        self.assertEqual([x["seed"] for x in neu], [111, 122, 133])
+        d = self.L.laden("w")
+        self.assertNotEqual(d["figuren"]["Alice"]["ausgabe_hash"], h)
+        d["figuren"]["Alice"]["gewaehlt"] = d["figuren"]["Alice"]["kandidaten"][1]["id"]
+        self.L._schreiben("w", d)                                                 # Hash passt nicht mehr
+        self.assertEqual(self.cli("freigeben", "Alice"), 1)
+        self.assertEqual(self.cli("waehlen", "Alice", "--kandidat", d["figuren"]["Alice"]["gewaehlt"]), 3)
+        self.cli("freigeben", "Alice")
+        self.assertEqual(self.L.laden("w")["figuren"]["Alice"]["status"], "freigegeben")
+
+    def test_abbruch_wird_fortgesetzt(self):
+        echt = self.L.proben_bauen
+
+        def bricht(*a):
+            raise RuntimeError("Modal weg")
+        self.L.proben_bauen = bricht
+        try:
+            self.assertEqual(self.cli("lauf"), 1)
+        finally:
+            self.L.proben_bauen = echt
+        n = len(self.designs())
+        _rc, d = self.st()
+        self.assertEqual(len(self.designs()), n)                                  # fertige Clips wiederverwendet
+        self.assertEqual(d["figuren"]["Alice"]["status"], "vorschlag")
+        self.assertTrue(d["figuren"]["Alice"]["probe"]["de"]["passage"])
+
+    def test_410_fehler_laesst_vorschlag_offen(self):
+        self.st()
+        alt, P.main = P.main, lambda a: 1
+        try:
+            self.assertEqual(self.cli("freigeben", "Alice"), 1)
+        finally:
+            P.main = alt
+        n = self.L.laden("w")["figuren"]["Alice"]["stimme"]
+        self.assertEqual(self.L.offene("w"), ["Alice", "Hatter"])
+        self.cli("freigeben", "Alice")
+        self.assertEqual(self.L.laden("w")["figuren"]["Alice"]["stimme"], n)       # nicht doppelt im Archiv
+
+    def test_erzaehler_statt_stimme(self):
+        self.st()
+        self.cli("erzaehler", "Hatter")
+        self.assertEqual(self.bj()["stimmen_regler"]["keine"], ["Hatter"])
+        self.assertIn("Hatter", self.bj()["casting_regler"]["statisten"])
+        self.assertEqual(self.L.offene("w"), ["Alice"])
+
+    def test_stopps(self):
+        S.ergebnis("w", "420", "stopp", wer="test")
+        self.assertEqual(self.st()[0], 2)
+        self.assertIn("Gate 420 frei", self.text)
+        S.ergebnis("w", "420", "auto", wer="test")
+        self.L._modul_da = lambda n: n != "modal"
+        self.assertEqual(self.st()[0], 2)
+        self.L._modul_da = lambda n: True
+        with open(self.L.pfad("w"), "w", encoding="utf-8") as f:
+            json.dump({"schema": 1, "mock": True, "figuren": {}}, f)
+        self.assertEqual(self.st()[0], 2)
+        self.assertEqual(self.modal, [])
+
+    def test_kosten_freigabe(self):
+        alt = getattr(config, "KOSTEN_KLEINBETRAG_USD", None)
+        config.KOSTEN_KLEINBETRAG_USD = 0.01
+        self.addCleanup(setattr, config, "KOSTEN_KLEINBETRAG_USD", alt)
+        self.assertEqual(self.st()[0], 3)
+        self.assertIn("Kosten nicht freigegeben", self.text)
+        self.assertEqual(self.modal, [])
+        self.st(kosten_freigeben=5)
+        self.assertTrue(self.modal)
+
+    def test_namensfilter(self):
+        t, weg = self.L.namensfilter("Warm British baritone, like Alan Rickman, slow. Sounds like Judi Dench.")
+        self.assertNotIn("Rickman", t)
+        self.assertNotIn("Dench", t)
+        self.assertIn("British baritone", t)
+        self.assertEqual(len(weg), 2)
+
+    def test_monitor(self):
+        from cockpit import werk_api as W
+        s = W._m410_daten("w")["stimmen"]
+        self.assertEqual((s["stopps"], s["design"]), ([], ["Alice", "Hatter"]))
+        self.assertGreater(s["kosten"]["usd_max"], s["kosten"]["usd"])
+        self.st()
+        s = W._m410_daten("w")["stimmen"]
+        z = {x["figur"]: x for x in s["zeilen"]}
+        self.assertEqual((z["Alice"]["status"], z["Cat"]["status"], z["Cat"]["ueber"]), ("vorschlag", "erzaehler", False))
+        self.assertEqual(z["Alice"]["je"]["de"]["nah"]["figur"], "Hatter")
+        self.assertTrue(z["Alice"]["je"]["en"]["sprache"]["ok"])
+        self.assertEqual(len(z["Alice"]["kandidaten"]), 3)
+        a = W._m410_argv("w", {"stimmen": {"art": "freigeben", "figuren": ["Alice"]}}, "CK")
+        self.assertIn("pipeline.stimmen_lauf", a)
+        k = z["Alice"]["kandidaten"][1]["id"]
+        self.assertIn("waehlen", W._m410_argv("w", {"stimmen": {"art": "waehlen", "figur": "Alice", "kandidat": k}}, "CK"))
+        a = W._m410_argv("w", {"stimmen": {"art": "lauf", "regler": {"eigene_stimme_ab": "1:00", "kandidaten": 2,
+                               "katalog_auto": True, "tempo": {"de": 14}}, "override": {"Cat": "erzwingen"}}}, "CK")
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = self.L.main(a[3:] + ["--trocken"])
+        self.assertEqual(rc, 0, a)
+        for e in ({"art": "quatsch"}, {"art": "neu", "figur": "Niemand"}, {"art": "lauf", "regler": {"kandidaten": 99}},
+                  {"art": "katalog", "figur": "Alice", "stimme": "gibtsnicht"}):
+            with self.assertRaises(ValueError, msg=e):
+                W._m410_argv("w", {"stimmen": e}, "CK")
+
+
 if __name__ == "__main__":
     unittest.main()

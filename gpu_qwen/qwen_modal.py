@@ -162,6 +162,8 @@ def erzeugen(jobs: dict, paket_zip: bytes = b"") -> str:
                 print(f"[qwen] design {n}/{len(design)}, {audio_s / 60:.1f} min Audio", flush=True)
         del m
         torch.cuda.empty_cache()
+        bericht.append(f"TEIL design {time.time() - t_start:.1f} s")     # Kostenteile (usage_log 410)
+    t_klon = time.time()
 
     if klon:
         t0 = time.time()
@@ -203,6 +205,7 @@ def erzeugen(jobs: dict, paket_zip: bytes = b"") -> str:
             vol.commit()
             print(f"[qwen] klon {i}/{len(klon)}", flush=True)
         bericht.append(f"KLON-STAPEL {stapel}")
+        bericht.append(f"TEIL referenz {time.time() - (t_klon if design else t_start):.1f} s")
 
     for j in ableiten:                      # Kinderstimme aus heller Frauenstimme: Tonhoehe + Formanten gemeinsam
         try:

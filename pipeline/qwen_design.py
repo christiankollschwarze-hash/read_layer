@@ -127,15 +127,26 @@ def _modal(werk, paket, jobs):
     eu_modus.modal_pruefen(werk)
     datenfluss.vermerken("modal", "modal.com", "qwen_stimmdesign_410", modell="Qwen3-TTS 1.7B VoiceDesign+Base",
                          werk=werk, stage=STAGE)
+    ber_p = os.path.join(d, "bericht.txt")
+    if os.path.exists(ber_p):                  # alter Bericht wuerde nach einem Abbruch doppelt abgerechnet
+        os.remove(ber_p)
     r = subprocess.run([sys.executable, "-m", "modal", "run", "gpu_qwen/qwen_modal.py", "--paket", paket],
                        cwd=config.BASE_DIR)
-    ber_p = os.path.join(d, "bericht.txt")
     ber = open(ber_p, encoding="utf-8").read() if os.path.exists(ber_p) else ""
     m = re.search(r"^WALL ([\d.]+)", ber, re.M)
     g = re.search(r"^GPU (?:NVIDIA )?(\w+)", ber, re.M)
     gpu = {"A10": "A10G"}.get((g.group(1) if g else "A10G").upper(), (g.group(1) if g else "A10G").upper())
-    usage_log.log_gpu(werk, STAGE, float(m.group(1)) if m else 0.0, gpu=gpu,
-                      extra={"art": "qwen-design", "paket": paket})
+    wall, teile = float(m.group(1)) if m else 0.0, re.findall(r"^TEIL (\w+) ([\d.]+) s", ber, re.M)
+    for teil, sek in teile:                    # Teile design | referenz (Anlauf zaehlt zum ersten Teil)
+        usage_log.log_gpu(werk, STAGE, float(sek), gpu=gpu, extra={"art": "qwen-design", "paket": paket, "teil": teil})
+    rest = wall - sum(float(s) for _t, s in teile)
+    if not teile or rest > 1:
+        usage_log.log_gpu(werk, STAGE, rest, gpu=gpu, extra={"art": "qwen-design", "paket": paket})
+    e = re.search(r"^ECAPA .*?([\d.]+) s", ber, re.M)
+    if e:                                      # CPU-Container, Preis wie tools/qwen_stimmen.py (0,2 $/h)
+        usage_log.log_gpu(werk, STAGE, float(e.group(1)), gpu="CPU",
+                          extra={"art": "ecapa", "paket": paket, "teil": "messung",
+                                 "usd": round(float(e.group(1)) / 3600 * 0.2, 6)})
     if r.returncode != 0:
         raise RuntimeError(f"Modal-Lauf Qwen Exit {r.returncode} (gpu_qwen/{paket}/bericht.txt)")
     return out
@@ -227,10 +238,24 @@ def uebernehmen(werk, figur, seed, wer=None, besetzen=True):
     c = next((x for x in d["clips"] if int(x["seed"]) == int(seed)), None)
     if not c or not all(c.get(lg) for lg in SPRACHEN):
         raise ValueError(f"Seed {seed}: Clips {'/'.join(SPRACHEN)} unvollstaendig – je Sprache eine eigene Referenz noetig")
+    out = os.path.join(config.BASE_DIR, "gpu_qwen", d["paket"], "out")
+    name = archivieren(werk, figur, seed, {lg: c[lg] for lg in SPRACHEN}, {lg: _emb(out, key(seed, lg)) for lg in SPRACHEN},
+                       d["prompt"], d["paket"], wer)
+    d["uebernommen"] = {"name": name, "seed": int(seed), "wann": manifest.jetzt(), "wer": wer}
+    _schreiben(werk, figur, d)
+    rc = besetzen_410(werk, figur, name, seed, wer) if besetzen else 0
+    return name, rc
+
+
+def archivieren(werk, figur, seed, clips, embs, prompt, paket, wer=None, anker=ANKER, beschreibung=None, mandant=None,
+                proben=None):
+    """Gewaehlten Entwurf ins Stimmen-Archiv legen (Monitor-Entwurf und Stimmen-Lauf). clips {lg: Pfad relativ zu BASE},
+    embs {lg: ECAPA}; mandant gesetzt (Kundenwerk) -> sichtbarkeit exklusiv:<mandant>. -> Name der Stimme."""
     qs = _qs()
     reg = vr.laden()
     m = _merkmale_figur(werk, figur)
-    f0 = c.get("f0_de") or 0.0
+    f0_lg = {lg: round(vr.grundton(os.path.join(config.BASE_DIR, p)), 1) or None for lg, p in clips.items()}
+    f0 = f0_lg.get(anker) or 0.0
     if m.get("alter") == "kind":
         g = "k"
     elif m.get("geschlecht") in ("m", "w"):
@@ -241,30 +266,32 @@ def uebernehmen(werk, figur, seed, wer=None, besetzen=True):
     ziel = os.path.join(vr.STIMMEN_DIR, name)
     os.makedirs(ziel)
     refs = {}
-    out = os.path.join(config.BASE_DIR, "gpu_qwen", d["paket"], "out")
-    for lg in SPRACHEN:
-        shutil.copyfile(os.path.join(config.BASE_DIR, c[lg]), os.path.join(ziel, f"klon_{lg}.wav"))
+    for lg, p in clips.items():
+        shutil.copyfile(os.path.join(config.BASE_DIR, p), os.path.join(ziel, f"klon_{lg}.wav"))
         refs[lg] = {"datei": f"klon_{lg}.wav", "text": qs.ref_text(lg)}
-    shutil.copyfile(os.path.join(ziel, "klon_de.wav"), os.path.join(ziel, "hoerprobe.wav"))
+    shutil.copyfile(os.path.join(ziel, f"klon_{anker}.wav"), os.path.join(ziel, "hoerprobe.wav"))
+    for lg, p in (proben or {}).items():       # freigegebene Figurenprobe (Stimmen-Lauf) zum Nachhoeren
+        shutil.copyfile(os.path.join(config.BASE_DIR, p), os.path.join(ziel, f"probe_{lg}.wav"))
     heute = str(datetime.date.today())
     gtxt = {"k": "Kind", "m": "maennlich", "w": "weiblich"}[g]
     kurz = f"Qwen-Designstimme {gtxt}, {lage or 'Kind'}, F0 {f0:.0f} Hz - entworfen fuer {figur} ({werk})"
     steck = {
         "id": f"qwen_{name}", "name": name, "status": "kandidat", "rolle_typ": "beides", "casting": "hoertest",
-        "sichtbarkeit": "katalog", "herkunft": "design", "herkunftsvermerk": qs.HERKUNFT, "werkzeug": qs.WERKZEUG,
+        "sichtbarkeit": f"exklusiv:{mandant}" if mandant else "katalog", "herkunft": "design", "herkunftsvermerk": qs.HERKUNFT, "werkzeug": qs.WERKZEUG,
         "seed": int(seed), "seed_hinweis": "Clip ist massgeblich (Seed je Stapel, nicht bitgenau reproduzierbar)",
-        "herkunft_410": {"werk": werk, "figur": figur, "paket": d["paket"], "wer": wer},
-        "herkunft_prompt": d["prompt"], "beschreibung": kurz, "kurz": kurz,
+        "herkunft_410": {"werk": werk, "figur": figur, "paket": paket, "wer": wer},
+        "herkunft_prompt": prompt, "beschreibung": beschreibung or kurz, "kurz": kurz,
         "merkmale": {"geschlecht": "m" if g == "k" and m.get("geschlecht") != "w" else ("w" if g == "k" else g),
                      "tonlage": lage or "hoch", **({"alter": "kind"} if g == "k" else {})},
-        "stimmlage": lage, "grundton_hz": f0, "grundton_en_hz": c.get("f0_en"), "referenzen": refs,
+        **({"entwurf_merkmale": m} if m else {}),     # Absicht aus dem Steckbrief (Katalogsuche), nicht gehoert
+        "stimmlage": lage, "grundton_hz": f0, "grundton_en_hz": f0_lg.get("en"), "referenzen": refs,
         "speaker_embedding": {"modell": "speechbrain/spkrec-ecapa-voxceleb",
-                              **{lg: _emb(out, key(seed, lg)) for lg in SPRACHEN}},
-        "referenz_weg": {ANKER: "VoiceDesign", **{lg: f"Base-Klon aus {ANKER}" for lg in SPRACHEN if lg != ANKER}},
-        "aehnlichkeit": {"de_en": c.get("de_en")},
-        "rechte": {"inhaber": "TAELLA", "laufzeit": None, "werke": [], "sprachen": list(SPRACHEN),
+                              **embs},
+        "referenz_weg": {anker: "VoiceDesign", **{lg: f"Base-Klon aus {anker}" for lg in clips if lg != anker}},
+        "aehnlichkeit": {"de_en": _cos(embs.get("de"), embs.get("en"))},
+        "rechte": {"inhaber": "TAELLA", "laufzeit": None, "werke": [], "sprachen": list(clips),
                    "territorien": ["weltweit"]},
-        "mandant": None, "werke": [], "language_code": "", "datum": heute, "letzte_nutzung": heute,
+        "mandant": mandant, "werke": [], "language_code": "", "datum": heute, "letzte_nutzung": heute,
         "ttl": "1 Jahr ab letzter Nutzung", "einsatz": f"410 {werk}: {figur}",
     }
     with open(os.path.join(ziel, "steckbrief.json"), "w", encoding="utf-8") as f:
@@ -272,10 +299,7 @@ def uebernehmen(werk, figur, seed, wer=None, besetzen=True):
     reg = vr.laden()
     reg[name] = {k: v for k, v in steck.items() if k != "speaker_embedding"}
     vr.speichern(reg)
-    d["uebernommen"] = {"name": name, "seed": int(seed), "wann": manifest.jetzt(), "wer": wer}
-    _schreiben(werk, figur, d)
-    rc = besetzen_410(werk, figur, name, seed, wer) if besetzen else 0
-    return name, rc
+    return name
 
 
 def besetzen_410(werk, figur, name, seed, wer=None):
