@@ -7,16 +7,17 @@
   - „eigens entworfen" (Verlage): kein Katalog, auch der Erzähler wird entworfen. Jede Stimme wird gegen das ganze Archiv verglichen und für dieses Werk reserviert (`nur_werk`), dazu für Werke mit derselben `reihe` in book.json.
   - „Katalog zuerst" (Somnio): wie bisher. Entwürfe werden nur gegen fremde Exklusivstimmen verglichen, deren Name bleibt verborgen.
 - **Erzähler im Lauf:** Fehlt er in allen Sprachen, schlägt der Lauf ihn mit vor, auch bei reinen Hörbüchern. Fehlt er nur in einer Sprache, wählt weiter der Mensch.
-- **Tonhöhenprüfung** je Sprache: Mann 65–200 Hz, Frau 150–340, Kind 150–420 (aus dem Archiv abgeleitet). Verstoß → nächste Runde mit Hinweis, danach Mensch. Im Testwerk Alice Kap. 7 meldet sie jetzt Haselmaus (253 Hz) und Märzhase (216 Hz).
+- **Tonhöhenprüfung** je Sprache: Mann 65–200 Hz, Frau 150–340, Kind 150–270 (aus dem Archiv abgeleitet, Kind nach Hörbefund CK). Verstoß → nächste Runde mit Hinweis, danach Mensch. Im Testwerk Alice Kap. 7 meldet sie jetzt Haselmaus (253 Hz) und Märzhase (216 Hz).
 - **Regler „Casting automatisch"** (`auto`, Standard aus, auch bei Verlagen): hebt für dieses Werk die Regel „nie ohne CK-Probe voll vertonen" auf.
   - Startet mit Stage 410 in der Kette (`stimmen_lauf.kette`), besetzt Stimmen ohne Befund und bei reiner Nähe den besten Kandidaten (vermerkt), danach geht 410 auf frei.
   - Hält an bei Befunden zu Sprache, Tonhöhe, Archiv-Ähnlichkeit, fehlender Messung oder ungültigem Erzähler. Andere Befunde in 410 (z. B. Grundhaltung, doppelte Stimme) bleiben beim Menschen.
   - Freigegebene Castings werden nicht angefasst. Automatisch besetzte Stimmen tragen im Monitor „automatisch, nicht angehört".
 - **Ausweichen:** Bekommt der gewählte Kandidat erst durch später besetzte Figuren einen Befund, nimmt der Lauf einen anderen ohne Befund.
 - **Live-Test** (CK: „Ja, Lauf starten"): Testwerk `alice-kap7-automatik`, eigens entworfen + automatisch, Erzähler und 4 Figuren, DE+EN. 28 min, 0,19 $ (Schätzung 0,26, höchstens 0,42).
-  - Ohne Befund automatisch besetzt: Erzähler m_hoch_07, Hutmacher m_hoch_08, Alice k_06, Haselmaus m_mittel_18 (für das Testwerk reserviert). Nicht angehört.
+  - Ohne Befund automatisch besetzt: Erzähler m_hoch_07, Hutmacher m_hoch_08, Alice k_06, Haselmaus m_mittel_18 (für das Testwerk reserviert).
+  - **Hörbefund CK:** alle gut gelungen außer Alice (279/338 Hz, „zu hoch und piepsig"). Daraufhin Obergrenze Kinderstimme 420 → 270 Hz, Zielwert im Hinweis 280 → 230 Hz, Prompt für Kinder immer mit „never squeaky or shrill". Alice ist noch nicht neu entworfen.
   - Märzhase angehalten, 410 steht auf Mensch: 5 von 6 Kandidaten zu hoch für einen Mann (bis 348 Hz), der sechste ähnelt auf Englisch m_hoch_04 (0,21).
-  - Ursache: Der Steckbrief sagt „high-pitched", der Hinweis der zweiten Runde „clearly lower pitch"; beides steht im selben Prompt. Offen: bei Tonhöhen-Verstoß die Höhenangabe aus der Beschreibung nehmen.
+  - Ursache: Der Steckbrief sagt „high-pitched", der Hinweis der zweiten Runde „clearly lower pitch"; beides stand im selben Prompt. Behoben: Nach einem Tonhöhen-Verstoß fällt die Höhenangabe aus der Beschreibung (noch nicht live geprüft).
   - Der Archiv-Abgleich schlug bei 12 von 24 Kandidaten an; die Schwelle 0,30 braucht einen Hörvergleich.
 - **Nicht geeicht:** Archiv-Abstand 0,30 (Regler `--archiv-abstand`) und die Tonhöhengrenzen sind Startwerte aus Messungen, nicht aus Hörtests. Ob eine Stimme gut spielt, misst der Lauf nicht.
 - Cockpit-Server neu starten.

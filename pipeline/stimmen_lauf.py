@@ -64,7 +64,8 @@ REGLER_STD = {"eigene_stimme_ab": 30.0, "kandidaten": 3, "runden": 2, "probe_max
               "herkunft": None, "auto": False, "archiv_abstand": 0.30}
 ERZ = QD.ERZAEHLER                                     # Erzaehler als Rolle im Lauf (Name wie in 420)
 # Grundton-Bereich je Steckbrief (Hz). Archiv 13.12.2026: Maenner 87-198, Frauen 176-338, Kinder 153-333
-TONHOEHE = {"m": (65, 200, "Maennerstimme"), "w": (150, 340, "Frauenstimme"), "kind": (150, 420, "Kinderstimme")}
+TONHOEHE = {"m": (65, 200, "Maennerstimme"), "w": (150, 340, "Frauenstimme"), "kind": (150, 270, "Kinderstimme")}
+# Kind: CK hat Alice mit 279/338 Hz als zu hoch und piepsig verworfen (13.12.2026)
 # archiv_abstand: Startwert. Dieselbe Stimme de/en liegt im Median bei 0,23, die naechste fremde Archivstimme bei 0,30;
 # noch nicht am Gehoer geeicht.
 SPRACHE_P_MIN = 0.90        # saubere Archivclips: p 0,957-0,995 und CER <= 0,02 (Stichprobe 24 Clips, 13.12.2026)
@@ -269,6 +270,17 @@ def beschreibung_de(m, kurz=""):
     return ", ".join(t) + (f" – {kurz}" if kurz else "")
 
 
+_HOEHE = re.compile(r"\b(?:(?:very|slightly|somewhat|rather)\s+)?(?:(?:high|low)(?:er)?[- ]pitched|shrill|squeaky|piping|"
+                    r"(?:high|low|deep)(?=(?:,\s*|\s+)(?:and\s+)?(?:[\w-]+(?:,\s*|\s+)(?:and\s+)?){0,4}voice))\b,?\s*", re.I)
+
+
+def ohne_hoehe(text):
+    """Hoehenangaben aus der Beschreibung nehmen: Nach einem Tonhoehen-Verstoss widersprechen sie dem Hinweis."""
+    t = _HOEHE.sub("", text)
+    t = re.sub(r"\b(A|a) (?=[aeiou])", r"\1n ", re.sub(r"\b([Aa]) and ", r"\1 ", t))
+    return " ".join(t.split())
+
+
 def prompt_bauen(sb, notiz="", hinweise=(), vorgabe=None):
     """-> (prompt_en, entfernte Namen). Notiz steht vorn und hat Vorrang."""
     m = vr.normalisieren(sb.get("merkmale"))
@@ -277,12 +289,16 @@ def prompt_bauen(sb, notiz="", hinweise=(), vorgabe=None):
         basis = _merkmal_text(m)
     elif m["geschlecht"] in "wm":
         basis = f"{'Female' if m['geschlecht'] == 'w' else 'Male'} voice. {basis}"
+    if any(h.startswith("Unmistakably") for h in hinweise):
+        basis = ohne_hoehe(basis)
+    if m["alter"] == "kind":
+        basis += " A real child's natural speaking pitch, never squeaky or shrill."
     teile = []
     if notiz:
         n, w2 = namensfilter(notiz)
         weg += w2
         teile.append(f"DIRECTOR'S NOTE (highest priority, previous attempt was rejected): {n[:300]}.")
-    teile += [basis[:700]] + list(hinweise)[:4]
+    teile += [basis[:780]] + sorted(hinweise, key=lambda h: not h.startswith("Unmistakably"))[:4]
     return QD.prompt_voll(" ".join(teile)), weg
 
 
@@ -295,7 +311,8 @@ def hinweise_aus(kandidaten):
             if v["art"] == "tonhoehe":
                 h = {"m": "Unmistakably an adult man: clearly lower pitch, around 120 Hz, masculine resonance.",
                      "w": f"Unmistakably an adult woman: clearly {'higher' if v['zu_tief'] else 'lower'} pitch, around 210 Hz.",
-                     "kind": "Unmistakably a real child: light, high voice, around 280 Hz."}[v["soll"]]
+                     "kind": "Unmistakably a real child with a natural, relaxed speaking voice around 230 Hz"
+                             + ("." if v["zu_tief"] else ": clearly lower than before, never squeaky or shrill.")}[v["soll"]]
             elif v["art"] == "archiv":
                 h = "A highly individual, distinctive voice with an unusual timbre, unlike a typical audiobook narrator."
             elif v["art"] == "abstand" and ton:            # Richtung gibt die Tonhoehe vor, nicht der Nachbar
@@ -705,7 +722,8 @@ def kandidat_messen(ctx, f, k, gewaehlt):
     k["messwerte"], k["verstoesse"], k["unklar"] = messen(ctx, f, kand_embs(k), k["f0"], gewaehlt, k.get("sprache") or {},
                                                             k.get("f0_lg") or {ctx.anker: k["f0"]})
     eigene = [n for n, s in ctx.reg.items() if s.get("seed") == k["seed"]
-              and (s.get("herkunft_410") or {}).get("paket") == k["paket"]]          # schon archiviert: nicht gegen sich
+              and (s.get("herkunft_410") or {}).get("paket") == k["paket"]           # schon archiviert: nicht gegen sich
+              or ((s.get("herkunft_410") or {}).get("werk"), (s.get("herkunft_410") or {}).get("figur")) == (ctx.werk, f)]
     k["verstoesse"] += archiv_naechste(ctx, kand_embs(k), eigene)
     if k["fehlt"]:
         k["verstoesse"].append({"art": "clip", "text": f"Clip fehlt: {', '.join(k['fehlt'])}"})

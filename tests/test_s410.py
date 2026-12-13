@@ -915,6 +915,19 @@ class TStimmenLauf(unittest.TestCase):
         a = d["figuren"]["Alice"]
         self.assertEqual((a["status"], a["gewaehlt"], d["figuren"]["Hatter"]["status"]), ("vorschlag", "r1_s22", "vorschlag"))
 
+    def test_hoehenangabe_widerspricht_hinweis_nicht(self):
+        """13.12.2026: Maerzhase „high-pitched“ + Hinweis „lower pitch“ im selben Prompt; Alice 279/338 Hz zu piepsig."""
+        t = self.L.ohne_hoehe("A high-pitched, energetic male voice. A high, thin, and sleepy male voice. High spirits.")
+        self.assertEqual(t, "An energetic male voice. A thin, and sleepy male voice. High spirits.")
+        sb = {"merkmale": {"geschlecht": "m", "alter": "mittel"}, "stimm_beschreibung_en": "A high-pitched, energetic male voice."}
+        self.assertIn("high-pitched", self.L.prompt_bauen(sb)[0])
+        h = self.L.hinweise_aus([{"verstoesse": [{"art": "tonhoehe", "soll": "m", "zu_tief": False}]}])
+        self.assertNotIn("high-pitched", self.L.prompt_bauen(sb, hinweise=h)[0])
+        ctx = self.L.Ctx("w")
+        ctx.sb["Alice"] = {"merkmale": {"geschlecht": "w", "alter": "kind"}}
+        self.assertEqual([v["lg"] for v in self.L.tonhoehe(ctx, "Alice", {"de": 279, "en": 240})], ["de"])
+        self.assertIn("never squeaky", self.L.prompt_bauen(ctx.sb["Alice"])[0])
+
     def test_auto_bis_gate_frei(self):
         self.ohne_erzaehler(stimmen_regler={"auto": True})
         self.emb = lambda k, n: [0, 0, 0, 0, 0, 1] if k.startswith("erzae") else [0, 0, 1, 0, 0, 0]   # Figuren zu nah
