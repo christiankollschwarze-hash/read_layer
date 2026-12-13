@@ -3,13 +3,14 @@
 ## Redetrennung 420 → 430/503 → 511: Punkte 1 bis 5 im Code (13.12.2026, CK: „Ja, 1 bis 5 umsetzen")
 
 - **Kein Werk neu gebaut, 0 $.** Sicherung `archive/2026-12-13_redetrennung/`, Messung in `docs/BERICHT_redetrennung_2026-12-13.md`.
-- **1 Nachvertonung:** `s503.nachvertonen` schneidet Mischsätze in ihre Abschnitte; ohne sichere Kanten bleibt der Satz offen. Alte defekte Clips repariert 500 mit `--neu-schneiden` aus der vorhandenen Aufnahme. 511 startet nicht, solange Abschnitte nicht zur Aufnahme passen, und meldet `gesamtdauer`.
+- **1 Nachvertonung:** `s503.nachvertonen` schneidet Mischsätze in ihre Abschnitte; ohne sichere Kanten bleibt der Satz offen. Alte defekte Clips repariert 500 mit `--abschnitte-reparieren` (nur diese Sätze, 0 $); mit `--nachvertonen` spricht Fish unvollständige Aufnahmen neu (kostet). 511 startet nicht, solange Abschnitte nicht zur Aufnahme passen, und meldet `gesamtdauer`.
 - **2 Kanten (`pipeline/kanten.py`):** Schnitt in der Pause hinter dem echten Wortende. Auffällige Kanten mit Stimmwechsel misst MMS_FA lokal nach (Thief rund 900, dauert). Aus mit `READLAYER_KANTEN_FA=aus`. Uneinig und keine Pause → `kante_unsicher` in der Hörliste.
 - **3 Wortprüfung (`pipeline/abschnitt_pruefung.py`):** nach der VC je Abschnitt gehörte gegen geschriebene Wörter, Fehler in der Hörliste 510 mit Knopf zum Schnitt-Monitor. Große Läufe rechnet Whisper auf Modal, Kosten stehen in der Schätzung von 511. Noch nicht an einem echten VC-Lauf erprobt.
 - **4 Trennregel (`pipeline/einschub.py`, `redegrenzen.py`):** Nebensätze, Abkürzungen, mehr Verben, fr/es/it. Unklare Sätze (`grenze_unklar`) bekommen beim Lauf von 420 einen Modellvorschlag, nur zeichengenau übernommen, gespeichert in `work/420_redegrenzen.json`; die Kennung bleibt. Filter „Redegrenze unklar" im Figuren-Lektorat. Das Modell ist noch nicht echt gefragt worden.
 - **5 Feste Abschnitte:** `id` und Zeichenposition `c` ab 420, dieselbe ID in 430, 500 und 511. 710 gibt der App den Sprecherwechsel aus den Wortzeiten 530 statt nach Zeichenzahl (Format gleich).
-- **Messung:** falsche Wörter 16 → 3, angeschnittene 24 → 4 (488 Kanten). Alle 34 doppelten Sätze und 13 kurzen Clips lassen sich ohne neue Aufnahme reparieren (rechnerisch, nicht angehört).
+- **Messung:** falsche Wörter 16 → 3, angeschnittene 24 → 4 (488 Kanten). Von den 42 defekten Nachvertonungen sind 35 ohne neue Aufnahme schneidbar, 7 müssen neu gesprochen werden (Liste im Bericht).
 - **Achtung:** Ein neuer Lauf von 420 ordnet Sätze, deren Grenzen sich ändern, neu zu (Monte Cristo rund 120, Thief 15) und fragt das Modell, kostet also etwas. Altwerke nur nach Freigabe. Christmas Carol und Thief stoppen in 511, bis 500 neu geschnitten ist.
+- **Christmas Carol (CK: „Ja, weitermachen“):** 9 von 11 Sätzen in 500 neu geschnitten, `c001_00462_s` und `c003_00336_dl` (DE) brauchen eine neue Aufnahme. 510 bis 710 noch nicht gelaufen, App und Mockup zeigen die alte Fassung. Sicherung `archive/2026-12-13_cc_reparatur/`. Ziel: überarbeitete Fassung in App und Mockup.
 - **Offen:** Reparatur in den Werken und VC (Modal, Preis vorher), Testkapitel, Punkte 6 und 7. Cockpit-Server neu starten.
 
 

@@ -157,6 +157,23 @@ class TKanten(unittest.TestCase):
         self.assertIsNone(K.spannen_fehler(sp, b - a))
         self.assertAlmostEqual(sum(s["b"] - s["a"] for s in sp), b - a, delta=0.01)
 
+    def test_rahmen_oder_worte_nicht_gesprochen(self):
+        """Christmas Carol 13.12.2026: Fish laesst den Rahmen oder Teile des Satzes weg; MMS_FA verteilt die Woerter dann falsch."""
+        x = np.concatenate([ton(1.0), stille(0.4), ton(0.8, 300), stille(0.3)])
+        ohne = [(0.0, 0.4, .9), (0.5, 1.0, .9), (1.4, 1.7, .8), (1.8, 2.2, .8)]
+        alt, K.ausrichten = K.ausrichten, lambda x_, sr, w: ohne if len(w) == 4 else \
+            [(0.0, 0.1, .1), (0.1, 0.4, .1), (0.4, 0.6, .2), (0.6, 1.0, .2)] + ohne[2:]
+        try:
+            a, b, k, _w = K.satz_schneiden(x, SR, self.BT, "Scrooge says:", [])
+            self.assertEqual(a, 0.0)                                          # nichts als Rahmen abgeschnitten
+            self.assertAlmostEqual(k[0], 1.2, delta=0.03)
+            lang = np.concatenate([x, ton(1.0)])                              # Satz ein zweites Mal gesprochen
+            self.assertIsNone(K.satz_schneiden(lang, SR, self.BT, "Scrooge says:", []))
+            ohne[2:] = [(1.4, 1.7, .2), (1.8, 2.2, .3)]                       # "said Scrooge" fehlt in der Aufnahme
+            self.assertIsNone(K.satz_schneiden(x, SR, self.BT, "Scrooge says:", []))
+        finally:
+            K.ausrichten = alt
+
     def test_ohne_brauchbare_zeiten_nicht_trennen(self):
         w = [{"w": "Scrooge", "a": 0.0, "b": 0.4}, {"w": "says", "a": 0.5, "b": 1.0}, {"w": "Half", "a": 1.6, "b": 2.08},
              {"w": "past", "a": 2.08, "b": 2.08}, {"w": "said", "a": 2.08, "b": 2.08}, {"w": "Scrooge", "a": 2.08, "b": 2.08}]
@@ -192,6 +209,29 @@ class TKanten(unittest.TestCase):
             K.ausrichten, K.verfuegbar = alt
 
 
+class TReparatur(unittest.TestCase):
+    def test_nur_defekte_nachvertonte(self):
+        sp = [{"id": "a", "a": 0.0, "b": 2.0}, {"id": "b", "a": 0.0, "b": 2.0}]
+
+        class M(dict):
+            def speichern(self):
+                pass
+        m = M({"de/x": {"q": "nachvertont", "spannen": sp, "dauer": 2.0}, "de/y": {"q": "neu", "spannen": sp, "dauer": 2.0},
+               "de/z": {"q": "nachvertont", "spannen": sp, "dauer": 2.0}})
+        bt = [dict(b, tid=t) for t in "xyz" for b in TKanten.BT]
+        p = {"bloecke": [{"tids": list("xyz"), "beitraege": bt}]}
+        ruf, alt = [], V._rep_wiederherstellen
+        V._rep_wiederherstellen = lambda w, lg, t, adir, m_, teil: ruf.append((t, len(teil))) or t == "x"
+        try:
+            self.assertEqual(V.abschnitte_reparieren("w", "de", p, m, "d"), ({"z": "abschnitte"}, 1))
+            self.assertEqual(ruf, [("x", 2), ("z", 2)])
+            ruf.clear()
+            V.abschnitte_reparieren("w", "de", p, m, "d", {"x"})
+            self.assertEqual(ruf, [("x", 2)])
+        finally:
+            V._rep_wiederherstellen = alt
+
+
 class T511(unittest.TestCase):
     RG_ = {"dauer_min": 0.7, "dauer_max": 1.5, "ueberblend_ms": 12, "lautheit": False, "naht_db": 99}
 
@@ -209,6 +249,24 @@ class T511(unittest.TestCase):
         self.assertIsNotNone(u["grund"])
         u = AP.urteil([("a", "“Come in here at once!”", ""), ("b", "said Scrooge.", "said Scrooge")], "en")
         self.assertEqual(u["grund"], "wort_fehlt")
+
+
+class TWortpruefungFehlalarm(unittest.TestCase):
+    """Gehoertes aus Christmas Carol, 13.12.2026 (Whisper small)."""
+
+    def test_schreibweise_ist_kein_fehler(self):
+        for lg, t in (("de", [("a", "„Heute nacht!“", "Heute Nacht!"), ("b", "rief Scrooge.", "Riefsgrutsch.")]),
+                      ("de", [("a", "„Nun, es ist unmöglich“", "Nun, es ist unmöglich."), ("b", ", sagte Scrooge,", "sagt es Krutsch.")]),
+                      ("en", [("a", '"Half-past!"', "Half past."), ("b", "said Scrooge.", "set Scrooge.")]),
+                      ("en", [("a", '"Bed-curtains!"', "bed curtains")]),
+                      ("en", [("a", '"Thank\'ee,"', "Thank you."), ("b", "said Scrooge.", "said Scrooge.")])):
+            self.assertIsNone(AP.urteil(t, lg)["grund"], t)
+
+    def test_echte_fehler_bleiben(self):
+        for lg, t in (("de", [("a", "sagte der Geist,", "Zackt!"), ("b", "„nichtsdestoweniger.“", "Nichts desto weniger.")]),
+                      ("de", [("a", "»Ha, ha!«", "Neffe."), ("b", "lachte Scrooges Neffe.", "Haha, lachte Scrooge-Sneffe.")]),
+                      ("en", [("a", '"Half-past!"', ""), ("b", "said Scrooge.", "set Scrooge.")])):
+            self.assertIsNotNone(AP.urteil(t, lg)["grund"], t)
 
 
 class T710(unittest.TestCase):

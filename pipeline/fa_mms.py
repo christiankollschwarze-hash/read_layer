@@ -83,7 +83,7 @@ class Aligner:
             spans = spans[0]
         return emission, spans
 
-    def ausrichten(self, pfad, woerter):
+    def ausrichten(self, pfad, woerter, mit_guete=False):
         """woerter = Liste von Lautwoertern (str). Gibt [(t0,t1)] je Wort zurueck,
         None fuer Woerter, die das Modell nicht darstellen kann."""
         brauchbar = [i for i, w in enumerate(woerter)
@@ -103,6 +103,9 @@ class Aligner:
             t1 = faktor * sp[-1].end / self.sr
             if t1 > t0:
                 ergebnis[pos] = (t0, t1)
+                if mit_guete:                              # mittlere Trefferwahrscheinlichkeit der Laute (0..1)
+                    n = sum(q.end - q.start for q in sp) or 1
+                    ergebnis[pos] += (sum(q.score * (q.end - q.start) for q in sp) / n,)
         return ergebnis
 
 

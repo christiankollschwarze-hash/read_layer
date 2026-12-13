@@ -289,12 +289,15 @@ Punkte 1 bis 5 kosten in der Entwicklung nichts. Reparatur und VC-Vergleich lauf
 |---|---:|---:|
 | Wort auf der falschen Seite (488 Kanten) | 16 | 3 |
 | Wort angeschnitten (488 Kanten) | 24 | 4 |
-| Mischsätze mit falschen Abschnitten | 34 | 0 |
-| Zu kurze nachvertonte Clips | 13 | 0 |
+| Mischsätze mit falschen Abschnitten | 34 | 6 (Aufnahme unbrauchbar) |
+| Zu kurze nachvertonte Clips | 13 | 1 (Aufnahme unbrauchbar) |
 
 - Die 488 Kanten stammen überwiegend aus Verdachtsfällen und sind mit MMS_FA gemessen, das auch die neue Regel benutzt. Die Zahlen zeigen die Wirkung, sind aber keine unabhängige Prüfung.
 - Unabhängig sind die 384 Handschnitte von CK: Abweichungen über 0,2 s gehen von 14 auf 11 zurück. Die neue Regel verschiebt dort 3 Kanten, alle näher an den Handschnitt.
-- Die 34 Sätze und 13 Clips sind an den vorhandenen Aufnahmen rechnerisch neu geschnitten, nicht angehört.
+- **Berichtigt am Abend:** Zuerst galten alle 34 Sätze und 13 Clips (zusammen 42) als reparierbar. Beim Abhören mit Whisper waren mehrere Schnitte falsch: Fish hatte den Hilfstext oder Teile des Satzes nicht gesprochen, und MMS_FA verteilte die Wörter trotzdem. Jetzt zählt die Trefferquote je Abschnitt. 35 Sätze sind schneidbar, 7 müssen neu gesprochen werden:
+  - Christmas Carol DE `c001_00462_s` („sagte der Geist“ fehlt), `c003_00336_dl` (zweimal gesprochen)
+  - Thief DE `c007_00042_s`, `c007_00061_dl`; Thief EN `c003_00243_dl`, `c007_00042_s`, `c009_00092_s`
+- Christmas Carol: 9 der 11 Sätze sind in Stufe 500 neu geschnitten und mit Whisper je Abschnitt geprüft.
 
 ## Anhang: vollständige Satzlisten
 

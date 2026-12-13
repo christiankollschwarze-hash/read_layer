@@ -6,19 +6,30 @@ Wirkungsweise: Figurenabschnitt = VC-Ergebnis, Erzaehlerabschnitt = Stueck aus d
               Ergebnis work/_510/<lg>/wortpruefung.json (Schluessel = Hash von Text und Audio, Wiederholung 0 $).
 Aufrufer:     pipeline/s511_vc_fish.run -> Hoerliste 510 und Schnitt-Monitor.
 """
+import difflib
 import os
+import re
 
 from config import config
 from pipeline import manifest, mock
 
 VERSION = 1
+AEHNLICH_MIN = 0.5           # Buchstabenfolge eines Abschnitts gegen das Gehoerte
 GRUND = {"wort_seite": "Wort in der falschen Stimme", "wort_fehlt": "Wörter fehlen", "wort_zuviel": "Wörter zu viel/doppelt"}
 
 
 def _woerter(text, lg):
     from pipeline import s503_vertonung_fish as s503
-    roh = [{"w": w, "a": 0.0, "b": 0.0} for w in s503._klartext(text).split()]
+    roh = [{"w": w, "a": 0.0, "b": 0.0} for w in re.sub(r"(?<=\w)[-‐‑](?=\w)", " ", s503._klartext(text)).split()]
     return [n for n in (s503._wort(w["w"]) for w in s503._ziffern_als_woerter(roh, lg)) if n]
+
+
+def _klingt_gleich(soll, ist):
+    """Abschnitt als Buchstabenfolge aehnlich und nicht laenger: Whisper schreibt Namen und kurze Woerter oft anders
+    ("sagte Scrooge" -> "sagt es Krutsch"), das ist kein Fehler im Schnitt."""
+    a, b = "".join(soll), "".join(ist)
+    return bool(a and b) and len(b) <= 1.4 * len(a) + 1 and \
+        difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() >= AEHNLICH_MIN
 
 
 def urteil(teile, lg):
@@ -37,6 +48,9 @@ def urteil(teile, lg):
     for i, t in enumerate(teile):
         n = [a for a, (_w, q) in enumerate(soll) if q == i]
         tr = sum(1 for a in n if a in zu)
+        if i not in {soll[a][1] for a, b in zu.items() if soll[a][1] != ist[b][1]} \
+                and _klingt_gleich([w for w, q in soll if q == i], [w for w, q in ist if q == i]):
+            continue
         laut = s503._ist_laut(t[1])                        # "Hm!", "Ahem!": Whisper schreibt Laute oft nicht auf
         if n and not laut and (tr / len(n) < s503.NICHT_GEHOERT if len(n) >= 4 else tr == 0):
             fehlt.append(t[0])

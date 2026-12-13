@@ -13,6 +13,8 @@ import tempfile
 from pipeline import manifest, mock
 
 AN = os.environ.get("READLAYER_KANTEN_FA", "an") != "aus"
+GUETE_MIN = 0.5             # MMS_FA-Trefferguete: gesprochener Text 0.59-1.0, fehlender 0.0-0.33 (42 Aufnahmen)
+REST_MAX_S = 0.6            # so viel Klang darf neben dem Satz uebrig bleiben (sonst doppelt gesprochen)
 TEMPO_CLIP = 22.0           # Buchstaben/s der Sprechzeit
 RAND_CLIP_S = 0.45          # Raender eines nachvertonten Clips (0.15 + 0.3)
 TOL_S = 0.03                # FA-Raster 20 ms
@@ -27,7 +29,7 @@ def verfuegbar():
 
 
 def ausrichten(x, sr, woerter):
-    """MMS_FA: Audio x + Lautwoerter -> [(a, b) | None] in s; None = nicht nutzbar (Werkzeug fehlt, Text passt nicht)."""
+    """MMS_FA: Audio x + Lautwoerter -> [(a, b, guete) | None] in s; None = nicht nutzbar (Werkzeug fehlt, Text passt nicht)."""
     global _AL, AN
     if not verfuegbar() or not woerter:
         return None
@@ -44,7 +46,7 @@ def ausrichten(x, sr, woerter):
     os.close(fd)
     try:
         s503._schreiben(p, x)
-        return _AL.ausrichten(p, woerter)
+        return _AL.ausrichten(p, woerter, mit_guete=True)
     except Exception as e:
         print(f"[kanten] Fenster nicht ausgerichtet ({type(e).__name__}: {str(e)[:100]})", flush=True)
         return None
@@ -187,6 +189,17 @@ def _fenster(beitraege, k, whisper, g, ges):
 
 
 # ============================================================ Nachvertonter Satz (Rahmen + Abschnitte)
+def _guete(z):
+    """Mittlere Trefferguete (Zeiten ohne Guete, z. B. Whisper: 1.0; nichts gefunden: 0.0)."""
+    q = [w[2] if len(w) > 2 else 1.0 for w in z if w]
+    return sum(q) / len(z) if z and q else 0.0
+
+
+def _klang_s(pegel, a, b):
+    from pipeline import s503_vertonung_fish as s503
+    return 0.01 * sum(1 for p in pegel[max(0, int(a / 0.01)):max(0, int(b / 0.01))] if p >= s503.PAUSE_DB)
+
+
 def satz_schneiden(x, sr, beitraege, rahmen, whisper, lg=None):
     """Audio eines einzeln nachvertonten Satzes -> (a_s, b_s, [kanten_s], weg) oder None (nicht sicher trennbar).
     Text ist bekannt: MMS_FA ueber den ganzen Schnipsel; ohne MMS_FA die Whisper-Zeiten, wenn sie brauchbar sind."""
@@ -198,8 +211,11 @@ def satz_schneiden(x, sr, beitraege, rahmen, whisper, lg=None):
     ges = len(x) / sr
     if not all(teile):
         return None
-    z = ausrichten(x, sr, rw + [w for t in teile for w in t])
+    alle = [w for t in teile for w in t]
+    z = ausrichten(x, sr, rw + alle)
     weg = "fa"
+    if z and rw and _guete(z[:len(rw)]) < GUETE_MIN:          # Fish hat den Rahmen nicht gesprochen -> ohne ihn messen
+        z, rw = ausrichten(x, sr, alle), []
     if not z:
         z, weg = _whisper_zeiten(rw, teile, whisper), "whisper"
     if not z:
@@ -209,9 +225,12 @@ def satz_schneiden(x, sr, beitraege, rahmen, whisper, lg=None):
     for t in teile:
         w = [q for q in z[pos:pos + len(t)] if q]
         pos += len(t)
-        if not w:
-            return None
+        if not w or _guete(z[pos - len(t):pos]) < GUETE_MIN:
+            return None                                   # Woerter fehlen in der Aufnahme
         raender.append((w[0][0], w[-1][1]))
+    if weg == "fa" and (_klang_s(pegel, raender[-1][1] + 0.3, ges) > REST_MAX_S
+                        or not rw and _klang_s(pegel, 0.0, raender[0][0] - 0.1) > REST_MAX_S):
+        return None                                       # Satz doppelt oder etwas anderes gesprochen
     r_ende = max([q[1] for q in z[:len(rw)] if q] or [0.0])
     if rw:
         a = _schnitt(x, sr, pegel, r_ende, raender[0][0])

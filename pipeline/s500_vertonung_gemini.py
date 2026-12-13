@@ -771,7 +771,8 @@ def _regler_gueltig(rg):
 
 # ============================================================ Lauf
 def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, neu=False, probe=None,
-        kosten_freigeben=None, trocken=False, neu_schneiden=False, schnitt_hand=None):
+        kosten_freigeben=None, trocken=False, neu_schneiden=False, schnitt_hand=None,
+        reparieren=False, nachvertonen_ok=False):
     wer = wer or "pipeline"
     g = gate.Gate(werk, STAGE, ruecksprung="500", wer=wer)
     b = bestellung.lesen(werk)
@@ -824,7 +825,8 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
         from pipeline import s503_vertonung_fish as s503
         return s503.run(werk, g, b, rg, c, data, m, wer, saetze=saetze, kapitel=kap, nur_lang=nur_lang, neu=neu,
                         probe=probe, kosten_freigeben=kosten_freigeben, trocken=trocken, sprachen=fish_lg,
-                        neu_schneiden=neu_schneiden, schnitt_hand=schnitt_hand)
+                        neu_schneiden=neu_schneiden, schnitt_hand=schnitt_hand,
+                        reparieren=reparieren, nachvertonen_ok=nachvertonen_ok)
 
     # ---- Planung je Sprache
     plan, je_sprache = {}, {}
@@ -1235,6 +1237,10 @@ def main(argv=None):
                     help="Schnitt-Monitor: JSON {lg, block, grenzen} - Kanten eines Fish-Blocks von Hand, Block neu schneiden")
     ap.add_argument("--neu-schneiden", action="store_true",
                     help="Fish: vorhandene Bloecke mit gespeicherten Whisper-Woertern neu schneiden (ohne Neuvertonung)")
+    ap.add_argument("--abschnitte-reparieren", action="store_true",
+                    help="Fish: nur nachvertonte Saetze mit falschen Abschnitten neu schneiden (mit --satz: Auswahl); 0 $")
+    ap.add_argument("--nachvertonen", action="store_true",
+                    help="mit --abschnitte-reparieren: Saetze mit unvollstaendiger Aufnahme neu sprechen lassen (Fish, kostet)")
     ap.add_argument("--kosten-freigeben", action="append", metavar="[LG=]USD")
     ap.add_argument("--annehmen", action="append", metavar="ID")
     ap.add_argument("--grund")
@@ -1279,6 +1285,7 @@ def main(argv=None):
         g = run(a.werk, wer, regler=regler, saetze=a.satz, kapitel=a.kapitel.split(",") if a.kapitel else None,
                 nur_lang=a.lang if not a.annehmen or a.satz or a.neu else None, neu=a.neu, probe=a.probe,
                 kosten_freigeben=kf, trocken=a.trocken, neu_schneiden=a.neu_schneiden,
+                reparieren=a.abschnitte_reparieren, nachvertonen_ok=a.nachvertonen,
                 schnitt_hand=json.load(open(a.schnitt_hand, encoding="utf-8")) if a.schnitt_hand else None)
     except gate.GateHalt as e:
         print(e)

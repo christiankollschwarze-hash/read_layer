@@ -1148,6 +1148,29 @@ def _rep_wiederherstellen(werk, lg, tid, adir, m, beitraege=None):
     return True
 
 
+def abschnitte_reparieren(werk, lg, p, m, adir, saetze=None):
+    """--abschnitte-reparieren (13.12.2026): nur nachvertonte Saetze mit falschen Abschnitten oder zu kurzem Clip aus ihrer
+    gespeicherten Aufnahme neu schneiden (saetze = Auswahl). Alle anderen Clips bleiben unberuehrt, 0 $. Fehlen in der
+    Aufnahme Woerter, bleibt der Satz im Befund 'abschnitte'; neu gesprochen wird er nur mit --nachvertonen (Fish, kostet).
+    -> (befund, n)."""
+    befund, n = {}, 0
+    for b_ in p["bloecke"]:
+        for t in b_["tids"]:
+            e = m.get(f"{lg}/{t}") or {}
+            if e.get("q") != "nachvertont" or saetze and t not in saetze:
+                continue
+            teil = [bt for bt in b_["beitraege"] if bt["tid"] == t]
+            if not kanten.spannen_fehler(e.get("spannen"), e.get("dauer")) and not kanten.zu_kurz(teil, e.get("dauer")):
+                continue
+            if _rep_wiederherstellen(werk, lg, t, adir, m, teil):
+                n += 1
+            else:
+                befund[t] = "abschnitte"
+    m.speichern()
+    print(f"[503] {lg}: {n} nachvertonte Saetze in Abschnitte geschnitten, {len(befund)} offen", flush=True)
+    return befund, n
+
+
 def schneiden_neu(werk, lg, p, m, adir, nur_block=None):
     """--neu-schneiden (04.12.2026): vorhandene Block-WAVs + gespeicherte Whisper-Woerter frisch schneiden, ohne Fish
     und ohne neuen Whisper-Lauf. Nur aktuelle Bloecke (Blockhash passt); bereits nachvertonte Saetze bleiben, wenn der
@@ -1197,7 +1220,8 @@ def schneiden_neu(werk, lg, p, m, adir, nur_block=None):
 
 
 def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=None, neu=False, probe=None,
-        kosten_freigeben=None, trocken=False, sprachen=None, neu_schneiden=False, schnitt_hand=None):
+        kosten_freigeben=None, trocken=False, sprachen=None, neu_schneiden=False, schnitt_hand=None,
+        reparieren=False, nachvertonen_ok=False):
     """Stage 500 fuer Sprachen mit Motor fish (aus s500.run aufgerufen, Gate g dort angelegt und vorgeprueft)."""
     from pipeline import s500_vertonung_gemini as s500
     regie = s430.laden(werk) or {}
@@ -1238,7 +1262,7 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
         plan[lg] = p
     if schnitt_hand:                                     # Schnitt-Monitor: Kanten eines Blocks von Hand
         neu_schneiden = True
-    if neu_schneiden:                                   # nur schneiden: nichts neu vertonen (Nachvertonung separat)
+    if neu_schneiden or reparieren:                     # nur schneiden: nichts neu vertonen (Nachvertonung separat)
         for p in plan.values():
             p["offen"], p["usd"] = [], 0.0
     usd = round(sum(p["usd"] for p in plan.values()), 4)
@@ -1279,7 +1303,12 @@ def run(werk, g, b, rg, c, data, m, wer, saetze=None, kapitel=None, nur_lang=Non
     ausfall = None
     for lg, p in plan.items():
         befund, n_bl = {}, 0
-        if neu_schneiden and not trocken:
+        if reparieren and not trocken:
+            befund, n_bl = abschnitte_reparieren(werk, lg, p, m, s500.audio_dir(werk, lg), set(saetze or ()))
+            if nachvertonen_ok and befund:
+                befund = {t: "nicht_gehoert" for t in befund}
+                nachvertonen(werk, lg, p, p["info"], m, s500.audio_dir(werk, lg), befund)
+        elif neu_schneiden and not trocken:
             usage_log.set_context(werk, "500", sprache=lg)
             nb = None
             if schnitt_hand and schnitt_hand.get("lg") == lg:

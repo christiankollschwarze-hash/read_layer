@@ -294,7 +294,7 @@ def run(werk, g, b, rg, c, m500, m, ent, wer, ziele, saetze=None, kapitel=None, 
         if p["schief"]:
             s510._pf(g, trocken, f"abschnitte_{lg}", False, ruecksprung="500",
                      text=f"{lg}: {len(p['schief'])} Saetze, deren Abschnitte nicht zur Aufnahme passen {p['schief'][:4]} "
-                          f"– 500 mit --neu-schneiden --lang {lg} (0 $), sonst waeren sie mehrfach zu hoeren")
+                          f"– 500 mit --abschnitte-reparieren --lang {lg} (0 $), sonst waeren sie mehrfach zu hoeren")
         plan[lg] = p
     usd = round(sum(p["usd"] for p in plan.values()), 4)
     g.metrik("kosten_usd", usd)
