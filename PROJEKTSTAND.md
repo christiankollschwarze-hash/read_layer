@@ -16,11 +16,12 @@
   - Behoben: 511 überspringt Abschnitte ohne Ton, `overlay_gpu.py` überspringt unlesbare Dateien, `vc_modal.py` baut Fehlendes ein zweites Mal, 511 hält solche Sätze offen und stoppt (`vc_fehlt_<lg>`).
   - Christmas Carol: alle 165 Sätze neu gebaut, auffällig DE 4 statt 168. Monte Cristo unverändert, nur nach Freigabe.
   - Rest: `c004_00503_s` („Kommt doch zu mir.«“) gehört laut Zeichen zur Rede, liegt in 420 aber beim Erzähler.
-- **Stand:** Gate 510 am 13.12. von CK freigegeben. 520 hat alle Endfassungen gebaut (0 $) und steht auf Mensch: 8 verdächtige Einträge kurzer Ausrufe, 7 davon unverändert seit der Freigabe vom 12.12., neu nur `c003_00153_s` („Nun!“, 0,1 dB lauter). Hörseite `Claude outputs/cc_reparatur/hoerseite_520.html`. Kosten bisher 0,26 $.
-- **Befund Lautheit (werkweit, schon vorher so):** Hörspielsätze mit Figur und Erzähler liegen im Median 4 bis 5 dB unter reinen Sätzen, einzelne bis 9 dB unter dem Hörbuch. Nicht geändert.
-- **Nach Freigabe 520:** 530, 540, dann 650, 620/630 (Audio, 11 Hörbuchsätze geändert), 700, 710.
-- **Ausgeliefert ist noch die alte Fassung.** Danach 520 bis 540 und 710 an Mockup und App-Cloud.
-- **Offen:** Reparatur in den Werken und VC (Modal, Preis vorher), Testkapitel, Punkte 6 und 7. Cockpit-Server neu starten.
+- **Ausgeliefert (13.12.2026):** Überarbeitete Fassung von Christmas Carol liegt in Mockup und App-Cloud (je 5.475 Dateien, MD5 gleich, 434 neu). Alle 169 geänderten deutschen Hörspielsätze dort nachgeprüft. Kosten gesamt 0,30 $.
+- **Gates, von CK am 13.12. freigegeben:** 510, 520, 530 direkt; 540 und 650 unter der Bedingung „nichts Neues oder Schlechteres als am 12.12.“ (erfüllt). Danach 620/630/700/710 automatisch frei.
+- **540 besser:** Scrooge und Bob Cratchit im Deutschen jetzt vom Erzähler getrennt (ECAPA 0,84 und 0,63; vorher 0,60 und 0,32). Weiter zu nah: Fred (DE, EN), Mrs. Cratchit und Ghost of Christmas Present (EN).
+- **Befund Lautheit (werkweit, schon vorher so):** Hörspielsätze mit Figur und Erzähler liegen im Median 4 bis 5 dB unter reinen Sätzen, einzelne bis 9 dB unter dem Hörbuch. Nicht geändert, von CK so freigegeben.
+- **Sicherung der alten Fassung:** `archive/2026-12-13_cc_reparatur/`.
+- **Offen:** Monte Cristo DE (300 Sätze ohne VC), Thief (Reparatur), Punkte 6 und 7. Preis vorher nennen, nur nach Freigabe. Cockpit-Server neu starten.
 
 
 ## Redetrennung 420 → 430/503 → 511: Schritt 1 geprüft (13.12.2026, CK: Prompt „Wörtliche Rede sauber trennen")
