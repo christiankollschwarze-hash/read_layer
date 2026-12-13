@@ -19,6 +19,12 @@ Ablauf je Figur (Sprachen = alle bestellten Audiosprachen aus book.json):
   6. Probe: laengste zusammenhaengende Passage der Figur (<= probe_max_s), dazu eine kurze Stelle mit Regieanweisung
      aus 430, falls vorhanden. Gesprochen von Qwen Base aus der Referenz der Figur; Cache work/_probe/stimmen.
 
+Stimmenherkunft (Regler `herkunft`, 13.12.2026): "eigen" = kein Katalog, auch der Erzaehler wird entworfen, jede Stimme
+haelt Abstand zum ganzen Archiv (archiv_abstand) und ist danach fuer dieses Werk (bzw. seine Reihe) reserviert;
+"katalog" = Katalog zuerst. Ohne Wahl: Kundenwerk eigen, sonst katalog. Fehlt der Erzaehler, schlaegt der Lauf ihn mit vor.
+Casting automatisch (Regler `auto`, Standard aus): Der Lauf startet mit Stage 410 in der Kette, besetzt alles ohne Befund
+und bei reiner Naehe den besten Kandidaten; Sprache, Tonhoehe, Archiv-Aehnlichkeit oder fehlende Messung -> Mensch.
+
 Ablage: work/410_stimmen.json. casting.json aendert nur die Freigabe (ueber s410_casting, mit Protokoll); Figuren mit
 freigegebener oder von Hand gesetzter Stimme fasst der Lauf nicht an (H-6).
 
@@ -29,7 +35,7 @@ CLI: py -3.11 -m pipeline.stimmen_lauf <werk> lauf [--figur F]... [--trocken] [-
      ... katalog FIGUR --stimme NAME   Katalogstimme statt Design
      ... erzaehler FIGUR               Erzaehler spricht die Figur
 Regler (book.json stimmen_regler): --eigene-stimme-ab M:SS  --kandidaten N  --runden N  --probe-max-s S
-     --tempo LG=Z/S  --katalog-auto an|aus  --erzwingen FIGUR  --keine FIGUR  --automatik FIGUR (Override weg)
+     --tempo LG=Z/S  --herkunft eigen|katalog|standard  --auto an|aus  --archiv-abstand D  --katalog-auto an|aus  --erzwingen FIGUR  --keine FIGUR  --automatik FIGUR (Override weg)
 Exit: 0 fertig, 2 Stopp, 3 Mensch, 1 Fehler.
 """
 import argparse
@@ -54,7 +60,13 @@ SCHEMA = 1
 TEMPO_STD = {"de": 13.3, "en": 13.7}
 TEMPO_SONST = 13.5
 REGLER_STD = {"eigene_stimme_ab": 30.0, "kandidaten": 3, "runden": 2, "probe_max_s": 30.0, "tempo": {},
-              "katalog_auto": False, "katalog_schwelle": 70, "erzwingen": [], "keine": []}
+              "katalog_auto": False, "katalog_schwelle": 70, "erzwingen": [], "keine": [],
+              "herkunft": None, "auto": False, "archiv_abstand": 0.30}
+ERZ = QD.ERZAEHLER                                     # Erzaehler als Rolle im Lauf (Name wie in 420)
+# Grundton-Bereich je Steckbrief (Hz). Archiv 13.12.2026: Maenner 87-198, Frauen 176-338, Kinder 153-333
+TONHOEHE = {"m": (65, 200, "Maennerstimme"), "w": (150, 340, "Frauenstimme"), "kind": (150, 420, "Kinderstimme")}
+# archiv_abstand: Startwert. Dieselbe Stimme de/en liegt im Median bei 0,23, die naechste fremde Archivstimme bei 0,30;
+# noch nicht am Gehoer geeicht.
 SPRACHE_P_MIN = 0.90        # saubere Archivclips: p 0,957-0,995 und CER <= 0,02 (Stichprobe 24 Clips, 13.12.2026)
 SPRACHE_CER_MAX = 0.15
 KATALOG_VERSUCHE = 3        # so viele passende Katalogstimmen gehen hoechstens in die Sprachpruefung
@@ -108,9 +120,16 @@ def sekunden(t):
 
 def regler_anwenden(rg, a):
     rg = json.loads(json.dumps(rg))
-    for k in ("eigene_stimme_ab", "kandidaten", "runden", "probe_max_s", "katalog_auto", "katalog_schwelle"):
+    for k in ("eigene_stimme_ab", "kandidaten", "runden", "probe_max_s", "katalog_auto", "katalog_schwelle", "auto",
+              "archiv_abstand"):
         if a.get(k) is not None:
             rg[k] = a[k]
+    if a.get("herkunft"):
+        if a["herkunft"] not in ("eigen", "katalog", "standard"):
+            raise ValueError("Stimmenherkunft: eigen | katalog | standard")
+        rg["herkunft"] = None if a["herkunft"] == "standard" else a["herkunft"]
+    if ERZ in (a.get("erzwingen") or []) + (a.get("keine") or []):
+        raise ValueError("Der Erzaehler hat keine Schranke")
     for lg, v in (a.get("tempo") or {}).items():
         rg["tempo"][lg] = float(v)
     for k, gegen in (("erzwingen", "keine"), ("keine", "erzwingen")):
@@ -122,9 +141,9 @@ def regler_anwenden(rg, a):
         rg["erzwingen"], rg["keine"] = ([x for x in rg[k] if x != f] for k in ("erzwingen", "keine"))
     if not (0 <= float(rg["eigene_stimme_ab"]) <= 3600 and 1 <= int(rg["kandidaten"]) <= 6
             and 1 <= int(rg["runden"]) <= 4 and 5 <= float(rg["probe_max_s"]) <= 60
-            and 0 <= float(rg["katalog_schwelle"]) <= 100 and all(5 <= float(v) <= 30 for v in rg["tempo"].values())):
+            and 0 <= float(rg["katalog_schwelle"]) <= 100 and 0 <= float(rg["archiv_abstand"]) <= 0.6 and all(5 <= float(v) <= 30 for v in rg["tempo"].values())):
         raise ValueError("Regler: eigene_stimme_ab 0–60 min, Kandidaten 1–6, Runden 1–4, Probe 5–60 s, "
-                         "Tempo 5–30 Zeichen/s")
+                         "Tempo 5–30 Zeichen/s, Archiv-Abstand 0–0,6")
     return rg
 
 
@@ -271,8 +290,17 @@ def hinweise_aus(kandidaten):
     """Verstoesse der besten Kandidaten einer Runde -> englische Hinweise fuer die naechste."""
     out = []
     for k in kandidaten:
+        ton = next((v for v in k.get("verstoesse") or [] if v["art"] == "tonhoehe"), None)
         for v in k.get("verstoesse") or []:
-            if v["art"] == "abstand":
+            if v["art"] == "tonhoehe":
+                h = {"m": "Unmistakably an adult man: clearly lower pitch, around 120 Hz, masculine resonance.",
+                     "w": f"Unmistakably an adult woman: clearly {'higher' if v['zu_tief'] else 'lower'} pitch, around 210 Hz.",
+                     "kind": "Unmistakably a real child: light, high voice, around 280 Hz."}[v["soll"]]
+            elif v["art"] == "archiv":
+                h = "A highly individual, distinctive voice with an unusual timbre, unlike a typical audiobook narrator."
+            elif v["art"] == "abstand" and ton:            # Richtung gibt die Tonhoehe vor, nicht der Nachbar
+                h = "It must have a clearly different timbre than the other voices in this book."
+            elif v["art"] == "abstand":
                 hoch = (v.get("f0") or 0) >= (v.get("f0_andere") or 0)
                 h = (f"It must be clearly {'higher and brighter' if hoch else 'lower and darker'} than "
                      f"{'another' if v['zu'] != 'Erzaehler' else 'the narrator'} voice"
@@ -325,7 +353,9 @@ class Ctx:
         self.reg, self.std = vr.laden(), s410._standard()
         ziele, _u = s410._ziele(self.b)
         self.hoerspiel = {lg: st for lg, je in ziele.items() for st, inh in je.items() if "hoerspiel" in inh}
-        self.engine = {lg: fish_motor.engine(self.roh, lg, st) for lg, st in self.hoerspiel.items()}
+        self.audio = {lg: self.hoerspiel.get(lg) or sorted(je)[0] for lg, je in ziele.items() if je}
+        self.engine = {lg: fish_motor.engine(self.roh, lg, st) for lg, st in self.audio.items()}
+        self.herkunft = self.rg.get("herkunft") or ("eigen" if fish_motor.ist_kundenwerk(self.b) else "katalog")
         self.erz = {}
         for lg in self.sprachen:
             je = (self.casting.get("rollen") or {}).get(lg) or {}
@@ -337,8 +367,25 @@ class Ctx:
         ich = (sb.get("erzaehler") or {})
         ich = str(ich.get("ich_figur") or "").casefold() if ich.get("erzaehlform") == "ich" else ""
         self.figuren = {f: x for f, x in self.figuren.items() if f.casefold() != ich}     # Ich-Figur = Erzaehler (410)
+        if self.audio:                                 # Erzaehler zuerst: alle anderen halten Abstand zu ihm
+            if not self.hoerspiel:                     # Hoerbuch: kein 420, der Erzaehler spricht alles
+                data = _json(config.work_path(werk, "400_regie")) or {}
+                self.a420 = {"saetze": {t: {lg: {"seg": [{"t": x[lg], "s": ERZ}]} for lg in self.sprachen if x.get(lg)}
+                                        for t, x in (data.get("content") or {}).items()}}
+            z, kap = {lg: 0.0 for lg in self.sprachen}, set()
+            for tid, je in (self.a420.get("saetze") or {}).items():
+                kap.add(tid[:4])
+                for lg in self.sprachen:
+                    z[lg] += sum(len(s.get("t") or "") for s in (je.get(lg) or {}).get("seg") or []
+                                 if s.get("s") == ERZ) / tempo(self.rg, lg)
+            self.figuren = {ERZ: {"sprechzeit": {lg: round(s, 1) for lg, s in z.items()}, "kapitel": sorted(kap)},
+                            **self.figuren}
+            self.sb[ERZ] = dict(sb.get("erzaehler") or {}, name=ERZ)
         self.schwelle = float(trennung.regel()["ecapa"]["clip"]["schwelle_cosdist"])
         self._emb = {}
+
+    def sichtbar(self, s):
+        return vr.sichtbar_fuer(s, self.b.mandant, self.werk, self.roh.get("reihe"))
 
     def emb(self, name):
         if name not in self._emb:
@@ -348,8 +395,14 @@ class Ctx:
     def f0(self, name):
         return (self.reg.get(name) or self.std.get(name) or {}).get("grundton_hz")
 
+    def f0_lg(self, name):
+        s = self.reg.get(name) or {}
+        return {"de": s.get("grundton_hz"), "en": s.get("grundton_en_hz")}
+
     def bestand(self, f):
         """Stimme, die dieser Lauf nicht anfasst: Vorgabe von Hand bzw. freigegebenes Casting (H-6)."""
+        if f == ERZ:
+            return self.erz.get(self.anker) if all(self.erz.get(lg) for lg in self.sprachen) else None
         v = (self.crg.get("figuren") or {}).get(f)
         if v and v != s410.NEU:
             return v
@@ -369,38 +422,77 @@ class Ctx:
         return f in self.crg["statisten"] and not x.get("statist_lauf")
 
     def ueber(self, f):
-        if f in self.rg["erzwingen"]:
+        if f == ERZ or f in self.rg["erzwingen"]:
             return True
         return f not in self.rg["keine"] and \
             max(self.figuren[f]["sprechzeit"].values()) >= float(self.rg["eigene_stimme_ab"])
 
     def eingang(self, f, notiz=""):
         sb = self.sb.get(f) or {}
-        return manifest.hash_obj({"m": sb.get("merkmale"), "b": sb.get("stimm_beschreibung_en"), "n": notiz,
-                                  "s": self.sprachen, "e": self.erz, "u": self.ueber(f), "k": f in self.rg["keine"],
+        return manifest.hash_obj({**({"h": "eigen"} if self.herkunft == "eigen" else {}),
+                                  "m": sb.get("merkmale"), "b": sb.get("stimm_beschreibung_en"), "n": notiz,
+                                  "s": self.sprachen, "e": None if f == ERZ else self.erz, "u": self.ueber(f), "k": f in self.rg["keine"],
                                   "r": [self.rg[k] for k in ("kandidaten", "runden", "katalog_schwelle")],
                                   "d": (self.crg.get("design_prompt") or {}).get(f), "ecapa": self.schwelle})
 
 
-def messen(ctx, f, embs, f0, gewaehlt, sprache):
+def tonhoehe(ctx, f, f0_lg):
+    """Grundton je Sprache gegen Geschlecht/Alter des Steckbriefs. Neutral oder unbekannt -> keine Pruefung."""
+    roh = (ctx.sb.get(f) or {}).get("merkmale")
+    if not roh:
+        return []
+    m = vr.normalisieren(roh)
+    soll = "kind" if m["alter"] == "kind" else m["geschlecht"]
+    if soll not in TONHOEHE:
+        return []
+    u, o, name = TONHOEHE[soll]
+    return [{"art": "tonhoehe", "lg": lg, "wert": hz, "soll": soll, "zu_tief": hz < u,
+             "text": f"{lg}: Tonhoehe {hz:.0f} Hz passt nicht zu einer {name} ({u}–{o} Hz)"}
+            for lg, hz in (f0_lg or {}).items() if hz and lg in ctx.sprachen and not u <= hz <= o]
+
+
+def archiv_naechste(ctx, embs, ohne=()):
+    """Aehnlichste Archivstimme, mit der ein Entwurf verwechselbar waere. Eigens entworfene Stimmen gegen das ganze
+    Archiv, sonst nur gegen Stimmen, die anderen exklusiv gehoeren. -> Verstoesse."""
+    out = []
+    for lg in ctx.sprachen:
+        best = None
+        for n, s in ctx.reg.items():
+            if n in ohne or s.get("status") == "abgelehnt":
+                continue
+            offen = ctx.sichtbar(s)
+            if ctx.herkunft != "eigen" and offen:
+                continue
+            d = _abstand(embs.get(lg), ctx.emb(n).get(lg))
+            if d is not None and (best is None or d < best[0]):
+                best = (d, n if offen else "Exklusivstimme eines anderen Werks")
+        if best and best[0] < float(ctx.rg["archiv_abstand"]):
+            out.append({"art": "archiv", "lg": lg, "zu": best[1], "wert": best[0],
+                        "text": f"{lg}: aehnelt einer Archivstimme ({best[1]}, {best[0]:.2f} < "
+                                f"{float(ctx.rg['archiv_abstand']):.2f})"})
+    return out
+
+
+def messen(ctx, f, embs, f0, gewaehlt, sprache, f0_lg=None):
     """Pruefung einer Stimme fuer Figur f. gewaehlt {figur: {embs, f0}}; sprache {lg: ergebnis}.
     -> (messwerte {lg: ..}, verstoesse [..], unklar [..])."""
-    mw, verst, unklar = {}, [], []
+    mw, verst, unklar = {}, tonhoehe(ctx, f, f0_lg), []
+    erz = gewaehlt.get(ERZ)                            # vorgeschlagener Erzaehler, sonst der besetzte
     kap = set(ctx.figuren[f]["kapitel"])
     for lg in ctx.sprachen:
-        e_erz = _abstand(embs.get(lg), ctx.emb(ctx.erz.get(lg)).get(lg))
+        e_erz = None if f == ERZ else _abstand(embs.get(lg), (erz["embs"] if erz else ctx.emb(ctx.erz.get(lg))).get(lg))
         nah = None
         for g, x in gewaehlt.items():
-            if g == f or not kap & set((ctx.figuren.get(g) or {}).get("kapitel") or []):
+            if g in (f, ERZ) or not kap & set((ctx.figuren.get(g) or {}).get("kapitel") or []):
                 continue
             d = _abstand(embs.get(lg), x["embs"].get(lg))
             if d is None:
                 unklar.append(f"{lg}: Abstand zu {g} nicht messbar")
             elif nah is None or d < nah["d"]:
                 nah = {"figur": g, "d": d, "f0": x.get("f0")}
-        if e_erz is None:
+        if e_erz is None and f != ERZ and (erz or ctx.erz.get(lg)):   # noch offener Erzaehler: misst sich selbst daran
             unklar.append(f"{lg}: Abstand zum Erzaehler nicht messbar (kein Stimmabdruck)")
-        for d, zu, fa in ((e_erz, "Erzaehler", ctx.f0(ctx.erz.get(lg))),
+        for d, zu, fa in ((e_erz, "Erzaehler", erz["f0"] if erz else ctx.f0(ctx.erz.get(lg))),
                           ((nah or {}).get("d"), (nah or {}).get("figur"), (nah or {}).get("f0"))):
             if d is not None and d < ctx.schwelle:
                 verst.append({"art": "abstand", "lg": lg, "zu": zu, "wert": d, "f0": f0, "f0_andere": fa,
@@ -467,7 +559,7 @@ def _matrix():
     return {s["id"]: s.get("merkmale") or {} for s in d.get("stimmen") or []}
 
 
-def katalog_passung(figur_m, s, matrix):
+def katalog_passung(figur_m, s, matrix, neutral_ok=False):
     """0–100 nur ueber Merkmale, die die Stimme kennt. Geschlecht und Kind/Erwachsen sind hart. Alter und Charakter
     stammen bei Qwen-Stimmen aus der Entwurfs-Matrix (Absicht, nicht gehoert) – deshalb entscheidet die Probe."""
     f = vr.normalisieren(figur_m)
@@ -476,6 +568,8 @@ def katalog_passung(figur_m, s, matrix):
     if not roh.get("alter"):
         return 0                                       # Alter unbekannt: Tonlage allein belegt keine Passung
     v = vr.normalisieren(roh)
+    if neutral_ok and f["geschlecht"] == "neutral":    # Erzaehler: Geschlecht offen
+        f["geschlecht"] = v["geschlecht"]
     if f["geschlecht"] == "neutral" or f["geschlecht"] != v["geschlecht"] \
             or (f["alter"] == "kind") != (v["alter"] == "kind"):
         return 0
@@ -504,13 +598,13 @@ def katalog_clips(ctx, name):
 def katalog_suchen(ctx, f, gewaehlt, belegt, pruefen=True):
     """Beste passende Archivstimme mit Abstand und bestandener Sprachpruefung -> Auswahl-dict oder None."""
     m = (ctx.sb.get(f) or {}).get("merkmale")
-    if not m:
+    if not m or ctx.herkunft == "eigen":
         return None
     matrix, treffer = _matrix(), []
     for n, s in ctx.reg.items():
-        if n in belegt or s.get("status") == "abgelehnt" or not vr.sichtbar_fuer(s, ctx.b.mandant):
+        if n in belegt or s.get("status") == "abgelehnt" or not ctx.sichtbar(s):
             continue
-        p = katalog_passung(m, s, matrix)
+        p = katalog_passung(m, s, matrix, f == ERZ)
         if p >= float(ctx.rg["katalog_schwelle"]):
             treffer.append((-p, n))
     versuche = 0
@@ -519,7 +613,7 @@ def katalog_suchen(ctx, f, gewaehlt, belegt, pruefen=True):
         if not clips:
             continue
         ok_sp = {lg: {"ok": True} for lg in ctx.sprachen}
-        _m, verst, unklar = messen(ctx, f, ctx.emb(n), ctx.f0(n), gewaehlt, ok_sp)
+        _m, verst, unklar = messen(ctx, f, ctx.emb(n), ctx.f0(n), gewaehlt, ok_sp, ctx.f0_lg(n))
         if verst or unklar:                             # "haelt Abstand" heisst gemessen, nicht vermutet
             continue
         x = {"stimme": n, "passung": -p, "clips": clips}
@@ -589,10 +683,10 @@ def entwerfen(ctx, auftraege, runde):
             clips = {lg: os.path.join(out, f"{k}_{lg}.wav") for lg in ctx.sprachen}
             fehlt = [lg for lg, p in clips.items() if not os.path.exists(p)]
             clips = {lg: QD._rel(p) for lg, p in clips.items() if lg not in fehlt}
-            f0 = round(vr.grundton(os.path.join(config.BASE_DIR, clips[ctx.anker])), 1) or None \
-                if ctx.anker in clips else None
+            f0_lg = {lg: round(vr.grundton(os.path.join(config.BASE_DIR, p)), 1) or None for lg, p in clips.items()}
             erg.setdefault(f, []).append({"id": f"r{runde}_s{s}", "runde": runde, "seed": s, "paket": paket, "key": k,
-                                          "prompt": a["prompt"], "clips": clips, "fehlt": fehlt, "f0": f0})
+                                          "prompt": a["prompt"], "clips": clips, "fehlt": fehlt,
+                                          "f0": f0_lg.get(ctx.anker), "f0_lg": f0_lg})
             for lg, p in clips.items():
                 sp_jobs[lg].append((f"{k}_{lg}", os.path.join(config.BASE_DIR, p), qs.ref_text(lg)))
     sp = sprache_pruefen(ctx.werk, sp_jobs)
@@ -608,7 +702,11 @@ def kand_embs(k):
 
 
 def kandidat_messen(ctx, f, k, gewaehlt):
-    k["messwerte"], k["verstoesse"], k["unklar"] = messen(ctx, f, kand_embs(k), k["f0"], gewaehlt, k.get("sprache") or {})
+    k["messwerte"], k["verstoesse"], k["unklar"] = messen(ctx, f, kand_embs(k), k["f0"], gewaehlt, k.get("sprache") or {},
+                                                            k.get("f0_lg") or {ctx.anker: k["f0"]})
+    eigene = [n for n, s in ctx.reg.items() if s.get("seed") == k["seed"]
+              and (s.get("herkunft_410") or {}).get("paket") == k["paket"]]          # schon archiviert: nicht gegen sich
+    k["verstoesse"] += archiv_naechste(ctx, kand_embs(k), eigene)
     if k["fehlt"]:
         k["verstoesse"].append({"art": "clip", "text": f"Clip fehlt: {', '.join(k['fehlt'])}"})
     k["bestanden"] = not k["verstoesse"]
@@ -619,7 +717,7 @@ def kandidat_messen(ctx, f, k, gewaehlt):
 
 def _rang(k):
     """Bester zuerst: bestanden, vollstaendig, Sprache ok, groesster kleinster Abstand."""
-    return (not k["bestanden"], len(k["fehlt"]), sum(v["art"] == "sprache" for v in k["verstoesse"]),
+    return (not k["bestanden"], len(k["fehlt"]), sum(v["art"] != "abstand" for v in k["verstoesse"]),
             -(k["reserve"] if k["reserve"] is not None else -9))
 
 
@@ -690,7 +788,9 @@ def _belegung(ctx, d):
         n = ctx.bestand(f) if x.get("status") not in OFFEN else None
         if n or (x.get("entscheidung") == "katalog" and x.get("status") in OFFEN):
             n = n or x["stimme"]
-            g[f] = {"embs": ctx.emb(n), "f0": ctx.f0(n), "stimme": n}
+            embs = {lg: ctx.emb(ctx.erz[lg]).get(lg) for lg in ctx.sprachen} \
+                if f == ERZ and x.get("status") not in OFFEN else ctx.emb(n)         # Erzaehler je Sprache
+            g[f] = {"embs": embs, "f0": ctx.f0(n), "stimme": n}
         elif x.get("status") in OFFEN and gewaehlter(x):
             k = gewaehlter(x)
             g[f] = {"embs": kand_embs(k), "f0": k["f0"], "stimme": None}
@@ -709,17 +809,20 @@ def vorpruefen(ctx, alt=None):
     schon freigegebenes 410 nicht anhalten; das Ergebnis steht in 410_stimmen.json und im Monitor."""
     g = gate.Gate(ctx.werk, STAGE, ruecksprung="410")
     g.pflicht("audiosprachen", bool(ctx.sprachen), ruecksprung="095", text="Bestellung nennt mind. eine Audiosprache")
-    if not ctx.hoerspiel:
-        g.hinweis("ohne_figuren", False, text="Kein Hoerspiel bestellt – keine Figurenstimmen noetig")
+    if not ctx.audio:
         return g
-    z = status.zustand(ctx.werk, "420")
-    g.pflicht("gate_420", z in status.FREI, wert=z, ruecksprung="420", text=f"Gate 420 frei – Sprecherzuordnung ({z})")
-    g.pflicht("figuren_420", bool(ctx.figuren), ruecksprung="420", text="420 nennt sprechende Figuren")
-    g.pflicht("steckbriefe", bool((ctx.casting.get("steckbriefe") or {}).get("figuren")),
+    if ctx.hoerspiel:
+        z = status.zustand(ctx.werk, "420")
+        g.pflicht("gate_420", z in status.FREI, wert=z, ruecksprung="420", text=f"Gate 420 frei – Sprecherzuordnung ({z})")
+        g.pflicht("figuren_420", len(ctx.figuren) > 1, ruecksprung="420", text="420 nennt sprechende Figuren")
+    g.pflicht("steckbriefe", bool((ctx.casting.get("steckbriefe") or {}).get("figuren" if ctx.hoerspiel else "erzaehler")),
               text="Steckbriefe vorhanden – sonst 410 einmal normal laufen lassen")
     ohne = [lg for lg in ctx.sprachen if not ctx.erz.get(lg)]
-    g.pflicht("erzaehler", not ohne, wert=ohne,
-              text="Erzaehler je Sprache besetzt" + (f" – fehlt: {', '.join(ohne)} (in der Besetzung waehlen)" if ohne else ""))
+    alle = len(ohne) == len(ctx.sprachen)              # ganz offen -> der Lauf schlaegt ihn vor
+    g.pflicht("erzaehler", not ohne or (alle and bool(ctx.sb.get(ERZ, {}).get("merkmale"))), wert=ohne,
+              text="Erzaehler je Sprache besetzt" if not ohne else
+              "Erzaehler offen – der Lauf schlaegt ihn vor" + ("" if ctx.sb.get(ERZ, {}).get("merkmale") else " (Steckbrief fehlt)")
+              if alle else f"Erzaehler je Sprache besetzt – fehlt: {', '.join(ohne)} (in der Besetzung waehlen)")
     motor = sorted(lg for lg, e in ctx.engine.items() if e not in ("fish", "chatterbox"))
     g.pflicht("motor", not motor, wert=motor, ruecksprung="095",
               text="Motor Fish oder Chatterbox (Qwen-Referenz nutzbar)" + (f" – nicht: {', '.join(motor)}" if motor else ""))
@@ -785,7 +888,7 @@ def plan(werk):
     g = vorpruefen(ctx, alt)
     d = json.loads(json.dumps(_leer(ctx, alt)))
     katalog, design = {}, []
-    if ctx.hoerspiel:
+    if ctx.audio:
         for f in _ohne_abbruch(ctx, d, sortieren(ctx, d)):
             gew, belegt = _belegung(ctx, d)
             x = d["figuren"][f]
@@ -830,7 +933,7 @@ def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=
     g = vorpruefen(ctx, alt)
     e = g.entscheide(schreiben=False)
     print(g.bericht(), flush=True)
-    if e == "stopp" or not ctx.hoerspiel:
+    if e == "stopp" or not ctx.audio:
         if not trocken and alt:
             alt["gate"] = {"ergebnis": e, "gruende": g.ergebnis["gruende"], "wann": status.jetzt()}
             _schreiben(werk, alt)
@@ -850,7 +953,7 @@ def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=
         eigene = x["ueber"] or x.get("nur_design")
         if t:
             mw, v, u = messen(ctx, f, ctx.emb(t["stimme"]), ctx.f0(t["stimme"]), gew,
-                              t.get("sprache") or {lg: {"ok": True} for lg in ctx.sprachen})
+                              t.get("sprache") or {lg: {"ok": True} for lg in ctx.sprachen}, ctx.f0_lg(t["stimme"]))
             x.update(entscheidung="katalog", stimme=t["stimme"], passung=t["passung"], clips=t["clips"],
                      messwerte=mw, verstoesse=v, unklar=u, status="vorschlag")
         elif eigene and ctx.sb.get(f, {}).get("merkmale"):
@@ -864,6 +967,8 @@ def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=
     neu_katalog = [f for f in offen if d["figuren"][f]["entscheidung"] == "katalog"]
     ko = kosten_plan(ctx, len(design), len(design) + len(neu_katalog))
     d["kosten"] = dict(ko, figuren=len(design))
+    print(f"[stimmen] Herkunft: {'eigens entworfen' if ctx.herkunft == 'eigen' else 'Katalog zuerst'}"
+          f"{', Casting automatisch' if rg['auto'] else ''}")
     print(f"[stimmen] Katalog {len(neu_katalog)}, Entwurf {len(design)} ({', '.join(design) or '–'}), "
           f"Sprachen {', '.join(ctx.sprachen)}: ~{ko['usd']:.2f} $, hoechstens ~{ko['usd_max']:.2f} $", flush=True)
     if trocken:
@@ -903,6 +1008,7 @@ def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=
         design = weiter
         _schreiben(werk, d)                            # Zwischenstand: Abbruch verliert keine fertige Runde
     _neu_messen(ctx, d)                                # zuerst gewaehlte Figuren kennen die spaeteren noch nicht
+    _nachwaehlen(ctx, d, offen)
     proben_bauen(ctx, d, [f for f in offen if d["figuren"][f]["status"] in OFFEN and aktuelle_clips(d["figuren"][f])])
     for f in offen:
         x = d["figuren"][f]
@@ -914,7 +1020,12 @@ def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=
                  "wann": status.jetzt()}
     _schreiben(werk, d)
     # --- Auto-Freigabe nur fuer vollstaendig bestandene Katalogstimmen von Somnio, Regler (Standard aus)
-    auto = [f for f in neu_katalog if rg["katalog_auto"] and not mock.aktiv() and ctx.b.mandant_art == "somnio"
+    auto = []
+    if rg["auto"] and not mock.aktiv() and not ctx.casting_frei:
+        auto = [f for f in ctx.figuren if d["figuren"][f].get("status") in OFFEN and auto_ok(d["figuren"][f])]
+        if d["figuren"][ERZ].get("status") in OFFEN and ERZ not in auto:
+            auto = []                                  # ohne Erzaehler traegt keine Abstandsmessung -> alles zum Menschen
+    auto = auto or [f for f in neu_katalog if rg["katalog_auto"] and not mock.aktiv() and ctx.b.mandant_art == "somnio"
             and d["figuren"][f]["status"] == "vorschlag" and not d["figuren"][f]["unklar"]]
     if auto and not ctx.casting_frei:
         freigeben(werk, auto, wer, auto=True)
@@ -924,7 +1035,40 @@ def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=
     for f, x in d["figuren"].items():
         print(f"  {f}: {' '.join(f'{lg} {int(s // 60)}:{int(s % 60):02d}' for lg, s in x['sprechzeit'].items())} "
               f"-> {x.get('entscheidung')} {x.get('stimme') or x.get('gewaehlt') or ''} [{x.get('status')}]")
+    if rg["auto"] and not offene(werk):
+        return gate.EXIT["auto" if status.zustand(werk, STAGE) in status.FREI else "mensch"], d
     return gate.EXIT["mensch" if offene(werk) else "auto"], d
+
+
+def auto_ok(x):
+    """Casting automatisch: hoechstens Naehe als Befund (nie gesperrt, CK 12.12.2026), alles gemessen, Clips da."""
+    q = gewaehlter(x) or x
+    return bool(aktuelle_clips(x)) and not q.get("unklar") and all(v["art"] == "abstand" for v in q.get("verstoesse") or [])
+
+
+def auto_frei(werk, rollen):
+    """Darf Gate 410 ohne Mensch auf frei? Nur mit Regler `auto`, ohne offene Vorschlaege, und wenn jede besetzte Stimme
+    aus diesem Lauf oder aus einer Vorgabe von Hand stammt."""
+    rg, d = regler(bestellung.lesen(werk).roh), laden(werk) or {}
+    fig = d.get("figuren") or {}
+    if not rg["auto"] or mock.aktiv() or d.get("mock") or offene(werk) \
+            or not any((x.get("freigabe") or {}).get("auto") for x in fig.values()):
+        return False
+    crg = s410._regler(bestellung.lesen(werk).roh)
+    hand = set((crg.get("figuren") or {}).values()) | set((crg.get("erzaehler") or {}).values())
+    return all(not e.get("stimme") or e["stimme"] in hand or (fig.get(e.get("figur")) or {}).get("stimme") == e["stimme"]
+               for je in (rollen or {}).values() for bs in je.values()
+               for e in [bs.get("erzaehler") or {}] + list(bs.get("ensemble") or []))
+
+
+def kette(werk, wer=None):
+    """Stage 410 in der Kette: Casting wie bisher, bei `auto` und offenem Casting danach der Stimmen-Lauf."""
+    from pipeline import s080_mandant
+    g = s410.run(werk, wer=wer)
+    if regler(bestellung.lesen(werk).roh)["auto"] and not mock.aktiv() and not s410.freigegeben(s410.laden(werk)) \
+            and status.zustand(werk, "400") in status.FREI:
+        lauf(werk, s080_mandant.nutzer(wer))
+    return g
 
 
 # ============================================================ Entscheidungen
@@ -964,14 +1108,27 @@ def _neu_messen(ctx, d):
             x["status"] = "vorschlag" if k["bestanden"] and not k["unklar"] else "mensch"
         elif x.get("entscheidung") == "katalog":
             sp = {lg: v.get("sprache") for lg, v in (x.get("messwerte") or {}).items()}
-            x["messwerte"], x["verstoesse"], x["unklar"] = messen(ctx, f, ctx.emb(x["stimme"]), ctx.f0(x["stimme"]), gew, sp)
+            x["messwerte"], x["verstoesse"], x["unklar"] = messen(ctx, f, ctx.emb(x["stimme"]), ctx.f0(x["stimme"]), gew, sp,
+                                                                     ctx.f0_lg(x["stimme"]))
             x["status"] = "mensch" if x["verstoesse"] or x["unklar"] else "vorschlag"
+
+
+def _nachwaehlen(ctx, d, figuren):
+    """Gewaehlter Kandidat hat durch spaeter besetzte Figuren einen Befund, ein anderer keinen -> diesen nehmen."""
+    for f in figuren:
+        x = d["figuren"][f]
+        k = gewaehlter(x)
+        if x.get("status") == "mensch" and k and not k["bestanden"]:
+            gut = sorted((q for q in x["kandidaten"] if q["bestanden"] and not q["unklar"]), key=_rang)
+            if gut:
+                x["gewaehlt"] = gut[0]["id"]
+                _neu_messen(ctx, d)
 
 
 def katalog_setzen(werk, figur, stimme, wer=None):
     ctx, d, x = _fuer_entscheidung(werk, figur, wer)
     s = ctx.reg.get(stimme)
-    if not s or s.get("status") == "abgelehnt" or not vr.sichtbar_fuer(s, ctx.b.mandant):
+    if not s or s.get("status") == "abgelehnt" or not ctx.sichtbar(s):
         raise ValueError(f"Stimme {stimme!r} nicht im Katalog dieses Mandanten")
     clips = katalog_clips(ctx, stimme)
     if not clips:
@@ -980,7 +1137,7 @@ def katalog_setzen(werk, figur, stimme, wer=None):
     x.update(entscheidung="katalog", stimme=stimme, clips=clips, status="vorschlag", gewaehlt=None, kandidaten=[],
              messwerte={lg: {"sprache": v} for lg, v in sp.items()},
              ersetzt_bestand=bool(ctx.bestand(figur)), eingang=ctx.eingang(figur, x.get("notiz") or ""),
-             passung=katalog_passung((ctx.sb.get(figur) or {}).get("merkmale"), s, _matrix()))
+             passung=katalog_passung((ctx.sb.get(figur) or {}).get("merkmale"), s, _matrix(), figur == ERZ))
     _neu_messen(ctx, d)
     x["ausgabe_hash"] = _ausgabe_hash(x)
     proben_bauen(ctx, d, [figur])
@@ -1018,8 +1175,7 @@ def freigeben(werk, figuren=(), wer=None, auto=False):
             raise ValueError(f"{f}: kein offener Vorschlag")
         if x.get("ausgabe_hash") != _ausgabe_hash(x):
             raise ValueError(f"{f}: Vorschlag seit der Anzeige geaendert – Lauf wiederholen")
-    from pipeline import fish_motor
-    mandant = ctx.b.mandant if fish_motor.ist_kundenwerk(ctx.b) else None
+    gleich = [f for f, x in d["figuren"].items() if f in ctx.figuren and x.get("eingang") == ctx.eingang(f, x.get("notiz") or "")]
     argv = [werk, "--wer", wer or "pipeline"]
     for f in wahl:
         x = d["figuren"][f]
@@ -1030,13 +1186,14 @@ def freigeben(werk, figuren=(), wer=None, auto=False):
             proben = {lg: p["passage"]["datei"] for lg, p in (x.get("probe") or {}).items()
                       if p.get("passage") and os.path.exists(os.path.join(config.BASE_DIR, p["passage"]["datei"]))}
             x["stimme"] = QD.archivieren(werk, f, k["seed"], k["clips"], kand_embs(k), k["prompt"], k["paket"], wer,
-                                         anker=ctx.anker, beschreibung=x.get("prompt_de"), mandant=mandant, proben=proben)
+                                         anker=ctx.anker, beschreibung=x.get("prompt_de"), proben=proben,
+                                         merkmale=(ctx.sb.get(f) or {}).get("merkmale"), **exklusiv(ctx))
         x["freigabe"] = {"wer": wer, "wann": status.jetzt(), "hash": x["ausgabe_hash"], "auto": auto,
                          "trotz": [v["text"] for v in (k or x).get("verstoesse") or []]}
         x["status"] = "freigegeben"
         x.pop("ersetzt_bestand", None)
         _schreiben(werk, d)                            # je Figur: ein Abbruch legt keine Stimme doppelt an
-        argv.append(f"--figur={f}={x['stimme']}")
+        argv.append(f"--erzaehler={x['stimme']}" if f == ERZ else f"--figur={f}={x['stimme']}")
     statist = [f for f, x in d["figuren"].items() if x.get("status") == "erzaehler" and not ctx.bestand(f)
                and f not in ctx.crg["statisten"]]
     argv += [f"--statist={f}" for f in statist]
@@ -1052,11 +1209,27 @@ def freigeben(werk, figuren=(), wer=None, auto=False):
             d["figuren"][f]["status"] = "vorschlag"
             d["figuren"][f].pop("freigabe", None)
         _schreiben(werk, d)
+    elif ERZ in wahl:                                  # neuer Erzaehler ist der vorgeschlagene: nichts neu entwerfen
+        c2 = Ctx(werk)
+        for f in gleich:
+            if f in c2.figuren:
+                d["figuren"][f]["eingang"] = c2.eingang(f, d["figuren"][f].get("notiz") or "")
+        _schreiben(werk, d)
     return rc
+
+
+def exklusiv(ctx):
+    """Ablage eines Entwurfs: eigens entworfen -> nur dieses Werk und seine Reihe; Kundenwerk -> nur dieser Mandant."""
+    from pipeline import fish_motor
+    if ctx.herkunft == "eigen":
+        return {"mandant": ctx.b.mandant, "nur_werk": ctx.werk, "nur_reihe": ctx.roh.get("reihe")}
+    return {"mandant": ctx.b.mandant} if fish_motor.ist_kundenwerk(ctx.b) else {}
 
 
 def erzaehler(werk, figur, wer=None):
     """Erzaehler spricht die Figur (Override 'keine'); wirkt sofort im Casting."""
+    if figur == ERZ:
+        raise ValueError("Das ist der Erzaehler selbst")
     ctx, d, x = _fuer_entscheidung(werk, figur, wer)
     bestellung.feld_setzen(werk, stimmen_regler=regler_anwenden(ctx.rg, {"keine": [figur]}))
     x.update(status="erzaehler", entscheidung="erzaehler", stimme=None, gewaehlt=None, override="keine")
@@ -1084,6 +1257,9 @@ def main(argv=None):
     ap.add_argument("--katalog-schwelle", type=float)
     ap.add_argument("--tempo", action="append", default=[], metavar="LG=ZEICHEN_JE_S")
     ap.add_argument("--katalog-auto", choices=("an", "aus"))
+    ap.add_argument("--herkunft", choices=("eigen", "katalog", "standard"))
+    ap.add_argument("--auto", choices=("an", "aus"))
+    ap.add_argument("--archiv-abstand", type=float)
     for k in ("erzwingen", "keine", "automatik"):
         ap.add_argument(f"--{k}", action="append", metavar="FIGUR")
     a = ap.parse_args(argv)
@@ -1106,7 +1282,9 @@ def main(argv=None):
             neu(a.werk, figs[0], a.notiz, a.wer)
         else:
             aend = {k: getattr(a, k) for k in ("eigene_stimme_ab", "kandidaten", "runden", "probe_max_s",
-                                               "katalog_schwelle", "erzwingen", "keine", "automatik")}
+                                               "katalog_schwelle", "erzwingen", "keine", "automatik", "herkunft",
+                                               "archiv_abstand")}
+            aend["auto"] = None if a.auto is None else a.auto == "an"
             aend["tempo"] = {x.split("=", 1)[0]: float(x.split("=", 1)[1]) for x in a.tempo}
             aend["katalog_auto"] = None if a.katalog_auto is None else a.katalog_auto == "an"
             aend = aend if any(v not in (None, [], {}) for v in aend.values()) else None

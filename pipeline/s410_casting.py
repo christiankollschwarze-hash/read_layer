@@ -479,7 +479,7 @@ def _rolle(ctx, rolle, figur, stimme_, quelle, lg, engine, merk, **extra):
 
 def _usable_reg(ctx, lg, engine):
     return {n: s for n, s in ctx.reg.items() if s.get("status") != "abgelehnt"
-            and vr.sichtbar_fuer(s, ctx.roh.get("mandant"))
+            and vr.sichtbar_fuer(s, ctx.roh.get("mandant"), ctx.werk, ctx.roh.get("reihe"))
             and nutzbar(n, lg, engine, ctx.reg, ctx.std)[0]}
 
 
@@ -1210,9 +1210,9 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
     g.metrik("je_sprache", je_sprache)
     aus_hash = kern(rollen)
     g.metrik("ausgabe_hash", aus_hash)
-    if hoerspiel:                                      # Vorschlaege aus „Stimmen automatisch erzeugen“ (13.12.2026)
-        from pipeline import stimmen_lauf
-        vorschl = stimmen_lauf.offene(werk)
+    from pipeline import stimmen_lauf
+    vorschl = stimmen_lauf.offene(werk)
+    if hoerspiel or vorschl:                           # Vorschlaege aus „Stimmen automatisch erzeugen“ (13.12.2026)
         g.pruefe("stimmen_lauf", not vorschl, wert=vorschl, bei_fehler="mensch", ruecksprung="410",
                  text=f"Stimmen-Lauf: {len(vorschl)} Vorschlaege anhoeren und freigeben ({', '.join(vorschl[:5])})"
                  if vorschl else "Stimmen-Lauf: keine offenen Vorschlaege")
@@ -1224,6 +1224,13 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
             if not p["ok"] and p["bei_fehler"] == "mensch":
                 p["bei_fehler"] = "hinweis"
                 p["text"] += " [Mensch-Freigabe gilt, Besetzung unveraendert]"
+
+    auto_casting = not freigabe_gilt and stimmen_lauf.auto_frei(werk, rollen)
+    if auto_casting:                                   # Regler „Casting automatisch“ (CK 13.12.2026)
+        for p in g.pruefungen:
+            if not p["ok"] and p["bei_fehler"] == "mensch" and p["name"].startswith(("neu_", "grundton_", "abstand_")):
+                p["bei_fehler"] = "hinweis"
+                p["text"] += " [Casting automatisch: nicht angehoert]"
 
     c = {"schema": SCHEMA, "werk": werk, "datum": status.jetzt(), "quelle": "work/400_regie.json",
          "steckbriefe": sb, "rollen": rollen, "regler": {k: rg[k] for k in rg if k != "design_prompt"},
@@ -1245,7 +1252,7 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
         c["v1_extra"] = v1                 # Altabnehmer (420 Ich-Erzaehler je Kapitel, tools) bis zu deren Umbau
         if c["plan"]:
             c["plan"].update(v1)
-    e = g.entscheide(mensch_immer=hoerspiel and not freigabe_gilt,
+    e = g.entscheide(mensch_immer=hoerspiel and not freigabe_gilt and not auto_casting,
                      mensch_grund="Hoerspiel: Ensemble-Hoerprobe (Katalog: immer Mensch)", schreiben=not trocken)
     if not trocken:
         if alt and alt.get("schema") != SCHEMA:
@@ -1254,6 +1261,8 @@ def run(werk, wer=None, design=False, neu=False, neu_steckbriefe=False, grund=No
                 manifest.json_atomar(bak, alt, indent=1)
         if e == "auto":
             _freigabe_anwenden(werk, c, wer, b)
+            if auto_casting:
+                c["freigabe"]["automatisch"] = True
         manifest.json_atomar(casting_pfad(werk), c, indent=1)
     g.casting = c
     return g

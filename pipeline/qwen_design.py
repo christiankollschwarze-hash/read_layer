@@ -230,6 +230,11 @@ def _merkmale_figur(werk, figur):
     return vr.normalisieren(m) if m else {}
 
 
+def _exklusiv(werk):
+    from pipeline import stimmen_lauf
+    return stimmen_lauf.exklusiv(stimmen_lauf.Ctx(werk))
+
+
 def uebernehmen(werk, figur, seed, wer=None, besetzen=True):
     d = lesen(werk, figur)
     if not d:
@@ -240,7 +245,7 @@ def uebernehmen(werk, figur, seed, wer=None, besetzen=True):
         raise ValueError(f"Seed {seed}: Clips {'/'.join(SPRACHEN)} unvollstaendig – je Sprache eine eigene Referenz noetig")
     out = os.path.join(config.BASE_DIR, "gpu_qwen", d["paket"], "out")
     name = archivieren(werk, figur, seed, {lg: c[lg] for lg in SPRACHEN}, {lg: _emb(out, key(seed, lg)) for lg in SPRACHEN},
-                       d["prompt"], d["paket"], wer)
+                       d["prompt"], d["paket"], wer, **_exklusiv(werk))
     d["uebernommen"] = {"name": name, "seed": int(seed), "wann": manifest.jetzt(), "wer": wer}
     _schreiben(werk, figur, d)
     rc = besetzen_410(werk, figur, name, seed, wer) if besetzen else 0
@@ -248,12 +253,12 @@ def uebernehmen(werk, figur, seed, wer=None, besetzen=True):
 
 
 def archivieren(werk, figur, seed, clips, embs, prompt, paket, wer=None, anker=ANKER, beschreibung=None, mandant=None,
-                proben=None):
+                proben=None, merkmale=None, nur_werk=None, nur_reihe=None):
     """Gewaehlten Entwurf ins Stimmen-Archiv legen (Monitor-Entwurf und Stimmen-Lauf). clips {lg: Pfad relativ zu BASE},
     embs {lg: ECAPA}; mandant gesetzt (Kundenwerk) -> sichtbarkeit exklusiv:<mandant>. -> Name der Stimme."""
     qs = _qs()
     reg = vr.laden()
-    m = _merkmale_figur(werk, figur)
+    m = vr.normalisieren(merkmale) if merkmale else _merkmale_figur(werk, figur)
     f0_lg = {lg: round(vr.grundton(os.path.join(config.BASE_DIR, p)), 1) or None for lg, p in clips.items()}
     f0 = f0_lg.get(anker) or 0.0
     if m.get("alter") == "kind":
@@ -277,7 +282,8 @@ def archivieren(werk, figur, seed, clips, embs, prompt, paket, wer=None, anker=A
     kurz = f"Qwen-Designstimme {gtxt}, {lage or 'Kind'}, F0 {f0:.0f} Hz - entworfen fuer {figur} ({werk})"
     steck = {
         "id": f"qwen_{name}", "name": name, "status": "kandidat", "rolle_typ": "beides", "casting": "hoertest",
-        "sichtbarkeit": f"exklusiv:{mandant}" if mandant else "katalog", "herkunft": "design", "herkunftsvermerk": qs.HERKUNFT, "werkzeug": qs.WERKZEUG,
+        "sichtbarkeit": f"exklusiv:{mandant}" if mandant else "katalog",
+        **({"nur_werk": nur_werk, "nur_reihe": nur_reihe} if nur_werk else {}), "herkunft": "design", "herkunftsvermerk": qs.HERKUNFT, "werkzeug": qs.WERKZEUG,
         "seed": int(seed), "seed_hinweis": "Clip ist massgeblich (Seed je Stapel, nicht bitgenau reproduzierbar)",
         "herkunft_410": {"werk": werk, "figur": figur, "paket": paket, "wer": wer},
         "herkunft_prompt": prompt, "beschreibung": beschreibung or kurz, "kurz": kurz,

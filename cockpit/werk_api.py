@@ -2849,7 +2849,7 @@ def _m410_stimmen(book_id):
     except Exception as ex:                                  # Kasten darf den Monitor 410 nicht mitreissen
         return {"fehler": f"{type(ex).__name__}: {str(ex)[:200]}"}
     ctx, stand = p["ctx"], L.laden(book_id) or {}
-    if not ctx.hoerspiel:
+    if not ctx.audio:
         return None
 
     def datei(p_):
@@ -2882,17 +2882,13 @@ def _m410_stimmen(book_id):
                             "befunde": [v["text"] for v in q.get("verstoesse") or []],
                             "clips": {lg: datei(c_) for lg, c_ in q["clips"].items()}} for q in x.get("kandidaten") or []]})
     katalog = sorted(n for n, s in ctx.reg.items() if s.get("status") != "abgelehnt"
-                     and vr_sichtbar(s, ctx.b.mandant) and L.katalog_clips(ctx, n))
+                     and ctx.sichtbar(s) and L.katalog_clips(ctx, n))
     return {"sprachen": ctx.sprachen, "zeilen": zeilen, "regler": ctx.rg, "schwelle": ctx.schwelle,
             "tempo": {lg: L.tempo(ctx.rg, lg) for lg in ctx.sprachen}, "kosten": p["kosten"], "design": p["design"],
             "katalog": p["katalog"], "stopps": [x["text"] for x in p["gate"].fehler()], "gate": stand.get("gate"),
-            "somnio": ctx.b.mandant_art == "somnio", "stimmen": katalog, "casting_frei": ctx.casting_frei,
+            "somnio": ctx.b.mandant_art == "somnio", "herkunft": ctx.herkunft,
+            "herkunft_standard": "eigen" if ctx.b.mandant_art != "somnio" else "katalog", "stimmen": katalog, "casting_frei": ctx.casting_frei,
             "offen": L.offene(book_id)}
-
-
-def vr_sichtbar(s, mandant):
-    from pipeline import voice_registry as vr
-    return vr.sichtbar_fuer(s, mandant)
 
 
 def _m410_stimmen_argv(book_id, q, wer):
@@ -2908,13 +2904,19 @@ def _m410_stimmen_argv(book_id, q, wer):
     a = [PY, "-m", "pipeline.stimmen_lauf", book_id, art]
     if art == "lauf":
         r = q.get("regler") or {}
-        for k in ("kandidaten", "runden", "probe_max_s"):
+        for k in ("kandidaten", "runden", "probe_max_s", "archiv_abstand"):
             if r.get(k) not in (None, ""):
                 a.append(f"--{k.replace('_', '-')}={float(r[k]):g}")
         if r.get("eigene_stimme_ab") not in (None, ""):
             a.append(f"--eigene-stimme-ab={L.sekunden(r['eigene_stimme_ab']):g}")
         if r.get("katalog_auto") is not None:
             a.append(f"--katalog-auto={'an' if r['katalog_auto'] else 'aus'}")
+        if r.get("auto") is not None:
+            a.append(f"--auto={'an' if r['auto'] else 'aus'}")
+        if r.get("herkunft"):
+            if r["herkunft"] not in ("eigen", "katalog", "standard"):
+                raise ValueError("Stimmenherkunft: eigen | katalog | standard")
+            a.append(f"--herkunft={r['herkunft']}")
         for lg, v in (r.get("tempo") or {}).items():
             if lg not in ctx.sprachen:
                 raise ValueError(f"Sprache {lg!r} nicht bestellt")
@@ -2995,7 +2997,7 @@ def _m410_daten(book_id):
     def pool(lg, engine):
         k = (lg, engine)
         if k not in pool_cache:
-            namen = [n for n, s in reg.items() if s.get("status") != "abgelehnt" and vr.sichtbar_fuer(s, b.mandant)]
+            namen = [n for n, s in reg.items() if s.get("status") != "abgelehnt" and vr.sichtbar_fuer(s, b.mandant, book_id, b.roh.get("reihe"))]
             namen += list(std) if engine == "gemini" else [P.CB_STANDARD]
             pool_cache[k] = {}
             for n in namen:
@@ -3152,7 +3154,7 @@ def _m410_daten(book_id):
     fr = fr if isinstance(fr, dict) else {}                  # Altfassung: Freigabe als Text
     return {"vorhanden": bool(c), "schema_ok": schema_ok, "regie_fehlt": not data, "hoerspiel": hoerspiel,
             "ziele": ziele, "unbekannt": unbekannt, "gruppen": gruppen, "nahe": nahe, "trenn": trenn,
-            "stimmen": _m410_stimmen(book_id) if hoerspiel and schema_ok else None,
+            "stimmen": _m410_stimmen(book_id) if schema_ok else None,
             "freigabe": {"wer": fr.get("wer"), "wann": fr.get("wann"), "gilt": P.freigegeben(c) if schema_ok else False,
                          "tor": (c or {}).get("tor")},
             "protokoll": ((c or {}).get("protokoll") or [])[-15:],
@@ -3197,8 +3199,8 @@ def _m410_argv(book_id, e, wer):
         if n == P.NEU or n in reg or n in std or n == P.CB_STANDARD:
             if n in reg and reg[n].get("status") == "abgelehnt":
                 raise ValueError(f"{wo}: Stimme {n} im Archiv abgelehnt")
-            if n in reg and not vr.sichtbar_fuer(reg[n], b.mandant):
-                raise ValueError(f"{wo}: Stimme {n} gehoert exklusiv einem anderen Mandanten")
+            if n in reg and not vr.sichtbar_fuer(reg[n], b.mandant, book_id, b.roh.get("reihe")):
+                raise ValueError(f"{wo}: Stimme {n} ist fuer ein anderes Werk oder einen anderen Mandanten reserviert")
             return n
         raise ValueError(f"{wo}: Stimme {n!r} nicht im Archiv")
 

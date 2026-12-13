@@ -106,8 +106,11 @@ def quelle(s: dict) -> str:
     return "qwen" if ist_qwen(s) else "gemini_design"
 
 
-def sichtbar_fuer(s: dict, mandant) -> bool:
-    """Exklusive Stimme (sichtbarkeit exklusiv:<mandant>, Kundenwerk) nur fuer diesen Mandanten anbieten."""
+def sichtbar_fuer(s: dict, mandant, werk=None, reihe=None) -> bool:
+    """Exklusive Stimme (sichtbarkeit exklusiv:<mandant>, Kundenwerk) nur fuer diesen Mandanten anbieten; eigens
+    entworfene (nur_werk) nur fuer dieses Werk und die Werke derselben Reihe (book.json reihe)."""
+    if (s or {}).get("nur_werk") and s["nur_werk"] != werk and not (reihe and s.get("nur_reihe") == reihe):
+        return False
     v = str((s or {}).get("sichtbarkeit") or "katalog")
     return not v.startswith("exklusiv:") or v.split(":", 1)[1] == str(mandant or "")
 

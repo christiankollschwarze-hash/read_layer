@@ -110,6 +110,12 @@ def _neu(modul, **kw):
     return f
 
 
+def _casting(book_id, b, force, wer):
+    """410: Casting, bei Regler „Casting automatisch“ danach der Stimmen-Lauf."""
+    from pipeline import stimmen_lauf
+    return stimmen_lauf.kette(book_id, wer)
+
+
 # Umgebaute Stages mit eigenem Gate (080 laeuft als Querschicht vorab)
 NEU = {"090": _neu("pipeline.s090_eingang"),
        "095": _neu("pipeline.s095_produktwahl"),
@@ -127,7 +133,7 @@ NEU = {"090": _neu("pipeline.s090_eingang"),
        "330": _neu("pipeline.s330_rueckuebersetzung"),
        "340": _neu("pipeline.s340_wortalignment"),
        "400": _neu("pipeline.s400_regie"),
-       "410": _neu("pipeline.s410_casting"),
+       "410": _casting,
        "420": _neu("pipeline.s420_sprecher"),
        "430": _neu("pipeline.s430_fish_regie"),
        "500": _neu("pipeline.s500_vertonung_gemini"),

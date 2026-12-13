@@ -2178,18 +2178,21 @@ MON["410"]={
       z.entscheidung=="design"?(z.gewaehlt?`Entwurf ${esc(z.gewaehlt)} <span class="klein">Runde ${z.runde}</span>`:"Entwurf"):z.entscheidung=="erzaehler"?"Erzähler":"–";
     const zeile=(z,i)=>{const a=ampel(z),offen=!z.geplant&&(z.status=="vorschlag"||z.status=="mensch"),ov=S.override[z.figur]??z.override??"automatik";
       return L.map((lg,j)=>{const w=z.je[lg],sp=w.sprache,pr=w.probe||{};
-        return `<tr>${j?"":`<td rowspan="${L.length}"><b>${esc(z.figur)}</b><br><select onchange="MON['410'].sOv(${i},this.value)" title="Schranke übergehen">${[["automatik","nach Schranke"],["erzwingen","immer eigene"],["keine","nie eigene"]].map(([v,t])=>`<option value="${v}" ${ov==v?"selected":""}>${t}</option>`).join("")}</select></td>`}
-         ${j?"":`<td rowspan="${L.length}" style="min-width:170px"><span class="z ${a[0]}" style="white-space:nowrap">${a[1]}</span>${[...z.befunde,...z.unklar].map(t=>`<br><span class="klein">${esc(t)}</span>`).join("")}
+        return `<tr>${j?"":`<td rowspan="${L.length}"><b>${z.figur=="Erzaehler"?"Erzähler":esc(z.figur)}</b>${z.figur=="Erzaehler"?"":`<br><select onchange="MON['410'].sOv(${i},this.value)" title="Schranke übergehen">${[["automatik","nach Schranke"],["erzwingen","immer eigene"],["keine","nie eigene"]].map(([v,t])=>`<option value="${v}" ${ov==v?"selected":""}>${t}</option>`).join("")}</select>`}</td>`}
+         ${j?"":`<td rowspan="${L.length}" style="min-width:170px"><span class="z ${a[0]}" style="white-space:nowrap">${a[1]}</span>${z.status=="freigegeben"&&z.freigabe&&z.freigabe.auto?'<br><span class="klein">automatisch, nicht angehört</span>':""}${[...z.befunde,...z.unklar].map(t=>`<br><span class="klein">${esc(t)}</span>`).join("")}
           ${offen?`<br><button class="haupt" ${aus} onclick="MON['410'].sTun('freigeben',${i})">Freigeben</button>`:""}
           ${!z.status||z.geplant&&!offen?"":`<br><button onclick="MON['410'].sAuf(${i})">${S.offen==z.figur?"zu":"Andere Stimme"}</button>`}</td>`}
-         <td>${esc(lg)}</td><td>${pr.passage&&pr.passage.datei?this.probe(pr.passage.datei):w.referenz?this.probe(w.referenz)+'<br><span class="klein">Referenztext</span>':"–"}${pr.moment&&pr.moment.datei?`<br>${this.probe(pr.moment.datei)}<br><span class="klein">kurze Stelle</span>`:""}</td><td>${this.mmss(w.s)}</td>${j?"":`<td rowspan="${L.length}">${z.ueber?"über":"unter"}</td><td rowspan="${L.length}">${quelle(z)}</td>`}
+         <td>${esc(lg)}</td><td>${pr.passage&&pr.passage.datei?this.probe(pr.passage.datei):w.referenz?this.probe(w.referenz)+'<br><span class="klein">Referenztext</span>':"–"}${pr.moment&&pr.moment.datei?`<br>${this.probe(pr.moment.datei)}<br><span class="klein">kurze Stelle</span>`:""}</td><td>${this.mmss(w.s)}</td>${j?"":`<td rowspan="${L.length}">${z.figur=="Erzaehler"?"–":z.ueber?"über":"unter"}</td><td rowspan="${L.length}">${quelle(z)}</td>`}
          <td class="${w.erz!=null&&w.erz<s.schwelle?"err":""}">${z2(w.erz)}</td><td class="${w.nah&&w.nah.d<s.schwelle?"err":""}">${w.nah?`${z2(w.nah.d)} <span class="klein">${esc(w.nah.figur)}</span>`:"–"}</td>
          <td>${!sp?"–":sp.ok?"ok":`<span class="err">${esc(sp.fehler?"ohne Ergebnis":"unsicher")}</span>`}</td></tr>`;}).join("")
        +(S.offen==z.figur?`<tr><td colspan="10">${this.sDetail(s,z,i,aus)}</td></tr>`:"");};
     const n=(k,min,max,br,t)=>`<label>${t} <input type="number" min="${min}" max="${max}" value="${esc(r[k])}" style="width:${br}px" onchange="MON['410'].sRg('${k}',+this.value)"></label>`;
     return `<div class="box"><h2>Stimmen automatisch erzeugen</h2>
-     <div class="klein">Je Figur: erst Katalog, sonst Entwurf mit Qwen. Geprüft werden Abstand (Stimmabdruck ≥ ${z2(s.schwelle)} zum Erzähler und zu Figuren im selben Kapitel) und Sprache. Nahe Stimmen sind markiert, nicht gesperrt.</div>
+     <div class="klein">${s.herkunft=="eigen"?"Jede Stimme wird für dieses Werk neu mit Qwen entworfen, gegen das ganze Archiv verglichen und für dieses Werk und seine Reihe reserviert.":"Je Figur: erst Katalog, sonst Entwurf mit Qwen."} Fehlt der Erzähler, schlägt der Lauf ihn mit vor. Geprüft werden Abstand (Stimmabdruck ≥ ${z2(s.schwelle)} zum Erzähler und zu Figuren im selben Kapitel), Tonhöhe und Sprache. Nahe Stimmen sind markiert, nicht gesperrt.</div>
      ${s.stopps.map(t=>`<div class="err">${esc(t)}</div>`).join("")}
+     <div class="akt"><label>Stimmenherkunft <select onchange="MON['410'].sRg('herkunft',this.value)">${[["standard",`Standard (${s.herkunft_standard=="eigen"?"eigens entworfen":"Katalog zuerst"})`],["eigen","eigens entworfen"],["katalog","Katalog zuerst"]].map(([v,t])=>`<option value="${v}" ${(r.herkunft||"standard")==v?"selected":""}>${t}</option>`).join("")}</select></label>
+      · <label><input type="checkbox" ${r.auto?"checked":""} onchange="MON['410'].sRg('auto',this.checked)"> Casting automatisch</label>
+      <span class="klein">besetzt ohne Probe und gibt 410 frei, auch in der Kette. Hält nur an bei Befunden zu Sprache, Tonhöhe oder Archiv-Ähnlichkeit.</span></div>
      <div class="akt"><label>Eigene Stimme ab <input type="text" value="${esc(S.regler.eigene_stimme_ab??this.mmss(s.regler.eigene_stimme_ab))}" style="width:55px" onchange="MON['410'].sRg('eigene_stimme_ab',this.value)"> Min:Sek</label>
       · ${n("kandidaten",1,6,45,"Kandidaten")} · ${n("runden",1,4,45,"Runden")} · ${n("probe_max_s",5,60,50,"Probe bis")} s
       · Tempo ${L.map(lg=>`<label>${esc(lg)} <input type="number" step="0.1" min="5" max="30" value="${S.tempo[lg]??s.tempo[lg]}" style="width:60px" onchange="MON['410'].sE().tempo['${esc(lg)}']=+this.value"></label>`).join(" ")} Zeichen/s
@@ -2206,12 +2209,13 @@ MON["410"]={
       <button ${aus} onclick="MON['410'].sTun('neu',${i},{notiz:document.getElementById('snotiz${i}').value})">Neu entwerfen</button></div>
      <div class="akt"><select id="skat${i}"><option value="">Katalogstimme …</option>${s.stimmen.map(n=>`<option>${esc(n)}</option>`).join("")}</select>
       <button ${aus} onclick="MON['410'].sTun('katalog',${i},{stimme:document.getElementById('skat${i}').value})">Katalogstimme nehmen</button>
-      <button ${aus} onclick="MON['410'].sTun('erzaehler',${i})">Erzähler spricht die Figur</button></div>`;},
+      ${z.figur=="Erzaehler"?"":`<button ${aus} onclick="MON['410'].sTun('erzaehler',${i})">Erzähler spricht die Figur</button>`}</div>`;},
   sAuf(i){const S=this.sE(),f=M.daten.stimmen.zeilen[i].figur;S.offen=S.offen==f?null:f;this.neuZeichnen();},
   sRg(k,v){this.sE().regler[k]=v;},
   sOv(i,v){this.sE().override[M.daten.stimmen.zeilen[i].figur]=v;},
   async sLauf(){const S=this.sE(),k=M.daten.stimmen.kosten,ge=Object.keys(S.regler).length+Object.keys(S.tempo).length+Object.keys(S.override).length;
-    if(!confirm(ge?"Geänderte Regler speichern und Stimmen erzeugen? Die Kosten können von der Schätzung abweichen; der Lauf nennt sie vor dem Start im Log.":`Stimmen erzeugen? Schätzung ~${k.usd.toFixed(2)} $, höchstens ~${k.usd_max.toFixed(2)} $.`))return;
+    const au=(S.regler.auto??M.daten.stimmen.regler.auto)?"\n\nCasting automatisch ist an: Stimmen ohne Befund werden ohne deine Probe besetzt, 410 geht danach auf frei.":"";
+    if(!confirm((ge?"Geänderte Regler speichern und Stimmen erzeugen? Die Kosten können von der Schätzung abweichen; der Lauf nennt sie vor dem Start im Log.":`Stimmen erzeugen? Schätzung ~${k.usd.toFixed(2)} $, höchstens ~${k.usd_max.toFixed(2)} $.`)+au))return;
     const q={art:"lauf",regler:{...S.regler,tempo:S.tempo},override:S.override};if(!ge)q.usd_max=k.usd_max+0.01;
     if(await speichern({stimmen:q},null,true))this.S=null;},
   async sTun(art,i,mehr){const z=i==null?null:M.daten.stimmen.zeilen[i],q={art,...(mehr||{})};

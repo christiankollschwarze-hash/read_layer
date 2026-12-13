@@ -553,7 +553,8 @@ class TStimmenLauf(unittest.TestCase):
     def stimme(self, name, emb, merkmale, **mehr):
         T410._qwen(self, name)
         reg = vr.laden()
-        reg[name].update(merkmale=merkmale, **mehr)
+        hz = 280 if merkmale.get("alter") == "kind" else 210 if merkmale["geschlecht"] == "w" else 110
+        reg[name].update({"grundton_hz": hz, "merkmale": merkmale, **mehr})
         vr.speichern(reg)
         for lg in ("de", "en"):                        # Inhalt je Stimme verschieden (Pruefung merkt sich den Hash)
             with open(os.path.join(vr.STIMMEN_DIR, name, f"klon_{lg}.wav"), "w") as f:
@@ -840,6 +841,131 @@ class TStimmenLauf(unittest.TestCase):
                   {"art": "katalog", "figur": "Alice", "stimme": "gibtsnicht"}):
             with self.assertRaises(ValueError, msg=e):
                 W._m410_argv("w", {"stimmen": e}, "CK")
+
+    # ------------------------------------------------------------------ Herkunft, Tonhoehe, automatisch (13.12.2026)
+    def ohne_erzaehler(self, **mehr):
+        """Werk ohne gewaehlten Erzaehler; Steckbriefe stehen schon."""
+        b = self.bj()
+        b["casting_regler"].update(erzaehler={}, figuren={})
+        b.update(mehr)
+        with open(os.path.join(self.d, "book.json"), "w", encoding="utf-8") as f:
+            json.dump(b, f)
+        c = P.laden("w")
+        with open(os.path.join(self.d, "work", "casting.json"), "w", encoding="utf-8") as f:
+            json.dump({"schema": c["schema"], "steckbriefe": c["steckbriefe"]}, f)
+        self.lauf()
+        self.emb = lambda k, n: {"alice": [0, 0, 1, 0, 0, 0], "erzae": [0, 0, 0, 0, 0, 1]}.get(k[:5], [0, 0, 0, 1, 0, 0])
+
+    def test_herkunft_eigen(self):
+        m = {"geschlecht": "w", "alter": "jung", "tonlage": "hoch", "klangfarbe": ["hell"], "temperament": ["neugierig"]}
+        self.stimme("q_gut", [0, 0, 0, 0, 1, 0], m)                               # wuerde im Katalogmodus gewinnen
+        self.ohne_erzaehler(reihe="alice", stimmen_regler={"herkunft": "eigen"})
+        _rc, d = self.st()
+        self.assertEqual({f: d["figuren"][f]["entscheidung"] for f in ("Erzaehler", "Alice", "Hatter")},
+                         dict.fromkeys(("Erzaehler", "Alice", "Hatter"), "design"))
+        self.assertEqual(d["figuren"]["Alice"]["kandidaten"][0]["messwerte"]["de"]["erzaehler"], 1.0)
+        n = len(self.modal)
+        self.cli("freigeben", "Erzaehler")
+        s = vr.laden()[self.L.laden("w")["figuren"]["Erzaehler"]["stimme"]]
+        self.assertEqual((s["sichtbarkeit"], s["nur_werk"], s["nur_reihe"]), ("exklusiv:somnio", "w", "alice"))
+        self.assertEqual([vr.sichtbar_fuer(s, "somnio", *x) for x in (("w",), ("x",), ("x", "alice"), ("x", "andere"))],
+                         [True, False, True, False])
+        self.assertEqual(P.laden("w")["rollen"]["en"]["basic"]["erzaehler"]["stimme"], s["name"])
+        self.st()                                                                 # neuer Erzaehler entwertet nichts
+        self.assertEqual(len(self.modal), n)
+        self.assertEqual(self.L.offene("w"), ["Alice", "Hatter"])
+
+    def test_herkunft_standard_je_mandant(self):
+        self.assertEqual(self.L.Ctx("w").herkunft, "katalog")
+        b = self.bj()
+        b["mandant"] = "verlag:demo"
+        with open(os.path.join(self.d, "book.json"), "w", encoding="utf-8") as f:
+            json.dump(b, f)
+        self.assertEqual(self.L.Ctx("w").herkunft, "eigen")
+        b["stimmen_regler"] = {"herkunft": "katalog"}
+        with open(os.path.join(self.d, "book.json"), "w", encoding="utf-8") as f:
+            json.dump(b, f)
+        self.assertEqual(self.L.Ctx("w").herkunft, "katalog")
+
+    def test_archiv_aehnlichkeit(self):
+        self.stimme("q_fremd", [0, 0, 1, 0.1, 0, 0], {"geschlecht": "w", "alter": "jung"}, sichtbarkeit="exklusiv:verlag:x")
+        self.stimme("q_katalog", [0, 0, 0.1, 1, 0, 0], {"geschlecht": "m", "alter": "kind"})
+        _rc, d = self.st()                                                        # Katalogmodus: nur fremde Exklusive
+        a, h = d["figuren"]["Alice"], d["figuren"]["Hatter"]
+        self.assertEqual((a["status"], a["runde"], h["status"]), ("mensch", 2, "vorschlag"))
+        t = a["kandidaten"][0]["verstoesse"][0]["text"]
+        self.assertIn("Exklusivstimme eines anderen", t)
+        self.assertNotIn("q_fremd", t)                                            # fremder Stimmname bleibt verborgen
+        _rc, d = self.st(aend={"herkunft": "eigen"})
+        self.assertIn("q_katalog", d["figuren"]["Hatter"]["kandidaten"][0]["verstoesse"][0]["text"])
+
+    def test_tonhoehe(self):
+        vr.grundton = lambda p: 250.0 if "__r1_" in p else 120.0 if "hatter" in p else 210.0
+        _rc, d = self.st()
+        h = d["figuren"]["Hatter"]
+        self.assertEqual((h["status"], h["runde"], d["figuren"]["Alice"]["runde"]), ("vorschlag", 2, 1))
+        self.assertIn("adult man", self.designs()[1]["design"][0]["instruct"])
+        self.assertEqual(self.L.tonhoehe(self.L.Ctx("w"), "Hatter", {"de": 199, "en": None}), [])
+
+    def test_ausweichen_auf_anderen_kandidaten(self):
+        """Alices bester Kandidat liegt an jeder Hatter-Stimme, der zweite nicht (Hatter waehlt nach Alice)."""
+        self.emb = lambda k, n: ([0, 0, 0, 1, 0, 0] if k.startswith("hatter") else
+                                 [0, 0, 0, 1, 0.1, 0] if "_s11_" in k else [0.3, 0, 1, 0, 0, 0])
+        _rc, d = self.st()
+        a = d["figuren"]["Alice"]
+        self.assertEqual((a["status"], a["gewaehlt"], d["figuren"]["Hatter"]["status"]), ("vorschlag", "r1_s22", "vorschlag"))
+
+    def test_auto_bis_gate_frei(self):
+        self.ohne_erzaehler(stimmen_regler={"auto": True})
+        self.emb = lambda k, n: [0, 0, 0, 0, 0, 1] if k.startswith("erzae") else [0, 0, 1, 0, 0, 0]   # Figuren zu nah
+        vr.grundton = lambda p: 110.0 if "hatter" in p or "erzae" in p else 210.0
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.L.kette("w", "CK")                                               # wie run.py Stage 410
+        d = self.L.laden("w")["figuren"]
+        self.assertEqual([d[f]["status"] for f in ("Erzaehler", "Alice", "Hatter", "Cat")], ["freigegeben"] * 3 + ["erzaehler"])
+        self.assertTrue(d["Hatter"]["freigabe"]["auto"] and d["Hatter"]["freigabe"]["trotz"])     # Naehe vermerkt
+        self.assertIn(S.zustand("w", "410"), S.FREI)
+        c = P.laden("w")
+        self.assertTrue(P.freigegeben(c) and c["freigabe"]["automatisch"])
+        n = len(self.modal)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.L.kette("w", "CK")
+        self.assertEqual(len(self.modal), n)
+        self.assertIn(S.zustand("w", "410"), S.FREI)
+
+    def test_auto_haelt_bei_sprache_und_ohne_erzaehler(self):
+        self.ohne_erzaehler(stimmen_regler={"auto": True, "runden": 1})
+        vr.grundton = lambda p: 110.0 if "hatter" in p or "erzae" in p else 210.0
+        s = self.L._slug("Alice")
+        self.schlecht = {f"{s}__r1_s{n}_en" for n in (11, 22, 33)}
+        rc, d = self.st()
+        self.assertEqual((rc, self.L.offene("w"), S.zustand("w", "410")), (3, ["Alice"], "mensch"))
+        self.cli("freigeben", "Alice")                                            # Mensch entscheidet den Rest
+        self.assertIn(S.zustand("w", "410"), S.FREI)
+
+    def test_auto_ohne_gueltigen_erzaehler_nichts(self):
+        self.ohne_erzaehler(stimmen_regler={"auto": True, "runden": 1, "herkunft": "eigen"})
+        vr.grundton = lambda p: 300.0 if "erzae" in p else 110.0 if "hatter" in p else 210.0
+        self.st()
+        self.assertEqual(self.L.offene("w"), ["Alice", "Erzaehler", "Hatter"])
+
+    def test_auto_aus_ist_standard(self):
+        self.ohne_erzaehler()
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.L.kette("w", "CK")
+        self.assertEqual(self.modal, [])
+        self.assertEqual(S.zustand("w", "410"), "stopp")
+
+    def test_hoerbuch_nur_erzaehler(self):
+        self.ohne_erzaehler(produkte=[p for p in self.HS if p["inhalt"] == "hoerbuch"], stimmen_regler={"auto": True})
+        vr.grundton = lambda p: 110.0
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.L.kette("w", "CK")
+        d = self.L.laden("w")
+        self.assertEqual(list(d["figuren"]), ["Erzaehler"])
+        self.assertEqual(d["figuren"]["Erzaehler"]["status"], "freigegeben")
+        self.assertTrue(d["figuren"]["Erzaehler"]["probe"]["de"]["passage"]["text"])
+        self.assertIn(S.zustand("w", "410"), S.FREI)
 
 
 if __name__ == "__main__":
