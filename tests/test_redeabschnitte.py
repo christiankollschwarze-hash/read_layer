@@ -286,6 +286,16 @@ class TWortpruefungFehlalarm(unittest.TestCase):
             self.assertIsNotNone(AP.urteil(t, lg)["grund"], t)
 
 
+class TKosten(unittest.TestCase):
+    def test_teillauf_zaehlt_nur_neue(self):
+        from unittest import mock
+        sp = [{"id": "x", "fig": "Erzaehler", "a": 0, "b": 1}, {"id": "y", "fig": "Fred", "a": 1, "b": 2}]
+        sel = {t: {"spannen": sp} for t in ("a", "b", "c")}
+        with mock.patch.object(AP, "pfad", return_value="gibt/es/nicht.json"):
+            self.assertEqual(AP.anzahl_offen("w", "de", sel, {"Fred"}, ["a"]), 6)
+            self.assertEqual(AP.anzahl_offen("w", "de", sel, {"Fred"}, ["a"], True), 2)
+
+
 class T710(unittest.TestCase):
     def test_echte_zeiten(self):
         from pipeline import s710_cloud_export as X

@@ -21,7 +21,9 @@
 - **540 besser:** Scrooge und Bob Cratchit im Deutschen jetzt vom Erzähler getrennt (ECAPA 0,84 und 0,63; vorher 0,60 und 0,32). Weiter zu nah: Fred (DE, EN), Mrs. Cratchit und Ghost of Christmas Present (EN).
 - **Befund Lautheit (werkweit, schon vorher so):** Hörspielsätze mit Figur und Erzähler liegen im Median 4 bis 5 dB unter reinen Sätzen, einzelne bis 9 dB unter dem Hörbuch. Nicht geändert, von CK so freigegeben.
 - **Sicherung der alten Fassung:** `archive/2026-12-13_cc_reparatur/`.
-- **Offen:** Monte Cristo DE (300 Sätze ohne VC), Thief (Reparatur), Punkte 6 und 7. Preis vorher nennen, nur nach Freigabe. Cockpit-Server neu starten.
+- **Monte Cristo 1-1 DE (13.12.2026):** 300 Sätze (Kapitel 14 und 15) mit Figurenstimme nachgebaut, `vc_fehlt` 0, Wortprüfung der 77 neuen gemischten Sätze 0 von 1.262 Wörtern falsch, 0,18 $ von genehmigten 0,65 $. Gate 510 wartet auf CK (Hörseite `Claude outputs/mc_reparatur/hoerseite_freigabe_510.html`). 588 ältere gemischte Sätze sind nicht wortgeprüft. Ausgeliefert ist noch die alte Fassung; danach 520 bis 540, 700, 710. Sicherung `archive/2026-12-13_mc_reparatur/`.
+- **511 Kostenschätzung:** Teillauf (`--probe`) rechnet nur noch die eigenen Sätze in die Wortprüfung ein.
+- **Offen:** Thief (Reparatur), Punkte 6 und 7. Preis vorher nennen, nur nach Freigabe. Cockpit-Server neu starten.
 
 
 ## Redetrennung 420 → 430/503 → 511: Schritt 1 geprüft (13.12.2026, CK: Prompt „Wörtliche Rede sauber trennen")

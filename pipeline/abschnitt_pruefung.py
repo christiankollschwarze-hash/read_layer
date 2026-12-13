@@ -76,11 +76,12 @@ def gemischt(spannen, ens):
     return len({s["fig"] if s["fig"] in ens else None for s in spannen}) > 1
 
 
-def anzahl_offen(werk, lg, sel, ens, offen):
-    """Abschnitte, die der naechste Lauf abhoert: neu gebaute Saetze und alle noch nie geprueften (fuer die Kosten)."""
+def anzahl_offen(werk, lg, sel, ens, offen, teillauf=False):
+    """Abschnitte, die der naechste Lauf abhoert: neu gebaute Saetze und alle noch nie geprueften (fuer die Kosten).
+    teillauf (--probe): nur die neu gebauten, mehr hoert der Lauf nicht ab."""
     from pipeline import s511_vc_fish as s511
     alt, offen = s511._json(pfad(werk, lg), {}) or {}, set(offen)
-    return sum(len(e["spannen"]) for t, e in sel.items() if gemischt(e["spannen"], ens) and (t in offen or t not in alt))
+    return sum(len(e["spannen"]) for t, e in sel.items() if gemischt(e["spannen"], ens) and (t in offen or (t not in alt and not teillauf)))
 
 
 def lauf(werk, lg, sel, tids, ens, m500, vdir, modal_ok, hoeren=None):

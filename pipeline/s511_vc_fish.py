@@ -127,7 +127,7 @@ def planen(werk, lg, stufe, c, m500, m, rg, ent, saetze, kap, neu, probe):
     gpu_s = dial * RTF + (LADEZEIT_S * teile_zahl(dial) if vc_neu else 0)
     usd = round(gpu_s / 3600 * float(getattr(config, "MODAL_A10G_USD_H", 1.10)), 4)
     if vc_neu:                                            # Wortpruefung der gemischten Saetze (Whisper) laeuft mit
-        usd = round(usd + AP.kosten_usd(AP.anzahl_offen(werk, lg, sel, ens, offen)), 4)
+        usd = round(usd + AP.kosten_usd(AP.anzahl_offen(werk, lg, sel, ens, offen, bool(probe))), 4)
     return {"ens": ens, "korr": korr, "sel": sel, "soll": soll, "vc_soll": vc_soll, "offen": offen, "vc_neu": vc_neu,
             "ohne500": ohne500, "schief": schief, "dial_s": round(dial, 1), "gpu_s": round(gpu_s), "usd": usd, "idx": idx}
 
