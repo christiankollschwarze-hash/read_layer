@@ -2854,7 +2854,10 @@ def _m410_stimmen(book_id):
 
     def datei(p_):
         return p_ if p_ and os.path.isfile(os.path.join(BASE, p_)) else None
+    from pipeline import charakter as CH
     zeilen, (gew, _b) = [], L._belegung(ctx, p["daten"])
+    nah = CH.aehnlich({f: c for f, c in ctx.profil.items() if f != L.ERZ and p["daten"]["figuren"][f].get("status") != "erzaehler"},
+                      {f: i["kapitel"] for f, i in ctx.figuren.items()})
     for f, i in ctx.figuren.items():
         x = (stand.get("figuren") or {}).get(f) or {}
         if x.get("status") not in L.OFFEN + ("freigegeben", "neu"):
@@ -2869,6 +2872,7 @@ def _m410_stimmen(book_id):
         zeilen.append({
             "figur": f, "ueber": ctx.ueber(f), "override": p["daten"]["figuren"][f].get("override"),
             "entscheidung": x.get("entscheidung"), "status": x.get("status"), "stimme": x.get("stimme"),
+            "profil": ctx.profil.get(f) or {}, "profil_nah": nah.get(f) or [],
             "geplant": f in p["design"] or f in p["katalog"], "passung": x.get("passung"), "runde": x.get("runde"),
             "gewaehlt": x.get("gewaehlt"), "notiz": x.get("notiz"), "prompt_de": x.get("prompt_de"),
             "prompt_en": x.get("prompt_en"), "namen_entfernt": x.get("namen_entfernt"), "freigabe": x.get("freigabe"),
@@ -2889,7 +2893,7 @@ def _m410_stimmen(book_id):
             "katalog": p["katalog"], "stopps": [x["text"] for x in p["gate"].fehler()], "gate": stand.get("gate"),
             "somnio": ctx.b.mandant_art == "somnio", "herkunft": ctx.herkunft,
             "herkunft_standard": "eigen" if ctx.b.mandant_art != "somnio" else "katalog", "stimmen": katalog, "casting_frei": ctx.casting_frei,
-            "offen": L.offene(book_id)}
+            "offen": L.offene(book_id), "profil_werte": CH.werte(), "ohne_profil": L.ohne_profil(ctx)}
 
 
 def _m410_stimmen_argv(book_id, q, wer):
@@ -2932,6 +2936,13 @@ def _m410_stimmen_argv(book_id, q, wer):
             a.append(f"--kosten-freigeben={float(q['usd_max']):.3f}")
     elif art == "freigeben":
         a += [fig(f) for f in q.get("figuren") or []]
+    elif art == "profile":
+        pass
+    elif art == "profil":
+        from pipeline import charakter as CH
+        text = str(q.get("profil") or "")
+        CH.lesen(text)                                       # unbekannte Werte schon hier melden
+        a += [fig(q.get("figur")), f"--profil={text}"]
     elif art in ("waehlen", "neu", "katalog", "erzaehler"):
         a.append(fig(q.get("figur")))
         if art == "waehlen":
@@ -2945,7 +2956,7 @@ def _m410_stimmen_argv(book_id, q, wer):
                 raise ValueError("Katalogstimme fehlt")
             a.append(f"--stimme={q['stimme']}")
     else:
-        raise ValueError("Stimmen: lauf | freigeben | waehlen | neu | katalog | erzaehler")
+        raise ValueError("Stimmen: lauf | freigeben | waehlen | neu | katalog | erzaehler | profil | profile")
     return a + ["--wer", wer]
 
 

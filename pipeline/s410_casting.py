@@ -52,7 +52,7 @@ from config import config
 from pipeline import api_layer, bestellung, gate, manifest, mock, status, usage_log
 from pipeline import voice_registry as vr
 from pipeline import trennung
-from pipeline import fish_motor
+from pipeline import charakter, fish_motor
 
 STAGE = "410"
 SCHEMA = 2
@@ -70,7 +70,8 @@ REGLER_STD = {"erzaehler": {}, "figuren": {}, "statisten": [], "design_prompt": 
               "max_ensemble": getattr(config, "CASTING_MAX_ENSEMBLE", 15),
               "min_anteil": getattr(config, "CASTING_MIN_ANTEIL", 2.0),
               "max_text": getattr(config, "CASTING_MAX_ZEICHEN", 400_000),
-              "modell": None, "reihe_erbe": True, "geschichten": None, "grundhaltung": {}}
+              "modell": None, "reihe_erbe": True, "geschichten": None, "grundhaltung": {},
+              "charakter": {}}
 # Herkunft der Stimmen, die 410 fuer Klon/VC (Chatterbox, Fish) zur Wahl anbietet (CK 28.11.2026: Gemini nicht
 # mehr anbieten; Qwen ersetzt Gemini als Quelle der Klon-Referenzen). Bestehende Besetzungen bleiben unberuehrt.
 VC_QUELLEN = tuple(getattr(config, "CASTING_VC_QUELLEN", ("qwen",)))
@@ -261,6 +262,7 @@ def _prompt(titel, autor, src, sprachen, text, n_dl, figuren, voice_note, hoersp
       "gewicht": "haupt | neben | statist",
       "dialog_anteil_prozent": <estimated share of all dialogue lines spoken by this character, number>,
       "merkmale": <schema>,
+      "charakter": <charakter>,
       "auffaelligkeiten": "<speech quirks, dialect ... or empty>",
       "unterscheiden_von": ["<names from the list that must sound clearly different>"],
       "beispiel_tag_ids": ["<1-3 ids of dialogue lines where this character speaks>"],
@@ -291,11 +293,11 @@ Return ONLY this JSON, nothing else:
 }}
 
 <schema> = {schema}
-
+{chr(10) + "<charakter> = " + charakter.SCHEMA_PROMPT + chr(10) if hoerspiel else ""}
 Rules:
 - Use ONLY the listed values for the schema fields (German words without umlauts as given).
 - Base everything on the text; where it says nothing about the voice, infer from age, role and behaviour.
-- NEVER reference real actors, film or dubbing voices, or famous adaptations.
+{charakter.REGELN_PROMPT + chr(10) if hoerspiel else ""}- NEVER reference real actors, film or dubbing voices, or famous adaptations.
 - Narrator genre: fairy tales / children's classics -> 'maerchen'; adventure -> 'abenteuer'; crime -> 'krimi';
   monumental literary novels -> 'grosses_werk'.
 
@@ -346,6 +348,8 @@ def steckbriefe_mock(data, figuren, profil, src):
 def _sb_norm(sb):
     for f in sb.get("figuren") or []:
         f["merkmale"] = vr.normalisieren(f.get("merkmale"))
+        if "charakter" in f:
+            f["charakter"] = charakter.normalisieren(f["charakter"])
     if sb.get("erzaehler"):
         sb["erzaehler"]["merkmale"] = vr.normalisieren(sb["erzaehler"].get("merkmale"))
     return sb
@@ -730,7 +734,8 @@ def fish_anreichern(ctx, bs):
         elif m:
             e["fish_grundhaltung"], e["fish_grundhaltung_quelle"] = m[:fish_motor.GRUNDHALTUNG_MAX], "manuell"
         else:
-            e["fish_grundhaltung"] = fish_motor.grundhaltung(e["figur"], (ctx.figuren_sb or {}).get(e["figur"]))
+            sb_f = (ctx.figuren_sb or {}).get(e["figur"])
+            e["fish_grundhaltung"] = fish_motor.grundhaltung(e["figur"], sb_f, charakter.von(ctx.rg, e["figur"], sb_f))
             e["fish_grundhaltung_quelle"] = "auto"
         e["vc_ziel"] = e.get("referenz")
 
@@ -796,7 +801,7 @@ def _plan_v1(rollen):
 def _regler(roh):
     r = dict(REGLER_STD)
     r.update({k: v for k, v in (roh.get("casting_regler") or {}).items() if v is not None})
-    for k in ("erzaehler", "figuren", "design_prompt", "grundhaltung"):
+    for k in ("erzaehler", "figuren", "design_prompt", "grundhaltung", "charakter"):
         r[k] = dict(r.get(k) or {})
     r["statisten"] = list(r.get("statisten") or [])
     return r
@@ -832,6 +837,13 @@ def regler_anwenden(rg, aend):
             rg.setdefault("grundhaltung", {})[f.strip()] = t.strip()
         else:
             rg.setdefault("grundhaltung", {}).pop(f.strip(), None)
+    for x in aend.get("charakter") or []:                             # Profil: FIGUR=farbe:..|sprechweise:..|auftreten:..
+        f, t = x.split("=", 1)
+        c = charakter.lesen(t)
+        if c:
+            rg.setdefault("charakter", {})[f.strip()] = c
+        else:
+            rg.setdefault("charakter", {}).pop(f.strip(), None)
     for k in ("schwelle", "f0_abstand", "max_ensemble", "min_anteil", "max_text", "modell", "reihe_erbe"):
         if aend.get(k) is not None:
             rg[k] = aend[k]
@@ -1290,6 +1302,8 @@ def main(argv=None):
     ap.add_argument("--korrektur", action="append", metavar="FIGUR:LG=FAKTOR[,HT]")
     ap.add_argument("--grundhaltung", action="append", metavar="FIGUR=TEXT",
                     help="Fish-Grundhaltung je Figur (EN, <=120 Z.); FIGUR=- ohne, FIGUR= automatisch")
+    ap.add_argument("--charakter", action="append", metavar="FIGUR=PROFIL",
+                    help="Charakterprofil farbe:rau,kuehl|sprechweise:staccato|auftreten:herrisch; FIGUR= automatisch")
     ap.add_argument("--freigeben", action="store_true")
     ap.add_argument("--trocken", action="store_true")
     a = ap.parse_args(argv)
@@ -1298,7 +1312,7 @@ def main(argv=None):
               "statist_weg": a.statist_weg, "design_prompt": a.design_prompt, "schwelle": a.schwelle,
               "f0_abstand": a.f0_abstand, "max_ensemble": a.max_ensemble, "min_anteil": a.min_anteil,
               "max_text": a.max_text, "modell": a.modell, "geschichten": a.geschichten,
-              "grundhaltung": a.grundhaltung,
+              "grundhaltung": a.grundhaltung, "charakter": a.charakter,
               "reihe_erbe": False if a.ohne_reihe else (True if a.mit_reihe else None)}
     try:
         aendert = any(v not in (None, []) for v in regler.values()) or a.korrektur or a.freigeben or a.neu

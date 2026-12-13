@@ -49,7 +49,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
-from pipeline import bestellung, gate, manifest, mock, status, trennung
+from pipeline import bestellung, charakter, gate, manifest, mock, status, trennung
 from pipeline import qwen_design as QD
 from pipeline import s410_casting as s410
 from pipeline import voice_registry as vr
@@ -282,7 +282,7 @@ def ohne_hoehe(text):
     return " ".join(t.split())
 
 
-def prompt_bauen(sb, notiz="", hinweise=(), vorgabe=None):
+def prompt_bauen(sb, notiz="", hinweise=(), vorgabe=None, profil=None):
     """-> (prompt_en, entfernte Namen). Notiz steht vorn und hat Vorrang."""
     m = vr.normalisieren(sb.get("merkmale"))
     basis, weg = namensfilter(vorgabe or sb.get("stimm_beschreibung_en") or "")
@@ -292,6 +292,8 @@ def prompt_bauen(sb, notiz="", hinweise=(), vorgabe=None):
         basis = f"{'Female' if m['geschlecht'] == 'w' else 'Male'} voice. {basis}"
     if m["alter"] == "kind" or any(h.startswith("Unmistakably") for h in hinweise):
         basis = ohne_hoehe(basis)
+    if "farbe" in ((profil or {}).get("hand") or []):
+        basis = charakter.ohne_farbe(basis)
     if m["alter"] == "kind":
         basis += " A real child's natural, medium speaking pitch around 200 Hz, never high, squeaky or shrill."
     teile = []
@@ -299,7 +301,10 @@ def prompt_bauen(sb, notiz="", hinweise=(), vorgabe=None):
         n, w2 = namensfilter(notiz)
         weg += w2
         teile.append(f"DIRECTOR'S NOTE (highest priority, previous attempt was rejected): {n[:300]}.")
-    teile += [basis[:780]] + sorted(hinweise, key=lambda h: not h.startswith("Unmistakably"))[:4]
+    farbe = charakter.farb_satz(profil)
+    if farbe:                                          # Klangfarbe gibt das Profil vor, nicht der Nachbar
+        hinweise = [h.replace(" and brighter", "").replace(" and darker", "") for h in hinweise]
+    teile += [basis[:780]] + ([farbe] if farbe else []) + sorted(hinweise, key=lambda h: not h.startswith("Unmistakably"))[:4]
     return QD.prompt_voll(" ".join(teile)), weg
 
 
@@ -399,6 +404,10 @@ class Ctx:
             self.figuren = {ERZ: {"sprechzeit": {lg: round(s, 1) for lg, s in z.items()}, "kapitel": sorted(kap)},
                             **self.figuren}
             self.sb[ERZ] = dict(sb.get("erzaehler") or {}, name=ERZ)
+        self.profil = {f: charakter.von(self.crg, f, self.sb.get(f)) for f in self.figuren}
+        for f, c in self.profil.items():               # Farbe von Hand gilt auch fuer Katalogsuche und Beschreibung
+            if "farbe" in (c.get("hand") or []) and (self.sb.get(f) or {}).get("merkmale"):
+                self.sb[f] = dict(self.sb[f], merkmale=dict(self.sb[f]["merkmale"], klangfarbe=c["farbe"]))
         self.schwelle = float(trennung.regel()["ecapa"]["clip"]["schwelle_cosdist"])
         self._emb = {}
 
@@ -447,7 +456,8 @@ class Ctx:
 
     def eingang(self, f, notiz=""):
         sb = self.sb.get(f) or {}
-        return manifest.hash_obj({**({"h": "eigen"} if self.herkunft == "eigen" else {}),
+        farbe = self.profil.get(f, {}).get("farbe")    # Sprechweise/Auftreten wirken erst in Fish -> kein neuer Entwurf
+        return manifest.hash_obj({**({"h": "eigen"} if self.herkunft == "eigen" else {}), **({"c": farbe} if farbe else {}),
                                   "m": sb.get("merkmale"), "b": sb.get("stimm_beschreibung_en"), "n": notiz,
                                   "s": self.sprachen, "e": None if f == ERZ else self.erz, "u": self.ueber(f), "k": f in self.rg["keine"],
                                   "r": [self.rg[k] for k in ("kandidaten", "runden", "katalog_schwelle")],
@@ -931,6 +941,65 @@ def _ohne_abbruch(ctx, d, offen):
     return offen
 
 
+def ohne_profil(ctx):
+    """Figuren mit Steckbrief, aber ohne Charakterprofil. Freigegebenes Casting bleibt, wie es ist."""
+    if ctx.casting_frei or mock.aktiv() or not ctx.hoerspiel:
+        return []
+    return [f for f in ctx.figuren if f != ERZ and (ctx.sb.get(f) or {}).get("merkmale")
+            and "charakter" not in ctx.sb[f] and f not in ctx.rg["keine"]]
+
+
+def profile_ergaenzen(ctx, d=None):
+    """Fehlende Profile per LLM aus dem Buch (Cent-Betrag). Offene Vorschlaege bleiben gueltig. -> neuer Ctx."""
+    figs = ohne_profil(ctx)
+    if not figs:
+        return ctx
+    try:
+        neu_p = charakter.vorschlagen(ctx.werk, figs, ctx.sb, {f: ctx.figuren[f]["kapitel"] for f in figs}, ctx.crg.get("modell"))
+    except Exception as ex:                            # Profil ist Zugabe: ohne geht der Lauf weiter wie bisher
+        print(f"[stimmen] Charakterprofile nicht erzeugt: {type(ex).__name__}: {str(ex)[:160]}", flush=True)
+        return ctx
+    gleich = [f for f, x in ((d or {}).get("figuren") or {}).items()
+              if f in ctx.figuren and x.get("eingang") == ctx.eingang(f, x.get("notiz") or "")]
+    charakter.ergaenzen(ctx.werk, {f: neu_p.get(f) or {} for f in figs},       # {} = gefragt, keine Antwort: nicht erneut
+                         [f for f in figuren_420(ctx.a420, ctx.sprachen, ctx.rg)])
+    c2 = Ctx(ctx.werk, ctx.rg)
+    for f in gleich:
+        d["figuren"][f]["eingang"] = c2.eingang(f, d["figuren"][f].get("notiz") or "")
+    if gleich:
+        _schreiben(ctx.werk, d)
+    print(f"[stimmen] Charakterprofile aus dem Buch: {len(neu_p)}/{len(figs)}", flush=True)
+    for f, p in neu_p.items():
+        print(f"  {f}: {', '.join(p['farbe'])} / {p['sprechweise']} / {p['auftreten']}", flush=True)
+    return c2
+
+
+def profile(werk, wer=None):
+    """Nur Profile vorschlagen, keine Stimmen; Grundhaltungen im Casting nachziehen."""
+    from pipeline import s080_mandant
+    s080_mandant.darf(werk, "lauf", wer or "pipeline")
+    ctx = Ctx(werk)
+    if not ohne_profil(ctx):
+        raise ValueError("Keine Figur ohne Profil" + (" – Casting ist freigegeben" if ctx.casting_frei else ""))
+    c2 = profile_ergaenzen(ctx, laden(werk))
+    if c2 is ctx:
+        raise ValueError("Charakterprofile nicht erzeugt")
+    return s410.main([werk, "--wer", wer or "pipeline"])
+
+
+def profil_setzen(werk, figur, text, wer=None):
+    """Profil einer Figur von Hand ('' = automatisch). Kein neuer Entwurf; die Grundhaltung zieht 410 sofort nach."""
+    ctx = Ctx(werk)
+    if figur not in ctx.figuren:
+        raise ValueError(f"{figur}: nicht in 420")
+    if ctx.casting_frei:
+        raise ValueError("Casting ist freigegeben – Grundhaltung dort mit Grund aendern")
+    c = charakter.lesen(text)
+    if figur == ERZ and set(c) - {"farbe"}:
+        raise ValueError("Der Erzaehler hat nur eine Klangfarbe, keine Grundhaltung")
+    return s410.main([werk, "--wer", wer or "pipeline", f"--charakter={figur}={text or ''}"])
+
+
 # ============================================================ Lauf
 def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=None):
     """-> (exit, daten)."""
@@ -957,6 +1026,8 @@ def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=
             alt["gate"] = {"ergebnis": e, "gruende": g.ergebnis["gruende"], "wann": status.jetzt()}
             _schreiben(werk, alt)
         return gate.EXIT[e], alt
+    if not trocken and ohne_profil(ctx):
+        ctx, alt = profile_ergaenzen(ctx, alt), laden(werk)
     d = _leer(ctx, alt)
     offen = _ohne_abbruch(ctx, d, sortieren(ctx, d, figuren))
     design = []
@@ -1004,7 +1075,8 @@ def lauf(werk, wer=None, figuren=(), trocken=False, kosten_freigeben=None, aend=
         auf = {}
         for f in design:
             x = d["figuren"][f]
-            p, weg = prompt_bauen(ctx.sb[f], x.get("notiz") or "", hinw[f], (ctx.crg.get("design_prompt") or {}).get(f))
+            p, weg = prompt_bauen(ctx.sb[f], x.get("notiz") or "", hinw[f], (ctx.crg.get("design_prompt") or {}).get(f),
+                                  ctx.profil.get(f))
             x.update(prompt_en=p, prompt_de=beschreibung_de(ctx.sb[f].get("merkmale"), ctx.sb[f].get("kurz") or ""),
                      namen_entfernt=weg, runde=runde)
             auf[f] = {"prompt": p, "versuch": x.get("versuch") or 0}
@@ -1206,7 +1278,10 @@ def freigeben(werk, figuren=(), wer=None, auto=False):
                       if p.get("passage") and os.path.exists(os.path.join(config.BASE_DIR, p["passage"]["datei"]))}
             x["stimme"] = QD.archivieren(werk, f, k["seed"], k["clips"], kand_embs(k), k["prompt"], k["paket"], wer,
                                          anker=ctx.anker, beschreibung=x.get("prompt_de"), proben=proben,
-                                         merkmale=(ctx.sb.get(f) or {}).get("merkmale"), **exklusiv(ctx))
+                                         merkmale=dict((ctx.sb.get(f) or {}).get("merkmale") or {},
+                                                       **({"klangfarbe": ctx.profil[f]["farbe"]}
+                                                          if ctx.profil.get(f, {}).get("farbe") else {})),
+                                         **exklusiv(ctx))
         x["freigabe"] = {"wer": wer, "wann": status.jetzt(), "hash": x["ausgabe_hash"], "auto": auto,
                          "trotz": [v["text"] for v in (k or x).get("verstoesse") or []]}
         x["status"] = "freigegeben"
@@ -1260,7 +1335,8 @@ def erzaehler(werk, figur, wer=None):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="410: Stimmen automatisch erzeugen")
     ap.add_argument("werk")
-    ap.add_argument("art", choices=("lauf", "freigeben", "waehlen", "neu", "katalog", "erzaehler"))
+    ap.add_argument("art", choices=("lauf", "freigeben", "waehlen", "neu", "katalog", "erzaehler", "profil", "profile"))
+    ap.add_argument("--profil", default="", help="farbe:rau,kuehl|sprechweise:staccato|auftreten:herrisch; leer = automatisch")
     ap.add_argument("figuren", nargs="*")
     ap.add_argument("--figur", action="append", default=[])
     ap.add_argument("--kandidat")
@@ -1284,6 +1360,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     figs = a.figuren + a.figur
     try:
+        if a.art == "profile":
+            return profile(a.werk, a.wer)
         if a.art not in ("lauf", "freigeben") and len(figs) != 1:
             raise ValueError("genau eine Figur angeben")
         if a.art == "freigeben":
@@ -1294,6 +1372,8 @@ def main(argv=None):
         if a.art == "katalog":
             katalog_setzen(a.werk, figs[0], a.stimme, a.wer)
             return 3
+        if a.art == "profil":
+            return profil_setzen(a.werk, figs[0], a.profil, a.wer)
         if a.art == "erzaehler":
             return erzaehler(a.werk, figs[0], a.wer)
         aend = None

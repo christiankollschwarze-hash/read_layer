@@ -44,7 +44,7 @@ TONLAGE = ["hoch", "mittel", "tief"]
 TEMPO = ["langsam", "mittel", "schnell"]
 SICHERHEIT = ["unsicher", "neutral", "fest"]
 KLANGFARBEN = ["warm", "kuehl", "rau", "heiser", "bruechig", "samtig", "nasal", "kehlig",
-               "hell", "dunkel", "kraeftig", "duenn", "piepsig", "verraucht", "klar"]
+               "hell", "dunkel", "kraeftig", "duenn", "piepsig", "verraucht", "klar", "hart", "weich"]
 TEMPERAMENTE = ["ruhig", "nervoes", "cholerisch", "melancholisch", "verschmitzt", "guetig",
                 "streng", "herablassend", "aengstlich", "albern", "feierlich", "neugierig",
                 "schlaefrig", "hochmuetig", "verwirrt", "froehlich"]
@@ -275,7 +275,8 @@ _EN_TON = {"hoch": "high-pitched", "mittel": "medium-pitched", "tief": "deep, lo
 _EN_TEMPO = {"langsam": "slow, unhurried", "mittel": "natural-paced", "schnell": "quick, hurried"}
 _EN_KLANG = {"warm": "warm", "kuehl": "cool", "rau": "rough", "heiser": "hoarse", "bruechig": "brittle",
              "samtig": "velvety", "nasal": "nasal", "kehlig": "throaty", "hell": "bright", "dunkel": "dark",
-             "kraeftig": "strong", "duenn": "thin", "piepsig": "squeaky", "verraucht": "smoky", "klar": "clear"}
+             "kraeftig": "strong", "duenn": "thin", "piepsig": "squeaky", "verraucht": "smoky", "klar": "clear",
+             "hart": "hard-edged", "weich": "soft"}
 _EN_TEMP = {"ruhig": "calm", "nervoes": "nervous", "cholerisch": "irascible", "melancholisch": "melancholic",
             "verschmitzt": "mischievous", "guetig": "kindly", "streng": "stern", "herablassend": "condescending",
             "aengstlich": "timid", "albern": "silly", "feierlich": "solemn", "neugierig": "curious",

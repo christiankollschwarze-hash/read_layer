@@ -97,9 +97,14 @@ def name_en(figur, steckbrief=None):
     return figur
 
 
-def grundhaltung(figur, steckbrief=None):
-    """Deterministisch aus Steckbrief-Merkmalen: 'voicing <Name>: <temperament>, <tempo>, <tonlage/alter>'."""
+def grundhaltung(figur, steckbrief=None, profil=None):
+    """Deterministisch aus Steckbrief-Merkmalen: 'voicing <Name>: <temperament>, <tempo>, <tonlage/alter>'; mit
+    Charakterprofil (charakter.von): 'voicing <Name>: <auftreten>, <sprechweise>, <temperament>, <tempo>, <alter>'."""
+    from pipeline import charakter
     m = (steckbrief or {}).get("merkmale") or {}
+    teile = charakter.haltung(profil, m, _EN_TEMP, _EN_TEMPO, _EN_ALTER)
+    if teile is not None:
+        return _kuerzen(f"voicing {name_en(figur, steckbrief)}", teile)
     teile = []
     for t in m.get("temperament") or []:
         x = _EN_TEMP.get(_norm(t))
@@ -111,7 +116,10 @@ def grundhaltung(figur, steckbrief=None):
         x = tab.get(_norm(m.get(k)))
         if x:
             teile.append(x)
-    kopf = f"voicing {name_en(figur, steckbrief)}"
+    return _kuerzen(f"voicing {name_en(figur, steckbrief)}", teile)
+
+
+def _kuerzen(kopf, teile):
     out = kopf + (": " + ", ".join(teile) if teile else "")
     while len(out) > GRUNDHALTUNG_MAX and teile:
         teile.pop()

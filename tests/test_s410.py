@@ -939,6 +939,75 @@ class TStimmenLauf(unittest.TestCase):
         self.assertIsNone(self.L.katalog_suchen(ctx, "Alice", {}, set(), pruefen=False))
         self.assertNotIn("abgelehnt", P.nutzbar("q_gut", "de", "fish", ctx.reg)[2] or "")
 
+    # ------------------------------------------------------------------ Charakterprofil (13.12.2026)
+    PROFIL = {"Alice": {"farbe": ["weich", "klar"], "sprechweise": "fliessend", "auftreten": "selbstsicher"},
+              "Hatter": {"farbe": ["rau", "nasal"], "sprechweise": "staccato", "auftreten": "nervoes"}}
+
+    def gh(self, f):
+        return next(e for e in P.laden("w")["rollen"]["de"]["premium"]["ensemble"] if e["figur"] == f).get("fish_grundhaltung")
+
+    def test_profil_aus_dem_buch(self):
+        from pipeline import charakter as CH
+        self.antworten, self.n_llm = [json.dumps({"figuren": self.PROFIL})], 0
+        _rc, d = self.st()
+        self.assertEqual(self.n_llm, 1)
+        self.assertIn("Alice", self.prompt)
+        p = d["figuren"]["Hatter"]["prompt_en"]
+        self.assertIn("rough and nasal", p)                                        # Farbe -> Entwurf
+        self.assertNotIn("staccato", p)                                            # Sprechweise -> nur Grundhaltung
+        ctx = self.L.Ctx("w")
+        self.assertEqual(CH.aehnlich(ctx.profil, {f: i["kapitel"] for f, i in ctx.figuren.items()}), {})
+        n = len(self.modal)
+        self.st()
+        self.assertEqual((self.n_llm, len(self.modal)), (1, n))                    # weder neu fragen noch neu entwerfen
+
+    def test_profil_ergaenzen_laesst_vorschlaege_gueltig(self):
+        self.st()                                                                  # LLM-Antwort ohne Profile
+        n = len(self.modal)
+        self.antworten = [json.dumps({"figuren": self.PROFIL})]
+        self.cli("profile")
+        self.assertEqual(self.L.Ctx("w").profil["Alice"]["farbe"], ["weich", "klar"])
+        self.st()
+        self.assertEqual(len(self.modal), n)
+
+    def test_profil_von_hand(self):
+        self.antworten = [json.dumps({"figuren": self.PROFIL})]
+        self.st()
+        n = len(self.modal)
+        self.cli("profil", "Hatter", "--profil=sprechweise:getragen|auftreten:herrisch")
+        self.st()
+        self.assertEqual(len(self.modal), n)                                       # nur Grundhaltung, kein Entwurf
+        c = self.L.Ctx("w").profil["Hatter"]
+        self.assertEqual((c["farbe"], c["auftreten"], c["hand"]), (["rau", "nasal"], "herrisch", ["auftreten", "sprechweise"]))
+        self.cli("profil", "Hatter", "--profil=farbe:warm")
+        self.assertEqual(self.L.plan("w")["design"], ["Hatter"])                   # Farbe -> neuer Entwurf, vorher mit Preis
+        self.assertEqual(self.cli("profil", "Hatter", "--profil=farbe:lila"), 1)
+        self.assertEqual(self.cli("profil", "Erzaehler", "--profil=auftreten:herrisch"), 1)
+        self.cli("profil", "Hatter", "--profil=")
+        self.assertEqual(self.L.Ctx("w").profil["Hatter"]["hand"], [])
+
+    def test_grundhaltung_mit_und_ohne_profil(self):
+        from pipeline import charakter as CH, fish_motor as F
+        s = {"merkmale": {"temperament": ["streng", "aengstlich"], "tonlage": "hoch", "alter": "kind", "tempo": "langsam"}}
+        alt = F.grundhaltung("X", s)
+        self.assertEqual(alt, "voicing X: stern, timid, slow, high-pitched, childlike")   # ohne Profil wie bisher (Hash)
+        self.assertEqual(F.grundhaltung("X", s, {}), alt)
+        self.assertEqual(F.grundhaltung("X", s, CH.von({}, "X", dict(s, charakter={"farbe": ["rau"], "sprechweise": "staccato",
+                                                                                   "auftreten": "herrisch"}))),
+                         "voicing X: domineering, clipped staccato speech, stern, timid, slow")
+        hand = CH.von({"charakter": {"X": {"auftreten": "herrisch"}}}, "X", s)
+        self.assertEqual(F.grundhaltung("X", s, hand), "voicing X: domineering, slow")     # kein widersprechendes Temperament
+        for sw in CH.SPRECHWEISE:
+            for au in CH.AUFTRETEN:
+                self.assertTrue(F.grundhaltung_ok(F.grundhaltung("The Ghost of Christmas Present", s, {"sprechweise": sw, "auftreten": au})))
+        self.assertEqual(CH.ohne_farbe("A bright, clear, and curious voice of a girl. Her warm heart."),
+                         "A curious voice of a girl. Her warm heart.")
+
+    def test_profil_fehler_stoppt_lauf_nicht(self):
+        self.antworten = ["kein JSON"]
+        _rc, d = self.st()
+        self.assertEqual(d["figuren"]["Alice"]["status"], "vorschlag")
+
     def test_auto_bis_gate_frei(self):
         self.ohne_erzaehler(stimmen_regler={"auto": True})
         self.emb = lambda k, n: [0, 0, 0, 0, 0, 1] if k.startswith("erzae") else [0, 0, 1, 0, 0, 0]   # Figuren zu nah

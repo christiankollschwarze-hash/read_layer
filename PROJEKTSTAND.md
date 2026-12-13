@@ -1,5 +1,18 @@
 # PROJEKTSTAND — Read Layer
 
+## 410: Charakterprofil je Figur (13.12.2026, CK: „Ja, einbauen")
+
+- Ziel (CK): Figuren nicht nur über die Tonhöhe unterscheiden, sondern über Klangfarbe, Sprechweise und Auftreten. Neues Modul `pipeline/charakter.py`, Sicherung `archive/2026-12-13_410_charakter/`.
+- **Profil:** bis zu 2 Klangfarben (neu: hart, weich; ohne piepsig), 1 Sprechweise (fließend, abgehackt, stockend, getragen, beiläufig, hastig, stotternd), 1 Auftreten (herrisch, schüchtern …).
+- **Zwei Ebenen:** Klangfarbe geht in den Qwen-Entwurf. Sprechweise und Auftreten gehen in die Fish-Grundhaltung und lassen sich ohne neue Stimme ändern. Mit Profil stehen dort weder Tonlage noch „childlike" (zog Fish ins Piepsige).
+- **Herkunft:** neue Werke bekommen das Profil mit den Steckbriefen. Fehlende ergänzt der Stimmen-Lauf oder `stimmen_lauf <werk> profile`. Von Hand je Feld im Monitor oder `stimmen_lauf <werk> profil FIGUR --profil "farbe:rau,kuehl|sprechweise:staccato|auftreten:herrisch"` (`casting_regler.charakter`).
+- **Unterscheidung:** Figuren im selben Kapitel sollen sich in mindestens zwei der drei Eigenschaften unterscheiden. Der Monitor markiert das nur, er sperrt nie.
+- **Ergänzte Profile entwerten keine offenen Vorschläge.** Eine von Hand geänderte Klangfarbe plant bei offenen Vorschlägen einen neuen Entwurf (Preis steht vorher im Monitor); schon besetzte Stimmen ändern sich erst mit „Neu entwerfen".
+- **Freigegebene Castings** bekommen kein Profil; Grundhaltung und Freigabe bleiben gleich (an den echten Werken geprüft).
+- **Echt geprüft:** nur der Profil-Vorschlag für `alice-kap7-automatik` (5 Figuren, 0,005 $). Ob man die Profile hört, ist offen: kein Entwurf auf Modal, keine Fish-Probe. Die Prüfung misst Klangfarbe und Auftreten nicht.
+- Cockpit-Server neu starten.
+
+
 ## 410: Stimmenherkunft und Casting automatisch (13.12.2026, CK: „Ja, beides bauen")
 
 - Ziel (CK): zeitaufwändiges manuelles Casting umgehen können, werkunabhängig. Verlage wollen vermutlich keine Katalogstimmen (Annahme, noch nicht bei Verlagen geprüft). Sicherung `archive/2026-12-13_410_herkunft/`. Live-Test siehe unten.

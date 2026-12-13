@@ -2178,7 +2178,7 @@ MON["410"]={
       z.entscheidung=="design"?(z.gewaehlt?`Entwurf ${esc(z.gewaehlt)} <span class="klein">Runde ${z.runde}</span>`:"Entwurf"):z.entscheidung=="erzaehler"?"Erzähler":"–";
     const zeile=(z,i)=>{const a=ampel(z),offen=!z.geplant&&(z.status=="vorschlag"||z.status=="mensch"),ov=S.override[z.figur]??z.override??"automatik";
       return L.map((lg,j)=>{const w=z.je[lg],sp=w.sprache,pr=w.probe||{};
-        return `<tr>${j?"":`<td rowspan="${L.length}"><b>${z.figur=="Erzaehler"?"Erzähler":esc(z.figur)}</b>${z.figur=="Erzaehler"?"":`<br><select onchange="MON['410'].sOv(${i},this.value)" title="Schranke übergehen">${[["automatik","nach Schranke"],["erzwingen","immer eigene"],["keine","nie eigene"]].map(([v,t])=>`<option value="${v}" ${ov==v?"selected":""}>${t}</option>`).join("")}</select>`}</td>`}
+        return `<tr>${j?"":`<td rowspan="${L.length}"><b>${z.figur=="Erzaehler"?"Erzähler":esc(z.figur)}</b>${z.figur=="Erzaehler"?"":`<br><select onchange="MON['410'].sOv(${i},this.value)" title="Schranke übergehen">${[["automatik","nach Schranke"],["erzwingen","immer eigene"],["keine","nie eigene"]].map(([v,t])=>`<option value="${v}" ${ov==v?"selected":""}>${t}</option>`).join("")}</select>`}<br><a class="klein" href="javascript:MON['410'].sAuf(${i})" title="Charakterprofil ändern">${this.sProfil(s,z)}</a>${z.profil_nah.length?`<br><span class="klein">Profil ähnlich: ${z.profil_nah.map(esc).join(", ")}</span>`:""}</td>`}
          ${j?"":`<td rowspan="${L.length}" style="min-width:170px"><span class="z ${a[0]}" style="white-space:nowrap">${a[1]}</span>${z.status=="freigegeben"&&z.freigabe&&z.freigabe.auto?'<br><span class="klein">automatisch, nicht angehört</span>':""}${[...z.befunde,...z.unklar].map(t=>`<br><span class="klein">${esc(t)}</span>`).join("")}
           ${offen?`<br><button class="haupt" ${aus} onclick="MON['410'].sTun('freigeben',${i})">Freigeben</button>`:""}
           ${!z.status||z.geplant&&!offen?"":`<br><button onclick="MON['410'].sAuf(${i})">${S.offen==z.figur?"zu":"Andere Stimme"}</button>`}</td>`}
@@ -2200,9 +2200,23 @@ MON["410"]={
      <div class="akt"><button class="haupt" ${aus||s.stopps.length?"disabled":""} onclick="MON['410'].sLauf()">Stimmen automatisch erzeugen</button>
       <span class="klein">${neu?`${s.design.length} Entwürfe, ${Object.keys(s.katalog).length} aus dem Katalog · ~${z2(s.kosten.usd)} $, höchstens ~${z2(s.kosten.usd_max)} $`:"Keine Figur braucht eine neue Stimme."}</span>
       ${gut?`<button ${aus} onclick="MON['410'].sTun('freigeben')">Alle ${gut} ohne Befund freigeben</button>`:""}</div>
+     ${s.ohne_profil.length?`<div class="akt"><button ${aus} onclick="MON['410'].sTun('profile')">Charakterprofile aus dem Buch vorschlagen</button> <span class="klein">${s.ohne_profil.length} Figuren ohne Profil · Cent-Betrag · der Stimmen-Lauf ergänzt sie sonst selbst</span></div>`:""}
      <table class="kapt stimmt"><tr><th>Figur</th><th>Stand</th><th>Sprache</th><th>Probe</th><th>Sprechzeit</th><th>Schranke</th><th>Stimme</th><th>zum Erzähler</th><th>nächste Figur</th><th>Sprachprüfung</th></tr>${s.zeilen.map(zeile).join("")}</table></div>`;},
+  sProfil(s,z){const p=z.profil,t=(k,v)=>(s.profil_werte[k].find(x=>x[0]==v)||[0,v])[1];
+    return [(p.farbe||[]).map(v=>t("farbe",v)).join(" und "),p.sprechweise&&t("sprechweise",p.sprechweise),p.auftreten&&t("auftreten",p.auftreten)].filter(Boolean).map(esc).join(" · ")||"Profil festlegen";},
+  sProfilFeld(s,z,i,aus){
+    const p=z.profil,hand=p.hand||[],W=s.profil_werte,zu=s.casting_frei?"disabled":aus;
+    const sel=(id,k,v,t,leer)=>`<label>${t} <select id="${id}${i}" ${zu}><option value="">${leer}</option>${W[k].map(([x,n])=>`<option value="${x}" ${hand.includes(k)&&x==v?"selected":""}>${esc(n)}</option>`).join("")}</select></label>`;
+    const n=(k,v)=>v&&!hand.includes(k)?`aus dem Buch: ${esc((W[k].find(x=>x[0]==v)||[0,v])[1])}`:"automatisch",f=p.farbe||[],erz=z.figur=="Erzaehler";
+    return `<div class="akt" style="max-width:780px;flex-wrap:wrap"><b style="flex-basis:100%;display:block">Charakterprofil</b> ${sel("spf","farbe",f[0],"Klangfarbe",n("farbe",f[0]))} ${sel("spg","farbe",f[1],"und",hand.includes("farbe")?"–":n("farbe",f[1]))}
+      ${erz?"":sel("sps","sprechweise",p.sprechweise,"Sprechweise",n("sprechweise",p.sprechweise))+" "+sel("spa","auftreten",p.auftreten,"Auftreten",n("auftreten",p.auftreten))}
+      <button ${zu} onclick="MON['410'].sProfilSetzen(${i})">Profil speichern</button>
+      <div class="klein">${s.casting_frei?"Casting ist freigegeben. Die Grundhaltung lässt sich unten in der Besetzung mit Grund ändern.":`Klangfarbe prägt die Stimme und wirkt erst beim nächsten Entwurf.${erz?"":" Sprechweise und Auftreten gehen sofort in die Fish-Grundhaltung, ohne neue Stimme."}`}</div></div>`;},
+  async sProfilSetzen(i){const v=k=>{const e=document.getElementById(k+i);return e?e.value:"";},f=[...new Set([v("spf"),v("spg")].filter(Boolean))];
+    await this.sTun("profil",i,{profil:[f.length&&"farbe:"+f.join(","),v("sps")&&"sprechweise:"+v("sps"),v("spa")&&"auftreten:"+v("spa")].filter(Boolean).join("|")});},
   sDetail(s,z,i,aus){
-    return `${z.prompt_de?`<div class="klein">${esc(z.prompt_de)}</div><details><summary class="klein">Design-Prompt</summary><div class="klein">${esc(z.prompt_en||"")}</div></details>`:""}
+    const profil=this.sProfilFeld(s,z,i,aus);if(z.geplant||!z.status)return profil;
+    return profil+`${z.prompt_de?`<div class="klein">${esc(z.prompt_de)}</div><details><summary class="klein">Design-Prompt</summary><div class="klein">${esc(z.prompt_en||"")}</div></details>`:""}
      ${(z.namen_entfernt||[]).length?`<div class="klein">Aus der Beschreibung entfernt: ${esc(z.namen_entfernt.join(", "))}</div>`:""}
      ${z.kandidaten.length?`<table class="kapt"><tr><th>Kandidat</th><th>Grundton</th><th>Befunde</th>${s.sprachen.map(l=>`<th>${esc(l)}</th>`).join("")}<th></th></tr>${z.kandidaten.map(k=>`<tr class="${k.id==z.gewaehlt?"sel":""}"><td>${esc(k.id)}</td><td>${k.f0?Math.round(k.f0)+" Hz":"–"}</td><td class="klein">${k.befunde.map(esc).join("<br>")||"keine"}</td>${s.sprachen.map(l=>`<td>${this.probe(k.clips[l])}</td>`).join("")}<td>${k.id==z.gewaehlt||z.status=="freigegeben"?"":`<button ${aus} onclick="MON['410'].sTun('waehlen',${i},{kandidat:'${esc(k.id)}'})">Wählen</button>`}</td></tr>`).join("")}</table>`:""}
      <div class="akt"><input type="text" id="snotiz${i}" size="60" maxlength="300" placeholder="Notiz, am besten englisch: older, rougher, less theatrical" value="${esc(z.notiz||"")}">
@@ -2219,7 +2233,7 @@ MON["410"]={
     const q={art:"lauf",regler:{...S.regler,tempo:S.tempo},override:S.override};if(!ge)q.usd_max=k.usd_max+0.01;
     if(await speichern({stimmen:q},null,true))this.S=null;},
   async sTun(art,i,mehr){const z=i==null?null:M.daten.stimmen.zeilen[i],q={art,...(mehr||{})};
-    if(art=="freigeben")q.figuren=z?[z.figur]:[];else q.figur=z.figur;
+    if(art=="freigeben")q.figuren=z?[z.figur]:[];else if(z)q.figur=z.figur;
     if(art=="katalog"&&!q.stimme){alert("Katalogstimme wählen");return;}
     const t={freigeben:z?`${z.figur}: Stimme freigeben und besetzen?`:"Alle Stimmen ohne Befund freigeben und besetzen?",neu:`${z&&z.figur} neu entwerfen? Kostet etwa 0,10–0,20 $.`,
       erzaehler:`${z&&z.figur} vom Erzähler sprechen lassen?`}[art];
