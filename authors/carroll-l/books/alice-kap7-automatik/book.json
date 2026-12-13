@@ -1,0 +1,82 @@
+{
+  "book_slug": "alice-kap7-automatik",
+  "author_slug": "carroll-l",
+  "titel_original": "Alice Kap. 7 – Automatik 410",
+  "originalsprache": "en",
+  "quellsprache": "en",
+  "quelle": "gutenberg",
+  "fassung": "original",
+  "mandant": "somnio",
+  "besitzer": "somnio",
+  "produkte": [
+    {
+      "sprache": "de",
+      "inhalt": "hoerbuch",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "de",
+      "inhalt": "hoerspiel",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "en",
+      "inhalt": "hoerbuch",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "en",
+      "inhalt": "hoerspiel",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    }
+  ],
+  "rechte": {
+    "art": "gemeinfrei",
+    "bearbeitung": true,
+    "versichert": null
+  },
+  "testwerk": "13.12.2026: Live-Test Casting automatisch, eigens entworfen; Daten aus alice-s-adventures-in-wonderland Kap. 7, nicht ausliefern",
+  "stimmen_regler": {
+    "herkunft": "eigen",
+    "auto": true
+  },
+  "casting_regler": {
+    "erzaehler": {
+      "*": "m_hoch_07"
+    },
+    "figuren": {
+      "Hatter": "m_hoch_08",
+      "Alice": "k_06",
+      "Dormouse": "m_mittel_18"
+    },
+    "statisten": [
+      "Crowd / Chorus"
+    ],
+    "design_prompt": {},
+    "schwelle": 70,
+    "f0_abstand": 0.12,
+    "max_ensemble": 15,
+    "min_anteil": 2.0,
+    "max_text": 400000,
+    "modell": null,
+    "reihe_erbe": true,
+    "geschichten": null,
+    "grundhaltung": {}
+  }
+}

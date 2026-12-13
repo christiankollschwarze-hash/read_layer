@@ -2,7 +2,7 @@
 
 ## 410: Stimmenherkunft und Casting automatisch (13.12.2026, CK: „Ja, beides bauen")
 
-- Ziel (CK): zeitaufwändiges manuelles Casting umgehen können, werkunabhängig. Verlage wollen vermutlich keine Katalogstimmen (Annahme, noch nicht bei Verlagen geprüft). Sicherung `archive/2026-12-13_410_herkunft/`. Nur mit Attrappen getestet, kein Modal-Lauf, 0 $.
+- Ziel (CK): zeitaufwändiges manuelles Casting umgehen können, werkunabhängig. Verlage wollen vermutlich keine Katalogstimmen (Annahme, noch nicht bei Verlagen geprüft). Sicherung `archive/2026-12-13_410_herkunft/`. Live-Test siehe unten.
 - **Regler „Stimmenherkunft"** je Werk (`stimmen_regler.herkunft`), Standard nach Mandant:
   - „eigens entworfen" (Verlage): kein Katalog, auch der Erzähler wird entworfen. Jede Stimme wird gegen das ganze Archiv verglichen und für dieses Werk reserviert (`nur_werk`), dazu für Werke mit derselben `reihe` in book.json.
   - „Katalog zuerst" (Somnio): wie bisher. Entwürfe werden nur gegen fremde Exklusivstimmen verglichen, deren Name bleibt verborgen.
@@ -13,6 +13,11 @@
   - Hält an bei Befunden zu Sprache, Tonhöhe, Archiv-Ähnlichkeit, fehlender Messung oder ungültigem Erzähler. Andere Befunde in 410 (z. B. Grundhaltung, doppelte Stimme) bleiben beim Menschen.
   - Freigegebene Castings werden nicht angefasst. Automatisch besetzte Stimmen tragen im Monitor „automatisch, nicht angehört".
 - **Ausweichen:** Bekommt der gewählte Kandidat erst durch später besetzte Figuren einen Befund, nimmt der Lauf einen anderen ohne Befund.
+- **Live-Test** (CK: „Ja, Lauf starten"): Testwerk `alice-kap7-automatik`, eigens entworfen + automatisch, Erzähler und 4 Figuren, DE+EN. 28 min, 0,19 $ (Schätzung 0,26, höchstens 0,42).
+  - Ohne Befund automatisch besetzt: Erzähler m_hoch_07, Hutmacher m_hoch_08, Alice k_06, Haselmaus m_mittel_18 (für das Testwerk reserviert). Nicht angehört.
+  - Märzhase angehalten, 410 steht auf Mensch: 5 von 6 Kandidaten zu hoch für einen Mann (bis 348 Hz), der sechste ähnelt auf Englisch m_hoch_04 (0,21).
+  - Ursache: Der Steckbrief sagt „high-pitched", der Hinweis der zweiten Runde „clearly lower pitch"; beides steht im selben Prompt. Offen: bei Tonhöhen-Verstoß die Höhenangabe aus der Beschreibung nehmen.
+  - Der Archiv-Abgleich schlug bei 12 von 24 Kandidaten an; die Schwelle 0,30 braucht einen Hörvergleich.
 - **Nicht geeicht:** Archiv-Abstand 0,30 (Regler `--archiv-abstand`) und die Tonhöhengrenzen sind Startwerte aus Messungen, nicht aus Hörtests. Ob eine Stimme gut spielt, misst der Lauf nicht.
 - Cockpit-Server neu starten.
 
