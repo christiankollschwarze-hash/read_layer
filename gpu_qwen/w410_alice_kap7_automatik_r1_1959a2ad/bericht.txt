@@ -1,0 +1,14 @@
+GPU NVIDIA A10G, 23028 MiB
+OFFEN design 15 klon 15 ableiten 0
+KALTSTART design 15.7 s (Laden 15.6 s)
+TEIL design 204.2 s
+LADEN base 4.1 s
+KLON-STAPEL 8
+TEIL referenz 108.4 s
+CLIPS 30 fehler 0
+AUDIO 698.4 s
+GEN 287.6 s RTF 0.412 (Stapel 8)
+WALL 312.6 s
+ECAPA 30 neu, 22.1 s (CPU)
+LOKAL_WALL 326.0 s
+GEHOLT 30/30

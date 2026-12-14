@@ -1,0 +1,52 @@
+{
+ "design": [
+  {
+   "key": "dormouse_fa9e__r1_s11_de",
+   "instruct": "Male voice. A high, thin, and sleepy male voice, often hoarse and feeble. He mumbles in his sleep, tells his story in a great hurry before dozing off again, and sounds sulky and put-upon when woken. Natural audiobook voice, believable, never cartoonish. Clean dry studio recording, close microphone, no reverb, no background noise, no music. An original voice, not imitating any real or famous person.",
+   "text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "language": "German",
+   "seed": 11
+  },
+  {
+   "key": "dormouse_fa9e__r1_s22_de",
+   "instruct": "Male voice. A high, thin, and sleepy male voice, often hoarse and feeble. He mumbles in his sleep, tells his story in a great hurry before dozing off again, and sounds sulky and put-upon when woken. Natural audiobook voice, believable, never cartoonish. Clean dry studio recording, close microphone, no reverb, no background noise, no music. An original voice, not imitating any real or famous person.",
+   "text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "language": "German",
+   "seed": 22
+  },
+  {
+   "key": "dormouse_fa9e__r1_s33_de",
+   "instruct": "Male voice. A high, thin, and sleepy male voice, often hoarse and feeble. He mumbles in his sleep, tells his story in a great hurry before dozing off again, and sounds sulky and put-upon when woken. Natural audiobook voice, believable, never cartoonish. Clean dry studio recording, close microphone, no reverb, no background noise, no music. An original voice, not imitating any real or famous person.",
+   "text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "language": "German",
+   "seed": 33
+  }
+ ],
+ "klon": [
+  {
+   "key": "dormouse_fa9e__r1_s11_en",
+   "ref": "dormouse_fa9e__r1_s11_de",
+   "ref_text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "text": "The North Wind and the Sun. The North Wind and the Sun disputed which was the more powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. Persuasion is better than Force. Who would have thought that the gentle Sun could win such a contest? What a warm and wonderful day it turned out to be!",
+   "language": "English",
+   "seed": 11
+  },
+  {
+   "key": "dormouse_fa9e__r1_s22_en",
+   "ref": "dormouse_fa9e__r1_s22_de",
+   "ref_text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "text": "The North Wind and the Sun. The North Wind and the Sun disputed which was the more powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. Persuasion is better than Force. Who would have thought that the gentle Sun could win such a contest? What a warm and wonderful day it turned out to be!",
+   "language": "English",
+   "seed": 22
+  },
+  {
+   "key": "dormouse_fa9e__r1_s33_en",
+   "ref": "dormouse_fa9e__r1_s33_de",
+   "ref_text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "text": "The North Wind and the Sun. The North Wind and the Sun disputed which was the more powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. Persuasion is better than Force. Who would have thought that the gentle Sun could win such a contest? What a warm and wonderful day it turned out to be!",
+   "language": "English",
+   "seed": 33
+  }
+ ],
+ "embed": true
+}

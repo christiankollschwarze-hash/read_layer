@@ -1,0 +1,14 @@
+GPU NVIDIA L40S, 46068 MiB
+OFFEN design 3 klon 3 ableiten 0
+KALTSTART design 8.8 s (Laden 8.7 s)
+TEIL design 86.1 s
+LADEN base 3.2 s
+KLON-STAPEL 8
+TEIL referenz 28.5 s
+CLIPS 6 fehler 0
+AUDIO 119.7 s
+GEN 99.0 s RTF 0.828 (Stapel 8)
+WALL 114.6 s
+ECAPA 6 neu, 4.7 s (CPU)
+LOKAL_WALL 120.6 s
+GEHOLT 6/6

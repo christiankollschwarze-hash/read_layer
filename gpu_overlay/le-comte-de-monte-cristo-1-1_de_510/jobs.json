@@ -3,37 +3,2354 @@
  "lang": "de",
  "jobs": [
   {
-   "id": "c005_00060_s_00",
-   "figur": "Marquise de Saint-Méran",
-   "stimme": "w_alt_tief_cholerisch",
-   "text": "",
-   "lang": "de"
-  },
-  {
-   "id": "c006_00145_dl_00",
+   "id": "c014_00289_dl_03",
    "figur": "Edmond Dantès",
    "stimme": "m_jung_mittel_ruhig",
    "text": "",
    "lang": "de"
   },
   {
-   "id": "c008_00211_s_00",
-   "figur": "Louis XVIII",
-   "stimme": "m_alt_mittel_ruhig",
+   "id": "c014_00291_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
    "text": "",
    "lang": "de"
   },
   {
-   "id": "c011_00058_dl_00",
-   "figur": "M. Morrel",
-   "stimme": "m_mittel_hoeher_thornton_2",
+   "id": "c014_00291_dl_03",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
    "text": "",
    "lang": "de"
   },
   {
-   "id": "c012_00153_dl_00",
+   "id": "c014_00292_s_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c014_00293_s_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c014_00295_dl_00",
    "figur": "Edmond Dantès",
    "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c014_00297_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c014_00299_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c014_00301_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00011_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00015_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00016_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00021_dl_01",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00025_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00026_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00031_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00032_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00033_dl_01",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00034_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00036_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00040_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00041_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00047_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00048_dl_01",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00049_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00050_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00051_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00052_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00053_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00054_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00058_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00059_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00060_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00061_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00065_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00073_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00074_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00075_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00076_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00077_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00078_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00079_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00083_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00083_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00084_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00089_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00090_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00091_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00092_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00093_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00094_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00094_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00098_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00099_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00100_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00101_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00102_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00103_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00103_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00104_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00105_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00106_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00106_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00113_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00113_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00114_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00115_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00116_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00117_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00118_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00123_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00124_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00125_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00126_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00127_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00128_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00129_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00130_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00131_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00132_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00133_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00134_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00135_s_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00136_s_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00137_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00138_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00139_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00140_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00141_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00142_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00143_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00144_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00145_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00146_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00147_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00147_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00148_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00149_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00150_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00151_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00152_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00153_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00154_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00155_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00156_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00157_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00158_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00159_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00160_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00161_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00162_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00163_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00164_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00165_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00166_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00167_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00171_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00171_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00172_qt_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00173_qt_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00177_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00177_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00178_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00179_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00180_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00181_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00182_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00183_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00187_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00188_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00189_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00195_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00195_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00196_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00197_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00198_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00199_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00200_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00201_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00202_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00203_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00204_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00205_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00206_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00207_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00208_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00209_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00210_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00211_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00212_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00213_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00214_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00215_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00215_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00216_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00217_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00218_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00219_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00220_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00221_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00222_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00223_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00224_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00225_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00226_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00227_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00228_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00229_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00230_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00231_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00232_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00234_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00235_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00236_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00237_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00237_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00238_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00239_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00240_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00241_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00242_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00243_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00244_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00245_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00246_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00247_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00248_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00249_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00250_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00251_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00252_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00253_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00254_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00255_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00256_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00257_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00258_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00259_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00260_dl_00",
+   "figur": "Caderousse",
+   "stimme": "m_alt_hoch_hochmuetig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00261_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00262_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00262_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00263_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00264_dl_00",
+   "figur": "Danglars",
+   "stimme": "m_mittel_mittel_albern",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00265_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00266_dl_00",
+   "figur": "Caderousse",
+   "stimme": "m_alt_hoch_hochmuetig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00267_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00268_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00269_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00270_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00271_dl_00",
+   "figur": "Danglars",
+   "stimme": "m_mittel_mittel_albern",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00272_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00273_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00274_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00274_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00275_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00276_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00282_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00283_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00284_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00285_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00286_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00287_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00288_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00289_dl_00",
+   "figur": "Gérard de Villefort",
+   "stimme": "m_jung_mittel_cholerisch",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00290_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00291_dl_00",
+   "figur": "Noirtier",
+   "stimme": "m_alt_tief_cholerisch",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00292_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00293_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00297_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00298_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00303_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00303_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00316_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00317_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00318_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00322_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00331_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00331_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00332_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00333_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00337_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00337_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00338_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00338_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00339_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00340_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00341_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00342_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00343_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00344_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00357_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00358_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00359_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00359_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00360_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00361_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00362_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00363_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00364_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00365_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00366_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00367_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00367_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00373_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00377_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00378_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00379_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00379_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00380_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00381_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00382_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00383_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00384_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00385_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00386_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00387_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00387_dl_01",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00388_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00410_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00410_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00411_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00411_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00415_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00416_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00416_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00417_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00418_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00419_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00423_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00424_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00425_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00426_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00427_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00427_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00437_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00450_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00451_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00451_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00452_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00456_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00456_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00457_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00458_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00459_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00462_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00462_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00463_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00464_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00465_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00466_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00466_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00467_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00468_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00469_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00469_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00470_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00475_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00475_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00476_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00477_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00478_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00478_dl_02",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00479_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00479_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00480_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00481_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00482_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00483_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00484_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00488_dl_00",
+   "figur": "Edmond Dantès",
+   "stimme": "m_jung_mittel_ruhig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00492_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00492_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00496_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00496_dl_02",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c015_00497_dl_00",
+   "figur": "Abbé Faria",
+   "stimme": "m_alt_tief_schlaefrig",
    "text": "",
    "lang": "de"
   }

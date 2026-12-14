@@ -11,7 +11,8 @@ Standard-Regeln (Reihenfolge):
   3 Schluesselwort + roemisch ("Chapter IV", "CHAPTER IV", "Book/Part/Act/Scene II", "Kapitel IV", "World War II")
     -> Zahlwort (Grundzahl), auch im Fliesstext
   4 Herrschernamen nur mit Namen davor: "Henry VIII" -> "Henry the Eighth" / "Heinrich der Achte" / "Enrique Octavo" /
-    "Louis Quatorze"; Pronomen "I" bleibt ("Then I went")
+    "Louis Quatorze"; Pronomen "I" bleibt ("Then I went"). Englisch "I" zaehlt nur nach Herrschername oder -titel
+    als Nummer ("Charles I.", "King Zog I,"), sonst ist es das Pronomen ("Not I!", "Only I'll")
   5 DE: Datumsspanne, Datum, Uhrzeit, "ca.", Ordinalzahl vor Zeit-/Zaehlwort ("19. Jahrhunderts")
   6 Jahresspanne "1860-1935" -> "1860 bis/to/a/à/a 1935"
   8 Roemisch (REGELN_V 5, 23.11.2026): Ueberschrift auch nach Trenner ("Sun Tzu: IV. Titel", "Teil 2 – IV");
@@ -35,7 +36,8 @@ try:
 except Exception:                                   # pragma: no cover
     _n2w = None
 
-REGELN_V = 5                                        # 4: Abkuerzungen sprechen (22.11.2026); 5: Roemisch (23.11.2026)
+REGELN_V = 6                                        # 4: Abkuerzungen sprechen (22.11.2026); 5: Roemisch (23.11.2026);
+                                                    # 6: "I" nach Namen nur bei Herrschern (14.12.2026)
 SPRACHEN = ("en", "de", "es", "fr", "it")
 
 # ============================================================ Zahlwoerter
@@ -276,6 +278,39 @@ _KEIN_NAME = {x.lower() for x in (
     "In Im Aus Von Vom See Siehe Vgl Cf Compare From To Of On At By With Nach Bei Zu Zur Zum").split()}
 
 
+# Englisch: "I" ist fast immer das Pronomen. Eine Ausschlussliste kann nicht vollstaendig sein ("Not I!", "Only I'll",
+# "Quoth I,"), deshalb gilt "I" nur nach einem dieser Namen oder nach "<Titel> <Name>" als Herrschernummer (14.12.2026).
+_HERRSCHER_EN = set("""
+    charles james george elizabeth mary anne william henry edward richard john robert malcolm duncan kenneth
+    louis philippe philip francis françois francois henri jean napoleon
+    frederick friedrich wilhelm franz karl heinrich joseph leopold maximilian ferdinand rudolf rudolph otto conrad
+    lothair sigismund albert ernest augustus
+    nicholas nicolas alexander paul peter catherine ivan michael boris
+    gustavus christian valdemar olaf haakon canute casimir ladislaus sigismond stanislaus wenceslaus bela
+    alfonso alphonso alphonse sancho pedro juan joanna isabella carlos felipe emmanuel emanuel umberto humbert ercole
+    cosimo baldwin
+    leo gregory pius clement innocent boniface urban benedict sixtus julius adrian celestine sylvester silvester
+    stephen eugenius paschal callixtus honorius
+    justinian justin theodosius constantine constantius valentinian alexius andronicus manuel basil
+    selim seleem suleiman solyman murad amurath mehmed mahomet mohammed mahmud ahmed achmet mustafa osman othman bayezid
+    bajazet kaïkhosru kaïkobad hayton hethum hetum
+    ptolemy antiochus seleucus darius xerxes artaxerxes cambyses cyrus chosroes khosrow sapor shapur
+    rameses ramses seti thutmose thothmes amenhotep psammetichus cleopatra berenice
+    kamehameha
+""".split())
+_HERRSCHER_TITEL_EN = re.compile(r"(?<![\w])(?:King|Queen|Emperor|Empress|Pope|Tsar|Tsarina|Czar|Czarina|Kaiser|Sultan|"
+                                 r"Shah|Pharaoh|Mikado)\s+(?:[A-Z][\w’'-]+\s+)?$", re.I)
+_KURZFORM_I = re.compile(r"['’](?!s(?![\w]))\w")                # "I'm", "I’ll", "I'd", "I've" – aber "Charles I's"
+
+
+def _ist_erster_en(s, m):
+    """Englisch: 'Name I' mit Satzzeichen danach -> Herrschernummer (True) oder Pronomen (False)."""
+    if _KURZFORM_I.match(s, m.end()):
+        return False
+    name = m.group(1).lower().strip("'’")
+    return name in _ZAEHL or name.split("-")[-1] in _HERRSCHER_EN or bool(_HERRSCHER_TITEL_EN.search(s[:m.start(1)]))
+
+
 _ZAEHL = {"klasse", "stufe", "grad", "typ", "tafel", "abbildung", "abb", "nr", "nummer", "seite", "zimmer", "raum",
           "class", "grade", "type", "plate", "figure", "fig", "no", "number", "page", "room", "level", "form", "year"}
 _DAT = {"unter", "mit", "von", "vom", "bei", "beim", "nach", "zu", "zum", "aus", "seit", "gegenüber", "dem", "einem",
@@ -319,6 +354,8 @@ def _r_herrscher(sp, lg, typ):
         if tok == "I":
             nach = sp.t[m.end():m.end() + 1]
             if nach and nach not in ".,;:!?)»”\"'’":
+                return None
+            if lg == "en" and not _ist_erster_en(sp.t, m):
                 return None
         if len(tok) == 1 and re.match(r"\.,", sp.t[m.end():]):
             return None                                 # Initiale: "Arnim, Hans V., ..."

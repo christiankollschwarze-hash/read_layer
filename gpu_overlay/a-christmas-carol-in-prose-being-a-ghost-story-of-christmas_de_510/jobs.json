@@ -1,0 +1,1189 @@
+{
+ "werk": "a-christmas-carol-in-prose-being-a-ghost-story-of-christmas",
+ "lang": "de",
+ "jobs": [
+  {
+   "id": "c004_00504_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00505_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00506_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00508_dl_00",
+   "figur": "Mrs. Cratchit",
+   "stimme": "w_tief_03",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00511_dl_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00512_s_01",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00513_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00515_dl_00",
+   "figur": "Mrs. Cratchit",
+   "stimme": "w_tief_03",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00524_dl_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00525_s_01",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00526_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00531_dl_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00532_s_01",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00537_dl_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00538_s_01",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00543_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00544_s_01",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00545_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00546_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00551_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00552_s_01",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00553_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00554_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00558_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00560_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00582_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00583_s_01",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00584_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00588_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00590_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00591_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00597_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00602_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00603_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00607_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00608_s_01",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00609_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00610_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00611_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00615_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00616_s_01",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00617_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00621_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00622_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00623_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00624_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c004_00625_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00006_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00008_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00009_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00010_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00011_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00016_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00016_s_02",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00017_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00018_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00019_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00023_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00024_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00025_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00026_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00027_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00028_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00029_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00030_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00034_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00035_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00036_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00037_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00038_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00039_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00044_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00045_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00046_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00047_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00048_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00049_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00050_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00051_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00052_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00053_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00065_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00071_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00078_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00079_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00080_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00081_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00082_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00083_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00084_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00089_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00095_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00096_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00097_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00102_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00103_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00104_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00109_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00110_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00115_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00115_s_02",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00116_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00117_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00118_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00123_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00124_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00125_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00126_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00131_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00132_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00133_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00134_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00135_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00136_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00137_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00138_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00144_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00145_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00161_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00162_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00163_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00164_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00165_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00169_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00170_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00171_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00172_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00177_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00178_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00179_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00180_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00185_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00186_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00187_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00192_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00193_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00194_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00195_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00204_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00210_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00216_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00217_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00218_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00223_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00229_s_00",
+   "figur": "Fred",
+   "stimme": "m_hoch_05",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00229_s_02",
+   "figur": "Fred",
+   "stimme": "m_hoch_05",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00231_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00232_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00233_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00234_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00262_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00263_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00265_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00266_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00268_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00269_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00270_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00271_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00273_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00274_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00275_s_00",
+   "figur": "Bob Cratchit",
+   "stimme": "m_mittel_12",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00277_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00277_s_02",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00278_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00278_s_02",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00283_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00284_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00285_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c005_00286_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  }
+ ]
+}

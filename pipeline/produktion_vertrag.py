@@ -124,10 +124,11 @@ def _auswahl(rg, felder):
 
 
 def block_hash(e, block, rg):
-    """Aufnahme eines Blocks. Tempo, Raender und Lautheit zaehlen nicht: sie aendern die Aufnahme nicht."""
+    """Aufnahme eines Blocks. Tempo, Raender und Lautheit zaehlen nicht: sie aendern die Aufnahme nicht. Auch die
+    Fish-Kennung nicht: 410 traegt sie erst nach, wenn das Modell der Stimme angelegt ist – sonst waere alles neu zu bezahlen."""
     erz, mo = e["stimmen"]["erzaehler"], e["motor"]
     return manifest.hash_obj({"v": SYNTHESE_VERSION, "t": block["text"], "e": mo["engine"], "m": mo["modell"],
-                              "s": {k: erz.get(k) for k in ("stimme", "fish_id", "gemini_id", "referenz", "adapter")},
+                              "s": {k: erz.get(k) for k in ("stimme", "gemini_id", "referenz", "adapter")},
                               "d": block.get("stil") or None,
                               "r": _auswahl(rg, SYNTHESE_REGLER) if mo["engine"] == "chatterbox" else None})
 

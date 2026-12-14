@@ -164,6 +164,31 @@ class Hashes(Basis):
         self.assertNotEqual(self.hashes(f, rg)[0], b)
         self.assertEqual(self.hashes(e, dict(rg, ex=0.9))[0], b)                     # ex/cfg nur Chatterbox
 
+    def test_fish_kennung_loest_nichts_aus(self):
+        """410 traegt die Kennung nach, sobald das Fish-Modell angelegt ist: keine zweite Vertonung."""
+        e, rg = self.eingang(), P.regler({})
+        f = copy.deepcopy(e)
+        f["stimmen"]["erzaehler"]["fish_id"] = None
+        self.assertEqual(self.hashes(f, rg), self.hashes(e, rg))
+
+
+class FishModell(Basis):
+    """Stimme ohne Fish-Modell: angelegt wird beim Sprechen (wie 503), nie beim Pruefen oder Schaetzen."""
+    def test_anlegen_erst_beim_sprechen(self):
+        e = self.eingang()
+        with mock.patch.object(M.fish_motor, "api_key", return_value="k"), \
+                mock.patch.object(M.fish_motor, "fish_id", side_effect=lambda s, lg, anlegen=False: "neu" if anlegen else None) as fid, \
+                mock.patch.object(M.fish_motor, "klon_clip", return_value="klon_de.wav") as klon, \
+                mock.patch.object(M.fish_motor, "tts_zeitmarken", return_value=(b"x", [], {"bytes": 1})) as tts, \
+                mock.patch.object(M.usage_log, "log_stueck"):
+            motor = M.FishApi(e, bestellung.lesen("w"), P.regler({}))
+            self.assertIsNone(motor.pruefen())
+            self.assertFalse(any(c.kwargs.get("anlegen") for c in fid.call_args_list))
+            motor.sprechen(e["bloecke"][0], 0, os.path.join(self.wd, "x.wav"))
+            self.assertEqual(tts.call_args.args[1], "neu")
+            klon.return_value = None
+            self.assertIn("weder Fish-Modell noch klon_de.wav", motor.pruefen())
+
 
 class Ausgabe(Basis):
     def manifest(self, e):

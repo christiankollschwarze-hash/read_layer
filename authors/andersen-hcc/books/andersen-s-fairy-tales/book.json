@@ -35,5 +35,35 @@
     }
   ],
   "librivox_geprueft": "keine",
-  "librivox_geprueft_am": "2026-10-10T19:25:27"
+  "librivox_geprueft_am": "2026-10-10T19:25:27",
+  "mandant": "somnio",
+  "besitzer": "somnio",
+  "quelle": "gutenberg",
+  "rechte": {
+    "art": "gemeinfrei",
+    "bearbeitung": true,
+    "drm_frei": true,
+    "versichert": null,
+    "hinweis": null
+  },
+  "produkte": [
+    {
+      "sprache": "en",
+      "inhalt": "text",
+      "stufe": null,
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "de",
+      "inhalt": "text",
+      "stufe": null,
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    }
+  ]
 }

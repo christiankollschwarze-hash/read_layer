@@ -1,0 +1,54 @@
+{
+ "design": [],
+ "klon": [
+  {
+   "key": "c2794e1dd76bdb99208c",
+   "ref": "ref_1e7beadd4d3807b8e8b1.wav",
+   "ref_text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "text": "„Ah! das erklärt es,“ „Er will nicht geschlagen werden. Wenn du nur gut mit ihm stündest, würde er mit der Uhr fast alles thun, was du wolltest. Zum Beispiel, nimm an, es wäre neun Uhr morgens, gerade Zeit, mit den Lektionen anzufangen: du brauchtest der Zeit nur einen Wink zu geben, und im Nu dreht sich die Uhr! Halb zwei, Zeit zum Essen!“",
+   "language": "German",
+   "seed": 11
+  },
+  {
+   "key": "979e743f685ef865c818",
+   "ref": "ref_807b90150b7ee8b3e70c.wav",
+   "ref_text": "The North Wind and the Sun. The North Wind and the Sun disputed which was the more powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. Persuasion is better than Force. Who would have thought that the gentle Sun could win such a contest? What a warm and wonderful day it turned out to be!",
+   "text": "“Ah! that accounts for it,” “He won’t stand beating. Now, if you only kept on good terms with him, he’d do almost anything you liked with the clock. For instance, suppose it were nine o’clock in the morning, just time to begin lessons: you’d only have to whisper a hint to Time, and round goes the clock in a twinkling! Half-past one, time for dinner!”",
+   "language": "English",
+   "seed": 11
+  },
+  {
+   "key": "376926ac081064dcb9e3",
+   "ref": "ref_3bbc420fa28b213d3891.wav",
+   "ref_text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "text": "„– was mit einem M anfängt, wie Mausefallen und der Mond und memory und muchness – du weißt, man sagt, Dinge seien ‚viel von einer muchness‘ – hast du je so etwas wie eine Zeichnung von einer muchness gesehen?“",
+   "language": "German",
+   "seed": 11
+  },
+  {
+   "key": "8da63d992c124e186db2",
+   "ref": "ref_1cc1f53b8d60228a20f8.wav",
+   "ref_text": "The North Wind and the Sun. The North Wind and the Sun disputed which was the more powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. Persuasion is better than Force. Who would have thought that the gentle Sun could win such a contest? What a warm and wonderful day it turned out to be!",
+   "text": "“—that begins with an M, such as mouse-traps, and the moon, and memory, and muchness—you know you say things are “much of a muchness”—did you ever see such a thing as a drawing of a muchness?”",
+   "language": "English",
+   "seed": 11
+  },
+  {
+   "key": "04da70f67019e55c2b24",
+   "ref": "ref_c1522c62f10378cfaa3a.wav",
+   "ref_text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "text": "„Wir wollen das Thema wechseln,“ „Ich werde dessen müde. Ich schlage vor, die junge Dame erzählt uns eine Geschichte.“",
+   "language": "German",
+   "seed": 11
+  },
+  {
+   "key": "2043698e9cd678e72cfb",
+   "ref": "ref_20ab3f20376f24421e55.wav",
+   "ref_text": "The North Wind and the Sun. The North Wind and the Sun disputed which was the more powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. Persuasion is better than Force. Who would have thought that the gentle Sun could win such a contest? What a warm and wonderful day it turned out to be!",
+   "text": "“Suppose we change the subject,” “I’m getting tired of this. I vote the young lady tells us a story.”",
+   "language": "English",
+   "seed": 11
+  }
+ ],
+ "embed": false
+}

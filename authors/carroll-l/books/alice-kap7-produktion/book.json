@@ -1,0 +1,73 @@
+{
+  "book_slug": "alice-kap7-produktion",
+  "author_slug": "carroll-l",
+  "titel_original": "Alice Kap. 7 – Audio-Produktion 500",
+  "originalsprache": "en",
+  "quellsprache": "en",
+  "quelle": "gutenberg",
+  "fassung": "original",
+  "mandant": "somnio",
+  "besitzer": "somnio",
+  "produkte": [
+    {
+      "sprache": "de",
+      "inhalt": "hoerbuch",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "de",
+      "inhalt": "hoerspiel",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "en",
+      "inhalt": "hoerbuch",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "en",
+      "inhalt": "hoerspiel",
+      "stufe": "premium",
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    }
+  ],
+  "rechte": {
+    "art": "gemeinfrei",
+    "bearbeitung": true,
+    "versichert": null
+  },
+  "testwerk": "14.12.2026: Live-Test Stage 500 neu; Daten aus alice-s-adventures-in-wonderland Kap. 7, nicht ausliefern",
+  "audio_produktion": "neu",
+  "audio_motor": "fish",
+  "casting_regler": {
+    "erzaehler": {
+      "de": "w_tief_02",
+      "en": "w_tief_02"
+    },
+    "figuren": {
+      "Alice": "w_hoch_02",
+      "Hatter": "m_mittel_04",
+      "March Hare": "m_hoch_01",
+      "Dormouse": "m_tief_01"
+    },
+    "statisten": [
+      "Crowd / Chorus"
+    ]
+  },
+  "casting": "work/casting.json"
+}

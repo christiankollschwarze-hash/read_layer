@@ -27,8 +27,46 @@ FAELLE = [
     ("en", "s", "At 3 p.m. he left; see p. 12.", "At 3 p.m. he left; see page twelve."),
 ]
 
+# Englisches "I" mit Satzzeichen danach (REGELN_V 6, 14.12.2026): Pronomen, ausser nach Herrschername oder -titel
+PRONOMEN = [
+    "“Not I!” said the Dormouse.", "Nor I, for that matter.", "“It's I.”", "“It’s I,” he said.", "“Wouldn’t I?”",
+    "Says I, 'Food first.'", "Quoth I, “Look.”", "Another I.", "Unhappy I!", "So’d I.", "Well--shall I, after supper?",
+    "Only I’ll have it to-night.", "By God I'll do it!", "Even I'm tired.", "Meanwhile I'd wait.", "All I’ve done.",
+    "She promised George I'd go.", "Rudge--but I’ll not say.", "Like Socrates I, too, had a demon.",
+]
+HERRSCHER = [
+    ("Charles I. was beheaded.", "Charles the First. was beheaded."),
+    ("Elizabeth I, queen of England", "Elizabeth the First, queen of England"),
+    ("CHARLES I.", "CHARLES the First."),
+    ("the trial of Charles I!", "the trial of Charles the First!"),
+    ("Charles I's reign", "Charles the First's reign"),
+    ("Charles I’s reign", "Charles the First’s reign"),
+    ("(Edward I.)", "(Edward the First.)"),
+    ("Louis-Philippe I, king", "Louis-Philippe the First, king"),
+    ("King Zog I, of Albania", "King Zog the First, of Albania"),
+    ("Pope John Paul I.", "Pope John Paul the First."),
+    ("Queen Pomare I, too", "Queen Pomare the First, too"),
+    ("He sat in Class I.", "He sat in Class one."),
+    ("Zog II, Cnut IV.", "Zog the Second, Cnut the Fourth."),
+]
+
 
 class TRoemisch(unittest.TestCase):
+    def test_pronomen_i(self):
+        for t in PRONOMEN:
+            for typ in ("s", "dl"):
+                with self.subTest(t=t, typ=typ):
+                    self.assertEqual(st.sprechtext_abb(t, "en", typ), (t, []))
+
+    def test_herrscher_i(self):
+        for ein, soll in HERRSCHER:
+            with self.subTest(ein=ein):
+                self.assertEqual(st.sprechtext(ein, "en", "dl"), soll)
+
+    def test_andere_sprachen_unveraendert(self):
+        self.assertEqual(st.sprechtext("Zar Boris I. starb.", "de", "s"), "Zar Boris der Erste starb.")
+        self.assertEqual(st.sprechtext("sous Zog I, roi", "fr", "s"), "sous Zog Premier, roi")
+
     def test_faelle(self):
         for lg, typ, ein, soll in FAELLE:
             with self.subTest(ein=ein):

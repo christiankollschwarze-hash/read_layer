@@ -122,7 +122,9 @@ class FishApi(Motor):
     def pruefen(self):
         try:
             fish_motor.api_key()
-            return None if fish_motor.fish_id(self.info["stimme"], self.lg) else f"{self.info['stimme']} ohne Fish-ID"
+            if fish_motor.fish_id(self.info["stimme"], self.lg) or fish_motor.klon_clip(self.info["stimme"], self.lg):
+                return None                                    # ohne Fish-Modell legt sprechen() es an (wie 503)
+            return f"{self.info['stimme']}: weder Fish-Modell noch klon_{self.lg}.wav im Archiv"
         except Exception as x:
             return f"Fish-API: {str(x)[:120]}"
 
@@ -130,7 +132,8 @@ class FishApi(Motor):
         return sum(fish_motor.kosten_usd(x["text"]) for x in bloecke)
 
     def sprechen(self, block, versuch, ziel):
-        wav, woerter, info = fish_motor.tts_zeitmarken(block["text"], fish_motor.fish_id(self.info["stimme"], self.lg))
+        wav, woerter, info = fish_motor.tts_zeitmarken(
+            block["text"], fish_motor.fish_id(self.info["stimme"], self.lg, anlegen=True))
         usage_log.log_stueck(f"fish-{fish_motor.MODELL}", anzahl=info["bytes"], extra={"block": block["id"]})
         with open(ziel + ".tmp", "wb") as f:                   # erst buchen, dann schreiben: bezahlt ist bezahlt
             f.write(wav)

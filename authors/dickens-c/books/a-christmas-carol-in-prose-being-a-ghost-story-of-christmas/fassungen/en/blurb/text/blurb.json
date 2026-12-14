@@ -1,0 +1,53 @@
+{
+  "lang": "en",
+  "snippets": [
+    {
+      "id": "koeder_01",
+      "block": "koeder",
+      "index": 1,
+      "text": "External heat and cold had little influence on Scrooge."
+    },
+    {
+      "id": "koeder_02",
+      "block": "koeder",
+      "index": 2,
+      "text": "No warmth could warm, no wintry weather chill him."
+    },
+    {
+      "id": "koeder_03",
+      "block": "koeder",
+      "index": 3,
+      "text": "No wind that blew was bitterer than he, no falling snow was more intent upon its purpose, no pelting rain less open to entreaty."
+    },
+    {
+      "id": "einordnung_01",
+      "block": "einordnung",
+      "index": 1,
+      "text": "This classic unfolds in nineteenth-century London during the festive period on Christmas Eve and Christmas Day."
+    },
+    {
+      "id": "einordnung_02",
+      "block": "einordnung",
+      "index": 2,
+      "text": "The narrative is characterized by an atmospheric, moral, and socially critical tone."
+    },
+    {
+      "id": "einordnung_03",
+      "block": "einordnung",
+      "index": 3,
+      "text": "At its center stands the bitter businessman Scrooge, who is guided through the Christmas events by a supernatural spirit."
+    },
+    {
+      "id": "autor_01",
+      "block": "autor",
+      "index": 1,
+      "text": "Charles Dickens was born in Landport in 1812 and died in 1870."
+    },
+    {
+      "id": "autor_02",
+      "block": "autor",
+      "index": 2,
+      "text": "His notable works include A Christmas Carol, Oliver Twist, and David Copperfield, among others."
+    }
+  ]
+}

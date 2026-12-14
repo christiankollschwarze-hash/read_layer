@@ -1,0 +1,55 @@
+{
+ "werk": "a-christmas-carol-in-prose-being-a-ghost-story-of-christmas",
+ "lang": "en",
+ "jobs": [
+  {
+   "id": "c002_00042_dl_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00242_dl_00",
+   "figur": "The Ghost of Christmas Present",
+   "stimme": "k_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c003_00242_dl_02",
+   "figur": "The Ghost of Christmas Present",
+   "stimme": "k_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00248_dl_00",
+   "figur": "The Charwoman",
+   "stimme": "w_mittel_14",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c004_00252_dl_00",
+   "figur": "The Charwoman",
+   "stimme": "w_mittel_14",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00192_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "en"
+  },
+  {
+   "id": "c005_00262_s_00",
+   "figur": "Ebenezer Scrooge",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "en"
+  }
+ ]
+}

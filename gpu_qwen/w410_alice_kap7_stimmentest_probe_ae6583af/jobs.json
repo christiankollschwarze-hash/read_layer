@@ -1,0 +1,22 @@
+{
+ "design": [],
+ "klon": [
+  {
+   "key": "b30408c17a2a0b322fa4",
+   "ref": "ref_c7e769c34b1847cdb2d0.wav",
+   "ref_text": "Der Nordwind und die Sonne. Der Nordwind und die Sonne stritten, wer von ihnen der Mächtigere sei, und einigten sich, dass derjenige zum Sieger erklärt werden solle, der zuerst einem Wanderer die Kleider ausziehen könne. Überzeugung ist besser als Gewalt. Wer hätte gedacht, dass die sanfte Sonne einen solchen Wettstreit gewinnen könnte? Was für ein warmer und wunderbarer Tag es am Ende wurde!",
+   "text": "„– was mit einem M anfängt, wie Mausefallen und der Mond und memory und muchness – du weißt, man sagt, Dinge seien ‚viel von einer muchness‘ – hast du je so etwas wie eine Zeichnung von einer muchness gesehen?“",
+   "language": "German",
+   "seed": 11
+  },
+  {
+   "key": "37fdc9237f40cbcbfbf1",
+   "ref": "ref_890fd01e0a60343e254f.wav",
+   "ref_text": "The North Wind and the Sun. The North Wind and the Sun disputed which was the more powerful, and agreed that he should be declared the victor who could first strip a wayfaring man of his clothes. Persuasion is better than Force. Who would have thought that the gentle Sun could win such a contest? What a warm and wonderful day it turned out to be!",
+   "text": "“—that begins with an M, such as mouse-traps, and the moon, and memory, and muchness—you know you say things are “much of a muchness”—did you ever see such a thing as a drawing of a muchness?”",
+   "language": "English",
+   "seed": 11
+  }
+ ],
+ "embed": false
+}

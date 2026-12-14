@@ -1,0 +1,53 @@
+{
+  "lang": "de",
+  "snippets": [
+    {
+      "id": "koeder_01",
+      "block": "koeder",
+      "index": 1,
+      "text": "Äußere Hitze und Kälte hatten wenig Einfluß auf Scrooge."
+    },
+    {
+      "id": "koeder_02",
+      "block": "koeder",
+      "index": 2,
+      "text": "Keine Wärme konnte ihn wärmen, kein winterliches Wetter ihn frösteln machen."
+    },
+    {
+      "id": "koeder_03",
+      "block": "koeder",
+      "index": 3,
+      "text": "Kein Wind, der blies, war bitterer als er, kein fallender Schnee war mehr auf sein Ziel bedacht, kein peitschender Regen weniger zugänglich für Bitten."
+    },
+    {
+      "id": "einordnung_01",
+      "block": "einordnung",
+      "index": 1,
+      "text": "Dieser Klassiker entfaltet sich im London des 19. Jahrhunderts während der Festtage an Heiligabend und am Weihnachtstag."
+    },
+    {
+      "id": "einordnung_02",
+      "block": "einordnung",
+      "index": 2,
+      "text": "Die Erzählung zeichnet sich durch einen atmosphärischen, moralischen und gesellschaftskritischen Grundton aus."
+    },
+    {
+      "id": "einordnung_03",
+      "block": "einordnung",
+      "index": 3,
+      "text": "Im Mittelpunkt steht der verbitterte Geschäftsmann Scrooge, der durch einen übernatürlichen Geist durch das weihnachtliche Geschehen geführt wird."
+    },
+    {
+      "id": "autor_01",
+      "block": "autor",
+      "index": 1,
+      "text": "Charles Dickens wurde 1812 in Landport geboren und starb im Jahr 1870."
+    },
+    {
+      "id": "autor_02",
+      "block": "autor",
+      "index": 2,
+      "text": "Zu seinen bekannten Werken zählen unter anderem A Christmas Carol, Oliver Twist und David Copperfield."
+    }
+  ]
+}

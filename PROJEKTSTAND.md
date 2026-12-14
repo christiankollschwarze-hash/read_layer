@@ -1,5 +1,19 @@
 # PROJEKTSTAND — Read Layer
 
+## Audio-Produktion: Live-Test vorbereitet (14.12.2026, CK: „Live-Test vorbereiten")
+
+- **Nichts bezahlt, nichts vertont.** Neues Testwerk `alice-kap7-produktion` (Kap. 7, DE + EN, Hörbuch und Hörspiel, `audio_produktion: "neu"`, nicht ausliefern). Die beiden Casting-Testwerke bleiben unberührt. 330, 400 und 420 sind übernommen statt gelaufen.
+- **340 ist frei, 0 $:** vorhandene Wortzuordnung aus dem Alice-Werk mit `--uebernehmen`, bezahlte Aufrufe waren gesperrt.
+- **410 wartet auf CK.** Besetzt mit der Hörwahl vom 26.11.: Erzähler w_tief_02, Alice w_hoch_02, Hutmacher m_mittel_04, Märzhase m_hoch_01, Haselmaus m_tief_01. Einziger Befund: Haselmaus und Hutmacher liegen nah beieinander (87/99 Hz).
+- **Kosten berichtigt, aus dem Trockenlauf am Testwerk:** 500 DE 0,76 $, EN 0,72 $, zusammen rund 1,50 $ statt 1,05 $. Die alte Schätzung hatte die Regieanweisungen nicht mitgezählt, sie sind länger als der Text selbst. Dazu 430 mit grob 0,2 $ (Kimi); die Stimmungsangaben aus 430 verlängern den Text noch etwas. Obergrenze beim Start mit `--kosten-freigeben` setzen, ohne sie gibt es wegen `KOSTEN_KLEINBETRAG_USD = 1e9` keine.
+- **Berichtigt:** Alice Kap. 7 stand nie auf Gemini. Ohne `audio_motor` gilt Fish.
+- **Zwei Fehler der neuen Stage 500 behoben, beide mit Test:**
+  - Hat eine Erzählerstimme noch kein Fish-Modell (w_tief_02 auf Englisch), hielt die Stage an. Jetzt legt sie es beim ersten Sprechen an wie 503.
+  - Die Fish-Kennung zählte zum Hash der Aufnahme. Hätte 410 sie später nachgetragen, wäre alles neu vertont worden.
+- **Offen, älterer Fehler in `pipeline/sprechtext.py` (`_r_herrscher`):** Das englische „I" wird nach manchen Wörtern als Königsnummer gelesen: „Not I!" wird „Not the First!". Betroffen sind auch gespeicherte Sprechtexte: Christmas Carol `c005_00231_s` („It's the First."), Thief of Bagdad `c004_00069_dl`, War of the Worlds `c024_00230_s`. Im Testwerk sind die zwei Stellen von Hand richtig gesetzt, die Regel ist nicht geändert.
+- **Nicht** `run.py` über das ganze Testwerk laufen lassen (080 bis 320 stehen offen), sondern 430 und 500 einzeln starten.
+- **Tests:** die fünf Dateien `test_s500_*` grün (137).
+
 ## Audio-Produktion, Etappe 5 von 6: Wortbrücke, Gate, Monitor, Kostenlog (14.12.2026, CK: „Ja, Etappe 5")
 
 - **Gebaut und nur mit Attrappen getestet, kein Live-Lauf, 0 $. Kein Werk geändert, keines auf „neu".** Die neue Stage 500 läuft jetzt ohne Lücke vom Text bis zur Wortbrücke. Es fehlen nur noch die Abnehmer (Etappe 6). Sicherung `archive/2026-12-14_500_abschluss/`.
