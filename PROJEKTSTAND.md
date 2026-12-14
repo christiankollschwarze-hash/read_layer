@@ -16,6 +16,19 @@
 - **Offen, zweiter Fehler gleicher Art in `_r_schluessel`, nicht geändert:** Nach „part", „letter", „book", „scene" usw. wird „I" zu „One": „for my own part I have" wird „for my own part One have". 330 Stellen in 122 Rohtexten, 13 Sätze in übersetzten Werken. Hörbar in The Happy Prince `c002_00439_s` (EN).
 - **Tests:** neue Fälle in `tests/test_sprech_roemisch.py`, grün. Gesamtlauf: durch die Änderung kein neuer Fehler. Mit alter wie neuer Regel fallen `test_eu_modus` und `test_s195` (bekannt) und `test_qwen_design` (Zeichensatz der Konsole). Die übrigen Meldungen im Gesamtlauf lagen am Aufruf (ein fremdes Paket `tests` in site-packages) oder traten einzeln nicht wieder auf.
 
+## Audio-Produktion: PLAN Prüfung und Wiederholung im selben GPU-Lauf (14.12.2026, CK: „Ja, festhalten")
+
+**Nur Plan, kein Code geändert, nichts gelaufen.** Anlass: Die Aufnahmen gehen zwischen Vertonung, Schnitt und Prüfung mehrfach hin und her, jede Whisper-Runde wartete im Live-Test 5 bis 12 Minuten auf eine zweite GPU.
+
+- **Regel 1: Vertonen, prüfen und wiederholen in einem H100-Lauf.** Wortzeiten (heute schon dort) und Whisper laufen, während Fish weiterspricht. Auffällige Blöcke werden sofort neu gesprochen, mit fester Höchstzahl an Versuchen. Erst danach schließt die GPU.
+- **Regel 2: Schwelle für die eigene GPU von 60.000 auf etwa 25.000 Zeichen je Sprache** (`config.FISH_MODAL_AB_ZEICHEN`). Rechnerisch sind API und GPU bei rund 22.000 Zeichen gleich teuer (je 0,33 $); bei 60.000 kostet die API 0,90 $, die GPU 0,43 $. Schätzung aus den Werten in `config.py`.
+- **Regel 3: Die Fish-API bleibt für einzelne Nachbesserungen** (rund 0,08 $ je Block, ein H100-Start rund 0,28 $). Prüfungen unter 20 Sätzen bleiben lokal.
+- **Nicht gewählt: H100 zwischen getrennten Schritten warm halten.** Das kostet rund 0,08 $ je Minute und lohnt nur bei Pausen unter etwa 3,5 Minuten.
+- **Bleibt außerhalb des GPU-Laufs:** Endkontrolle der geschnittenen Sätze (Whisper hört im Lauf ganze Blöcke, Schnittfehler fallen dort nicht auf) und die Prüfung des Hörspiels nach der Stimmwandlung.
+- **Voraussetzung, ungetestet:** Fish und Whisper müssen zusammen auf die H100 passen. Der Fish-Server belegt von selbst rund 79 von 80 GB. Offen ist, ob `sgl-omni serve` einen festen Speicheranteil annimmt und dann gleich schnell bleibt. Test mit wenigen Blöcken, geschätzt unter 1 $, nur nach Freigabe durch CK.
+- **Reihenfolge:** Speichertest, erstes ganzes Werk in der neuen Stage (wie viele Blöcke werden wiederholt, und findet sie die Wortzeiten-Prüfung oder Whisper?), dann über Regel 1 entscheiden.
+- **Ebenfalls offen:** Grenze für unplausible englische Wortdauern (Soll 1 %, gemessen 3,3 bis 4,7 % im Hörbuch, hält fast jedes englische Werk an); die Stimmwandlung zählt in der Modal-Grenze als ein Platz, nutzt aber bis zu 4 GPUs.
+
 ## Audio-Produktion: Fehler aus dem Live-Test behoben (14.12.2026, CK: „Ja, beheben")
 
 - **Kein bezahlter Lauf.** Geprüft mit Attrappen und an den vorhandenen Aufnahmen; die geänderten Modal-Funktionen selbst liefen noch nicht auf einer GPU.
