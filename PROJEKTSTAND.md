@@ -1,9 +1,22 @@
 # PROJEKTSTAND — Read Layer
 
+## Audio-Produktion, Etappe 3 berichtigt: Schnitt auf die vorhandene Mechanik umgestellt (14.12.2026, CK: „Ja, umstellen")
+
+- **Anlass (CK):** Für FA und Schnitt gibt es schon eine gute Mechanik. Der Schnitt in Etappe 3 war ein Nachbau. Er ist raus. Kein Live-Lauf, 0 $, kein Werk geändert. Sicherung `archive/2026-12-14_500_schnittkern/`.
+- **`pipeline/schnittkern.py` (neu, kein neuer Rechenweg):** Schnittfunktionen wortgleich aus 503, 520 und `kanten.py` hierher gezogen. Diese drei importieren sie von dort, alte und neue Stage schneiden also mit demselben Code, auch nach Etappe 6.
+- **Schnittstelle zwischen zwei Sätzen: `_schnitt` aus der Redetrennung**, nicht `_grenze` aus 503. `_grenze` ist auf unscharfe Whisper-Zeiten gebaut. Mit MMS_FA-Zeiten lag sie an 149 von 824 Wortgrenzen über 100 ms daneben (bis 0,88 s) und kann einen kurzen Satz überspringen. `_schnitt`: 0 von 824. Der Konsonanten-Nachlauf (70/120 ms) steckt nur in `_grenze`; der Auslaut bleibt hier über das Klangende aus 520 erhalten.
+- **Einzige Abweichung vom Altpfad:** Der Atmer vor dem Satz bleibt. Neu: Er zählt nur nach 80 ms Ruhe, sonst ist es Nachhall des vorigen Satzes.
+- **Gemessen an 90 echten Sätzen (5 Blöcke, 4 Werke):** 83 bitgleich mit dem Altpfad, 7 nur um den Atmer länger. Am Ohr noch nicht geprüft.
+- **Salami bei den Wortzeiten (Frage CK):** Das Prinzip ist in der neuen Stage drin (`fa_mms.Aligner.fenster`): Das Audio läuft in 20-s-Scheiben durchs Modell, nie der ganze Block. Nicht übernommen ist die alte Fassung `librivox_step2b` (Juni): Sie ordnete auch den Text je Scheibe zu und driftete (Satz 137 von 190 bei 53 % Audio, siehe `docs/STAND_2026-06-22.md`). Jetzt wird der Text erst am Ende über den ganzen Block zugeordnet.
+  - Tempo auf CKs Rechner: 96 s Ton in 45 s. Kleinere Scheiben sind langsamer (10 s: 58 s, 5 s: 73 s) bei höchstens 20 ms Unterschied. 20 s bleibt.
+  - Der „Salami"-Schnitt von 503 (04.12., Abgleich mit Whisper) ist nicht übernommen: Hier schneiden die MMS_FA-Zeiten, Whisper hört danach jeden Satz.
+- **Für Etappe 4 vorgemerkt:** Figurenwechsel im Satz ebenfalls mit der vorhandenen Mechanik (`kanten.py`, 511), kein Nachbau.
+- **Tests:** `tests/test_s500_saetze.py` jetzt 35, darunter „schneidet wie die alte Kette" Sample für Sample. Gesamt 1.147 in 67 Modulen, 2 Fehler, beide schon vorher da.
+
 ## Audio-Produktion, Etappe 3 von 6: Satzschnitt, Satzprüfung, Lautheit (14.12.2026, CK: „Ja, Etappe 3")
 
 - **Gebaut und nur mit Attrappen getestet, kein Live-Lauf, 0 $. Kein Werk geändert, keines auf „neu".** Die Hörbuchspur läuft jetzt von der Aufnahme bis zur Endfassung. Es fehlen Hörspiel (Etappe 4) und Wortbrücke (Etappe 5). Sicherung `archive/2026-12-14_500_satzschnitt/`.
-- **Satzschnitt (`pipeline/produktion_saetze.py`):** Geschnitten wird in der ersten Stille nach dem Satz, Rand 50 ms vorn und 120 ms hinten ab dem Klang, nicht ab der Wortgrenze. Clipzeit = Blockzeit − Schnittanfang, sonst wird nichts umgerechnet.
+- **Satzschnitt (`pipeline/produktion_saetze.py`; überholt, siehe Berichtigung oben):** Geschnitten wird in der ersten Stille nach dem Satz, Rand 50 ms vorn und 120 ms hinten ab dem Klang, nicht ab der Wortgrenze. Clipzeit = Blockzeit − Schnittanfang, sonst wird nichts umgerechnet.
   - **Atmer bleiben:** Ein Atmer oder Lacher vor dem Satz (bis 1,5 s) gehört ganz zu diesem Satz. Die alte 520 schnitt ihn weg. Der Rand zählt ab dem Atmer.
   - Ohne Pause wird am leisesten Punkt geschnitten; ist es dort laut, steht `kante_unsicher` am Satz.
   - Sätze nur aus Ziffern oder Zeichen bekommen den Klang zwischen ihren Nachbarn.

@@ -12,6 +12,7 @@ import re
 import tempfile
 
 from pipeline import manifest, mock
+from pipeline.schnittkern import _schnitt    # gemeinsam mit der neuen Stage 500
 
 AN = os.environ.get("READLAYER_KANTEN_FA", "an") != "aus"
 GUETE_MIN = 0.5             # MMS_FA-Trefferguete: gesprochener Text 0.59-1.0, fehlender 0.0-0.33 (42 Aufnahmen)
@@ -267,14 +268,6 @@ def satz_schneiden(x, sr, beitraege, rahmen, whisper, lg=None):
         if g[i + 1] - g[i] < 0.08 or n >= 8 and n / (g[i + 1] - g[i]) > s503.TEMPO_MAX:
             return None                                   # zu kurz fuer den Text: Zeiten verrutscht oder verschluckt
     return round(a, 3), round(b, 3), [round(k, 3) for k in kanten], weg
-
-
-def _schnitt(x, sr, pegel, ende, anf):
-    from pipeline import s503_vertonung_fish as s503
-    m = s503._pausenmitte(pegel, ende - 0.02, anf + 0.02)
-    if m is not None and ende - 0.1 <= m <= anf + 0.1:
-        return m
-    return s503._leise(x, ende, anf, sr) if anf > ende else (ende + anf) / 2
 
 
 def _whisper_zeiten(rw, teile, whisper):

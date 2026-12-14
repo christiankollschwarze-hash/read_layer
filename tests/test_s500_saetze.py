@@ -13,7 +13,10 @@ from pipeline import produktion_fliessband as F
 from pipeline import produktion_motoren as M
 from pipeline import produktion_saetze as SZ
 from pipeline import produktion_vertrag as V
+from pipeline import kanten
 from pipeline import s500_produktion as P
+from pipeline import s503_vertonung_fish as s503
+from pipeline import schnittkern as KERN
 from pipeline import s520_audio_pruefung as s520
 from test_s500_fliessband import TAKT, WORT, Ohr, Sprecher, stamm
 from test_s500_fliessband import Basis as _Basis
@@ -113,6 +116,11 @@ class Schnitt(unittest.TestCase):
         self.assertAlmostEqual(b["a"], 2.05, delta=0.015)
         self.assertAlmostEqual(b["rand"][0], 0.05, delta=0.011)            # Rand zaehlt ab dem Atmer
 
+    def test_nachhall_ist_kein_atmer(self):
+        x = self.klang(4, (0.5, 1.5), (1.5, 2.1, 0.0015), (2.5, 3.5))      # -46 dB, schliesst an den ersten Satz an
+        _, b = self.lage(x, [(0.5, 1.5), (2.5, 3.5)])
+        self.assertAlmostEqual(b["a"], 2.45, delta=0.011)
+
     def test_fremder_laut_bleibt_draussen(self):
         x = self.klang(9, (0.5, 1.5), (2.0, 5.0), (5.4, 6.5))              # 3 s Laut dazwischen: kein Atmer
         a, b = self.lage(x, [(0.5, 1.5), (5.4, 6.5)])
@@ -123,14 +131,9 @@ class Schnitt(unittest.TestCase):
         x = self.klang(3, (0.5, 1.48), (1.48, 1.52, 0.1), (1.52, 2.5))
         a, b = self.lage(x, [(0.5, 1.5), (1.5, 2.5)])
         self.assertAlmostEqual(a["b"], 1.5, delta=0.03)
-        self.assertEqual(a["b"], b["a"])                                   # nichts doppelt, nichts verloren
-        self.assertGreater(a["kante"][1], SZ.KANTE_DB)
+        self.assertLessEqual(a["b"], b["a"] + 1e-6)                        # nichts doppelt
+        self.assertGreater(a["kante"][1], KERN.PAUSE_DB)
         self.assertEqual(a["kante"][1], b["kante"][0])
-
-    def test_wortende_in_stille(self):
-        """MMS_FA dehnt das letzte Wort in die Pause: der Rand zaehlt trotzdem ab dem Klang."""
-        a, _ = self.lage(self.klang(4, (0.5, 1.5), (2.8, 3.5)), [(0.5, 2.4), (2.8, 3.5)])
-        self.assertAlmostEqual(a["b"], 1.62, delta=0.011)
 
     def test_satz_ohne_lautwort(self):
         """'1865.' hat kein Lautwort: der Klang zwischen den Nachbarn gehoert ihm; auch zwei hintereinander."""
@@ -144,18 +147,41 @@ class Schnitt(unittest.TestCase):
 
     def test_grenze_von_hand(self):
         x = self.klang(4, (0.5, 1.5), (1.8, 2.0), (2.5, 3.5))
-        a, b = self.lage(x, [(0.5, 1.5), (2.5, 3.5)], grenzen=[2.2])
+        a, b = self.lage(x, [(0.5, 1.5), (2.5, 3.5)], hand=[2.2])
         self.assertLessEqual(a["b"], 2.2)
         self.assertAlmostEqual(b["a"], 2.45, delta=0.011)
 
-    def test_gleich_wie_alte_520(self):
-        """Ohne Atmer schneidet die neue Stage denselben Clip wie 520 (Vergleich mit dem Altpfad)."""
-        x = self.klang(4, (0.5, 1.5), (1.5, 1.6, 0.01), (2.5, 3.5))
-        for k, w in enumerate([(0.52, 1.5), (2.5, 3.45)]):
-            y, rand, start = s520.schneiden(x, w, 0.05, 0.12, 1.0, mit_start=True)
-            o = self.lage(x, [(0.52, 1.5), (2.5, 3.45)])[k]
-            self.assertAlmostEqual(o["a"], start, delta=0.011)
-            self.assertAlmostEqual(o["b"] - o["a"], len(y) / SR, delta=0.016)
+    def alte_kette(self, x, fenster):
+        """Altpfad mit MMS_FA-Zeiten: Schnittstelle wie kanten, danach Raender wie 520. -> Clips"""
+        g = [0.0] + [kanten._schnitt(x, SR, s503._pegel(x), a[1], b[0]) for a, b in zip(fenster, fenster[1:])]
+        g = [int(v * SR) for v in g] + [len(x)]
+        return [s520.schneiden(x[a:b], (max(0, w[0] - a / SR), min(w[1] - a / SR, (b - a) / SR)), 0.05, 0.12, 1.0)[0]
+                for a, b, w in zip(g, g[1:], fenster)]
+
+    def test_schneidet_wie_die_alte_kette(self):
+        """Ohne Atmer Sample fuer Sample dasselbe wie die vorhandene Mechanik; mit Atmer ist nur der Anfang laenger."""
+        fenster = [(0.52, 1.5), (2.5, 3.45), (3.6, 4.2), (4.2, 5.0)]
+        toene = [(0.5, 1.5), (1.55, 1.62, 0.02), (2.5, 3.5), (3.6, 4.18), (4.18, 4.22, 0.08), (4.22, 5.0)]
+        for atmer in ([], [(2.1, 2.35, 0.002)]):
+            x = self.klang(6, *toene, *atmer)
+            neu = [SZ._clip(x, SR, o["a"], o["b"]) for o in self.lage(x, fenster)]
+            for k, (n, a) in enumerate(zip(neu, self.alte_kette(x, fenster))):
+                if atmer and k == 1:
+                    self.assertAlmostEqual((len(n) - len(a)) / SR, 0.4, delta=0.011)
+                    n, a = n[-len(a) + 240:], a[240:]                  # hinter der Einblendung gleich
+                np.testing.assert_array_equal(n, a)
+
+    def test_kurzer_satz_ohne_pause_bleibt(self):
+        """Zwei Saetze ohne Pause, Zeiten stossen aneinander: der Schnitt springt nicht in die naechste Pause."""
+        x = self.klang(4, (0.5, 1.5), (1.5, 2.0), (2.5, 3.5))
+        _, b, _ = self.lage(x, [(0.5, 1.5), (1.5, 2.0), (2.5, 3.5)])
+        self.assertAlmostEqual(b["a"], 1.5, delta=0.03)
+        self.assertAlmostEqual(b["b"], 2.12, delta=0.02)
+
+    def test_ein_schnittkern_fuer_alle(self):
+        self.assertIs(s503._pausenmitte, KERN._pausenmitte)
+        self.assertIs(kanten._schnitt, KERN._schnitt)
+        self.assertIs(s520.schneiden, KERN.schneiden)
 
     def test_zeiten_auf_lesetext(self):
         satz = {"lesetext": "Am 3. Mai ging er.", "sprechtext": "Am dritten Mai ging er.", "abbildung": [[3, 10, 3, 5]]}

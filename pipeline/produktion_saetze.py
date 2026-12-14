@@ -9,11 +9,11 @@
 
 Satzschnitt. Der Block hat schon das Endtempo, die Wortzeiten (MMS_FA) gelten fuer genau diesen Klang. Darum ist
 Clipzeit = Blockzeit - Schnittanfang, ohne jede Umrechnung.
-- MMS_FA setzt Wortgrenzen gern vor leise Auslaute (-s, -t, -sch): Klanganfang und -ende werden um das Wort herum
-  gesucht wie in der alten 520 (-40 dB, Luecken bis 80 ms). Von dort aus kommen die Raender 'vor' und 'nach' dazu.
-- Geschnitten wird in der ersten Stille nach dem Satz (Regel aus 503). Was danach kommt, gehoert zum naechsten Satz:
-  Ein Atmer oder Lacher davor bleibt ganz erhalten, der Rand zaehlt ab seinem Anfang. Er wird nie angeschnitten.
-- Ohne Stille wird am leisesten Punkt geschnitten; ist es dort noch laut, steht 'kante_unsicher' am Satz.
+- Geschnitten wird mit der bewaehrten Mechanik aus 503, kanten und 520 (pipeline/schnittkern.py): Schnittstelle in der
+  Pausenmitte, sonst am leisesten Punkt zwischen den Woertern; danach Raender 'vor'/'nach' ab Klanganfang und Klangende.
+- Einzige Abweichung (CK 14.12.: "Atmer bleiben"): Ein Atmer oder Lacher vor dem Satz bleibt ganz erhalten, der Rand zaehlt
+  ab seinem Anfang. 520 schnitt ihn weg.
+- Liegt die Schnittstelle im Klang (lauter als PAUSE_DB), steht 'kante_unsicher' am Satz.
 
 Satzpruefung. RUECKGABE-Befunde schicken den Block intern zurueck zur Synthese (Regler 'versuche'); was uebrig bleibt,
 hoert ein Mensch. 'verdacht' und 'kante_unsicher' loesen keine neue Aufnahme aus, sie zaehlen gegen die Schwellen.
@@ -25,21 +25,16 @@ import os
 
 import numpy as np
 
-from pipeline import manifest, mock, produktion_vertrag as V
+from pipeline import manifest, mock, produktion_vertrag as V, schnittkern as K
 from pipeline import produktion_fliessband as F
 from pipeline import produktion_motoren as M
 
-FR = 0.005                       # s je Pegelwert
-KLANG_DB = -40.0                 # Klang = Pegel ueber Blockpegel (p95) -40 dB                       } wie s520.klang
-LUECKE_S = 0.08                  # so lange Stille (Plosiv-Verschluss) gehoert noch zum Wort         }
-NACH_MAX_S, VOR_MAX_S = 0.35, 0.20   # so weit wird neben der FA-Grenze nach Klang gesucht           }
-STILLE_S = 0.08                  # Mindestlaenge einer Stille als Schnittstelle (wie 503)
+FR = 0.005                       # s je Pegelwert (nur Atmersuche)
 ATEM_DB, BODEN_DB = -55.0, 6.0   # hoerbar = ueber p95 -55 dB und 6 dB ueber dem Grundrauschen des Blocks
+STILLE_S = 0.08                  # so lange Ruhe trennt den Nachhall des vorigen Satzes vom Atmer
 ATEM_MIN_S = 0.06                # kuerzer = Knacks
 ATEM_LUECKE_S = 0.6              # so nah muss ein Atmer/Lacher am Satz (bzw. am naechsten Laut davor) liegen
 ATEM_MAX_S = 1.5                 # laenger = kein Atmer, bleibt draussen
-KANTE_DB = -25.0                 # lauter an der Schnittstelle = mitten im Klang geschnitten
-BLENDE_S = 0.01
 CLIP_MAX = 0.001                 # Anteil uebersteuerter Samples (wie 500)
 KURZ_WOERTER = 4                 # darunter entscheidet allein Whisper, ob ein Satz fehlt (wie s503.schnitt_whisper)
 NICHT_GEHOERT = 0.5              # Anteil sicher gehoerter Buchstaben (MMS_FA)
@@ -74,158 +69,113 @@ def angenommen(korr, lg, spur, tid, x):
 
 
 # ============================================================ Schnitt
-def _pegel(x, sr):
-    """Pegel je 5 ms in dB zum p95 des Blocks, dazu die Hoerschwelle (Atmer)."""
-    n, fr = len(x) // int(FR * sr), int(FR * sr)
+def _hoerbar(x):
+    """Je 5 ms: ist etwas zu hoeren? Empfindlicher als der Schnittkern, denn Atmer liegen bei -30 bis -50 dB."""
+    fr = int(FR * K.SR)
+    n = len(x) // fr
     if not n:
-        return np.zeros(0), ATEM_DB
+        return np.zeros(0, bool)
     r = np.sqrt((x[:n * fr].reshape(n, fr) ** 2).mean(1))
     db = 20 * np.log10(r / (float(np.percentile(r, 95)) + 1e-9) + 1e-6)
-    return db, min(max(ATEM_DB, float(np.percentile(db, 5)) + BODEN_DB), KLANG_DB - 3)
+    return db > min(max(ATEM_DB, float(np.percentile(db, 5)) + BODEN_DB), K.KLANG_DB - 3)
 
 
-def _f(t):
-    return int(round(t / FR))
-
-
-def _klang(db, t0, t1, lo, hi):
-    """Klanganfang/-ende um ein Wortfenster, hoechstens bis lo/hi. Ragt das Fenster in Stille, wird es enger."""
-    laut, luecke = db > KLANG_DB, _f(LUECKE_S)
-
-    def suche(start, schritt, ende, innen):
-        fund, still = None, 0
-        for i in range(start, ende, schritt):
-            if laut[i]:
-                fund, still = i, 0
-            else:
-                still += 1
-                if still > luecke:
-                    break
-        if fund is None:                                       # aussen kein Klang: von der FA-Grenze nach innen
-            fund = next((i for i in range(start - schritt, innen, -schritt) if 0 <= i < len(db) and laut[i]), None)
-        return fund
-    n = len(db)
-    i0, i1 = min(max(_f(t0), 0), n), min(max(_f(t1), 0), n)
-    b = suche(i1, 1, min(n, _f(hi), i1 + _f(NACH_MAX_S)), i0)
-    a = suche(i0 - 1, -1, max(-1, _f(lo) - 1, i0 - 1 - _f(VOR_MAX_S)), i1)
-    return (max(lo, a * FR) if a is not None else t0), (min(hi, (b + 1) * FR) if b is not None else t1)
-
-
-def _laeufe(maske, i0, i1):
-    """[(a, b)] zusammenhaengende wahre Stuecke in [i0, i1)."""
-    out, a = [], None
+def _atmer(hoerbar, von, bis, nach_satz):
+    """Anfang des Atmers/Lachers, der unmittelbar vor dem Klang bei 'bis' liegt, und das Ende dessen, was davor draussen
+    bleibt (s). Ohne Atmer: (bis, von). nach_satz: bei 'von' klingt der vorige Satz aus; erst nach STILLE_S Ruhe kann ein
+    Atmer kommen, sonst ist es Nachhall."""
+    i0, i1, laeufe, a = int(np.ceil(von / FR)), int(bis / FR), [], None
+    if nach_satz:
+        still, noetig = 0, int(round(STILLE_S / FR))
+        while i0 < i1 and still < noetig:
+            still = 0 if hoerbar[i0] else still + 1
+            i0 += 1
     for i in range(i0, i1 + 1):
-        w = i < i1 and maske[i]
-        if w and a is None:
-            a = i
-        elif not w and a is not None:
-            out.append((a, i))
+        if i < i1 and hoerbar[i]:
+            a = i if a is None else a
+        elif a is not None:
+            laeufe.append((a * FR, i * FR))
             a = None
-    return out
+    laeufe = [l for l in laeufe if l[1] - l[0] >= ATEM_MIN_S]
+    start, rest = bis, list(laeufe)
+    while rest and start - rest[-1][1] <= ATEM_LUECKE_S and bis - rest[-1][0] <= ATEM_MAX_S:
+        start = rest.pop()[0]
+    return start, (rest[-1][1] if rest else von)
 
 
-def _atem(inseln, start):
-    """Anfang des Lauts, der zum Satz bei 'start' gehoert: Atmer/Lacher davor, hoechstens ATEM_MAX_S."""
-    a = start
-    for p, q in reversed(inseln):
-        if a - q > _f(ATEM_LUECKE_S) or start - p > _f(ATEM_MAX_S):
-            break
-        a = p
-    return a
-
-
-def _leise(db, lo, hi):
-    """Leisester Punkt (25 ms geglaettet) in [lo, hi)."""
-    lo, hi = max(0, lo), min(len(db), max(hi, lo + 1))
-    w = np.convolve(10 ** (db[max(0, lo - 2):hi + 2] / 10), np.ones(5) / 5, "same")
-    k = lo - max(0, lo - 2)
-    return lo + int(np.argmin(w[k:k + hi - lo])) if hi > lo else lo
-
-
-def _ohne_worte(db, hoer, fenster, n):
-    """Fenster fuer Saetze ohne Lautwort (nur Ziffern/Zeichen): der Klang zwischen den Nachbarn."""
-    k = 0
+def _ohne_worte(x, fenster):
+    """Fenster fuer Saetze ohne Lautwort (nur Ziffern/Zeichen): die Lautbloecke zwischen den Nachbarn, an den laengsten
+    Pausen verteilt. Gar kein Laut: die Luecke selbst."""
+    dauer, n = len(x) / K.SR, int(0.01 * K.SR)
+    en = (x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1) if len(x) >= n else np.zeros(1)
+    schwelle, k = 0.02 * float(np.percentile(en, 95)), 0
     while k < len(fenster):
-        if fenster[k]:
-            k += 1
-            continue
         j = k
         while j < len(fenster) and not fenster[j]:
             j += 1
-        lo = _f(fenster[k - 1][1]) if k else 0
-        hi = _f(fenster[j][0]) if j < len(fenster) else n
-        ins = [x for x in _laeufe(db > KLANG_DB, lo, hi) if x[1] - x[0] >= _f(ATEM_MIN_S)]
-        # an den laengsten Pausen in so viele Teile, wie Saetze fehlen
-        schnitte = sorted(sorted(range(1, len(ins)), key=lambda i: ins[i - 1][1] - ins[i][0])[:j - k - 1])
-        teile = [ins[a:b] for a, b in zip([0] + schnitte, schnitte + [len(ins)])] if ins else []
-        for i in range(k, j):
-            t = teile[i - k] if i - k < len(teile) else None
-            if t:
-                fenster[i] = (t[0][0] * FR, t[-1][1] * FR)
-        k = j
+        if j > k:
+            lo, hi = fenster[k - 1][1] if k else 0.0, fenster[j][0] if j < len(fenster) else dauer
+            ins = K._inseln(x, lo, hi, schwelle)
+            g = sorted(sorted(range(1, len(ins)), key=lambda i: ins[i - 1][1] - ins[i][0])[:j - k - 1])
+            teile = [ins[a:b] for a, b in zip([0] + g, g + [len(ins)])] if ins else []
+            for i in range(k, j):
+                t = teile[i - k] if i - k < len(teile) else None
+                fenster[i] = (t[0][0], t[-1][1]) if t else (fenster[i - 1][1] if i else lo, hi)
+        k = j + 1
     return fenster
 
 
-def lagen(x, sr, fenster, vor, nach, grenzen=None):
+def lagen(x, sr, fenster, vor, nach, hand=None):
     """Schnittlagen der Saetze eines Blocks. fenster [(t0, t1) | None] je Satz in Sprechreihenfolge (s);
-    grenzen: Schnittstellen von Hand (je Satzpaar). -> [{a, b, rand, kante}] (s; kante = Pegel vorn/hinten, dB)."""
-    db, hoer = _pegel(x, sr)
-    n, dauer = len(db), len(x) / sr
-    fenster = _ohne_worte(db, hoer, list(fenster), n)
-    K = len(fenster)
-    for k in range(K):                                         # gar kein Klang: Stelle zwischen den Nachbarn
-        if not fenster[k]:
-            lo = fenster[k - 1][1] if k else 0.0
-            hi = next((f[0] for f in fenster[k + 1:] if f), dauer)
-            fenster[k] = (lo, max(hi, lo))
-    kl = []
-    for k, (t0, t1) in enumerate(fenster):
-        lo = max(fenster[k - 1][1], kl[k - 1][1]) if k else 0.0
-        hi = fenster[k + 1][0] if k + 1 < K else dauer
-        a, b = _klang(db, t0, t1, min(lo, t0), max(hi, t1))
-        kl.append((a, max(a, b)))
-    hoerbar = db > hoer
-    out = [{"a": 0.0, "b": dauer, "kante": [None, None]} for _ in range(K)]
-
-    def anfang(k, ab):
-        """Schnitt vor Satz k, Laut ab Pegelwert 'ab' steht ihm zu."""
-        s = max(_f(kl[k][0]), ab)
-        ins = [i for i in _laeufe(hoerbar, ab, s) if i[1] - i[0] >= _f(ATEM_MIN_S) and i[0] > ab]
-        laut = _atem(ins, s)
-        fremd = max([q for _, q in ins if q <= laut], default=ab)
-        out[k]["a"] = max(laut * FR - vor, fremd * FR, 0.0)
-        out[k]["laut"] = laut * FR
-    anfang(0, 0)
-    for k in range(K - 1):
-        e, s = _f(kl[k][1]), _f(kl[k + 1][0])
-        stille = next((l for l in _laeufe(~hoerbar, e, s) if l[1] - l[0] >= _f(STILLE_S)), None)
-        hand = grenzen[k] if grenzen and k < len(grenzen) else None
-        if hand is not None:
-            g = _f(min(max(hand, 0.0), dauer))
-        elif stille:
-            g = (stille[0] + stille[1]) // 2
+    hand: Schnittstellen von Hand (je Satzpaar). -> [{a, b, rand, klang, kante}] (s; kante = Pegel vorn/hinten in dB, wenn
+    die Schnittstelle im Klang liegt)."""
+    if sr != K.SR:
+        raise ValueError(f"Block mit {sr} Hz statt {K.SR}")
+    fenster = _ohne_worte(x, list(fenster))
+    von_hand = lambda k: bool(hand) and k < len(hand)
+    pegel, n, dauer, g, out = K._pegel(x), len(fenster), len(x) / sr, [0.0], []
+    for k in range(n - 1):
+        if von_hand(k):
+            m = min(max(hand[k], 0.0), dauer)
         else:
-            g = _leise(db, e, s) if s - e > _f(0.02) else _leise(db, e - _f(0.03), s + _f(0.03))
-            stelle = db[max(0, g - 1):g + 2]
-            out[k]["kante"][1] = out[k + 1]["kante"][0] = round(float(stelle.max()), 1) if len(stelle) else None
-        kl[k] = (kl[k][0], min(kl[k][1], g * FR))
-        out[k]["b"] = min(kl[k][1] + nach, g * FR)
-        anfang(k + 1, g)
-    out[-1]["b"] = min(kl[-1][1] + nach, dauer)
-    for k, o in enumerate(out):
-        o["b"] = max(o["b"], min(o["a"] + 0.05, dauer))
-        o["a"] = min(o["a"], o["b"])
-        o["rand"] = (round(max(0.0, o.pop("laut") - o["a"]), 3), round(max(0.0, o["b"] - kl[k][1]), 3))
-        o["klang"] = kl[k]
+            m = K._schnitt(x, sr, pegel, fenster[k][1], fenster[k + 1][0])
+        g.append(max(m, g[-1]))
+    laut = [None]
+    for m in g[1:]:
+        i = int(m / 0.01)                                      # im Klang nur, wenn es auch daneben (10 ms) laut ist
+        p = float(min(pegel[max(0, i - 1):i + 2], default=-99.0)) if pegel is not None else -99.0
+        laut.append(round(p, 1) if p > K.PAUSE_DB else None)
+    laut.append(None)
+    g.append(dauer)
+    hoerbar = _hoerbar(x)
+    for k, (t0, t1) in enumerate(fenster):
+        i, j = int(g[k] * sr), int(g[k + 1] * sr) if k + 1 < n else len(x)
+        w = (max(0.0, t0 - i / sr), min(t1 - i / sr, (j - i) / sr))
+        y, rand, start = K.schneiden(x[i:j], w if w[1] > w[0] else None, vor, nach, 1.0, mit_start=True)
+        a = (i + round(start * sr)) / sr
+        b = a + len(y) / sr
+        rand = [max(0.0, r) for r in rand] if rand else [0.0, 0.0]
+        klang = (a + rand[0], b - rand[1])
+        if out:
+            von = max(out[-1]["klang"][1], g[k] if von_hand(k - 1) else 0.0)
+            atem, fremd = _atmer(hoerbar, von, klang[0], not von_hand(k - 1))
+            fremd = max(fremd, out[-1]["b"])
+        else:
+            atem, fremd = _atmer(hoerbar, 0.0, klang[0], False)
+        if atem < a:
+            a = max(atem - vor, fremd)
+            rand[0] = atem - a
+        out.append({"a": a, "b": b, "rand": (round(rand[0], 3), round(rand[1], 3)), "klang": klang,
+                    "kante": [laut[k], laut[k + 1]]})
     return out
 
 
 def _clip(x, sr, a, b):
+    """Ausschnitt mit den Blenden aus schnittkern.schneiden."""
     y = x[int(round(a * sr)):int(round(b * sr))].astype(np.float32).copy()
-    n = min(int(BLENDE_S * sr), len(y) // 2)
-    if n:
-        y[:n] *= np.linspace(0, 1, n, dtype=np.float32)
-        y[len(y) - n:] *= np.linspace(1, 0, n, dtype=np.float32)
+    e, f = min(int(K.EIN * sr), len(y)), min(int(K.AUS * sr), len(y))
+    y[:e] *= np.linspace(0, 1, e, dtype=np.float32)
+    y[len(y) - f:] *= np.linspace(1, 0, f, dtype=np.float32)
     return y
 
 
@@ -444,7 +394,7 @@ def befund(satz, x, rg):
         out.append("monoton")
     if x["rand"] and max(x["rand"]) > rg["rand_max"] + 1e-6:
         out.append("rand")
-    if any(k is not None and k > KANTE_DB for k in me["kante"]):
+    if any(k is not None for k in me["kante"]):
         out.append("kante_unsicher")
     if me["unplausibel"] >= 2 and me["unplausibel"] > 0.2 * n:
         out.append("unplausibel")

@@ -62,19 +62,16 @@ from pipeline import s500_vertonung_gemini as s500
 from pipeline import s502_vertonung_chatterbox as cb
 from pipeline import s510_hoerspiel_hybrid as s510
 from pipeline import lautheit as L
+from pipeline.schnittkern import (AUS, EIN, KLANG_DB, KLANG_LUECKE, KLANG_NACH_MAX, KLANG_VOR_MAX,  # noqa: F401 – gemeinsam
+                                  klang, schneiden)                    # mit der neuen Stage 500
 
 STAGE = "520"
 SR = 24000
 VERSION = 1
 SCHNITT = 2                      # 21.11.2026: Raender ab Klangende/-anfang statt FA-Wortgrenze (Auslaute)
-KLANG_DB = -40.0                 # Klang = Frame ueber Satzpegel (p95) -40 dB
-KLANG_LUECKE = 0.08              # Luecke im Klang (Plosiv-Verschluss) bis 80 ms gehoert noch zum Wort
-KLANG_NACH_MAX = 0.35            # Suche hinter dem FA-Wortende hoechstens 350 ms (kein Atmer)
-KLANG_VOR_MAX = 0.20             # Suche vor dem FA-Wortanfang hoechstens 200 ms
 SPUREN = ("hoerbuch", "hoerspiel")
 QUELLE = {"hoerbuch": "500", "hoerspiel": "510"}
 FINAL = {"hoerbuch": "audio_final", "hoerspiel": "hoerspiel_final"}
-EIN, AUS = 0.01, 0.01            # Ein-/Ausblendung an den Raendern (s); Ende 10 ms (vorher 30, Auslaut)
 GAIN_MAX = 20.0                  # dB
 REGLER_STD = {"tempo": {}, "vor": 0.05, "nach": 0.12, "rand_max": 0.15, "lufs": -18.0, "lufs_tol": 1.0,
               "peak_max": -1.0, "fa": "modal", "sprache": "modal", "stichprobe": 100, "cer_verdacht": 0.35,
@@ -227,60 +224,6 @@ def raender(zeit):
     """FA-Wortzeiten -> (erster Wortanfang, letztes Wortende) in s oder None."""
     z = [x for x in (zeit or []) if x]
     return (min(a for a, _ in z), max(b for _, b in z)) if z else None
-
-
-def klang(x, w):
-    """Klanganfang/-ende um die FA-Wortgrenzen (s). MMS_FA setzt das Wortende oft vor leise stimmlose Auslaute
-    (-s/-t/-sch) und den Anfang hinter stimmlose Anlaute: ab der FA-Grenze nach aussen gehen, solange Klang
-    (> p95 - 40 dB) folgt; Luecken bis 80 ms (Plosiv-Verschluss) zaehlen mit, Suche hoechstens 350 ms hinten /
-    200 ms vorn (Atmer bleiben draussen)."""
-    fr = int(0.005 * SR)
-    n = len(x) // fr
-    if n == 0:
-        return w
-    rms = np.sqrt((x[:n * fr].astype(np.float32).reshape(n, fr) ** 2).mean(1))
-    i0, i1 = max(0, min(n - 1, int(w[0] / 0.005))), max(0, min(n - 1, int(w[1] / 0.005)))
-    ref = float(np.percentile(rms[i0:i1 + 1], 95)) if i1 > i0 else float(rms.max())
-    laut = rms > max(ref * 10 ** (KLANG_DB / 20), 1e-4)
-    luecke = int(KLANG_LUECKE / 0.005)
-    ende, still = w[1], 0
-    for i in range(i1 + 1, min(n, i1 + 1 + int(KLANG_NACH_MAX / 0.005))):
-        if laut[i]:
-            ende, still = (i + 1) * 0.005, 0
-        else:
-            still += 1
-            if still > luecke:
-                break
-    anf, still = w[0], 0
-    for i in range(i0 - 1, max(-1, i0 - 1 - int(KLANG_VOR_MAX / 0.005)), -1):
-        if laut[i]:
-            anf, still = i * 0.005, 0
-        else:
-            still += 1
-            if still > luecke:
-                break
-    return (min(anf, w[0]), max(ende, w[1]))
-
-
-def schneiden(x, w, vor, nach, tempo, mit_start=False):
-    """Satz auf Klanganteil schneiden; Raender so, dass sie nach dem Tempo vor/nach s betragen (gemessen ab
-    Klanganfang/-ende, nicht ab FA-Wortgrenze – Auslaute bleiben ganz, 21.11.2026).
-    mit_start: zusaetzlich Schnittanfang in s (Abbildung der Spannen auf die Endfassung, Segment-Lautheit)."""
-    if not w:
-        return (x, None, 0.0) if mit_start else (x, None)
-    w = klang(x, w)
-    a = max(0, int((w[0] - vor * tempo) * SR))
-    b = min(len(x), int((w[1] + nach * tempo) * SR))
-    if b - a < int(0.1 * SR):
-        return (x, None, 0.0) if mit_start else (x, None)
-    y = x[a:b].astype(np.float32).copy()
-    fi, fo = min(int(EIN * SR), len(y)), min(int(AUS * SR), len(y))
-    y[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)
-    y[len(y) - fo:] *= np.linspace(1, 0, fo, dtype=np.float32)
-    r_vor = (w[0] - a / SR) / tempo
-    r_nach = (b / SR - w[1]) / tempo
-    rand = (round(r_vor, 3), round(r_nach, 3))
-    return (y, rand, a / SR) if mit_start else (y, rand)
 
 
 # ============================================================ Werkzeuge (patchbar)
