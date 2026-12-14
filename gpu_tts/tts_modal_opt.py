@@ -402,7 +402,7 @@ def main(paket: str, kapitel_nur: str = "", parallel: int = 1, fp16: bool = Fals
           f"| ~{usd:.2f} $ inkl. Aufschlag x{aufschlag:g} | {messung['usd_je_50k_zeichen']:.3f} $ je 50.000 Zeichen")
     if daten.get("werk"):   # 24.10.2026 (Smoke #7): Modal-Kosten ins Werk (kosten.jsonl), je GPU-Typ eine Zeile
         for typ, sek in sorted(je_typ.items()):
-            usage_log.log_gpu(daten["werk"], daten.get("stage") or "500", sek,
+            usage_log.log_gpu(daten["werk"], "_".join(x for x in (daten.get("stage") or "500", daten.get("teil")) if x), sek,
                               gpu=typ if usage_log.gpu_preis(typ) else "L4", aufschlag=aufschlag,
                               extra={"paket": paket, "variante": variante, "sprache": daten.get("lang"),
                                      "gpu_typ": typ})

@@ -1,5 +1,26 @@
 # PROJEKTSTAND — Read Layer
 
+## Audio-Produktion, Etappe 2 von 6: Blöcke für alle Motoren und Fließband (14.12.2026, CK: „Weiter mit Etappe 2")
+
+- **Gebaut und nur mit Attrappen getestet. Kein Werk geändert, keines auf „neu".** Sicherung `archive/2026-12-14_500_fliessband/`.
+- **Achtung, versehentliche Fish-Aufrufe:** Beim Einbau lief ein alter Test zweimal im Live-Modus bis zur Synthese durch und hat sehr wahrscheinlich die echte Fish-API angesprochen, zusammen höchstens rund 600 Zeichen Testtext, unter 0,01 $. Das Protokoll lag im gelöschten Testordner und ist nicht mehr prüfbar. Seitdem sperren die Tests der Stage 500 jeden echten Dienst.
+- **400 → 430:** 400 ist jetzt Vorgänger von 430. Verglichen wird der Sprechtext je Satz, nicht die Uhrzeit (`s430.regie_veraltet`, `kette.INHALT`). 430 speichert dazu `eingang_400` (Sprechtext und Vortragshinweise); Altbestand ohne diesen Wert wird Satz für Satz verglichen. Die neue 500 hält an, wenn 430 älter ist als der Text.
+- **Wirkung auf Altwerke:** Beim nächsten `run.py` rechnet 430 neu bei **Monte Cristo 1-1 DE** (7 Sätze: fünf römische Zahlen, `c006_00001_h` und ein Satz in Klammern, `c015_00233_dl`) und **War of the Worlds DE** (1 Satz, Anführungszeichen, `c022_00033_s`). Danach würde die alte 500 die betroffenen Blöcke neu vertonen (kostet). Thief, Christmas Carol und Earnest bleiben gleich.
+- **Blöcke:** Fish aus 430, Gemini, Chatterbox und Qwen nach derselben Regel in 500 gebildet. Chatterbox und Qwen sprechen kurze Stücke an Satzgrenzen, die zum Block zusammengesetzt werden. Qwen als Motor ist neu (`produktion_regler.motor`), noch nie echt gelaufen.
+- **Fließband (`pipeline/produktion_fliessband.py`, Motoren in `produktion_motoren.py`):** Aufnahme sofort sichern → Tempo → Wortzeiten (MMS_FA) → Prüfung, Block für Block, während andere noch gesprochen werden. Schlechte Blöcke gehen sofort zurück, nach 1 + 2 Aufnahmen bleibt die beste stehen und der Block kommt auf die Hörliste.
+  - Modal-Motoren (Fish Modal, Chatterbox, Qwen) liefern erst am Laufende. Dort sammeln sich Rückgaben zu einem zweiten Lauf.
+  - Wenige Nachzügler von Fish Modal gehen über die Fish-API, wenn das billiger ist (nie bei Kundenwerk oder EU).
+  - Neu vertont wird nur ein geänderter Block. Anderes Tempo: nur Tempo und Wortzeiten neu. Andere Schwelle: nur neu bewertet.
+  - Bremsen: mehr als die Hälfte der ersten Aufnahmen schlecht, 5 Motor-Fehler in Folge, Modell-Rückfall, Kontingent leer, freigegebener Betrag erreicht.
+- **Blockprüfung an echten Aufnahmen geeicht (lokal, 0 $):** neun gute Blöcke aus fünf Werken ohne Befund. 22 % fehlender Text und 10 bis 25 % doppelter Text werden erkannt. Einzelne fehlende Sätze (unter 15 % des Blocks) findet erst die Satzprüfung in Etappe 3.
+- **Wortzeiten in Fenstern (`fa_mms.Aligner.fenster`):** Ganze Blöcke sprengten hier den Speicher (8 GB). Fensterweise gerechnet weichen die Zeiten höchstens 20 ms ab. Auf CKs Rechner rund 2 Minuten je Block, deshalb ab 4 Blöcken auf Modal. Die Altstages sind nicht betroffen.
+- **Kosten und Start:** Ein normaler Lauf hält vor jeder Ausgabe an, weil Satzschnitt und Folgendes fehlen. Wirklich vertont wird nur mit `--bis blockpruefung`. `--trocken` zeigt die Schätzung. `--kosten-freigeben de=0.40` ist Freigabe und Obergrenze. Ohne Betrag gilt weiter CKs Regel vom 26.11. (`KOSTEN_KLEINBETRAG_USD`, Freigabewand aus).
+- **Kostenschätzung Live-Test Alice Kap. 7, DE + EN** (26.288 Zeichen, 13 Blöcke, rund 33 Minuten Ton, mit 15 % Puffer): Fish-API 0,48 $, Fish Modal 0,71 $, Gemini 0,45 $, Qwen 0,35 $, Chatterbox 0,15 $. Dazu Wortzeiten rund 0,04 $ und 430 rund 0,10 $ (nur Fish). **Mit Fish-API zusammen rund 0,65 $, im schlimmsten Fall (jeder Block dreimal) 1,40 $.** VC, Sprachprüfung und Lautheit sind nicht enthalten, sie kommen mit Etappe 3 und 4.
+- **Vor dem Live-Test nötig:** Alice Kap. 7 steht auf Motor Gemini und 410 wartet auf CK. Für Fish: `audio_motor: "fish"` setzen, 410 freigeben, 430 laufen lassen.
+- **Tests:** neu `tests/test_s500_fliessband.py` (30), `test_kette` +1. Gesamt 1.112 in 66 Modulen, 2 Fehler, beide schon vorher da (`test_eu_modus`, `test_s195`).
+- **Nächster Schritt:** Etappe 3 (Satzschnitt, Satzprüfung, Lautheit), nach Freigabe durch CK.
+
+
 ## Audio-Produktion: eine Stage 500 statt 500/510/520/530, Etappe 1 von 6 (14.12.2026, CK: „Beginne mit Etappe 1")
 
 - **Nur Vertrag und Gerüst. Es wird noch nichts vertont, 0 $, kein Werk geändert.** Sicherung `archive/2026-12-14_500_vertrag/`.

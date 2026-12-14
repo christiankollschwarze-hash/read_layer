@@ -54,10 +54,28 @@ class Aligner:
             wav = self.torchaudio.functional.resample(wav, sr, self.sr)
         return wav
 
+    fenster = False              # True (Stage 500 neu, ganze Bloecke): lange Aufnahmen in Fenstern rechnen
+    FENSTER_S, RAND_S = 20, 2    # der Speicherbedarf waechst sonst quadratisch (3 min = mehrere GB)
+
     def _emission(self, model, wav, dev):
-        with self.torch.inference_mode():
-            emission, _ = model(wav.to(dev))
-        return emission
+        n, w = wav.shape[1], self.FENSTER_S * self.sr
+        if not self.fenster or n <= 2 * w:
+            with self.torch.inference_mode():
+                emission, _ = model(wav.to(dev))
+            return emission
+        # Fenster mit Rand auf beiden Seiten; der Rand gibt dem Modell Zusammenhang und wird verworfen. Ausgerichtet
+        # wird danach ueber die ganze Aufnahme, es entsteht also keine Naht im Text.
+        r, schritt, teile = self.RAND_S * self.sr, 320, []     # 320 Werte (20 ms) je Rasterpunkt des Modells
+        for a in range(0, n - n % w if n % w else n, w):
+            letzt = a + 2 * w > n
+            a0, b0 = max(0, a - r), n if letzt else a + w + r
+            with self.torch.inference_mode():
+                em, _ = model(wav[:, a0:b0].to(dev))
+            von = (a - a0) // schritt
+            teile.append(em[:, von:] if letzt else em[:, von:von + w // schritt])
+            if letzt:
+                break
+        return self.torch.cat(teile, dim=1)
 
     def _rechnen(self, wav, text):
         """-> (emission, spans). GPU-Speicher voll (28.11.2026: Fish-Modal, SGLang belegt ~79 GB der H100):

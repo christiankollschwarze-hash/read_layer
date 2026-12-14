@@ -1,13 +1,17 @@
-"""STAGE 500 NEU — Audio-Produktion (Umbau 500/510/520/530 zu einer Stage, CK 14.12.2026) – ETAPPE 1: GERUEST
+"""STAGE 500 NEU — Audio-Produktion (Umbau 500/510/520/530 zu einer Stage, CK 14.12.2026) – ETAPPE 2: FLIESSBAND
 
-Stand:        Vertrag, Regler, Vorpruefung, Gate je Sprache x Spur. Es wird NICHTS vertont: Fuer jeden Schritt, der noch
-              fehlt, haelt das Gate mit "noch nicht gebaut (Etappe N)" an. Werke laufen nur mit book.json
-              audio_produktion "neu" hier durch; alle anderen nehmen bis Etappe 6 die Altkette 500 510 520 530.
+Stand:        Bloecke fuer alle Motoren, Kosten, Synthese -> Tempo -> Wortzeiten -> Blockpruefung -> Rueckgabe stehen
+              (pipeline/produktion_fliessband.py, produktion_motoren.py). Satzschnitt und alles danach fehlt noch: Ein
+              normaler Lauf haelt deshalb VOR jeder Ausgabe an ("noch nicht gebaut"). Nur mit --bis blockpruefung werden
+              Bloecke wirklich vertont; das Gate bleibt auch dann Stopp. Werke laufen nur mit book.json audio_produktion
+              "neu" hier durch; alle anderen nehmen bis Etappe 6 die Altkette 500 510 520 530.
 Funktion:     Sprechtext + Stimmen rein -> geschnittenes, geprueftes Audio mit Wortzeiten raus, je Audiosprache einzeln
               lauffaehig (--sprache).
 Ablauf:       SCHRITTE (Reihenfolge = Ablauf). Etappe 2 bis 5 tragen ihre Schritte in GEBAUT ein.
 Eingang:      work/400_regie.json, casting.json (410, freigegeben), 420_sprecher.json, 430_fish_regie.json (Fish),
               340_wortalignment.json (Wortbruecke), book.json (Bestellung, produktion_regler).
+Kosten:       Schaetzung (Synthese x PUFFER + Wortzeiten) vor dem ersten Aufruf; Freigabe wie bisher (Budget Somnio,
+              --kosten-freigeben, config.KOSTEN_KLEINBETRAG_USD), sonst Stopp. Kostenlog Stage 500, Teile synthese, fa.
 Ausgabe:      siehe pipeline/produktion_vertrag.py (Schema config/schema/500_audio_produktion.schema.json):
               work/500_produktion_<lg>.json, 500_hoerliste.json, 500_korrekturen.json, 500_wortbruecke.json;
               fassungen/<lg>/audio|hoerspiel (roh), audio_final|hoerspiel_final (Endfassung).
@@ -16,6 +20,7 @@ Gate:         Scope <lg>:<spur>. Vorgaenger nicht frei, Casting nicht freigegebe
               mit dem jeweiligen Schritt.
 Regler:       book.json produktion_regler (REGLER_STD).
 Aufruf:       py -3.11 -m pipeline.s500_produktion <werk> [--sprache de] [--trocken] [--wer CK]
+              [--bis blockpruefung] [--kosten-freigeben de=1.20] [--neu de:<block-id>]
 Exit: 0 auto, 2 Stopp, 3 Mensch, 1 Fehler.
 """
 import argparse
@@ -25,7 +30,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
-from pipeline import bestellung, gate, kette, produktion_vertrag as V, status
+from pipeline import bestellung, fortschritt, gate, kette, mock, produktion_vertrag as V, status
+from pipeline import produktion_fliessband as F, produktion_motoren as M
 
 STAGE = "500"
 
@@ -43,14 +49,14 @@ SCHRITTE = (
     ("lautheit", 3, False, "Lautheit je Kapitel"),
     ("wortbruecke", 5, False, "Wortbruecke"),
 )
-GEBAUT = set()                   # Namen fertiger Schritte; erst wenn alle gebaut sind, kann das Gate frei werden
+GEBAUT = {"bloecke", "kosten", "synthese", "tempo", "fa", "blockpruefung"}      # Namen fertiger Schritte; erst wenn alle gebaut sind, kann das Gate frei werden
 
 # Standardwerte = bisherige Werte aus 430, 500, 503, 520, 530 (Test vergleicht sie, solange die Altmodule da sind)
 REGLER_STD = {
-    "motor": {},                 # {lg: gemini|chatterbox}, nur ohne audio_motor fish
+    "motor": {},                 # {lg: gemini|chatterbox|qwen}, nur ohne audio_motor fish
     "block_min": 2000, "block_max": 2500, "versuche": 2,
     "ex": 0.5, "cfg": 0.5, "parallel": 8,
-    "tempo": {},                 # {motor|stimme: faktor}
+    "tempo": {},                 # {stimme|motor: faktor}; ohne Eintrag Chatterbox Adapter-Tempo, sonst 1,0
     "fa": "modal",
     "abdeckung_min": 0.85, "abdeckung_max": 1.15,
     "vor": 0.05, "nach": 0.12, "rand_max": 0.15,
@@ -93,8 +99,8 @@ def regler_fehler(rg):
         out.append(f"fa = {rg['fa']!r} (modal|cpu)")
     if rg["sprache"] not in ("modal", "cpu", "aus"):
         out.append(f"sprache = {rg['sprache']!r} (modal|cpu|aus)")
-    if not isinstance(rg["motor"], dict) or any(v not in ("gemini", "chatterbox") for v in rg["motor"].values()):
-        out.append(f"motor = {rg['motor']!r} ({{lg: gemini|chatterbox}})")
+    if not isinstance(rg["motor"], dict) or any(v not in ("gemini", "chatterbox", "qwen") for v in rg["motor"].values()):
+        out.append(f"motor = {rg['motor']!r} ({{lg: gemini|chatterbox|qwen}})")
     if not isinstance(rg["tempo"], dict) or any(not isinstance(v, (int, float)) or not 0.5 <= v <= 2
                                                 for v in rg["tempo"].values()):
         out.append(f"tempo = {rg['tempo']!r} ({{motor|stimme: 0.5–2}})")
@@ -114,6 +120,97 @@ def scope(lg, spur):
 
 def fehlende_schritte(spur):
     return [x for x in SCHRITTE if x[0] not in GEBAUT and (spur == "hoerspiel" or not x[2])]
+
+
+# ============================================================ Bloecke vertonen (Etappe 2)
+PUFFER = 1.15                    # Wiederholungen, wie 500/503
+
+
+def schaetzen(e, m, rg, motor, aligner, plan):
+    """Kosten dieses Laufs vor dem ersten Aufruf -> {bloecke, zeichen, synthese, fa, usd}."""
+    je = {b["id"]: b for b in e["bloecke"]}
+    syn = [je[i] for i, (w, _) in plan.items() if w == "synthese"]
+    za = sum(len(b["text"]) for b in syn)
+    zeit = za + sum(len(je[i]["text"]) for i, (w, _) in plan.items() if w == "zeiten")
+    s = round(motor.kosten(syn) * PUFFER, 4)
+    f = round(aligner.kosten(zeit) * PUFFER, 4)
+    return {"bloecke": len(syn), "nur_zeiten": sum(1 for w, _ in plan.values() if w == "zeiten"), "zeichen": za,
+            "synthese": s, "fa": f, "usd": round(s + f, 4)}
+
+
+def freigegeben(b, lg, ks, rg, kf):
+    """(frei?, Grenze in USD oder None, Text). Gleiche Regel wie die Altkette (s500/s503)."""
+    kf = kf if isinstance(kf, dict) else ({"*": kf} if kf is not None else {})
+    betrag = kf.get(lg, kf.get("*"))
+    if not ks["bloecke"] or mock.aktiv():
+        return True, None, "nichts zu bezahlen"
+    if betrag is not None:                             # ein genannter Betrag gilt auch als Obergrenze der Wiederholungen
+        return ks["usd"] <= float(betrag), float(betrag), f"Freigabe {float(betrag):.2f} $"
+    if b.mandant_art == "somnio" and ks["usd"] <= float(rg["budget"]):
+        return True, float(rg["budget"]), f"im Budget {float(rg['budget']):.2f} $"
+    klein = float(getattr(config, "KOSTEN_KLEINBETRAG_USD", 0.01))
+    return ks["usd"] < klein, None, "ohne Freigabe erlaubt (config.KOSTEN_KLEINBETRAG_USD)"
+
+
+def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=()):
+    """Alle Bloecke einer Sprache durch das Fliessband. -> {"stopp": Text|None, "kosten", "plan", "lauf", "offen"}"""
+    lg, m = e["sprache"], V.manifest_laden(werk, e["sprache"])
+    tempo = F.tempo_fuer(e, rg)
+    plan = F.planen(e, m, rg, tempo, neu)
+    motor = M.motor_fuer(e, b, rg)
+    zu_tun = [i for i, (w, _) in plan.items() if w in ("synthese", "zeiten")]
+    art = "cpu" if rg["fa"] == "cpu" or len(zu_tun) <= M.FA_LOKAL_BLOECKE else "modal"
+    al = M.Ausrichter(werk, lg, art)
+    ks = schaetzen(e, m, rg, motor, al, plan)
+    r = {"stopp": None, "kosten": ks, "lauf": None, "offen": [],
+         "plan": {w: sum(1 for x, _ in plan.values() if x == w) for w in ("synthese", "zeiten", "fertig", "hoerliste")}}
+    if fremd := sorted(set(neu) - set(plan)):
+        return {**r, "stopp": "Block unbekannt: " + ", ".join(fremd)}
+    if zu_tun:
+        fe = (motor.pruefen() if ks["bloecke"] else None) or al.pruefen()
+        if fe:
+            return {**r, "stopp": f"Werkzeug fehlt: {fe}"}
+    frei, grenze, text = freigegeben(b, lg, ks, rg, kf)
+    r["freigabe"] = text
+    if not frei and not trocken:
+        return {**r, "stopp": f"Kosten ~{ks['usd']:.2f} $ fuer {ks['bloecke']} Bloecke ({e['motor']['engine']}) nicht "
+                              f"freigegeben – --kosten-freigeben {lg}={ks['usd']:.2f}"}
+    if trocken:
+        return r
+    if ks["bloecke"] and grenze is not None and not mock.aktiv():
+        from pipeline import s500_vertonung_gemini as s500
+        s500._kosten_protokoll(werk, {"wann": status.jetzt(), "wer": wer, "sprache": lg, "engine": e["motor"]["engine"],
+                                      "usd": ks["usd"], "bloecke": ks["bloecke"], "grenze": grenze})
+    m.meta.update(regler=rg, motor=e["motor"])
+    fs = fortschritt.Fortschritt(werk, STAGE, "Bloecke", len(zu_tun), gewicht=sum(
+        len(x["text"]) for x in e["bloecke"] if x["id"] in set(zu_tun)) or None, schreiben=bool(zu_tun),
+        art=e["motor"]["engine"])
+    ok = False
+    try:
+        r["lauf"] = F.Fliessband(e, m, rg, motor, al, tempo, plan, grenze=grenze,
+                                 melden=lambda x: fs.plus(1, len(x["text"]))).laufen()
+        ok = not r["lauf"]["abbruch"]
+    finally:
+        if zu_tun:
+            fs.ende(ok=ok)
+    r["offen"] = F.hoerliste_schreiben(werk, e, m, r["lauf"]["hoerliste"])
+    if r["lauf"]["abbruch"]:
+        r["stopp"] = f"Abbruch, Fertiges ist gesichert: {r['lauf']['abbruch']}"
+    return r
+
+
+def _block_gate(g, r):
+    """Ergebnis von bloecke_vertonen in das Gate einer Spur schreiben (beide Spuren teilen die Bloecke)."""
+    l = r["lauf"]
+    g.metrik("kosten", r["kosten"])
+    g.metrik("bloecke", {**r["plan"], **({k: v for k, v in l.items() if k != "hoerliste"} if l else {})})
+    g.pflicht("bloecke", not r["stopp"], ruecksprung=STAGE, text="Bloecke vertont" + (f" – {r['stopp']}" if r["stopp"] else ""))
+    if l and not r["stopp"]:
+        n = len(r["offen"])
+        g.pruefe("blockpruefung", not n, wert=n, bei_fehler="mensch", ruecksprung=STAGE,
+                 text=f"{l['fertig']} von {l['bloecke']} Bloecken fehlerfrei" + (
+                     f", {n} auf der Hoerliste: " + ", ".join(x["id"] for x in r["offen"][:5]) if n else "")
+                 + (f" – gebremst: {l['gebremst']}" if l["gebremst"] else ""))
 
 
 # ============================================================ Lauf
@@ -141,8 +238,11 @@ def _vorpruefung(g, werk, b, rg, trocken):
     return not g.fehler()
 
 
-def run(werk, wer=None, sprachen=None, trocken=False):
-    """-> [Gate]. Sprachen ausserhalb der Auswahl behalten ihren Stand; nie gelaufene bleiben 'offen'."""
+def run(werk, wer=None, sprachen=None, trocken=False, bis=None, kosten_freigeben=None, neu=()):
+    """-> [Gate]. Sprachen ausserhalb der Auswahl behalten ihren Stand; nie gelaufene bleiben 'offen'.
+    bis: gebaute Schritte bis dahin wirklich ausfuehren, obwohl spaetere noch fehlen (Gate bleibt Stopp)."""
+    if bis not in (None, "blockpruefung"):
+        raise ValueError(f"--bis {bis}: moeglich ist nur blockpruefung")
     wer = wer or "pipeline"
     b = bestellung.lesen(werk)
     rg = regler(b.roh)
@@ -157,7 +257,7 @@ def run(werk, wer=None, sprachen=None, trocken=False):
         g.entscheide(schreiben=not trocken)
         return [g]
 
-    gates, eingaenge = [], {}
+    gates, eingaenge, bloecke = [], {}, {}
     teile = {} if trocken else (status.laden(werk)["stages"].get(STAGE) or {}).get("teile") or {}
     for lg, spur in alle:
         sc = scope(lg, spur)
@@ -169,7 +269,7 @@ def run(werk, wer=None, sprachen=None, trocken=False):
         g = gate.Gate(werk, STAGE, scope=sc, ruecksprung=STAGE, wer=wer)
         if lg not in eingaenge:
             try:
-                e = V.eingang(werk, b, lg, rg["motor"].get(lg))
+                e = V.eingang(werk, b, lg, rg["motor"].get(lg), rg["block_min"], rg["block_max"])
                 eingaenge[lg] = (e, V.eingang_fehler(e), "400" if not e["saetze"] else
                                  ("430" if e["motor"]["engine"] == "fish" else "420"))
             except V.VertragsFehler as x:
@@ -182,6 +282,11 @@ def run(werk, wer=None, sprachen=None, trocken=False):
                                  "bloecke_quelle": e["bloecke_quelle"], "hoerspiel_saetze": len(V.hoerspiel_saetze(e)),
                                  "zeichen": sum(len(s["gesprochen"]) for s in e["saetze"])})
             fehlt = fehlende_schritte(spur)
+            if bis or trocken or not fehlt:            # sonst: nichts ausgeben, was danach nicht weiterkommt
+                if lg not in bloecke:
+                    bloecke[lg] = bloecke_vertonen(werk, b, e, rg, wer, kosten_freigeben, trocken,
+                                                   [x.split(":", 1)[1] for x in neu if x.startswith(lg + ":")])
+                _block_gate(g, bloecke[lg])
             g.pflicht("gebaut", not fehlt, text="Neue Audio-Produktion vollstaendig" + (
                 " – noch nicht gebaut: " + ", ".join(f"{t} (Etappe {n})" for _, n, _, t in fehlt) if fehlt else ""))
         g.entscheide(schreiben=not trocken)
@@ -190,14 +295,21 @@ def run(werk, wer=None, sprachen=None, trocken=False):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Stage 500 Audio-Produktion (neu, Geruest)")
+    ap = argparse.ArgumentParser(description="Stage 500 Audio-Produktion (neu, Etappe 2)")
     ap.add_argument("werk")
     ap.add_argument("--sprache", action="append", metavar="LG", help="nur diese Audiosprache(n)")
-    ap.add_argument("--trocken", action="store_true", help="nur pruefen, nichts schreiben")
+    ap.add_argument("--trocken", action="store_true", help="nur pruefen und Kosten schaetzen, nichts schreiben")
+    ap.add_argument("--bis", choices=["blockpruefung"], help="gebaute Schritte ausfuehren, obwohl spaetere fehlen (KOSTET)")
+    ap.add_argument("--kosten-freigeben", action="append", metavar="[LG=]USD", help="Freigabe und Obergrenze je Sprache")
+    ap.add_argument("--neu", action="append", default=[], metavar="LG:BLOCK", help="diesen Block neu vertonen")
     ap.add_argument("--wer")
     a = ap.parse_args(argv)
     try:
-        gates = run(a.werk, a.wer, a.sprache, a.trocken)
+        kf = {}
+        for x in a.kosten_freigeben or ():
+            k, _, v = x.rpartition("=")
+            kf[k or "*"] = float(v.replace(",", "."))
+        gates = run(a.werk, a.wer, a.sprache, a.trocken, a.bis, kf or None, a.neu)
     except (OSError, ValueError, RuntimeError) as e:
         print(f"[500] Fehler: {e}")
         return 1

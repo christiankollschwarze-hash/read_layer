@@ -30,7 +30,8 @@ _AL = None
 
 @app.function(image=image, gpu=["L4", "A10G", "T4"], volumes={"/vol": vol}, timeout=3 * 3600, **REGION_KW)
 def zeiten(chunk: list) -> dict:
-    """chunk: [{key, wav, woerter}] (wav relativ zum Volume). Gibt {key: [(t0, t1)|None je Wort]}."""
+    """chunk: [{key, wav, woerter, guete?}] (wav relativ zum Volume). Gibt {key: [(t0, t1[, guete])|None je Wort]}.
+    guete (Stage 500 neu): Trefferguete mitgeben; ein Text, der nicht ins Audio passt, gibt None statt Abbruch."""
     import sys
     sys.path.insert(0, "/rl")
     vol.reload()
@@ -39,4 +40,14 @@ def zeiten(chunk: list) -> dict:
         from pipeline.fa_mms import Aligner
         _AL = Aligner()
     AL = _AL
-    return {j["key"]: AL.ausrichten("/vol" + j["wav"], j["woerter"]) for j in chunk}
+    out = {}
+    for j in chunk:
+        AL.fenster = bool(j.get("guete"))          # ganze Bloecke: in Fenstern rechnen (Speicher)
+        try:
+            out[j["key"]] = AL.ausrichten("/vol" + j["wav"], j["woerter"], mit_guete=bool(j.get("guete")))
+        except Exception as e:
+            if not j.get("guete"):
+                raise
+            print(f"[FA] {j['key']}: {type(e).__name__}: {str(e)[:120]}", flush=True)
+            out[j["key"]] = [None] * len(j["woerter"])
+    return out

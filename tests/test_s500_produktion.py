@@ -1,10 +1,12 @@
 """Stage 500 neu (Audio-Produktion), Etappe 1: Vertrag, Geruest, Weiche in der Kette.
 py -3.11 tests/test_s500_produktion.py"""
-import contextlib, copy, io, json, os, sys, tempfile, unittest
+import contextlib, copy, io, json, os, requests, subprocess, sys, tempfile, unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
 from pipeline import bestellung, kette, manifest
+from pipeline import produktion_motoren as M
 from pipeline import produktion_vertrag as V
 from pipeline import s410_casting as C
 from pipeline import s430_fish_regie as s430
@@ -38,7 +40,20 @@ class Basis(unittest.TestCase):
         os.makedirs(self.wd)
         self.alt = (config.book_dir, config.work_dir, config.RUN_MODE)
         config.book_dir, config.work_dir, config.RUN_MODE = (lambda b: self.d), (lambda b: self.wd), "live"
+        self.sperre()
         self.werk()
+
+    def sperre(self):
+        """Die Tests laufen im Live-Modus: ohne Sperre spraeche ein durchlaufendes Gate die echte Fish-API an (14.12.2026)."""
+        def nein(*a, **kw):
+            raise AssertionError("Test ruft einen echten Dienst auf")
+        echt = subprocess.Popen                        # ffmpeg ist lokal und erlaubt, modal/python nicht
+        popen = lambda cmd, *a, **kw: echt(cmd, *a, **kw) if cmd[0] == "ffmpeg" else nein()
+        for ziel, name, ersatz in ((M, "motor_fuer", nein), (M, "Ausrichter", nein), (requests.Session, "request", nein),
+                                   (subprocess, "Popen", popen)):
+            p = mock.patch.object(ziel, name, ersatz)
+            p.start()
+            self.addCleanup(p.stop)
 
     def tearDown(self):
         config.book_dir, config.work_dir, config.RUN_MODE = self.alt
@@ -92,7 +107,8 @@ class Eingang(Basis):
         os.remove(os.path.join(self.wd, "430_fish_regie.json"))
         e = self.eingang()
         self.assertEqual(V.eingang_fehler(e), [])
-        self.assertEqual((e["motor"]["engine"], e["bloecke_quelle"], e["bloecke"]), ("gemini", "500", []))
+        self.assertEqual((e["motor"]["engine"], e["bloecke_quelle"]), ("gemini", "500"))
+        self.assertEqual([x["kapitel"] for x in e["bloecke"]], ["c001", "c002"])
         self.assertEqual([x["fig"] for x in e["saetze"][1]["spannen"]], ["Alice", ERZ])
 
     def test_fehlende_430_nennt_ruecksprung(self):
@@ -108,6 +124,7 @@ class Eingang(Basis):
 
     def test_verstoesse(self):
         self.verletzt(lambda e: e["saetze"][0].update(sprechtext="Kapitel zwölf"), "decken den Sprechtext nicht")
+        self.verletzt(lambda e: e["bloecke"][0]["abschnitte"].pop(), "Block-Abschnitte passen nicht")
         self.verletzt(lambda e: e["stimmen"]["figuren"].clear(), "Figur ohne Stimme: Alice")
         self.verletzt(lambda e: e["stimmen"]["figuren"]["Alice"].update(vc_ziel=None), "ohne VC-Zielstimme")
         self.verletzt(lambda e: e["bloecke"].pop(), "Bloecke passen nicht")
@@ -286,6 +303,9 @@ class Geruest(Basis):
 
     def test_eine_sprache(self):
         alt, P.GEBAUT = P.GEBAUT, {x[0] for x in P.SCHRITTE}
+        mock.patch.object(P, "bloecke_vertonen", lambda *a, **kw: {"stopp": None, "kosten": {}, "plan": {}, "offen": [],
+                          "lauf": {"fertig": 2, "bloecke": 2, "gebremst": None}}).start()
+        self.addCleanup(mock.patch.stopall)
         try:
             self.assertEqual([g.scope for g in self.lauf(sprachen=["de"])], ["de:hoerbuch", "de:hoerspiel"])
             self.assertEqual(S.zustand("w", "500", "de:hoerbuch"), "frei")
@@ -323,6 +343,11 @@ class Geruest(Basis):
         self.assertIn("noch nicht gebaut", e["en:hoerbuch"]["gruende"][0])
 
     def test_trocken_schreibt_nichts(self):
+        for n in ("motor_fuer", "Ausrichter"):
+            p = mock.patch.object(M, n)
+            x = p.start().return_value
+            x.kosten.return_value, x.pruefen.return_value = 0.5, None
+            self.addCleanup(p.stop)
         vor = S.laden("w")
         self.assertEqual(len(self.lauf(trocken=True)), 4)
         self.assertEqual(S.laden("w"), vor)

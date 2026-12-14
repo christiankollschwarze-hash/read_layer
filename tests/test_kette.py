@@ -312,6 +312,48 @@ class Kette(unittest.TestCase):
         self.assertEqual([s for s in self.gelaufen if "400" <= s < "600"],
                          ["400", "420", "410", "500", "510", "520", "530", "540"])
 
+    def test_430_folgt_dem_sprechtext(self):
+        """400 -> 430 nach Inhalt: gleicher Sprechtext bleibt trotz juengerer 400 aktuell, geaenderter wird neu gerechnet –
+        auch wenn die Zeiten nichts verraten."""
+        from pipeline import s430_fish_regie as R
+        self.assertIn("400", kette.VORGAENGER["430"])
+        wd = config.work_dir("u-test")
+        data = {"content": {"c001_00001_s": {"type": "s", "en": "Hello.", "de": "Hallo."}}, "ansagen": {},
+                "production": {"sprechtext": {"c001_00001_s": {"en": "Hello.", "de": "Hallo."}}, "direction": {}}}
+
+        def schreib(name, o):
+            with open(os.path.join(wd, name), "w", encoding="utf-8") as f:
+                json.dump(o, f)
+
+        def regie(mit_hash=True):
+            bts = R.beitraege_bauen(data, "de")[0]
+            schreib("430_fish_regie.json", {"schema": 1, "sprachen": {"de": {
+                **({"eingang_400": R.sprechtext_hash(data, "de")} if mit_hash else {}),
+                "beitraege": bts, "bloecke": R.bloecke_bilden(bts)}}})
+        laeuft = {"400", "410", "420", "430"}
+        for s in ("410", "420", "430", "400"):                   # 400 zuletzt = juenger als 430
+            S.ergebnis("u-test", s, "auto", wer="test")
+        self._alt_machen("410"), self._alt_machen("420"), self._alt_machen("430")
+        v = lambda: [x for x, _ in self.run.veraltet("u-test", "430", laeuft)]
+        schreib("400_regie.json", data)
+        for mit_hash in (True, False):                           # ohne Hash = 430 von vor dem 14.12.2026
+            data["production"]["sprechtext"]["c001_00001_s"]["de"] = "Hallo."
+            schreib("400_regie.json", data)
+            regie(mit_hash)
+            self.assertEqual(v(), [], mit_hash)
+            data["production"]["sprechtext"]["c001_00001_s"]["de"] = "Guten Tag."
+            schreib("400_regie.json", data)
+            self.assertEqual(v(), ["400"], mit_hash)
+            S.ergebnis("u-test", "430", "auto", metriken={"x": mit_hash}, wer="test")    # 430 juenger, Text trotzdem alt
+            self.assertEqual(v(), ["400"], mit_hash)
+            self._alt_machen("430")
+        regie()
+        data["production"]["vortrag"] = {"c001_00001_s": "leise"}                        # Text gleich, Vortrag anders
+        schreib("400_regie.json", data)
+        self.assertEqual(v(), ["400"])
+        os.remove(os.path.join(wd, "430_fish_regie.json"))                               # nicht vergleichbar -> Zeit gilt
+        self.assertEqual(v(), ["400"])
+
     def test_audio_produktion_neu(self):
         """Eine Stage 500 statt 500 510 520 530; --lang erreicht sie, fehlende Sprache x Spur laeuft nach."""
         self._audio_werk(audio_produktion="neu")

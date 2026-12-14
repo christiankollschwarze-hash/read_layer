@@ -38,7 +38,7 @@ VORGAENGER = {
     "400": ["330"],
     "420": ["400", "210"],   # Figuren-Lektorat vor dem Casting (AP 09.12.2026): 210 Figurentabelle -> 420 -> 410
     "410": ["400", "420"],   # 420 entfaellt ohne Hoerspiel -> nur 400
-    "430": ["420", "410"],   # Fish-Regie (nur Hoerspiel mit Motor Fish)
+    "430": ["400", "420", "410"],   # Fish-Regie (Motor Fish); 400 seit 14.12.2026: Sprechtext-Korrekturen kamen nie an
     "500": ["400", "410", "430"],
     "510": ["500", "420"],
     "520": ["500", "510"],
@@ -77,6 +77,17 @@ TEILWEISE = {"650": ("615",), "620": ("615", "650"), "630": ("615", "650"), "710
 # mit ihrer Nachbar-Stage (run.py --only/--from <Nachbar> nimmt sie mit); Befunde und Ruecksprung zeigt der
 # Monitor der Nachbar-Stage. 630 hat Mensch-Pruefungen (wie 620) und ist deshalb kein Nachbar.
 NACHBAR = {"080": "095", "090": "095", "300": "310", "320": "330"}
+
+
+def _regie_veraltet(werk):
+    from pipeline import s430_fish_regie
+    return s430_fish_regie.regie_veraltet(werk)
+
+
+# Vorgaenger, deren Aenderung nicht an der Zeit, sondern am Inhalt gemessen wird (run.veraltet): fn(werk) -> True
+# veraltet | False aktuell | None unbekannt (dann gilt die Zeit). 400 aendert sich oft, ohne dass der Sprechtext
+# betroffen ist – und umgekehrt darf eine Korrektur nie verloren gehen.
+INHALT = {("430", "400"): _regie_veraltet}
 
 
 def nachbar(stage):

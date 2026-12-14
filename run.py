@@ -222,7 +222,11 @@ def veraltet(book_id, s, laeuft, d=None):
         if v == "080" or status.zustand(book_id, v, d=d) == "entfaellt":
             continue
         t = status.stand(book_id, v, d=d)
-        if t and t > eigen:
+        inhalt = kette.INHALT[(s, v)](book_id) if (s, v) in kette.INHALT else None
+        if inhalt is not None:                          # Inhalt verglichen: die Zeit entscheidet nicht mehr
+            if inhalt:
+                out.append((v, t or eigen))
+        elif t and t > eigen:
             out.append((v, t))
     return out
 

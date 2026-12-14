@@ -45,7 +45,7 @@ def paket_dir(werk, lg, stage="500"):
     return os.path.join(config.BASE_DIR, "gpu_tts", paket_name(werk, lg, stage))
 
 
-def paket_bauen(werk, lg, jobs, stimme, referenz, adapter, ex=0.5, cfg=0.5, tag=None, stage="500"):
+def paket_bauen(werk, lg, jobs, stimme, referenz, adapter, ex=0.5, cfg=0.5, tag=None, stage="500", teil=None):
     """jobs [(tid, text)] -> Paketordner. referenz relativ zu BASE_DIR (casting.json) oder None (Standardstimme)."""
     d = paket_dir(werk, lg, stage)
     shutil.rmtree(d, ignore_errors=True)
@@ -62,6 +62,8 @@ def paket_bauen(werk, lg, jobs, stimme, referenz, adapter, ex=0.5, cfg=0.5, tag=
     tag = tag or time.strftime("%Y%m%d%H%M%S")
     daten = {"werk": werk, "lang": lg, "ref": ref, "ziel": f"work/_{stage}/{lg}/{tag}", "tag": tag, "stage": stage,
              "jobs": [{"id": t, "kap": "neu" if ein else t[:4], "text": x, "ex": ex, "cfg": cfg} for t, x in jobs]}
+    if teil:                                   # Kostenteil in kosten.jsonl (Stage 500 neu: "synthese")
+        daten["teil"] = teil
     if adapter:
         ms, tempo = lora_werte(adapter)
         daten.update(lora=adapter, ms_je_zeichen=ms, tempo=str(tempo))

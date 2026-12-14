@@ -40,12 +40,16 @@
    }
   },
   "eingang_block": {
-   "type": "object", "required": ["id", "kapitel", "ids", "text"], "additionalProperties": false,
+   "type": "object", "required": ["id", "kapitel", "ids", "text", "abschnitte"], "additionalProperties": false,
    "properties": {
     "id": {"type": "string", "minLength": 1},
     "kapitel": {"type": "string", "minLength": 1},
     "ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "Spannen-ids in Sprechreihenfolge"},
-    "text": {"type": "string", "minLength": 1, "description": "genau der Text an den Motor (Anweisungen, Lexikon)"}
+    "text": {"type": "string", "minLength": 1, "description": "genau der Text an den Motor (Anweisungen, Lexikon)"},
+    "abschnitte": {"type": "array", "minItems": 1, "description": "gesprochener Text je Spanne ohne Anweisungen (Grundlage der Wortzeiten)",
+     "items": {"type": "object", "required": ["id", "text"], "additionalProperties": false,
+      "properties": {"id": {"type": "string", "minLength": 1}, "text": {"type": "string", "minLength": 1}}}},
+    "stil": {"type": "string", "description": "Stilangabe an Gemini (nur dieser Motor)"}
    }
   },
   "eingang": {
@@ -134,7 +138,14 @@
     "q": {"enum": ["neu", "uebernommen", "mock"]},
     "versuche": {"type": "integer", "minimum": 0},
     "tempo": {"type": "number", "exclusiveMinimum": 0},
-    "dauer": {"$ref": "#/$defs/sekunden"},
+    "dauer": {"$ref": "#/$defs/sekunden", "description": "nach Tempo"},
+    "klang": {"type": ["string", "null"], "description": "Block mit Tempo (null = datei, Tempo 1,0); darauf beziehen sich die Wortzeiten"},
+    "zeiten": {
+     "type": ["object", "null"], "required": ["datei", "eingang"],
+     "description": "Wortzeiten MMS_FA: datei = {woerter: [{id, w, t0, t1, g}]}, eingang = Hash aus Aufnahme, Tempo, Text",
+     "properties": {"datei": {"type": "string", "minLength": 1}, "eingang": {"$ref": "#/$defs/hash"}}
+    },
+    "messung": {"type": ["object", "null"], "description": "Messwerte der Blockpruefung; daraus folgt befund bei gegebenen Reglern"},
     "abdeckung": {"type": ["number", "null"], "minimum": 0},
     "befund": {"type": "array", "items": {"$ref": "#/$defs/befund_block"}}
    }

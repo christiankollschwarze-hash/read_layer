@@ -14,6 +14,7 @@ alle anderen = Hoerbuch-Satz, wie bisher 520). 'datei' ist beim Satz die Endfass
 
 Hashes: was ein Regler ausloest, steht hier und nur hier:
   block_hash   Text, Motor, Modell, Stimme, Synthese-Regler      -> neue Aufnahme (kostet)
+  zeiten_hash  Aufnahme, gesprochener Text, Tempo                -> Block neu ausrichten (MMS_FA)
   satz_hash    block_hash, Text/Abbildung, Tempo, Raender, Figurenstimme -> neu schneiden/VC/FA, keine neue Aufnahme
   kapitel_hash satz_hash der Saetze, Lautheits-Regler              -> nur Pegel neu
 """
@@ -28,6 +29,7 @@ from pipeline import manifest
 VERTRAG = 1
 VERSION = 1                      # Rechenweg; hochzaehlen = alles neu schneiden (nicht neu vertonen)
 SYNTHESE_VERSION = 1             # hochzaehlen = alles neu vertonen
+ZEITEN_VERSION = 1               # hochzaehlen = alle Bloecke neu ausrichten (MMS_FA)
 EINHEIT = "sekunden_clip_relativ_endfassung_500"
 ERZ = "Erzaehler"
 SPUREN = ("hoerbuch", "hoerspiel")
@@ -35,6 +37,9 @@ ROH = {"hoerbuch": "audio", "hoerspiel": "hoerspiel"}
 FINAL = {"hoerbuch": "audio_final", "hoerspiel": "hoerspiel_final"}
 SCHEMA_PFAD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "config", "schema",
                            "500_audio_produktion.schema.json")
+QWEN_MODELL = "Qwen3-TTS-12Hz-1.7B-Base"
+WEGE = {"chatterbox": ("modal", "Chatterbox laeuft auf Modal"), "qwen": ("modal", "Qwen laeuft auf Modal"),
+        "gemini": ("api", "Gemini-TTS")}
 TOLERANZ_S = 0.05                # Wortzeit darf so weit hinter dem Clipende liegen (wie 530 toleranz_s)
 SYNTHESE_REGLER = ("ex", "cfg")  # nur Chatterbox
 SCHNITT_REGLER = ("vor", "nach")
@@ -67,6 +72,12 @@ def wortbruecke_pfad(werk):
 
 def roh_dir(werk, lg, spur):
     return os.path.join(config.book_dir(werk), "fassungen", lg, ROH[spur])
+
+
+def block_dir(werk, lg):
+    """Aufnahmen der Bloecke (beide Spuren), je Versuch n: <id>.<hash>.v<n>.wav roh, ….tempo.wav, ….json (Wortzeiten,
+    Vorgabe des Motors)."""
+    return os.path.join(roh_dir(werk, lg, "hoerbuch"), "_bloecke")
 
 
 def final_dir(werk, lg, spur):
@@ -115,7 +126,13 @@ def block_hash(e, block, rg):
     erz, mo = e["stimmen"]["erzaehler"], e["motor"]
     return manifest.hash_obj({"v": SYNTHESE_VERSION, "t": block["text"], "e": mo["engine"], "m": mo["modell"],
                               "s": {k: erz.get(k) for k in ("stimme", "fish_id", "gemini_id", "referenz", "adapter")},
+                              "d": block.get("stil") or None,
                               "r": _auswahl(rg, SYNTHESE_REGLER) if mo["engine"] == "chatterbox" else None})
+
+
+def zeiten_hash(aufnahme_hash, block, tempo):
+    """Wortzeiten eines Blocks: gleiche Aufnahme, gleicher gesprochener Text, gleiches Tempo -> keine neue Ausrichtung."""
+    return manifest.hash_obj({"v": ZEITEN_VERSION, "d": aufnahme_hash, "t": block["abschnitte"], "tempo": tempo})
 
 
 def satz_hash(e, satz, spur, block_h, tempo, rg):
@@ -149,6 +166,14 @@ def _motor(b, lg, stufen, vorgabe, c):
         info, fe = s500.stimme(c, lg, stufe, engine)
         if not fe and engine == "chatterbox":
             fe = s500.adapter_pruefen((info or {}).get("adapter"))
+        if not fe and engine == "qwen":
+            info["modell"] = QWEN_MODELL
+            if not fish_motor.klon_clip(info["stimme"], lg):
+                fe = f"{info['stimme']} ohne Klon-Clip klon_{lg}.wav (Qwen spricht nur nach Referenz)"
+        if engine == "gemini":
+            from pipeline import eu_modus
+            if eu_modus.aktiv(b=b):
+                raise VertragsFehler(f"{lg}: Gemini-TTS im EU-Modus gesperrt – Motor Fish waehlen", "095")
     if fe:
         raise VertragsFehler(f"{lg}: Erzaehlerstimme – {fe}", "410")
     return engine, stufe, {k: info.get(k) for k in ("stimme", "fish_id", "gemini_id", "referenz", "modell", "adapter")}
@@ -161,8 +186,10 @@ def _ensemble(c, lg, stufe):
             {x["figur"] for x in bs.get("statisten") or [] if x.get("figur")})
 
 
-def eingang(werk, b, lg, vorgabe=None):
-    """Eingang einer Audiosprache. vorgabe: Motor von Hand (Regler 'motor'), nur ohne audio_motor fish."""
+def eingang(werk, b, lg, vorgabe=None, block_min=2000, block_max=2500):
+    """Eingang einer Audiosprache. vorgabe: Motor von Hand (Regler 'motor'), nur ohne audio_motor fish.
+    Bloecke: Fish aus 430 (Groesse dort geregelt), alle anderen Motoren hier nach derselben Regel gebildet
+    (s430.bloecke_bilden: ab block_min am Absatz, ab block_max am Satz, Kapitelwechsel immer neu)."""
     from pipeline import fish_motor
     from pipeline import s410_casting as s410
     from pipeline import s420_sprecher as s420
@@ -189,6 +216,8 @@ def eingang(werk, b, lg, vorgabe=None):
         regie = ((_json(pf["430"]) or {}).get("sprachen") or {}).get(lg)
         if not regie:
             raise VertragsFehler(f"{lg}: Fish-Regie 430 fehlt", "430")
+        if ab := s430.sprechtext_abweichung({"sprachen": {lg: regie}}, data, lg):
+            raise VertragsFehler(f"{lg}: Fish-Regie 430 ist aelter als der Sprechtext aus 400: " + _liste(ab), "430")
         bts, bloecke = regie["beitraege"], regie["bloecke"]
     else:
         segs = (_json(pf["420"]) or {}).get("saetze") or {}
@@ -196,7 +225,7 @@ def eingang(werk, b, lg, vorgabe=None):
             raise VertragsFehler(f"{lg}: 420_sprecher.json fehlt", "420")
         segs_fn = (lambda t: ((segs.get(t) or {}).get(lg) or {}).get("seg")) if hs_stufe else None
         bts, _ = s430.beitraege_bauen(data, lg, segs_fn, {**ens, "_statisten": stat})
-        bloecke = []                                       # Etappe 2: die Stage bildet sie fuer jeden Motor selbst
+        bloecke = s430.bloecke_bilden(bts, int(block_min), int(block_max))
     je_satz, nach_id = {}, {x["id"]: x for x in bts}
     for x in bts:                                          # Echo-Fuellung (tid ...~f) wird gesprochen, gehoert zu keinem Satz
         je_satz.setdefault(x["tid"], []).append({k: x[k] for k in ("id", "fig", "text", "c") if x.get(k) is not None})
@@ -209,15 +238,21 @@ def eingang(werk, b, lg, vorgabe=None):
                        "lesetext": lese, "sprechtext": u["text"], "gesprochen": lex(u["text"]), "abbildung": abb,
                        "stil": u["style"], "pause_ms": u["pause"], "fremdsprache": u.get("sprache"),
                        "spannen": je_satz.get(u["id"]) or []})
-    blk = [{"id": x["ids"][0], "kapitel": x["kap"], "ids": list(x["ids"]),
-            "text": lex(s430.block_text([nach_id[i] for i in x["ids"]]))} for x in bloecke]
+    stil = {s["id"]: s["stil"] for s in saetze}
+    blk = []
+    for x in bloecke:
+        teil = [nach_id[i] for i in x["ids"]]
+        blk.append({"id": x["ids"][0], "kapitel": x["kap"], "ids": list(x["ids"]), "text": lex(s430.block_text(teil)),
+                    "abschnitte": [{"id": y["id"], "text": lex(s430.klammern_weg(y["text"]))} for y in teil]})
+        if engine == "gemini":
+            blk[-1]["stil"] = s500.block_style([stil.get(t) or "" for t in dict.fromkeys(y["tid"] for y in teil)])
     if engine == "fish":
         w = fish_motor.weg(b, lg, sum(len(x["text"]) for x in blk))
         if w["stopp"]:
             raise VertragsFehler(f"{lg}: {w['stopp']}", "500")
         weg, grund = w["weg"], w["grund"]
     else:
-        weg, grund = ("modal", "Chatterbox laeuft auf Modal") if engine == "chatterbox" else ("api", "Gemini-TTS")
+        weg, grund = WEGE[engine]
     return {"vertrag": VERTRAG, "werk": werk, "sprache": lg, "spuren": ["hoerbuch"] + (["hoerspiel"] if hs_stufe else []),
             "motor": {"engine": engine, "stufe": stufe, "modell": erz.get("modell"), "weg": weg, "weg_grund": grund},
             "stimmen": {"erzaehler": erz, "figuren": {f: {"stimme": x.get("stimme") or "", "vc_ziel": x.get("vc_ziel"),
@@ -267,15 +302,16 @@ def eingang_fehler(e):
             out.append("Figur ohne Stimme: " + _liste(ohne))
         if ziel := sorted(f for f in figuren & set(e["stimmen"]["figuren"]) if not e["stimmen"]["figuren"][f]["vc_ziel"]):
             out.append("Figur ohne VC-Zielstimme: " + _liste(ziel))
-    if e["bloecke_quelle"] == "430" or e["bloecke"]:
-        in_bl = [i for x in e["bloecke"] for i in x["ids"] if FUELL not in i]
-        if in_bl != pids:
-            fehlt, fremd = sorted(set(pids) - set(in_bl)), sorted(set(in_bl) - set(pids))
-            teile = ([f"fehlt {_liste(fehlt)}"] if fehlt else []) + ([f"unbekannt {_liste(fremd)}"] if fremd else [])
-            out.append("Bloecke passen nicht zu den Saetzen: " + ("; ".join(teile) or "Reihenfolge oder Abschnitt doppelt"))
-        kap = {x["id"]: s["kapitel"] for s in e["saetze"] for x in s["spannen"]}
-        if quer := [x["id"] for x in e["bloecke"] if len({kap[i] for i in x["ids"] if i in kap}) > 1]:
-            out.append("Block ueber Kapitelgrenze: " + _liste(quer))
+    in_bl = [i for x in e["bloecke"] for i in x["ids"] if FUELL not in i]
+    if in_bl != pids:
+        fehlt, fremd = sorted(set(pids) - set(in_bl)), sorted(set(in_bl) - set(pids))
+        teile = ([f"fehlt {_liste(fehlt)}"] if fehlt else []) + ([f"unbekannt {_liste(fremd)}"] if fremd else [])
+        out.append("Bloecke passen nicht zu den Saetzen: " + ("; ".join(teile) or "Reihenfolge oder Abschnitt doppelt"))
+    kap = {x["id"]: s["kapitel"] for s in e["saetze"] for x in s["spannen"]}
+    if quer := [x["id"] for x in e["bloecke"] if len({kap[i] for i in x["ids"] if i in kap}) > 1]:
+        out.append("Block ueber Kapitelgrenze: " + _liste(quer))
+    if schief := [x["id"] for x in e["bloecke"] if [y["id"] for y in x["abschnitte"]] != x["ids"]]:
+        out.append("Block-Abschnitte passen nicht zu den ids: " + _liste(schief))
     return out
 
 

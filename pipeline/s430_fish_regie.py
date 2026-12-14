@@ -333,6 +333,45 @@ def beitraege_bauen(data, lg, segs_fn=None, cast=None):
     return out, bef
 
 
+# ------------------------------------------------------------ Abgleich mit 400 (14.12.2026)
+def sprechtext_400(data, lg):
+    """Was 430 aus 400 uebernimmt, je Satz: {tid: Sprechtext ohne Leerraum}."""
+    return _je_satz(beitraege_bauen(data, lg)[0])
+
+
+def _je_satz(bts):
+    out = {}
+    for x in bts:
+        if not x["tid"].endswith(FUELL):
+            out[x["tid"]] = out.get(x["tid"], "") + re.sub(r"\s+", "", x["text"])
+    return out
+
+
+def sprechtext_hash(data, lg):
+    """Hash des Sprechtexts und der Vortragshinweise einer Sprache (400) – steht in 430 als eingang_400."""
+    vortrag = (data.get("production") or {}).get("vortrag") or {}
+    return manifest.hash_obj({"t": sprechtext_400(data, lg), "v": {k: v for k, v in vortrag.items() if v}})
+
+
+def sprechtext_abweichung(regie, data, lg):
+    """Saetze, deren Sprechtext in 430 nicht mehr dem aus 400 entspricht (auch neue und entfallene). [] = gleich."""
+    v = ((regie or {}).get("sprachen") or {}).get(lg)
+    if not v or v.get("eingang_400") == sprechtext_hash(data, lg):
+        return []
+    soll, ist = sprechtext_400(data, lg), _je_satz(v["beitraege"])
+    ab = [t for t in {**soll, **ist} if soll.get(t) != ist.get(t)]
+    # gleicher Text, aber anderer Hash: Vortragshinweis in 400 geaendert (Altbestand ohne Hash: nicht pruefbar)
+    return ab or (["(Vortragshinweise)"] if v.get("eingang_400") else [])
+
+
+def regie_veraltet(werk):
+    """True = 430 passt nicht mehr zum Sprechtext aus 400, False = passt, None = nicht vergleichbar."""
+    regie, data = laden(werk), _json(config.work_path(werk, "400_regie"))
+    if not regie or not data:
+        return None
+    return any(sprechtext_abweichung(regie, data, lg) for lg in regie.get("sprachen") or {})
+
+
 def bloecke_bilden(beitraege, block_min=2000, block_max=2500):
     """Bloecke an Absatzgrenzen (>= block_min), spaetestens an Satzgrenzen (> block_max); Kapitelwechsel = neuer Block.
     Ansagen am Anfang/Ende bilden eigene Bloecke. Setzt bt['block']; -> [{nr, kap, ids, zeichen}]."""
@@ -574,7 +613,8 @@ def _hoerbuch(werk, g, data, lg, st, rg, wr, ck, kap_neu, neu, trocken, korr, au
     je_sprache[lg] = {"art": "hoerbuch", "beitraege": len(bts), "mit_anweisung": sum(1 for x in bts if x["anweisung"]),
                       "bloecke": len(bl), "manuell": n_man, "zeichen": sum(x["zeichen"] for x in bl),
                       "moment_ungueltig": ungueltig}
-    ausgabe["sprachen"][lg] = {"stufe": st, "art": "hoerbuch", "beitraege": bts, "bloecke": bl}
+    ausgabe["sprachen"][lg] = {"stufe": st, "art": "hoerbuch", "eingang_400": sprechtext_hash(data, lg),
+                               "beitraege": bts, "bloecke": bl}
     return n_llm
 
 
@@ -739,7 +779,8 @@ def run(werk, wer=None, regler=None, kapitel=None, neu=False, anweisungen=None, 
         je_sprache[lg] = {"beitraege": len(bts), "figurenbeitraege": n_fig, "bloecke": len(bl), "manuell": n_man,
                           "zeichen": sum(x["zeichen"] for x in bl), "unbekannt": sum(bef["unbekannt"].values()),
                           "statisten": bef["statist"], "veraltet": len(bef["veraltet"]), "moment_ungueltig": ungueltig}
-        ausgabe["sprachen"][lg] = {"stufe": st, "art": "hoerspiel", "beitraege": bts, "bloecke": bl}
+        ausgabe["sprachen"][lg] = {"stufe": st, "art": "hoerspiel", "eingang_400": sprechtext_hash(data, lg),
+                                   "beitraege": bts, "bloecke": bl}
     g.metrik("je_sprache", je_sprache)
     g.metrik("llm_aufrufe", n_llm)
     g.mock(0)

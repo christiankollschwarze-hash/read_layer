@@ -112,8 +112,9 @@ def jobs_bauen(prompt, seeds, qs=None):
     return jobs
 
 
-def _modal(werk, paket, jobs):
-    """Ein Modal-Lauf (EU-Pruefung, Datenfluss, Kosten). -> Pfad des out-Ordners."""
+def _modal(werk, paket, jobs, stage=STAGE, zweck="qwen_stimmdesign_410"):
+    """Ein Modal-Lauf (EU-Pruefung, Datenfluss, Kosten). -> Pfad des out-Ordners.
+    stage=None: Kosten in den gesetzten usage_log-Kontext als eine Summe (Stage 500 neu, Vertonung)."""
     from pipeline import datenfluss, eu_modus
     d = os.path.join(config.BASE_DIR, "gpu_qwen", paket)
     out = os.path.join(d, "out")
@@ -125,8 +126,8 @@ def _modal(werk, paket, jobs):
             mock.wav(os.path.join(out, j["key"] + ".wav"))
         return out
     eu_modus.modal_pruefen(werk)
-    datenfluss.vermerken("modal", "modal.com", "qwen_stimmdesign_410", modell="Qwen3-TTS 1.7B VoiceDesign+Base",
-                         werk=werk, stage=STAGE)
+    datenfluss.vermerken("modal", "modal.com", zweck, modell="Qwen3-TTS 1.7B VoiceDesign+Base",
+                         werk=werk, stage=stage or "500")
     ber_p = os.path.join(d, "bericht.txt")
     if os.path.exists(ber_p):                  # alter Bericht wuerde nach einem Abbruch doppelt abgerechnet
         os.remove(ber_p)
@@ -137,10 +138,13 @@ def _modal(werk, paket, jobs):
     g = re.search(r"^GPU (?:NVIDIA )?(\w+)", ber, re.M)
     gpu = {"A10": "A10G"}.get((g.group(1) if g else "A10G").upper(), (g.group(1) if g else "A10G").upper())
     wall, teile = float(m.group(1)) if m else 0.0, re.findall(r"^TEIL (\w+) ([\d.]+) s", ber, re.M)
+    if stage is None:
+        usage_log.log_gpu(werk, None, wall, gpu=gpu, extra={"art": "qwen-tts", "paket": paket})
+        teile, wall = [], 0.0
     for teil, sek in teile:                    # Teile design | referenz (Anlauf zaehlt zum ersten Teil)
         usage_log.log_gpu(werk, STAGE, float(sek), gpu=gpu, extra={"art": "qwen-design", "paket": paket, "teil": teil})
     rest = wall - sum(float(s) for _t, s in teile)
-    if not teile or rest > 1:
+    if stage and (not teile or rest > 1):
         usage_log.log_gpu(werk, STAGE, rest, gpu=gpu, extra={"art": "qwen-design", "paket": paket})
     e = re.search(r"^ECAPA .*?([\d.]+) s", ber, re.M)
     if e:                                      # CPU-Container, Preis wie tools/qwen_stimmen.py (0,2 $/h)
