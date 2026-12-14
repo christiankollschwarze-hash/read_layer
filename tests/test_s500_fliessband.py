@@ -94,6 +94,18 @@ class Ohr:
         self.zu += 1
 
 
+class Lauscher:
+    """Whisper-Attrappe: hoert jeden Satz richtig (ausfuehrlich in test_s500_saetze)."""
+    def pruefen(self):
+        return None
+
+    def kosten(self, saetze, zeichen):
+        return 0.0
+
+    def hoeren(self, jobs):
+        return {i: {"top": "de", "p": 1.0, "text": t} for i, _, t in jobs}
+
+
 class Basis(_Basis):
     """Testwerk mit zwei Bloecken je Sprache (c001, c002)."""
     A, B2 = "c001_00001_h_00", "c002_00001_h_00"
@@ -255,6 +267,9 @@ class Gezielt(Basis):
         self.assertEqual((r["synthesen"], {v[1] for v in mo.verlauf}), (1, {self.B2}))
 
     def test_schwelle_aendern_bewertet_neu_ohne_aufnahme(self):
+        p = mock.patch.object(F, "SATZ_FEHLT", 0.0)                        # nur der Regler abdeckung_min soll entscheiden
+        p.start()
+        self.addCleanup(p.stop)
         mo = Sprecher(fehler={(self.A, "*"): "fehlt"})
         r, _ = self.band(mo)
         self.assertEqual(list(r["hoerliste"]), [self.A])
@@ -431,13 +446,13 @@ class Stage(Basis):
         import contextlib, io
         ohr = ohr or Ohr(motor)
         with mock.patch.object(M, "motor_fuer", lambda *a: motor), mock.patch.object(M, "Ausrichter", lambda *a: ohr), \
-                contextlib.redirect_stdout(io.StringIO()):
+                mock.patch.object(M, "Hoerer", lambda *a: Lauscher()), contextlib.redirect_stdout(io.StringIO()):
             return {g.scope: {**g.ergebnis, "metriken": g.metriken} for g in P.run("w", wer="test", **kw)}
 
     def test_normaler_lauf_gibt_nichts_aus(self):
         mo = Sprecher()
         e = self.lauf(mo)
-        self.assertEqual(mo.verlauf, [])                                   # Satzschnitt fehlt -> vorher Halt
+        self.assertEqual(mo.verlauf, [])                                   # Wortbruecke fehlt -> vorher Halt
         self.assertIn("noch nicht gebaut", e["de:hoerbuch"]["gruende"][0])
 
     def test_trocken_schaetzt_nur(self):
@@ -453,9 +468,9 @@ class Stage(Basis):
         self.assertEqual(len([v for v in mo.verlauf if v[0] == "sprechen"]), 2)      # beide Spuren teilen die Bloecke
         for sc in ("de:hoerbuch", "de:hoerspiel"):
             self.assertEqual(e[sc]["metriken"]["bloecke"]["fertig"], 2)
-            self.assertEqual(e[sc]["ergebnis"], "stopp")                   # Etappe 3 fehlt weiter
+            self.assertEqual(e[sc]["ergebnis"], "stopp")                   # Wortbruecke fehlt weiter
         with self.assertRaises(ValueError):
-            self.lauf(mo, bis="lautheit")
+            self.lauf(mo, bis="wortbruecke")
 
     def test_hoerliste_ist_menschensache(self):
         with mock.patch.object(P, "GEBAUT", {x[0] for x in P.SCHRITTE}):

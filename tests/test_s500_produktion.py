@@ -12,6 +12,7 @@ from pipeline import s410_casting as C
 from pipeline import s430_fish_regie as s430
 from pipeline import s500_produktion as P
 from pipeline import s500_vertonung_gemini as ALT
+from pipeline import s520_audio_pruefung as ALT520
 from pipeline import status as S
 
 ERZ = V.ERZ
@@ -49,7 +50,8 @@ class Basis(unittest.TestCase):
             raise AssertionError("Test ruft einen echten Dienst auf")
         echt = subprocess.Popen                        # ffmpeg ist lokal und erlaubt, modal/python nicht
         popen = lambda cmd, *a, **kw: echt(cmd, *a, **kw) if cmd[0] == "ffmpeg" else nein()
-        for ziel, name, ersatz in ((M, "motor_fuer", nein), (M, "Ausrichter", nein), (requests.Session, "request", nein),
+        for ziel, name, ersatz in ((M, "motor_fuer", nein), (M, "Ausrichter", nein), (ALT520, "sprache", nein),
+                                   (requests.Session, "request", nein),
                                    (subprocess, "Popen", popen)):
             p = mock.patch.object(ziel, name, ersatz)
             p.start()

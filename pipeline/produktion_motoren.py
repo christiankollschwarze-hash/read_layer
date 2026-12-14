@@ -34,6 +34,7 @@ QWEN_RTF, QWEN_ANLAUF_S = 0.41, 90.0             # gemessen 13.12.2026 (A10G, St
 ZEICHEN_JE_S = 13.3                              # wie config.FISH_ZEICHEN_JE_AUDIO_S
 FA_USD_100K = 0.03                               # config.ANGEBOT_USD_100K["wortzeiten"] (Monte Cristo gemessen)
 FA_ANLAUF_S = 60.0                               # Container und Modell laden
+HOEREN_ANLAUF_S = 120                            # Whisper-Container starten und Modell laden (L4)
 FA_LOKAL_BLOECKE = 3                             # bis so viele Bloecke: CPU hier (~95 s je Block) statt Modal
 
 
@@ -402,6 +403,30 @@ class Ausrichter:
         if self._app is not None:
             app, self._app = self._app, None
             app.__exit__(None, None, None)
+
+
+class Hoerer:
+    """Whisper je Satz (Sprache und Text), ein Buendel je Runde. Unter spuren.lokal_unter() Saetzen rechnet die CPU."""
+
+    def __init__(self, werk, lg, art):
+        self.werk, self.lg, self.art = werk, lg, art
+
+    def pruefen(self):
+        from pipeline import s520_audio_pruefung as s520
+        return None if mock.aktiv() else "; ".join(s520.werkzeuge_pruefen(None, self.art, False, True)) or None
+
+    def kosten(self, saetze, zeichen):
+        from pipeline import spuren as SP
+        if self.art == "cpu" or mock.aktiv() or not saetze or SP.lokal(saetze):
+            return 0.0
+        return HOEREN_ANLAUF_S / 3600 * float(config.MODAL_L4_USD_H) + zeichen / 1e5 * float(config.ANGEBOT_USD_100K["pruefung"])
+
+    def hoeren(self, jobs):
+        """jobs [(id, wav, text)] -> {id: {top, p, text, dauer} | {fehler}}"""
+        if mock.aktiv():
+            return {i: {"top": self.lg, "p": 1.0, "text": t} for i, _, t in jobs}
+        from pipeline import s520_audio_pruefung as s520
+        return s520.sprache([(i, p) for i, p, _ in jobs], self.werk, self.lg, self.art, stage="500", teil="pruefung")
 
 
 def _gleichmaessig(pfad, woerter):

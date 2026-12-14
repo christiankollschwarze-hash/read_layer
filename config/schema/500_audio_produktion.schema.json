@@ -10,7 +10,7 @@
   "motor": {"enum": ["fish", "chatterbox", "gemini", "qwen"]},
   "sekunden": {"type": "number", "minimum": 0},
   "paar": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
-  "befund_block": {"enum": ["abdeckung", "lautwoerter", "monoton", "dauer", "leer", "modell_rueckfall", "ohne_zeiten", "fehler"]},
+  "befund_block": {"enum": ["abdeckung", "satz", "lautwoerter", "monoton", "dauer", "leer", "modell_rueckfall", "ohne_zeiten", "fehler"]},
   "befund_satz": {"enum": ["abdeckung", "lautwoerter", "monoton", "dauer", "leer", "clipping", "rand", "ohne_zeiten", "nicht_gehoert", "nachklang", "vorlauf", "kante_unsicher", "gekippt", "verdacht", "unplausibel", "naht", "vc_fehlt", "wort_in_falscher_stimme", "fehler"]},
 
   "spanne": {
@@ -147,7 +147,10 @@
     },
     "messung": {"type": ["object", "null"], "description": "Messwerte der Blockpruefung; daraus folgt befund bei gegebenen Reglern"},
     "abdeckung": {"type": ["number", "null"], "minimum": 0},
-    "befund": {"type": "array", "items": {"$ref": "#/$defs/befund_block"}}
+    "befund": {"type": "array", "items": {"$ref": "#/$defs/befund_block"}},
+    "satzbefund": {"type": "object", "description": "Saetze, die eine neue Aufnahme brauchen: {tid: [Befund]}, ohne angenommene",
+     "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/befund_satz"}}},
+    "ersatz": {"type": "object", "description": "fruehere Aufnahme, solange die neue noch nicht fertig geprueft ist"}
    }
   },
   "satz": {
@@ -168,7 +171,9 @@
     "q": {"enum": ["neu", "uebernommen", "mock"]},
     "versuche": {"type": "integer", "minimum": 0},
     "tempo": {"type": "number", "exclusiveMinimum": 0},
-    "rand": {"anyOf": [{"$ref": "#/$defs/paar"}, {"type": "null"}], "description": "Stille vor/nach dem ersten/letzten Wort (s)"},
+    "rand": {"anyOf": [{"$ref": "#/$defs/paar"}, {"type": "null"}], "description": "Stille vor dem ersten und nach dem letzten Klang (s); ein Atmer vor dem Satz zaehlt als Klang. null = ohne Wortzeiten"},
+    "aufnahme": {"$ref": "#/$defs/hash", "description": "Blockaufnahme, Wortzeiten und Grenzen von Hand, aus denen geschnitten wurde"},
+    "messung": {"type": "object", "description": "Messwerte der Satzpruefung; daraus folgt befund bei gegebenen Reglern"},
     "dauer": {"$ref": "#/$defs/sekunden"},
     "sprache": {
      "type": ["object", "null"], "required": ["stufe"],
@@ -252,6 +257,8 @@
        "roh": {"type": ["string", "null"]},
        "endfassung": {"type": ["string", "null"]},
        "erkannt": {"type": ["string", "null"], "description": "erkannte Sprache"},
+       "gehoert": {"type": ["string", "null"], "description": "Whisper-Abschrift"},
+       "datei_hash": {"type": ["string", "null"], "description": "Satz: Rohfassung, Block: Aufnahme; daran haengt die Annahme"},
        "cer": {"type": ["number", "null"]},
        "woerter": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "betroffene Token"},
        "versuche": {"type": "integer", "minimum": 0},
@@ -271,7 +278,7 @@
     "schema": {"const": 1},
     "wortzeiten": {
      "type": "object", "additionalProperties": false,
-     "description": "<lg>/<spur>/<tid>, gilt fuer genau diese Endfassung",
+     "description": "<lg>/<spur>/<tid>, gilt fuer genau diesen Clip (datei_hash der Rohfassung oder der Endfassung)",
      "patternProperties": {
       "^[a-z]{2}/(hoerbuch|hoerspiel)/.+$": {
        "allOf": [{"$ref": "#/$defs/wer_wann"}], "required": ["datei_hash", "woerter"],
@@ -294,7 +301,7 @@
     },
     "annahmen": {
      "type": "object", "additionalProperties": false,
-     "description": "<lg>/<spur>/<tid>, gilt fuer genau diese Endfassung",
+     "description": "<lg>/<spur>/<tid>, gilt fuer genau diesen Clip (datei_hash der Rohfassung oder der Endfassung)",
      "patternProperties": {
       "^[a-z]{2}/(hoerbuch|hoerspiel)/.+$": {
        "allOf": [{"$ref": "#/$defs/wer_wann"}], "required": ["datei_hash", "grund"],

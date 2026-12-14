@@ -15,7 +15,8 @@ alle anderen = Hoerbuch-Satz, wie bisher 520). 'datei' ist beim Satz die Endfass
 Hashes: was ein Regler ausloest, steht hier und nur hier:
   block_hash   Text, Motor, Modell, Stimme, Synthese-Regler      -> neue Aufnahme (kostet)
   zeiten_hash  Aufnahme, gesprochener Text, Tempo                -> Block neu ausrichten (MMS_FA)
-  satz_hash    block_hash, Text/Abbildung, Tempo, Raender, Figurenstimme -> neu schneiden/VC/FA, keine neue Aufnahme
+  satz_hash    Aufnahme, Wortzeiten, Text/Abbildung, Tempo, Raender, Figurenstimme, Korrektur -> neu schneiden/VC/FA,
+               keine neue Aufnahme
   kapitel_hash satz_hash der Saetze, Lautheits-Regler              -> nur Pegel neu
 """
 import functools
@@ -135,14 +136,15 @@ def zeiten_hash(aufnahme_hash, block, tempo):
     return manifest.hash_obj({"v": ZEITEN_VERSION, "d": aufnahme_hash, "t": block["abschnitte"], "tempo": tempo})
 
 
-def satz_hash(e, satz, spur, block_h, tempo, rg):
-    """Endfassung eines Satzes vor der Lautheit. Figurenstimmen zaehlen nur in der Hoerspielspur."""
+def satz_hash(e, satz, spur, aufnahme, tempo, rg, korrektur=None):
+    """Endfassung eines Satzes vor der Lautheit. aufnahme: Hash aus Blockaufnahme und ihren Wortzeiten (eine Wiederholung
+    hat denselben block_hash, aber anderen Klang). Figurenstimmen zaehlen nur in der Hoerspielspur."""
     figuren = {}
     if spur == "hoerspiel":
         figuren = {s["fig"]: e["stimmen"]["figuren"].get(s["fig"]) for s in satz["spannen"] if s["fig"] != ERZ}
-    return manifest.hash_obj({"v": VERSION, "b": block_h, "l": satz["lesetext"], "g": satz["gesprochen"],
+    return manifest.hash_obj({"v": VERSION, "b": aufnahme, "l": satz["lesetext"], "g": satz["gesprochen"],
                               "a": satz["abbildung"], "sp": satz["spannen"], "tempo": tempo, "f": figuren,
-                              "r": _auswahl(rg, SCHNITT_REGLER)})
+                              "r": _auswahl(rg, SCHNITT_REGLER), **({"k": korrektur} if korrektur else {})})
 
 
 def kapitel_hash(satz_hashes, rg):
@@ -310,6 +312,9 @@ def eingang_fehler(e):
     kap = {x["id"]: s["kapitel"] for s in e["saetze"] for x in s["spannen"]}
     if quer := [x["id"] for x in e["bloecke"] if len({kap[i] for i in x["ids"] if i in kap}) > 1]:
         out.append("Block ueber Kapitelgrenze: " + _liste(quer))
+    heim = {i: x["id"] for x in e["bloecke"] for i in x["ids"]}
+    if geteilt := [s["id"] for s in e["saetze"] if len({heim[x["id"]] for x in s["spannen"] if x["id"] in heim}) > 1]:
+        out.append("Satz in zwei Bloecken: " + _liste(geteilt))
     if schief := [x["id"] for x in e["bloecke"] if [y["id"] for y in x["abschnitte"]] != x["ids"]]:
         out.append("Block-Abschnitte passen nicht zu den ids: " + _liste(schief))
     return out

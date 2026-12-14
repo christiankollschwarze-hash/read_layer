@@ -40,6 +40,7 @@ WORT_LANG_S, WORT_LANG_JE = 0.8, 0.16   # laengere Woerter (s bzw. s je Buchstab
 TEMPO_MAX, TEMPO_MIN = 24.0, 5.0 # Buchstaben/s wie s503.TEMPO_MAX; normales Sprechen ~11-15
 SCHNELL_AB = 3                   # so viele Abschnitte ueber TEMPO_MAX = Zeiten verrutscht (wie s503)
 LEER_DB = -55.0
+SATZ_BUCHST, SATZ_FEHLT = 20, 0.35   # ganzer Satz ungehoert: so wenig seiner Buchstaben sicher
 
 
 def tempo_fuer(e, rg):
@@ -124,6 +125,18 @@ def messen(pfad, block, woerter, zeiten, vorgabe, tempo, rg):
     }
 
 
+def saetze_fehlen(woerter, zeiten, satz_von):
+    """[tid] ganzer Saetze, die MMS_FA nirgends sicher hoert. In einem Block von 2 Minuten faellt ein fehlender Satz bei der
+    Abdeckung nicht auf. Nur Saetze ab SATZ_BUCHST Buchstaben; kuerzere beurteilt die Satzpruefung (Whisper)."""
+    je = {}
+    for w, z in zip(woerter, zeiten):
+        if t := satz_von.get(w[0]):
+            s = je.setdefault(t, [0, 0])
+            s[0] += len(w[2])
+            s[1] += len(w[2]) if z and (len(z) < 3 or z[2] >= GUETE_MIN) else 0
+    return [t for t, (n, ok) in je.items() if n >= SATZ_BUCHST and ok / n < SATZ_FEHLT]
+
+
 def abdeckung(me):
     """Ist/Soll des Blocks: der Wert, der am weitesten von 1 abweicht."""
     werte = [me["gehoert"], 1 + me["fremd"]] + ([me["vorgabe"]] if me["vorgabe"] is not None else [])
@@ -149,6 +162,8 @@ def befund(me, rg):
         return out + ["ohne_zeiten"]
     if me["mit_zeit"] / me["woerter"] < rg["lautwoerter_min"] and me["woerter"] - me["mit_zeit"] > 1:
         out.append("lautwoerter")
+    if me.get("saetze_fehlen") and not out:
+        out.append("satz")
     if not me["monoton"]:
         out.append("monoton")
     if not me["mock"] and (me["ende"] > me["dauer"] + V.TOLERANZ_S or me["schnell"] >= SCHNELL_AB
@@ -177,8 +192,10 @@ def planen(e, m, rg, tempo, neu=()):
         da = [z.get("datei"), x.get("klang") or x["datei"]]
         if z.get("eingang") != V.zeiten_hash(x["datei_hash"], b, tempo) or not all(d and os.path.exists(m._abs(d)) for d in da):
             out[b["id"]] = ("zeiten", x["versuche"])
-        elif not befund(x["messung"], rg):
+        elif not befund(x["messung"], rg) and not x.get("satzbefund"):
             out[b["id"]] = ("fertig", x["versuche"])
+        elif not befund(x["messung"], rg):                     # Block gut, einzelne Saetze nicht: Rest steht als Satz auf der Liste
+            out[b["id"]] = ("synthese" if x["versuche"] < max_n else "fertig", x["versuche"])
         else:
             out[b["id"]] = ("synthese" if x["versuche"] < max_n else "hoerliste", x["versuche"])
     return out
@@ -192,6 +209,7 @@ class Fliessband:
         self.melden = melden or (lambda block: None)
         self.lg, self.werk = e["sprache"], e["werk"]
         self.bl = {b["id"]: b for b in e["bloecke"]}
+        self.satz_von = {x["id"]: s["id"] for s in e["saetze"] for x in s["spannen"]}
         self.max_n = 1 + int(rg["versuche"])
         self.dir = V.block_dir(self.werk, self.lg)
         self.hoer, self.usd, self.abbruch = {}, 0.0, None
@@ -256,6 +274,7 @@ class Fliessband:
         with open(jp, encoding="utf-8") as f:
             d = json.load(f)
         me = messen(p, b, ww, zeiten, d.get("vorgabe"), self.tempo, self.rg)
+        me["saetze_fehlen"] = saetze_fehlen(ww, zeiten, self.satz_von)
         d["woerter"] = [{"id": w[0], "w": w[1], "t0": round(z[0], 3), "t1": round(z[1], 3),
                          "g": round(z[2], 3) if len(z) > 2 else None} if z else
                         {"id": w[0], "w": w[1], "t0": None, "t1": None, "g": None} for w, z in zip(ww, zeiten)]
@@ -271,7 +290,9 @@ class Fliessband:
         alt = x.pop("ersatz", None)
         if alt and alt.get("messung") and os.path.exists(self.m._abs(alt["datei"])):
             alt["befund"] = befund(alt["messung"], self.rg)
-            if _note(alt) <= _note(x):
+            if alt.get("satzbefund") and not alt["befund"] and not x["befund"]:
+                x["ersatz"] = alt                              # beide Bloecke gut: die Satzpruefung waehlt
+            elif _note(alt) <= _note(x):
                 n = x["versuche"]
                 self.m.eintraege[self._key(i)] = x = {**alt, "versuche": n}
         self.m.speichern()
@@ -368,7 +389,7 @@ class Fliessband:
                     x.shutdown(wait=True)
                 self.m.speichern()
         if not self.abbruch:
-            self._aufraeumen()
+            aufraeumen(self.m, self.e)
         return self.ergebnis()
 
     def _synthese_fertig(self, f, auftrag, stapel, warte, tempo_warte):
@@ -400,18 +421,6 @@ class Fliessband:
             self.hoer.pop(i, None)
             self.melden(self.bl[i])
 
-    def _aufraeumen(self):
-        """Eintraege entfallener Bloecke und Dateien, auf die kein Eintrag mehr zeigt."""
-        for k in [k for k in self.m.eintraege if k.startswith("block/") and k[6:] not in self.bl]:
-            self.m.entfernen(k)
-        self.m.speichern()
-        if not os.path.isdir(self.dir):
-            return
-        behalten = {os.path.basename(x["datei"])[:-4] for k, x in self.m.eintraege.items() if k.startswith("block/")}
-        for n in os.listdir(self.dir):
-            if re.sub(r"(\.tempo)?\.(wav|json)$", "", n) not in behalten:
-                os.remove(os.path.join(self.dir, n))
-
     def ergebnis(self):
         ein = {i: self.m.get(self._key(i)) for i in self.bl}
         soll = {i: V.block_hash(self.e, b, self.rg) for i, b in self.bl.items()}
@@ -425,6 +434,21 @@ class Fliessband:
                 "audio_s": round(sum(x["dauer"] for x in ein.values() if x), 1),
                 "lautwoerter": round(sum(x["mit_zeit"] for x in me) / ww, 4),
                 "unplausibel": round(sum(x["unplausibel"] for x in me) / ww, 4)}
+
+
+def aufraeumen(m, e):
+    """Eintraege entfallener Bloecke und Dateien, auf die kein Eintrag mehr zeigt."""
+    da, ordner = {b["id"] for b in e["bloecke"]}, V.block_dir(e["werk"], e["sprache"])
+    for k in [k for k in m.eintraege if k.startswith("block/") and k[6:] not in da]:
+        m.entfernen(k)
+    m.speichern()
+    if not os.path.isdir(ordner):
+        return
+    behalten = {os.path.basename(y["datei"])[:-4] for k, x in m.eintraege.items() if k.startswith("block/")
+                for y in (x, x.get("ersatz")) if y}
+    for n in os.listdir(ordner):
+        if re.sub(r"(\.tempo)?\.(wav|json)$", "", n) not in behalten:
+            os.remove(os.path.join(ordner, n))
 
 
 # ============================================================ Hoerliste

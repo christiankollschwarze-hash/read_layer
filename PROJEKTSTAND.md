@@ -1,5 +1,28 @@
 # PROJEKTSTAND — Read Layer
 
+## Audio-Produktion, Etappe 3 von 6: Satzschnitt, Satzprüfung, Lautheit (14.12.2026, CK: „Ja, Etappe 3")
+
+- **Gebaut und nur mit Attrappen getestet, kein Live-Lauf, 0 $. Kein Werk geändert, keines auf „neu".** Die Hörbuchspur läuft jetzt von der Aufnahme bis zur Endfassung. Es fehlen Hörspiel (Etappe 4) und Wortbrücke (Etappe 5). Sicherung `archive/2026-12-14_500_satzschnitt/`.
+- **Satzschnitt (`pipeline/produktion_saetze.py`):** Geschnitten wird in der ersten Stille nach dem Satz, Rand 50 ms vorn und 120 ms hinten ab dem Klang, nicht ab der Wortgrenze. Clipzeit = Blockzeit − Schnittanfang, sonst wird nichts umgerechnet.
+  - **Atmer bleiben:** Ein Atmer oder Lacher vor dem Satz (bis 1,5 s) gehört ganz zu diesem Satz. Die alte 520 schnitt ihn weg. Der Rand zählt ab dem Atmer.
+  - Ohne Pause wird am leisesten Punkt geschnitten; ist es dort laut, steht `kante_unsicher` am Satz.
+  - Sätze nur aus Ziffern oder Zeichen bekommen den Klang zwischen ihren Nachbarn.
+- **Satzprüfung:** Whisper hört **jeden** Satz (die alte 520 nur drei je Stimme, weil 503 schon alle gehört hatte; das fällt in der neuen Stage weg). Gekippte, fehlende, leere, übersteuerte oder zu schnelle Sätze schicken ihren Block intern zurück. Von zwei Aufnahmen bleibt die mit weniger schlechten Sätzen. Was nach 1 + 2 Aufnahmen übrig ist, steht mit Text, Abschrift und Befund auf der Hörliste.
+  - Fehlende lange Sätze erkennt schon das Fließband an den Wortzeiten, ohne auf Whisper zu warten.
+  - **Abweichung vom Plan:** Whisper läuft je Runde einmal für alle neuen Sätze, nicht je Block. Das spart Kaltstarts, Rückgaben wegen gekippter Sätze starten dafür erst am Ende der Runde.
+  - Verdacht und unsichere Kante lösen keine neue Aufnahme aus, sie zählen gegen die Schwellen (2 % und 1 %).
+- **Lautheit je Kapitel:** −18 LUFS, Spitze ≤ −1 dBTP, Rechenweg wie 520. Nur geänderte Kapitel werden neu gerechnet.
+- **Was ein Regler auslöst:** Lautheit → nur Pegel. Rand → neu schneiden, nicht neu hören. Schwelle → nur neu bewerten. Tempo → Wortzeiten, Schnitt, Whisper. Nie eine neue Aufnahme, außer eine strengere Schwelle macht einen Satz schlecht und es sind noch Versuche übrig.
+- **Korrekturen (`500_korrekturen.json`):** Wortgrenze, Schnittgrenze und Annahme gelten schon, der Monitor dazu kommt mit Etappe 5. Eine Annahme hängt an der Rohfassung und überlebt einen anderen Pegel.
+- **An echten Aufnahmen geeicht (lokal, 0 $):** 5 Blöcke aus 4 Werken, 90 Sätze. 87 ohne Befund, 3 mit weichem Befund, keiner ginge zurück. 15 absichtlich entfernte Sätze: alle fallen auf, 14 gehen zurück, einer („Mein eigener Ernest!") steht als Verdacht in der Liste. 10 Sätze behalten einen Atmer oder Lacher. Gehört wurde mit dem kleinen lokalen Whisper, live rechnet das große. Am Ohr hat noch niemand geprüft.
+- **Gate:** Satz ohne Endfassung → Stopp. Harter Befund, Schwelle verfehlt oder Satz ohne Whisper-Urteil → Mensch.
+- **Kosten:** Whisper ist in Schätzung und Freigabe enthalten; der freigegebene Betrag begrenzt auch die Rückgaben. Freizugeben sind jetzt auch Läufe ohne neue Aufnahme, wenn Wortzeiten oder Whisper etwas kosten.
+- **Kostenschätzung Live-Test Alice Kap. 7, DE + EN, neu:** Whisper rund 0,10 $ dazu. Hörbuch mit Fish-API **rund 0,75 $**, im schlimmsten Fall (jeder Block dreimal) rund 1,70 $. Die Figurenstimmen fürs Hörspiel kommen mit Etappe 4 dazu.
+- **Aufruf:** `--bis satzpruefung` oder `--bis lautheit` (kostet). `--neu de:<satz-id>` vertont den Block dieses Satzes neu.
+- **Tests:** neu `tests/test_s500_saetze.py` (33). Gesamt 1.145 in 67 Modulen, 2 Fehler, beide schon vorher da (`test_eu_modus`, `test_s195`). Die Sperre gegen echte Dienste umfasst jetzt auch Whisper.
+- **Nächster Schritt:** Etappe 4 (Hörspiel: Figurenstimmen per VC und Wortzeiten danach), nach Freigabe durch CK.
+
+
 ## Audio-Produktion, Etappe 2 von 6: Blöcke für alle Motoren und Fließband (14.12.2026, CK: „Weiter mit Etappe 2")
 
 - **Gebaut und nur mit Attrappen getestet. Kein Werk geändert, keines auf „neu".** Sicherung `archive/2026-12-14_500_fliessband/`.
