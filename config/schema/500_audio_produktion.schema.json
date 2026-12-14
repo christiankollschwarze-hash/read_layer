@@ -1,0 +1,311 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "readlayer/500_audio_produktion",
+ "title": "Vertrag Stage 500 Audio-Produktion (Version 1, 14.12.2026)",
+ "description": "Formen: eingang (im Speicher, je Audiosprache), produktion (work/500_produktion_<lg>.json), hoerliste (work/500_hoerliste.json), korrekturen (work/500_korrekturen.json), wortbruecke (work/500_wortbruecke.json). Regeln ueber mehrere Felder (Reihenfolge, Abdeckung, Dauer) prueft pipeline/produktion_vertrag.py.",
+ "$defs": {
+  "hash": {"type": "string", "minLength": 8},
+  "lg": {"type": "string", "pattern": "^[a-z]{2}$"},
+  "spur": {"enum": ["hoerbuch", "hoerspiel"]},
+  "motor": {"enum": ["fish", "chatterbox", "gemini", "qwen"]},
+  "sekunden": {"type": "number", "minimum": 0},
+  "paar": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
+  "befund_block": {"enum": ["abdeckung", "lautwoerter", "monoton", "dauer", "leer", "modell_rueckfall", "ohne_zeiten", "fehler"]},
+  "befund_satz": {"enum": ["abdeckung", "lautwoerter", "monoton", "dauer", "leer", "clipping", "rand", "ohne_zeiten", "nicht_gehoert", "nachklang", "vorlauf", "kante_unsicher", "gekippt", "verdacht", "unplausibel", "naht", "vc_fehlt", "wort_in_falscher_stimme", "fehler"]},
+
+  "spanne": {
+   "type": "object", "required": ["id", "fig", "text"], "additionalProperties": false,
+   "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "fig": {"type": "string", "minLength": 1, "description": "Erzaehler oder Figur aus stimmen.figuren"},
+    "text": {"type": "string", "minLength": 1},
+    "c": {"$ref": "#/$defs/paar", "description": "Zeichenposition [von, bis) im Sprechtext (420)"}
+   }
+  },
+  "eingang_satz": {
+   "type": "object", "required": ["id", "kapitel", "typ", "lesetext", "sprechtext", "gesprochen", "abbildung", "spannen"],
+   "additionalProperties": false,
+   "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "kapitel": {"type": "string", "minLength": 1},
+    "typ": {"type": "string"},
+    "lesetext": {"type": "string"},
+    "sprechtext": {"type": "string", "minLength": 1},
+    "gesprochen": {"type": "string", "minLength": 1, "description": "Sprechtext mit Aussprache-Lexikon"},
+    "abbildung": {"type": "array", "description": "Sprechtext-Spanne -> Lesetext-Spanne (400)"},
+    "stil": {"type": "string"},
+    "pause_ms": {"type": ["number", "null"]},
+    "fremdsprache": {"type": ["string", "null"]},
+    "spannen": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/spanne"}}
+   }
+  },
+  "eingang_block": {
+   "type": "object", "required": ["id", "kapitel", "ids", "text"], "additionalProperties": false,
+   "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "kapitel": {"type": "string", "minLength": 1},
+    "ids": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "Spannen-ids in Sprechreihenfolge"},
+    "text": {"type": "string", "minLength": 1, "description": "genau der Text an den Motor (Anweisungen, Lexikon)"}
+   }
+  },
+  "eingang": {
+   "type": "object",
+   "required": ["vertrag", "werk", "sprache", "spuren", "motor", "stimmen", "saetze", "bloecke", "bloecke_quelle", "quellen"],
+   "additionalProperties": false,
+   "properties": {
+    "vertrag": {"const": 1},
+    "werk": {"type": "string", "minLength": 1},
+    "sprache": {"$ref": "#/$defs/lg"},
+    "spuren": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/spur"}},
+    "motor": {
+     "type": "object", "required": ["engine", "stufe", "modell", "weg", "weg_grund"], "additionalProperties": false,
+     "properties": {
+      "engine": {"$ref": "#/$defs/motor"},
+      "stufe": {"type": "string"},
+      "modell": {"type": ["string", "null"]},
+      "weg": {"enum": ["api", "modal"]},
+      "weg_grund": {"type": "string"}
+     }
+    },
+    "stimmen": {
+     "type": "object", "required": ["erzaehler", "figuren"], "additionalProperties": false,
+     "properties": {
+      "erzaehler": {
+       "type": "object", "required": ["stimme"], "additionalProperties": false,
+       "properties": {
+        "stimme": {"type": "string", "minLength": 1},
+        "fish_id": {"type": ["string", "null"]},
+        "gemini_id": {"type": ["string", "null"]},
+        "referenz": {"type": ["string", "null"]},
+        "modell": {"type": ["string", "null"]},
+        "adapter": {"type": ["object", "null"]}
+       }
+      },
+      "figuren": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object", "required": ["stimme", "vc_ziel"], "additionalProperties": false,
+        "properties": {
+         "stimme": {"type": "string", "minLength": 1},
+         "vc_ziel": {"type": ["string", "null"]},
+         "korrektur": {"type": ["object", "null"]}
+        }
+       }
+      }
+     }
+    },
+    "saetze": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/eingang_satz"}},
+    "bloecke": {"type": "array", "items": {"$ref": "#/$defs/eingang_block"}},
+    "bloecke_quelle": {"enum": ["430", "500"], "description": "500 = Stage bildet die Bloecke selbst"},
+    "quellen": {"type": "object", "additionalProperties": {"type": ["string", "null"]}, "description": "Hash je Eingangsdatei (400, 410, 420, 430, 340, lexikon)"}
+   }
+  },
+
+  "datei_felder": {
+   "type": "object", "required": ["datei", "datei_hash"],
+   "properties": {
+    "datei": {"type": "string", "minLength": 1},
+    "datei_hash": {"$ref": "#/$defs/hash"},
+    "datei_sig": {"type": "array"}
+   }
+  },
+  "wort": {
+   "type": "object", "required": ["i", "t0", "t1"], "additionalProperties": false,
+   "properties": {
+    "i": {"type": "integer", "minimum": 0},
+    "t0": {"$ref": "#/$defs/sekunden"},
+    "t1": {"$ref": "#/$defs/sekunden"},
+    "manuell": {"type": "boolean"}
+   }
+  },
+  "block": {
+   "allOf": [{"$ref": "#/$defs/datei_felder"}],
+   "type": "object",
+   "required": ["eingang", "engine", "stimme", "weg", "kapitel", "ids", "q", "versuche", "tempo", "dauer", "abdeckung", "befund"],
+   "properties": {
+    "eingang": {"$ref": "#/$defs/hash"},
+    "zeit": {"type": "string"},
+    "engine": {"$ref": "#/$defs/motor"},
+    "modell": {"type": ["string", "null"]},
+    "stimme": {"type": "string"},
+    "weg": {"enum": ["api", "modal"]},
+    "kapitel": {"type": "string"},
+    "ids": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "q": {"enum": ["neu", "uebernommen", "mock"]},
+    "versuche": {"type": "integer", "minimum": 0},
+    "tempo": {"type": "number", "exclusiveMinimum": 0},
+    "dauer": {"$ref": "#/$defs/sekunden"},
+    "abdeckung": {"type": ["number", "null"], "minimum": 0},
+    "befund": {"type": "array", "items": {"$ref": "#/$defs/befund_block"}}
+   }
+  },
+  "satz": {
+   "allOf": [{"$ref": "#/$defs/datei_felder"}],
+   "type": "object",
+   "required": ["eingang", "kapitel", "block", "roh", "q", "versuche", "tempo", "rand", "dauer", "sprache", "woerter", "befund"],
+   "properties": {
+    "eingang": {"$ref": "#/$defs/hash"},
+    "zeit": {"type": "string"},
+    "kapitel": {"type": "string"},
+    "block": {"type": "string", "minLength": 1},
+    "roh": {
+     "allOf": [{"$ref": "#/$defs/datei_felder"}],
+     "type": "object", "required": ["a", "b"],
+     "properties": {"a": {"$ref": "#/$defs/sekunden"}, "b": {"$ref": "#/$defs/sekunden"}},
+     "description": "Rohfassung und ihre Lage im Block (s)"
+    },
+    "q": {"enum": ["neu", "uebernommen", "mock"]},
+    "versuche": {"type": "integer", "minimum": 0},
+    "tempo": {"type": "number", "exclusiveMinimum": 0},
+    "rand": {"anyOf": [{"$ref": "#/$defs/paar"}, {"type": "null"}], "description": "Stille vor/nach dem ersten/letzten Wort (s)"},
+    "dauer": {"$ref": "#/$defs/sekunden"},
+    "sprache": {
+     "type": ["object", "null"], "required": ["stufe"],
+     "properties": {
+      "stufe": {"type": "string"},
+      "cer": {"type": ["number", "null"]},
+      "top": {"type": ["string", "null"]},
+      "p": {"type": ["number", "null"]},
+      "text": {"type": ["string", "null"]}
+     }
+    },
+    "woerter": {"type": "array", "items": {"$ref": "#/$defs/wort"}, "description": "i = Token (ohne Leerraum) im Lesetext; Sekunden ab Anfang der Endfassung"},
+    "figuren": {"type": "array", "items": {"type": "string"}, "description": "nur Hoerspiel"},
+    "befund": {"type": "array", "items": {"$ref": "#/$defs/befund_satz"}}
+   }
+  },
+  "kapitel": {
+   "type": "object", "required": ["hash", "lufs", "peak", "gain_db", "saetze"],
+   "properties": {
+    "hash": {"$ref": "#/$defs/hash"},
+    "lufs_vor": {"type": ["number", "null"]},
+    "gain_db": {"type": "number"},
+    "begrenzt": {"type": "boolean"},
+    "lufs": {"type": ["number", "null"]},
+    "peak": {"type": ["number", "null"]},
+    "saetze": {"type": "integer", "minimum": 1}
+   }
+  },
+  "produktion": {
+   "type": "object", "required": ["schema", "stage", "vertrag", "werk", "sprache", "einheit", "meta", "eintraege"],
+   "properties": {
+    "schema": {"const": 1},
+    "stage": {"const": "500"},
+    "vertrag": {"const": 1},
+    "werk": {"type": "string", "minLength": 1},
+    "sprache": {"$ref": "#/$defs/lg"},
+    "einheit": {"const": "sekunden_clip_relativ_endfassung_500"},
+    "angelegt": {"type": "string"},
+    "aktualisiert": {"type": "string"},
+    "meta": {
+     "type": "object",
+     "properties": {
+      "regler": {"type": "object"},
+      "motor": {"type": "object"},
+      "kapitel": {
+       "type": "object", "additionalProperties": false,
+       "patternProperties": {"^(hoerbuch|hoerspiel)/.+$": {"$ref": "#/$defs/kapitel"}}
+      },
+      "ausgabe_hash": {"type": "object", "propertyNames": {"$ref": "#/$defs/spur"}, "additionalProperties": {"$ref": "#/$defs/hash"}}
+     }
+    },
+    "eintraege": {
+     "type": "object", "additionalProperties": false,
+     "patternProperties": {
+      "^block/.+$": {"$ref": "#/$defs/block"},
+      "^hoerbuch/.+$": {"$ref": "#/$defs/satz"},
+      "^hoerspiel/.+$": {"allOf": [{"$ref": "#/$defs/satz"}], "required": ["figuren"]}
+     }
+    }
+   }
+  },
+
+  "hoerliste": {
+   "type": "object", "required": ["schema", "werk", "eintraege"], "additionalProperties": false,
+   "properties": {
+    "schema": {"const": 1},
+    "werk": {"type": "string"},
+    "stand": {"type": "string"},
+    "eintraege": {
+     "type": "array",
+     "items": {
+      "type": "object", "required": ["art", "sprache", "spur", "id", "befund", "stand"],
+      "properties": {
+       "art": {"enum": ["satz", "block", "kapitel"]},
+       "sprache": {"$ref": "#/$defs/lg"},
+       "spur": {"$ref": "#/$defs/spur"},
+       "id": {"type": "string", "minLength": 1},
+       "block": {"type": ["string", "null"]},
+       "befund": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+       "text": {"type": "string"},
+       "roh": {"type": ["string", "null"]},
+       "endfassung": {"type": ["string", "null"]},
+       "erkannt": {"type": ["string", "null"], "description": "erkannte Sprache"},
+       "cer": {"type": ["number", "null"]},
+       "woerter": {"type": "array", "items": {"type": "integer", "minimum": 0}, "description": "betroffene Token"},
+       "versuche": {"type": "integer", "minimum": 0},
+       "stand": {"enum": ["offen", "angenommen"]}
+      }
+     }
+    }
+   }
+  },
+  "wer_wann": {
+   "type": "object", "required": ["wer", "wann"],
+   "properties": {"wer": {"type": "string", "minLength": 1}, "wann": {"type": "string", "minLength": 1}}
+  },
+  "korrekturen": {
+   "type": "object", "required": ["schema", "wortzeiten", "schnitt", "annahmen"], "additionalProperties": false,
+   "properties": {
+    "schema": {"const": 1},
+    "wortzeiten": {
+     "type": "object", "additionalProperties": false,
+     "description": "<lg>/<spur>/<tid>, gilt fuer genau diese Endfassung",
+     "patternProperties": {
+      "^[a-z]{2}/(hoerbuch|hoerspiel)/.+$": {
+       "allOf": [{"$ref": "#/$defs/wer_wann"}], "required": ["datei_hash", "woerter"],
+       "properties": {
+        "datei_hash": {"$ref": "#/$defs/hash"},
+        "woerter": {"type": "object", "propertyNames": {"pattern": "^[0-9]+$"}, "additionalProperties": {"$ref": "#/$defs/paar"}}
+       }
+      }
+     }
+    },
+    "schnitt": {
+     "type": "object", "additionalProperties": false,
+     "description": "<lg>/<block>, gilt fuer genau diese Aufnahme",
+     "patternProperties": {
+      "^[a-z]{2}/.+$": {
+       "allOf": [{"$ref": "#/$defs/wer_wann"}], "required": ["eingang", "grenzen"],
+       "properties": {"eingang": {"$ref": "#/$defs/hash"}, "grenzen": {"type": "array", "items": {"$ref": "#/$defs/sekunden"}}}
+      }
+     }
+    },
+    "annahmen": {
+     "type": "object", "additionalProperties": false,
+     "description": "<lg>/<spur>/<tid>, gilt fuer genau diese Endfassung",
+     "patternProperties": {
+      "^[a-z]{2}/(hoerbuch|hoerspiel)/.+$": {
+       "allOf": [{"$ref": "#/$defs/wer_wann"}], "required": ["datei_hash", "grund"],
+       "properties": {"datei_hash": {"$ref": "#/$defs/hash"}, "grund": {"type": "string", "minLength": 1}}
+      }
+     }
+    }
+   }
+  },
+  "wortbruecke": {
+   "description": "Form wie 535_wortbruecke.json; tags/messung = erste Zielsprache",
+   "type": "object", "required": ["quelle", "ziel", "version", "tags", "messung", "je_ziel"],
+   "properties": {
+    "quelle": {"$ref": "#/$defs/lg"},
+    "ziel": {"anyOf": [{"$ref": "#/$defs/lg"}, {"type": "null"}]},
+    "version": {"type": "integer"},
+    "interpolation": {"type": "boolean"},
+    "tags": {"type": "object"},
+    "messung": {"type": "object"},
+    "hoerspiel": {"type": ["object", "null"]},
+    "je_ziel": {"type": "object", "propertyNames": {"$ref": "#/$defs/lg"}, "additionalProperties": {"type": "object", "required": ["tags", "messung"]}}
+   }
+  }
+ }
+}

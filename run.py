@@ -30,7 +30,8 @@ Aufruf:
   python run.py <werk> --only 630         nur eine Stage
                                           (--only/--from nehmen Nachbar-Stages mit: 310 -> 300, 330 -> 320,
                                           095 -> 090; ohne --force fuer die Mitlaeufer, s. kette.NACHBAR)
-  python run.py <werk> --lang de          sprachweise Stages (500 510 530 630 710) nur fuer de
+  python run.py <werk> --lang de          nur de – wirkt allein auf die neue Stage 500 (book.json
+                                          audio_produktion "neu"); alle anderen Stages rechnen alle Sprachen
   python run.py <werk> --force            frei/Ausgabe vorhanden ignorieren, neu ausfuehren
   python run.py <werk> --live             RUN_MODE=live fuer diesen Lauf
   python run.py <werk> --plan             nur zeigen: Stage, laeuft/entfaellt, Zustand, Vorgaenger
@@ -116,6 +117,12 @@ def _casting(book_id, b, force, wer):
     return stimmen_lauf.kette(book_id, wer)
 
 
+def _produktion(book_id, only_lang, wer):
+    """500 neu (book.json audio_produktion "neu"): einzige Stage, die --lang selbst auswertet."""
+    from pipeline import s500_produktion
+    return s500_produktion.run(book_id, wer=wer, sprachen=[only_lang] if only_lang else None)
+
+
 # Umgebaute Stages mit eigenem Gate (080 laeuft als Querschicht vorab)
 NEU = {"090": _neu("pipeline.s090_eingang"),
        "095": _neu("pipeline.s095_produktwahl"),
@@ -156,6 +163,12 @@ NEU = {"090": _neu("pipeline.s090_eingang"),
 # ---- Soll-Teile laut Bestellung (Aufraeumpaket 4) ----------------------------
 # Stages mit Teil-Gates je Variante/Produkt: Fehlt bei freiem Stage-Gate ein laut Bestellung
 # gebrauchter Teil (Bestellung nach Freigabe geaendert), laeuft die Stage erneut statt "[skip] frei".
+def _soll_500(b):
+    """Nur Audio-Produktion neu: <lg>:<spur>. Die Altstage 500 hat ein Gate je Werk."""
+    from pipeline import kette, s500_produktion as m
+    return [m.scope(lg, sp) for lg, sp in m.scopes(b)] if kette.ist_neu(b.roh) else []
+
+
 def _soll_615(b):
     from pipeline import s615_cover_final as m
     return [f"{lg}:{v}" for lg, v in m.varianten(b)]
@@ -175,7 +188,7 @@ def _soll_710(b):
     return out
 
 
-SOLL_SCOPES = {"615": _soll_615, "700": _soll_700, "710": _soll_710}
+SOLL_SCOPES = {"500": _soll_500, "615": _soll_615, "700": _soll_700, "710": _soll_710}
 
 
 def fehlende_teile(book_id, s, b, d=None):
@@ -311,7 +324,10 @@ def _stage_ausfuehren(book_id, stage, b, force, only_lang, wer=None):
     from pipeline import kette, mock, status, usage_log
     if stage in NEU:
         usage_log.set_context(book_id, stage)
-        NEU[stage](book_id, b, force, wer)
+        if stage == "500" and kette.ist_neu(b.roh):
+            _produktion(book_id, only_lang, wer)
+        else:
+            NEU[stage](book_id, b, force, wer)
         return status.zustand(book_id, stage)
     if stage in UMGEBAUT:
         raise NotImplementedError(f"Stage {stage}: Kettenaufruf fehlt in NEU")

@@ -342,6 +342,9 @@ FISH_MODELL = "drama-3"
 # Fish auf Modal mit eigenen Gewichten ist bei grossen Laeufen nicht langsamer als Chatterbox, Prosodie-Anweisungen
 # kommen nur bei Fish an). "gemini" = klassisch (basic -> Chatterbox, premium/drama -> Gemini).
 AUDIO_MOTOR_STANDARD = "fish"
+# Weiche Audio-Produktion (Umbau 14.12.2026), wenn book.json kein audio_produktion nennt:
+# "alt" = Stages 500 510 520 530, "neu" = eine Stage 500 (pipeline/s500_produktion.py). Wird mit Etappe 6 "neu".
+AUDIO_PRODUKTION_STANDARD = "alt"
 FISH_USD_JE_MIO_BYTES = 15.0
 # AP Fish-Modal 25.11.2026: Weiche fish_weg api|modal|auto (book.json, Standard auto), Self-Hosting gpu_fish/fish_modal.py
 FISH_REGIE_PARALLEL = 5          # 430: Kapitel gleichzeitig (Momente)

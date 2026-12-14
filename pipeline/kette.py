@@ -3,6 +3,7 @@
   bedarf(b, roh)            Menge der Stages, die laut Bestellung (095) laufen; Rest entfaellt
   bedarf_setzen(werk)       -> status.bedarf_setzen (nur bei Aenderung, sonst kein Protokolleintrag)
   VORGAENGER[stage]         direkte Eingaenge laut Katalog (Gate muss frei sein)
+  ist_neu(roh)              Audio-Produktion neu (eine Stage 500) statt 500 510 520 530; VORGAENGER_NEU dazu
   wirksame_vorgaenger(...)  Vorgaenger, die entfallen oder (noch) nicht in der Kette laufen,
                             werden durch ihre eigenen Vorgaenger ersetzt (transitiv)
   sprachen(stage, b)        Sprachliste je Stage (None = sprachunabhaengig)
@@ -10,6 +11,7 @@
 
 Reihenfolge = status.STAGES. Keine Ausfuehrung hier (das macht run.py).
 """
+from config import config
 from pipeline import bestellung, status
 
 AUDIO = ("hoerbuch", "hoerspiel")
@@ -54,6 +56,17 @@ VORGAENGER = {
     "710": ["700"],
 }
 
+# Audio-Produktion neu (14.12.2026): eine Stage 500 ersetzt 500 510 520 530. Nur Werke mit book.json audio_produktion
+# "neu"; bis Etappe 6 bleibt die Altkette Standard. Die Zeilen oben bleiben fuer Altwerke unveraendert: an ihnen haengen
+# status.eingang (bindet Ausnahmen) und die Frische-Kaskade (run.veraltet) laufender Werke.
+VORGAENGER_NEU = {
+    "500": ["400", "420", "410", "430", "340"],
+    "540": ["500"],
+    "550": ["500"],
+    "650": ["500", "615", "550"],
+}
+ERSETZT = ("510", "520", "530")                  # entfallen bei audio_produktion "neu"
+
 # Ab hier arbeitet die Kette je Teil (Sprache x Variante x Kanal, CK 12.12.2026): Ein Stopp oder eine offene
 # Entscheidung an einem Teil haelt die Kette nicht an, nur dessen eigene Folgeteile warten (gate.Gate.vorgaenger).
 JE_TEIL = ("615", "650", "620", "630", "640", "700", "710")
@@ -77,9 +90,19 @@ def mitlaeufer(stage):
     return [m for m in status.STAGES if NACHBAR.get(m) == s]
 
 
-def vorgaenger(stage):
+def ist_neu(roh):
+    """Laeuft das Werk ueber die neue Stage 500 (Audio-Produktion)?"""
+    return (roh.get("audio_produktion") or config.AUDIO_PRODUKTION_STANDARD) == "neu"
+
+
+def laeuft_neu(laeuft):
+    """Dasselbe aus der Stage-Menge: 500 laeuft, 520 nicht (in der Altkette laufen immer beide)."""
+    return "500" in laeuft and "520" not in laeuft
+
+
+def vorgaenger(stage, neu=False):
     s = status._norm(stage)
-    v = VORGAENGER[s]
+    v = VORGAENGER_NEU[s] if neu and s in VORGAENGER_NEU else VORGAENGER[s]
     if v is None:
         return status.STAGES[:status.STAGES.index(s)]
     return list(v)
@@ -90,8 +113,9 @@ def wirksame_vorgaenger(stage, laeuft, in_kette):
     frei und faellt weg (wie status.ist_frei). Laeuft er, ist aber (noch) nicht in der Kette (nicht in
     in_kette: nicht gebaut/manuell), treten seine Vorgaenger an seine Stelle."""
     laeuft, in_kette = set(laeuft), set(in_kette)
+    neu = laeuft_neu(laeuft)
     out, gesehen = [], set()
-    stapel = list(reversed(vorgaenger(stage)))
+    stapel = list(reversed(vorgaenger(stage, neu)))
     while stapel:
         v = stapel.pop()
         if v in gesehen or v not in laeuft:
@@ -100,7 +124,7 @@ def wirksame_vorgaenger(stage, laeuft, in_kette):
         if v in in_kette:
             out.append(v)
         else:
-            stapel.extend(reversed(vorgaenger(v)))
+            stapel.extend(reversed(vorgaenger(v, neu)))
     return sorted(set(out), key=status.STAGES.index)
 
 
@@ -154,6 +178,8 @@ def bedarf(b, roh=None):
         s.add("620")
     if any("epub" in p["kanaele"] and p["sprache"] in ziel for p in P):
         s.add("630")
+    if ist_neu(roh):
+        s -= set(ERSETZT)
     if roh.get("geteilt_in"):            # 195: Werk in Teile zerlegt -> weiter nur in den Teilen
         s = {x for x in s if x <= "195"}
     return s

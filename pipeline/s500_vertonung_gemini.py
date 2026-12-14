@@ -776,6 +776,12 @@ def run(werk, wer=None, regler=None, saetze=None, kapitel=None, nur_lang=None, n
     wer = wer or "pipeline"
     g = gate.Gate(werk, STAGE, ruecksprung="500", wer=wer)
     b = bestellung.lesen(werk)
+    from pipeline import kette
+    if kette.ist_neu(b.roh):                       # nie beide Wege in dieselben Ordner schreiben
+        g.pflicht("weg", False, text="Werk laeuft ueber die neue Audio-Produktion (pipeline.s500_produktion, "
+                                     "run.py --only 500) – Altstage 500 gesperrt")
+        g.entscheide(schreiben=False)
+        return g
     rg = _regler(dict(b.roh))
     if regler and any(v is not None for v in regler.values()):
         rg = regler_anwenden(rg, regler)

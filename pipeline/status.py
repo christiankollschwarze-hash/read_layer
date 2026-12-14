@@ -350,7 +350,8 @@ def eingang(book_id, stage, scope=None, d=None):
     from pipeline import kette
     d = d or laden(book_id)
     lg = str(scope).split(":")[0] if scope is not None else None
-    out, gesehen, stapel = {}, set(), list(kette.vorgaenger(stage))
+    neu = kette.laeuft_neu({s for s, x in d["stages"].items() if x.get("zustand") != "entfaellt"})
+    out, gesehen, stapel = {}, set(), list(kette.vorgaenger(stage, neu))
     while stapel:
         v = stapel.pop()
         if v in gesehen:
@@ -368,7 +369,7 @@ def eingang(book_id, stage, scope=None, d=None):
         if hs:
             out[v] = hs
         else:
-            stapel.extend(kette.vorgaenger(v))
+            stapel.extend(kette.vorgaenger(v, neu))
     return hashlib.sha1(json.dumps(out, sort_keys=True).encode("utf-8")).hexdigest()[:16]
 
 

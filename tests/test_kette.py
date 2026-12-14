@@ -292,6 +292,53 @@ class Kette(unittest.TestCase):
         finally:
             self.run.SOLL_SCOPES.clear(); self.run.SOLL_SCOPES.update(alt)
 
+    def _audio_werk(self, **roh):
+        """Englisches Hoerbuch in TAELLA mit frei gegebenem Vorlauf; alle uebrigen Stages sind Attrappen."""
+        p = os.path.join(self.tmp.name, "book.json")
+        with open(p, encoding="utf-8") as f:
+            d = json.load(f)
+        d.update(produkte=[{"sprache": "en", "inhalt": i, "stufe": "premium", "kanaele": ["taella"]}
+                           for i in ("hoerbuch", "hoerspiel")], audio_motor="gemini", **roh)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(d, f)
+        self.run.NEU["640"] = lambda w, b, f, wer: S.ergebnis(w, "640", "auto", wer="test")
+        alt, self.run.SOLL_SCOPES = self.run.SOLL_SCOPES, {"500": self.run._soll_500}
+        self.addCleanup(setattr, self.run, "SOLL_SCOPES", alt)
+
+    def test_audio_altkette(self):
+        self._audio_werk()
+        rc, out = self.lauf()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([s for s in self.gelaufen if "400" <= s < "600"],
+                         ["400", "420", "410", "500", "510", "520", "530", "540"])
+
+    def test_audio_produktion_neu(self):
+        """Eine Stage 500 statt 500 510 520 530; --lang erreicht sie, fehlende Sprache x Spur laeuft nach."""
+        self._audio_werk(audio_produktion="neu")
+        sprachen, spuren = [], ["en:hoerbuch"]
+
+        def neu500(w, only_lang, wer):
+            self.gelaufen.append("500neu")
+            sprachen.append(only_lang)
+            for sc in spuren:
+                S.ergebnis(w, "500", "auto", scope=sc, wer="test")
+        alt, self.run._produktion = self.run._produktion, neu500
+        self.addCleanup(setattr, self.run, "_produktion", alt)
+        rc, out = self.lauf(only_lang="en")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([s for s in self.gelaufen if "400" <= s < "600"], ["400", "420", "410", "500neu", "540"])
+        self.assertEqual(sprachen, ["en"])
+        d = S.laden("u-test")["stages"]
+        self.assertEqual([d[s]["zustand"] for s in ("510", "520", "530")], ["entfaellt"] * 3)
+        self.gelaufen.clear()
+        spuren.append("en:hoerspiel")
+        rc, out = self.lauf()                                    # Hoerspiel fehlte -> 500 laeuft nach
+        self.assertIn("Teile laut Bestellung offen: en:hoerspiel", out)
+        self.assertIn("500neu", self.gelaufen)
+        self.gelaufen.clear()
+        self.lauf()
+        self.assertNotIn("500neu", self.gelaufen)                # alles da -> skip
+
     def test_soll_scopes_aus_bestellung(self):
         b = B(HOERSPIEL)
         self.assertEqual(self.run._soll_615(b), ["en:text", "de:text", "de:audio"])

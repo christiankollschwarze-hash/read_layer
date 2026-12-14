@@ -1,5 +1,21 @@
 # PROJEKTSTAND — Read Layer
 
+## Audio-Produktion: eine Stage 500 statt 500/510/520/530, Etappe 1 von 6 (14.12.2026, CK: „Beginne mit Etappe 1")
+
+- **Nur Vertrag und Gerüst. Es wird noch nichts vertont, 0 $, kein Werk geändert.** Sicherung `archive/2026-12-14_500_vertrag/`.
+- **Vertrag:** `config/schema/500_audio_produktion.schema.json` (Eingang, Manifest `500_produktion_<lg>`, Hörliste, Korrekturen, Wortbrücke), dazu `pipeline/produktion_vertrag.py` mit den Regeln, die ein Schema nicht ausdrücken kann (Abschnitte decken den Sprechtext, Blöcke vollständig und in Reihenfolge, Wortzeiten monoton und im Clip). Wortzeiten stehen im Manifest, keine eigene Datei. Braucht das Python-Paket `jsonschema` (auf CKs Rechner vorhanden).
+- **Hashes in drei Stufen:** Block (neue Aufnahme, kostet), Satz (Schnitt, Tempo, Figurenstimme), Kapitel (Lautheit). Ein Regler für Pegel oder Tempo löst keine Neuvertonung aus.
+- **Gerüst `pipeline/s500_produktion.py`:** Regler (`produktion_regler`, Standardwerte wie bisher), Vorprüfung, Gate je Sprache und Spur, `--sprache`, `--trocken`. Fehlende Schritte halten als nicht freigebbarer Stopp an („noch nicht gebaut (Etappe n)"). Etappen tragen fertige Schritte in `GEBAUT` ein.
+- **Weiche je Werk:** `book.json` `audio_produktion: "neu"`, Standard `AUDIO_PRODUKTION_STANDARD = "alt"` bis Etappe 6. Bei „neu" entfallen 510, 520, 530, es gilt `kette.VORGAENGER_NEU`, und die alte Stage 500 lehnt das Werk ab. **Noch kein Werk umstellen.**
+- **Altwerke unverändert:** Stages, Vorgänger und Eingangs-Hashes aller 20 Werke vor und nach dem Umbau verglichen, gleich.
+- **Geprüft an echten Werken (nur gelesen):** Christmas Carol, Thief, War of the Worlds und Earnest erfüllen den Eingangsvertrag in DE und EN. Alice Kap. 7 braucht vor dem Live-Test Stage 430, Kunst des Krieges und Happy Prince eine Fish-Besetzung in 410.
+- **Befund Monte Cristo 1-1 DE (nicht geändert):** Sechs Zahlen stehen in 430 noch römisch, in 400 schon als Wort (`c004_00144_s`, `c006_00001_h`, `c008_00001_h`, `c008_00098_s`, `c009_00001_h`, `c011_00001_h`). Dazu zwei Überschriften mit falschem Sprechtext in 400: `c005_00001_h` „Sehen Sie" statt der Zahl VI, `c006_00001_h` „zwölf" statt sieben (VII). Anhören, dann in 400 korrigieren.
+- **Befund `run.py --lang`:** wirkt bei allen umgebauten Stages nicht, sie rechnen immer alle Sprachen. Nur die neue 500 wertet es aus. Hilfetext berichtigt.
+- **Tests:** neu `tests/test_s500_produktion.py` (23), `tests/test_kette.py` um alte und neue Audiokette erweitert. Gesamt 1.081 in 65 Modulen, 2 Fehler, beide schon vorher da (`test_eu_modus`, `test_s195`).
+- **Nicht gelesen:** GATE_KATALOG und GATE_MONITORE liegen nicht im Repo. Schwellen stammen aus dem Auftrag und den alten Modulen.
+- **Nächster Schritt:** Etappe 2 (Blockbildung für alle Motoren, Fließband Synthese → Tempo → Wortzeiten → Prüfung), nach Freigabe durch CK.
+
+
 ## Redetrennung 420 → 430/503 → 511: Punkte 1 bis 5 im Code (13.12.2026, CK: „Ja, 1 bis 5 umsetzen")
 
 - **Kein Werk neu gebaut, 0 $.** Sicherung `archive/2026-12-13_redetrennung/`, Messung in `docs/BERICHT_redetrennung_2026-12-13.md`.
