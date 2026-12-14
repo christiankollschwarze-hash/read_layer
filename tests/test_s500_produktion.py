@@ -1,4 +1,4 @@
-"""Stage 500 neu (Audio-Produktion), Etappe 1: Vertrag, Geruest, Weiche in der Kette.
+"""Stage 500 neu (Audio-Produktion), Vertrag, Geruest, Weiche in der Kette.
 py -3.11 tests/test_s500_produktion.py"""
 import contextlib, copy, io, json, os, requests, subprocess, sys, tempfile, unittest
 from unittest import mock
@@ -290,34 +290,38 @@ class Geruest(Basis):
         with contextlib.redirect_stdout(io.StringIO()):
             return P.run("w", wer="test", **kw)
 
+    def vertont(self, **felder):
+        """Statt des Fliessbands ein festes Ergebnis."""
+        r = {"stopp": None, "kosten": {}, "kosten_ist": {}, "plan": {}, "offen": [], "saetze": None, "hoerspiel": None,
+             "manifest": None, "lauf": {"fertig": 2, "bloecke": 2, "gebremst": None}, **felder}
+        p = mock.patch.object(P, "bloecke_vertonen", lambda *a, **kw: r)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_haelt_je_sprache_und_spur_an(self):
+        self.vertont(stopp="Kosten nicht freigegeben", lauf=None)
         gates = self.lauf()
         self.assertEqual([g.scope for g in gates], ["en:hoerbuch", "en:hoerspiel", "de:hoerbuch", "de:hoerspiel"])
         for g in gates:
             self.assertEqual(g.ergebnis["ergebnis"], "stopp", g.bericht())
-            self.assertIn("noch nicht gebaut", g.ergebnis["gruende"][0])
-        with mock.patch.object(P, "GEBAUT", P.GEBAUT - {"vc"}):
-            self.assertNotIn("vc", [x[0] for x in P.fehlende_schritte("hoerbuch")])        # Hoerbuch braucht keine Figurenstimmen
-            self.assertIn("vc", [x[0] for x in P.fehlende_schritte("hoerspiel")])
+            self.assertIn("nicht freigegeben", g.ergebnis["gruende"][0])
         self.assertEqual(S.zustand("w", "500"), "stopp")
-        with self.assertRaises(ValueError):                                # Geruest laesst sich nicht freigeben
+        with self.assertRaises(ValueError):                                # fehlendes Audio laesst sich nicht freigeben
             S.override("w", "500", "CK", "admin", "egal", scope="de:hoerbuch")
         self.assertFalse(os.path.exists(os.path.join(self.d, "fassungen")))
 
     def test_eine_sprache(self):
-        alt, P.GEBAUT = P.GEBAUT, {x[0] for x in P.SCHRITTE}
-        mock.patch.object(P, "bloecke_vertonen", lambda *a, **kw: {"stopp": None, "kosten": {}, "plan": {}, "offen": [],
-                          "lauf": {"fertig": 2, "bloecke": 2, "gebremst": None}}).start()
-        self.addCleanup(mock.patch.stopall)
-        try:
+        self.vertont()
+        with mock.patch.object(P.A, "ausgabe_hash", lambda *a: "a" * 20), mock.patch.object(P.A, "mock_saetze", lambda *a: []):
             self.assertEqual([g.scope for g in self.lauf(sprachen=["de"])], ["de:hoerbuch", "de:hoerspiel"])
             self.assertEqual(S.zustand("w", "500", "de:hoerbuch"), "frei")
+            self.assertEqual(S.zustand("w", "500", "de:hoerspiel"), "mensch")
             self.assertEqual(S.zustand("w", "500", "en:hoerbuch"), "offen")
+            S.entscheiden("w", "500", "frei", "CK", "gehoert", scope="de:hoerspiel")
             self.assertEqual(S.zustand("w", "500"), "offen")               # nicht fertig, solange en fehlt
             self.lauf(sprachen=["en"])
+            S.entscheiden("w", "500", "frei", "CK", "gehoert", scope="en:hoerspiel")
             self.assertEqual(S.zustand("w", "500"), "frei")                # de behaelt ihren Stand
-        finally:
-            P.GEBAUT = alt
 
     def test_sprache_nicht_bestellt(self):
         g, = self.lauf(sprachen=["fr"])
@@ -340,10 +344,11 @@ class Geruest(Basis):
             d = json.load(f)
         d["production"]["sprechtext"]["c001_00001_h"]["de"] = "Kapitel zwölf"
         self.schreib("400_regie.json", d)
+        self.vertont(stopp="Kosten nicht freigegeben", lauf=None)
         e = {g.scope: g.ergebnis for g in self.lauf()}
         self.assertEqual(e["de:hoerbuch"]["ruecksprung"], "430")
         self.assertIn("c001_00001_h", e["de:hoerbuch"]["gruende"][0])
-        self.assertIn("noch nicht gebaut", e["en:hoerbuch"]["gruende"][0])
+        self.assertIn("nicht freigegeben", e["en:hoerbuch"]["gruende"][0])
 
     def test_trocken_schreibt_nichts(self):
         for n in ("motor_fuer", "Ausrichter"):
@@ -379,11 +384,12 @@ class Geruest(Basis):
         ws, config.werk_sprachen = config.werk_sprachen, lambda b: ("en", ["de"])
         from pipeline import s080_mandant
         m, s080_mandant.run = s080_mandant.run, lambda *a, **k: "auto"
+        self.vertont(stopp="Kosten nicht freigegeben", lauf=None)
         try:
             with contextlib.redirect_stdout(io.StringIO()) as out:
                 rc = run.run_pipeline("w", start_from="500", only_lang="de", wer="test")
             self.assertEqual(rc, 2, out.getvalue())
-            self.assertIn("noch nicht gebaut", out.getvalue())
+            self.assertIn("nicht freigegeben", out.getvalue())
             self.assertEqual(S.zustand("w", "500", "de:hoerbuch"), "stopp")
             self.assertEqual(S.zustand("w", "500", "en:hoerbuch"), "offen")       # --lang de erreicht die Stage
             self.assertEqual(S.zustand("w", "520"), "entfaellt")

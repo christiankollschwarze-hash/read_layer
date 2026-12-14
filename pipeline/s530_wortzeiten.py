@@ -540,17 +540,19 @@ def _gate_spur(g, lg, spur, p, aus, rg, trocken, teil):
 
 
 # ============================================================ 535 Wortbruecke (Teil der Stage)
-def bruecke(werk, b, d340, rg):
-    """Je Zielsprache mit Ankern (align_<lg>) Wortzeiten je Anker aus 530 -> work/535_wortbruecke.json."""
+def bruecke(werk, b, d340, rg, lade=None, ziel=None):
+    """Je Zielsprache mit Ankern (align_<lg>) Wortzeiten je Anker aus 530 -> work/535_wortbruecke.json.
+    Neue Audio-Produktion (produktion_abschluss): eigener Lader fn(lg, spur) -> {tid: Wortzeiten} | None, eigenes Ziel."""
     src = b.quellsprache
     content = d340.get("content") or {}
     ziele = [lg for lg in (b.zielsprachen or []) if lg != src
              and any(isinstance(v, dict) and v.get(f"align_{lg}") for v in content.values())]
 
-    def lade(lg, spur):
+    def aus_530(lg, spur):
         a = _json(pfad(werk, lg, spur))
         return None if a is None else (a.get("tags") or {})
 
+    lade = lade or aus_530
     zq, hq = lade(src, "hoerbuch"), lade(src, "hoerspiel")
     je = {}
     for lg in ziele:
@@ -579,7 +581,7 @@ def bruecke(werk, b, d340, rg):
     out = {"quelle": src, "ziel": next(iter(je)), "version": VERSION, "interpolation": bool(rg.get("interpolation")),
            "tags": erst["tags"], "messung": {"nachher": erst["messung"]}, "hoerspiel": erst["hoerspiel"],
            "je_ziel": {lg: {k: x[k] for k in ("tags", "messung", "hoerspiel", "anker_quote")} for lg, x in je.items()}}
-    with open(bruecke_pfad(werk), "w", encoding="utf-8") as f:
+    with open(ziel or bruecke_pfad(werk), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     return {"quelle": src, "je_ziel": je}
 

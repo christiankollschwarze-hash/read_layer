@@ -200,9 +200,6 @@ class Basis(_Basis):
     def setUp(self):
         super().setUp()
         self.werk(produkte=HOERBUCH)
-        p = mock.patch.object(P, "GEBAUT", {x[0] for x in P.SCHRITTE})
-        p.start()
-        self.addCleanup(p.stop)
 
     def lauf(self, motor, lauscher=None, ohr=None, **kw):
         self.ohr, self.lauscher = ohr or SatzOhr(motor), lauscher or Lauscher()

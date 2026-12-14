@@ -2981,6 +2981,7 @@ MON["510"]={
   }
 };
 MON["530"]={
+  name:"530",
   E:null,sel:null,fa:"",T:{},auf:null,raf:null,wahl:null,
   BEF:{ohne_zeiten:"ohne Zeiten",lautwoerter:"Lautwörter fehlen",dauer:"außerhalb Dauer",monoton:"nicht monoton"},
   leer(){return {satz:{},zeit:{},regler:{},interp:null};},
@@ -3047,15 +3048,15 @@ MON["530"]={
     const w=this.wahl,zw=w!=null?this.zeit(x,w):null;
     el.innerHTML=`<div class="s340" style="margin-top:10px"><div class="kopf340"><b>${esc(x.id)}</b> ${x.befund.map(b=>`<span class="z mensch">${esc(this.BEF[b]||b)}</span>`).join(" ")}
       <span class="klein">${x.dauer!=null?(+x.dauer).toFixed(2)+" s":""} · ${x.tags.length}/${x.tokens.length} Wörter mit Zeit${x.manuell.length?" · von Hand: "+x.manuell.length:""}</span>
-      <button onclick="MON['530'].auf=null;MON['530'].stopp();$('kar530').innerHTML=''">schließen</button></div>
-     ${x.audio?`<audio id="au530" controls src="/datei?p=${encodeURIComponent(x.audio)}" style="width:100%" onplay="MON['530'].lauf()" onpause="MON['530'].stopp()" onseeked="MON['530'].mark()"></audio>`:'<div class="klein err">Keine Endfassung 520.</div>'}
+      <button onclick="MON['${this.name}'].auf=null;MON['${this.name}'].stopp();$('kar530').innerHTML=''">schließen</button></div>
+     ${x.audio?`<audio id="au530" controls src="/datei?p=${encodeURIComponent(x.audio)}" style="width:100%" onplay="MON['${this.name}'].lauf()" onpause="MON['${this.name}'].stopp()" onseeked="MON['${this.name}'].mark()"></audio>`:'<div class="klein err">Keine Endfassung.</div>'}
      <div class="q340" style="font-size:17px;line-height:2.2">${x.tokens.map((t,i)=>{const z=this.zeit(x,i);
-       return `<span class="qw ${z?"":"ur"} ${z&&z.neu?"ge":""} ${x.manuell.includes(i)?"ma":""} ${i===w?"sel":""}" id="kw530_${i}" title="${z?z.t0.toFixed(2)+"–"+z.t1.toFixed(2)+" s":"ohne Zeit"}" onclick="MON['530'].wort(${i})">${esc(t)}</span>`;}).join(" ")}</div>
+       return `<span class="qw ${z?"":"ur"} ${z&&z.neu?"ge":""} ${x.manuell.includes(i)?"ma":""} ${i===w?"sel":""}" id="kw530_${i}" title="${z?z.t0.toFixed(2)+"–"+z.t1.toFixed(2)+" s":"ohne Zeit"}" onclick="MON['${this.name}'].wort(${i})">${esc(t)}</span>`;}).join(" ")}</div>
      <div class="klein">Gesprochen: ${esc(x.sprechtext)}</div>
      ${w!=null?`<div class="akt">Wort <b>${esc(x.tokens[w])}</b> von <input type="number" id="w0" step="0.01" min="0" style="width:72px" value="${zw?zw.t0:""}"> bis <input type="number" id="w1" step="0.01" min="0" style="width:72px" value="${zw?zw.t1:""}"> s
        <button onclick="$('w0').value=($('au530').currentTime).toFixed(2)">Anfang = Position</button> <button onclick="$('w1').value=($('au530').currentTime).toFixed(2)">Ende = Position</button>
-       <button onclick="MON['530'].wortHoeren()">anhören</button> <button class="haupt" onclick="MON['530'].wortSetzen()">Wortzeit merken</button>
-       ${zw&&zw.neu?`<button onclick="MON['530'].wortWeg()">verwerfen</button>`:""}</div>`:""}</div>`;
+       <button onclick="MON['${this.name}'].wortHoeren()">anhören</button> <button class="haupt" onclick="MON['${this.name}'].wortSetzen()">Wortzeit merken</button>
+       ${zw&&zw.neu?`<button onclick="MON['${this.name}'].wortWeg()">verwerfen</button>`:""}</div>`:""}</div>`;
   },
   wort(i){this.wahl=i;this.zeigen(this.auf);const z=this.zeit(this.T[this.sel+"/"+this.auf],i),a=$("au530");if(z&&a){a.currentTime=z.t0;this.mark();}},
   wortHoeren(){const a=$("au530"),t0=+$("w0").value,t1=+$("w1").value;if(!a||!(t1>t0))return;a.currentTime=t0;a.play();const ende=()=>{if(a.currentTime>=t1){a.pause();a.removeEventListener("timeupdate",ende);}};a.addEventListener("timeupdate",ende);},
@@ -3084,6 +3085,156 @@ MON["530"]={
     speichern(e).then(ok=>{if(ok&&!trocken){this.E=this.leer();this.T={};this.auf=null;}});
   }
 };
+// ---- 500 neu: Audio-Produktion (14.12.2026). Karaoke und Wortzeiten = Monitor 530, Grenzen = Schnitt-Monitor SM; Altwerke behalten ihren Monitor 500
+const M5N=Object.assign(Object.create(MON["530"]),{
+  name:"500",E:null,sel:null,fa:"",T:{},auf:null,raf:null,wahl:null,alleBl:false,
+  BEF:{abdeckung:"Text/Laut passt nicht",lautwoerter:"Wörter fehlen",monoton:"Zeiten springen",dauer:"unplausible Dauer",leer:"leer",clipping:"übersteuert",rand:"Rand zu lang",
+    ohne_zeiten:"ohne Wortzeiten",nicht_gehoert:"nicht gehört",nachklang:"Nachklang",vorlauf:"Vorlauf",kante_unsicher:"Schnitt unsicher",gekippt:"andere Sprache",verdacht:"Verdacht",
+    unplausibel:"Wortdauer unplausibel",naht:"Nahtsprung",vc_fehlt:"Figurenstimme fehlt",wort_in_falscher_stimme:"Wort in falscher Stimme",abschnitt_woerter:"Abschnitt unsicher",
+    satz:"Satz fehlt",modell_rueckfall:"anderes Modell",fehler:"Fehler"},
+  STAND:{fertig:["frei","fertig"],synthese:["","offen"],zeiten:["","Wortzeiten offen"],hoerliste:["mensch","Hörliste"]},
+  ZUST:{frei:"frei",auto:"frei",mensch:"mensch",stopp:"stopp"},
+  REGLER:[["Blöcke",[["block_min","Zeichen ab",0],["block_max","bis",0],["versuche","Wiederholungen",0]]],
+    ["Schnitt",[["vor","Rand vor (s)",0],["nach","Rand nach (s)",0],["rand_max","Rand ≤ (s)",0]]],
+    ["Lautheit",[["lufs","Ziel (LUFS)",0],["lufs_tol","±",0],["peak_max","Spitze ≤ (dBTP)",0]]],
+    ["Schwellen (%)",[["lautwoerter_min","Wörter mit Zeit ≥",1],["anker_min","Anker mit Zeit ≥",1],["verdacht_max","Verdacht ≤",1],["ohne_fa_max","ohne Wortzeiten ≤",1],["auffaellig_max","auffällig ≤",1],["unplausibel_max","Wortdauer unplausibel ≤",1]]],
+    ["Prüfung",[["cer_verdacht","Verdacht ab CER (%)",1],["p_min","Sprache sicher ab (%)",1],["abdeckung_min","Abdeckung von (%)",1],["abdeckung_max","bis (%)",1],["wortdauer_min","Wort von (s)",0],["wortdauer_max","bis (s)",0]]],
+    ["Hörspiel",[["naht_db","Nahtsprung ab (dB)",0],["vc_dauer_min","Dauer Figur von (×)",0],["vc_dauer_max","bis (×)",0]]],
+    ["Kosten",[["budget","Budget Somnio ($)",0]]]],
+  leer(){return {neu:{},an:{},zeit:{},regler:{},kf:{},fw:{},grund:"",startLg:""};},
+  set(was,k){return this.E[was][k]=this.E[was][k]||new Set();},
+  pl(p,w){return p?`<audio controls preload="none" src="/datei?p=${encodeURIComponent(p)}" style="width:${w||200}px;height:30px"></audio>`:'<span class="klein">–</span>';},
+  befunde(l){return (l||[]).map(b=>`<span class="z mensch">${esc(this.BEF[b]||b)}</span>`).join(" ");},
+  wann(x){return `${esc(x.wer||"")} ${esc((x.wann||"").slice(0,16).replace("T"," "))}`;},
+  usd(v){return (+v||0).toFixed(2)+" $";},
+  rg(k){return k in this.E.regler?(this.E.regler[k]??this.std(k)):this.wert(M.daten.regler,k);},
+  wert(r,k){const [a,b]=this.teilen(k);return b==null?r[a]:(r[a]||{})[b];},
+  std(k){return this.wert(M.daten.standard,k);},
+  teilen(k){const i=k.indexOf(".");return i<0?[k,null]:[k.slice(0,i),k.slice(i+1)];},
+  html(d){
+    if(!this.E)this.E=this.leer();
+    if(this.stand!==M){if(this.stand&&this.stand.book_id!=M.book_id){this.auf=null;this.fa="";}this.stand=M;this.T={};}   // neu geladen: Karaoke neu holen
+    const E=this.E,L=Object.keys(d.sprachen),S=Object.keys(d.spuren);
+    if(!this.sel||!S.includes(this.sel))this.sel=S[0];
+    let h=`<div class="box"><h2>1 Anzeigen</h2>
+     ${d.plan_fehler?`<div class="klein err">Planung (Probe) nicht möglich: ${esc(d.plan_fehler)}</div>`:""}
+     ${d.gruende_probe.length?`<div class="feld"><span>Lauf jetzt</span><span class="klein">${d.gruende_probe.map(esc).join("<br>")}</span></div>`:""}
+     ${d.hinweise_probe.length?`<div class="klein">${d.hinweise_probe.map(esc).join(" · ")}</div>`:""}
+     ${L.length?`<table class="kapt" style="margin-top:8px"><tr><th>Sprache</th><th>Motor · Weg</th><th>Erzählerstimme</th><th>Blöcke</th><th>Kosten bisher</th><th>Kosten offen</th><th>Kosten freigeben</th></tr>
+      ${L.map(lg=>this.sprache(lg,d.sprachen[lg])).join("")}</table>`:""}
+     ${S.length?`<table class="kapt" style="margin-top:10px"><tr><th>Sprache · Spur</th><th>Stand</th><th>Endfassung</th><th>Wörter mit Zeit</th><th>Verdacht</th><th>ohne Wortzeiten</th><th>Rand max</th><th>Hörliste</th></tr>
+      ${S.map(k=>this.spur(k,d.spuren[k])).join("")}</table>`:""}
+     ${Object.keys(d.bruecke).length?`<div class="feld" style="margin-top:8px"><span>Wortbrücke</span><span>${Object.entries(d.bruecke).map(([lg,q])=>`${esc(lg)}: Anker mit Zeit <b class="${q<this.rg("anker_min")?"err":""}">${this.pct(q)}</b>${q<this.rg("anker_min")?` → <a href="#${esc(M.book_id)}/340">340</a>`:""}`).join(" · ")}</span></div>`:""}</div>`;
+    const s=d.spuren[this.sel];
+    if(s)h+=this.hoerliste(s)+this.proben(s)+this.kapitel(s)+this.bloecke(s);
+    h+=this.regler(d)+`<div class="box"><h2>3 Speichern · 4 Freigeben</h2>
+     <div class="akt">Sprache <select onchange="MON['500'].E.startLg=this.value"><option value="">alle</option>${L.map(lg=>`<option ${E.startLg==lg?"selected":""}>${esc(lg)}</option>`).join("")}</select>
+      <input type="text" size="44" placeholder="Grund (Pflicht beim Annehmen)" value="${esc(E.grund)}" oninput="MON['500'].E.grund=this.value">
+      <button class="haupt" onclick="MON['500'].los(false)">Übernehmen und 500 starten</button>
+      <button onclick="MON['500'].los(true)">Probe (schreibt nichts)</button> <span id="zf500" class="klein"></span></div>
+     <div class="klein">Fertiges bleibt unverändert; vertont wird nur Offenes und Markiertes. Der freigegebene Betrag begrenzt auch die Wiederholungen. Gesetzte Wortzeiten, Grenzen und Annahmen gelten, bis die Aufnahme neu entsteht. Aussprache falsch → <a href="#${esc(M.book_id)}/400">400</a>; Stimme falsch → <a href="#${esc(M.book_id)}/410">410</a>.</div>
+     ${d.freigaben.length?`<details style="margin-top:8px"><summary class="klein">Kostenfreigaben (${d.freigaben.length})</summary><table class="kapt">${d.freigaben.slice().reverse().map(f=>`<tr><td class="klein">${this.wann(f)}</td><td>${esc(f.sprache||"alle")}</td><td>${this.usd(f.usd)}${f.grenze!=null?` (bis ${this.usd(f.grenze)})`:""}</td></tr>`).join("")}</table></details>`:""}</div>`;
+    return h;
+  },
+  sprache(lg,s){const E=this.E,k=s.kosten,i=s.kosten_ist,mo=s.motor,fr=E.kf[lg]!=null,n=s.bloecke.length;
+    const teile=o=>[["synthese","Synthese"],["fa","Wortzeiten"],["vc","Figuren"],["pruefung","Prüfung"]].map(([t,x])=>{const v=o[t],u=v&&typeof v=="object"?v.usd:v;return u?`${x} ${this.usd(u)}`:"";}).filter(Boolean).join(" · ");
+    return `<tr><td><b>${esc(lg)}</b><br><span class="klein">${s.saetze} Sätze</span></td>
+     <td>${esc(mo.engine)} <span class="klein">${esc(mo.modell||mo.stufe||"")}</span><br>Weg <b>${esc(mo.weg)}</b> <span class="klein">(${esc(mo.weg_grund)})</span>
+      ${s.fish_wahl?`<br><span class="klein">Wahl <select onchange="MON['500'].fwe('${esc(lg)}',this.value)">${["auto","api","modal"].map(x=>`<option ${(E.fw[lg]??s.fish_wahl)==x?"selected":""}>${x}</option>`).join("")}</select></span>`:""}</td>
+     <td>${esc(s.stimme)}<br>${this.pl(s.stimme_probe,170)}</td>
+     <td>${s.vertont}/${n} vertont · ${s.geprueft}/${n} geprüft<br><span class="klein">${s.zurueck?`${s.zurueck} mussten wiederholt werden`:"keine Wiederholungen"}</span></td>
+     <td>${this.usd(i.usd)}<br><span class="klein">${teile(i)}</span></td>
+     <td>${k.usd?`~${this.usd(k.usd)}<br><span class="klein">${k.bloecke} Blöcke · ${k.zeichen.toLocaleString("de-DE")} Z.<br>${teile(k)}</span>`:'<span class="klein">nichts offen</span>'}</td>
+     <td>${k.usd||fr?`<label><input type="checkbox" ${fr?"checked":""} onchange="MON['500'].kfr('${esc(lg)}',this.checked)"> bis</label> <input type="number" step="0.01" min="0" style="width:70px" value="${(fr?E.kf[lg]:this.vorschlag(lg)).toFixed(2)}" onchange="MON['500'].E.kf['${esc(lg)}']=+this.value;MON['500'].neuZeichnen()"> $`:""}</td></tr>`;},
+  spur(k,s){const z=s.kennzahlen||{},rot=(v,schlecht)=>v==null?"–":`<span class="${schlecht?"err":""}">${this.pct(v)}</span>`,n=s.liste.filter(x=>x.stand=="offen").length;
+    return `<tr class="${k==this.sel?"sel":""}"><td><button class="${k==this.sel?"haupt":""}" onclick="MON['500'].wechsel('${esc(k)}')">${esc(s.sprache)} · ${s.spur=="hoerspiel"?"Hörspiel":"Hörbuch"}</button></td>
+     <td><span class="z ${this.ZUST[s.stand]||""}">${esc(s.stand)}</span>${s.gruende.length?`<br><span class="klein">${s.gruende.map(esc).join("<br>")}</span>`:""}
+      ${s.stand=="mensch"&&M.rechte.entscheiden.ok?`<br><button onclick="MON['500'].freigeben1('${esc(s.sprache)}:${esc(s.spur)}')">diese Spur freigeben</button>`:""}</td>
+     <td>${s.endfassung}/${s.saetze} Sätze · ${s.dauer_min} min</td><td>${rot(z.lautwoerter,z.lautwoerter<this.rg("lautwoerter_min"))}</td><td>${rot(z.verdacht,z.verdacht>this.rg("verdacht_max"))}</td>
+     <td>${rot(z.ohne_fa,z.ohne_fa>this.rg("ohne_fa_max"))}</td><td>${z.rand==null?"–":`<span class="${z.rand>this.rg("rand_max")?"err":""}">${z.rand.toFixed(2)} s</span>`}</td>
+     <td>${n?`<b>${n}</b>`:"0"}${s.liste.length>n?` <span class="klein">+${s.liste.length-n} angenommen</span>`:""}</td></tr>`;},
+  hoerliste(s){const lg=s.sprache,n=this.set("neu",lg),arten=[...new Set(s.liste.flatMap(x=>x.befund))].sort();
+    const l=s.liste.filter(x=>!this.fa||x.befund.includes(this.fa)).sort((a,b)=>(a.stand!="offen")-(b.stand!="offen")||b.hart-a.hart);
+    return `<div class="box"><h2>2 Handeln · Hörliste ${esc(lg)} · ${s.spur=="hoerspiel"?"Hörspiel":"Hörbuch"} <span class="klein">(${l.length} von ${s.liste.length})</span></h2>
+     <div class="akt">Befund <select onchange="MON['500'].fa=this.value;MON['500'].neuZeichnen()"><option value="">alle</option>${arten.map(b=>`<option value="${esc(b)}" ${this.fa==b?"selected":""}>${esc(this.BEF[b]||b)}</option>`).join("")}</select>
+      · Satz öffnen <input type="text" id="t500" size="16" placeholder="c001_00002_s"> <button onclick="MON['500'].oeffne($('t500').value.trim())">Karaoke</button>
+      ${s.hand.length?`<span class="klein">von Hand: ${s.hand.map(i=>`<a href="javascript:MON['500'].oeffne('${esc(i)}')">${esc(i)}</a>`).join(" ")}</span>`:""}</div>
+     ${l.length?`<table class="kapt"><tr><th>Satz / Block</th><th>Befund</th><th>Sprechtext · erkannt</th><th>Roh</th><th>Endfassung</th><th></th></tr>
+      ${l.map(x=>{const bl=x.art=="block",key=lg+"/"+(bl?"block":s.spur),a=this.set("an",key);
+       return `<tr class="${n.has(x.block)||a.has(x.id)?"sel":""}"><td class="klein">${bl?"<b>Block</b> ":""}${esc(x.id)}</td>
+        <td>${this.befunde(x.befund)}${x.hart?"":'<br><span class="klein">nur Hinweis</span>'}<br><span class="klein">${x.erkannt?"Sprache "+esc(x.erkannt):""}${x.cer!=null?" · CER "+Math.round(100*x.cer)+" %":""} · ${x.versuche} Aufnahme${x.versuche==1?"":"n"}</span>
+         ${x.annahme?`<br><span class="z frei">angenommen</span> <span class="klein">${this.wann(x.annahme)}: ${esc(x.annahme.grund)}</span>`:""}</td>
+        <td style="max-width:420px">${esc(x.text.length>400?x.text.slice(0,400)+" …":x.text)}${x.gehoert?`<br><span class="klein">erkannt: ${esc(x.gehoert)}</span>`:""}</td>
+        <td>${this.pl(x.roh,180)}</td><td>${bl?"":this.pl(x.endfassung,180)}</td>
+        <td class="klein">${bl?"":`<button onclick="MON['500'].oeffne('${esc(x.id)}')">Karaoke</button> `}<button onclick="SM.oeffnen('${esc(lg)}','${esc(x.block)}','${esc(x.id)}')">Grenzen</button>
+         <br><label><input type="checkbox" ${n.has(x.block)?"checked":""} onchange="MON['500'].tg('neu','${esc(lg)}','${esc(x.block)}',this.checked)"> Block neu vertonen (~${this.usd(this.blockUsd(lg,x.block))})</label>
+         ${x.stand=="offen"?`<br><label><input type="checkbox" ${a.has(x.id)?"checked":""} onchange="MON['500'].tg('an','${esc(key)}','${esc(x.id)}',this.checked)"> annehmen</label>`:""}</td></tr>`;}).join("")}</table>`:'<div class="klein">keine Einträge</div>'}
+     <div id="kar530"></div></div>`;},
+  proben(s){return s.proben.length?`<div class="box"><h2>Hörproben je Figur ${esc(s.sprache)} <span class="klein">für die Freigabe des Hörspiels</span></h2>
+     <table class="kapt">${s.proben.map((x,i)=>`<tr><td>${i&&s.proben[i-1].fig==x.fig?"":`<b>${esc(x.fig)}</b><br><span class="klein">${esc(x.stimme||"")}</span>`}</td><td style="max-width:480px">${esc(x.text)}</td><td>${this.pl(x.audio)}</td><td><button onclick="MON['500'].oeffne('${esc(x.id)}')">Karaoke</button></td></tr>`).join("")}</table></div>`:"";},
+  kapitel(s){return s.kapitel.length?`<div class="box"><h2>Lautheit je Kapitel ${esc(s.sprache)} · ${s.spur=="hoerspiel"?"Hörspiel":"Hörbuch"}</h2>
+     <table class="kapt"><tr><th>Kapitel</th><th>Sätze</th><th>LUFS vorher</th><th>Verstärkung</th><th>LUFS</th><th>Spitze</th></tr>
+     ${s.kapitel.map(k=>`<tr><td>${esc(k.kapitel)}</td><td>${k.saetze}</td><td>${k.lufs_vor??"–"}</td><td>${k.gain_db>0?"+":""}${k.gain_db} dB${k.begrenzt?' <span class="klein">begrenzt</span>':""}</td><td class="${k.lufs_aus?"err":""}">${k.lufs??"–"}</td><td class="${k.spitze_aus?"err":""}">${k.peak??"–"} dBTP</td></tr>`).join("")}</table></div>`:"";},
+  bloecke(s){const lg=s.sprache,sp=M.daten.sprachen[lg],n=this.set("neu",lg);
+    return `<details class="box" ${this.alleBl?"open":""} ontoggle="MON['500'].alleBl=this.open"><summary><b>Alle Blöcke ${esc(lg)}</b> <span class="klein">${sp.bloecke.length}, gebildet in ${esc(sp.bloecke_quelle)} · Erzählerstimme, Tempo ${sp.tempo}</span></summary>
+     <table class="kapt"><tr><th>Block</th><th>Kapitel</th><th>Zeichen</th><th>Stand</th><th>Audio</th><th>Abdeckung</th><th></th></tr>
+     ${sp.bloecke.map(x=>`<tr class="${n.has(x.id)?"sel":""}"><td class="klein">${esc(x.id)}</td><td>${esc(x.kapitel)}</td><td>${x.zeichen}</td>
+      <td><span class="z ${this.STAND[x.stand][0]}">${this.STAND[x.stand][1]}</span>${x.versuche>1?`<br><span class="klein">${x.versuche} Aufnahmen</span>`:""}${x.saetze_schlecht?`<br><span class="klein">${x.saetze_schlecht} Sätze mit Befund</span>`:""}</td>
+      <td>${this.pl(x.audio,180)}${x.dauer?`<br><span class="klein">${(+x.dauer).toFixed(0)} s</span>`:""}</td><td>${this.pct(x.abdeckung)}</td>
+      <td class="klein">${x.grenzen?`<button onclick="SM.oeffnen('${esc(lg)}','${esc(x.id)}')">Grenzen</button><br>`:""}<label><input type="checkbox" ${n.has(x.id)?"checked":""} onchange="MON['500'].tg('neu','${esc(lg)}','${esc(x.id)}',this.checked)"> neu vertonen (~${this.usd(x.usd_neu)})</label></td></tr>`).join("")}</table></details>`;},
+  regler(d){const z=(k,lab,p)=>{const w=this.rg(k),f=v=>v==null?"":p?+(100*v).toFixed(2):v;
+      return `<label title="Standard ${f(this.std(k))}">${lab} <input type="number" step="any" style="width:66px" value="${f(w)}" onchange="MON['500'].rgSet('${k}',this.value===''?null:+(+this.value${p?"/100":""}).toFixed(6))"></label>`;};
+    const wahl=(k,l,leer)=>`<select onchange="MON['500'].rgSet('${esc(k)}',this.value||null)">${leer?`<option value="">automatisch</option>`:""}${l.map(([v,t])=>`<option value="${v}" ${this.rg(k)==v?"selected":""}>${t}</option>`).join("")}</select>`;
+    return `<details class="box"><summary><b>Regler je Werk</b> <span class="klein">leeres Feld = Standard</span></summary>
+     ${this.REGLER.map(([t,l])=>`<div class="akt"><b class="klein">${t}</b> ${l.map(([k,lab,p])=>z(k,lab,p)).join(" · ")}</div>`).join("")}
+     ${Object.entries(d.sprachen).map(([lg,s])=>`<div class="akt"><b class="klein">${esc(lg)}</b> ${z("tempo."+s.stimme,`Tempo „${esc(s.stimme)}“`,0)}${s.motor.engine=="fish"?"":" · Motor "+wahl("motor."+lg,[["gemini","Gemini"],["chatterbox","Chatterbox"],["qwen","Qwen"]],true)} <span class="klein">wirkt jetzt: ${s.tempo}</span></div>`).join("")}
+     <div class="akt"><b class="klein">Technik</b> Wortzeiten ${wahl("fa",[["modal","Modal"],["cpu","eigener Rechner"]])} · Sprachprüfung ${wahl("sprache",[["modal","Modal"],["cpu","eigener Rechner"],["aus","aus"]])}
+      · <label><input type="checkbox" ${this.rg("figur_pegel")?"checked":""} onchange="MON['500'].rgSet('figur_pegel',this.checked)"> Figuren auf Erzählerpegel</label></div>
+     <div class="klein">Schwellen und Lautheit kosten nichts. Blockgröße, Motor oder Stimme geändert = neu vertonen (kostet); Tempo geändert = neu ausrichten und schneiden (Cent-Bereich).</div></details>`;},
+  // ---- Karaoke (530) + Rohfassung, Whisper-Text, Figuren
+  async oeffne(id){if(!id)return;const s=M.daten.spuren[this.sel],key=this.sel+"/"+id;
+    if(!this.T[key]){const r=await api(`/api/werk/${B()}/monitor/500/teil?art=satz&lg=${encodeURIComponent(s.sprache)}&spur=${s.spur}&id=${encodeURIComponent(id)}`);
+      if(r.fehler){alert(r.fehler);return;}this.T[key]=r;}
+    this.auf=id;this.wahl=null;this.zeigen(id);const el=$("kar530");if(el)el.scrollIntoView({block:"nearest"});},
+  zeigen(id){MON["530"].zeigen.call(this,id);const x=this.T[this.sel+"/"+id],el=$("kar530");if(!x||!el)return;
+    el.firstElementChild.insertAdjacentHTML("beforeend",`<div class="klein" style="margin-top:6px">${x.erkannt?"Erkannt: "+esc(x.erkannt)+"<br>":""}${x.spannen.length>1?"Stimmen: "+x.spannen.map(y=>`${esc(y.fig)} ${y.a.toFixed(2)}–${y.b.toFixed(2)} s`).join(" · ")+"<br>":""}Rohfassung ${this.pl(x.roh)}
+     <button onclick="SM.oeffnen('${esc(M.daten.spuren[this.sel].sprache)}','${esc(x.block)}','${esc(x.id)}')">Grenzen im Block</button></div>`);},
+  // ---- Aenderungen
+  blockUsd(lg,id){return (M.daten.sprachen[lg].bloecke.find(b=>b.id==id)||{}).usd_neu||0;},
+  vorschlag(lg){const k=M.daten.sprachen[lg].kosten,n=[...this.set("neu",lg)].filter(i=>(M.daten.sprachen[lg].bloecke.find(b=>b.id==i)||{}).stand!="synthese");
+    const usd=k.usd*1.1+n.reduce((a,i)=>a+this.blockUsd(lg,i),0)*1.5+(n.length?0.05:0);return usd?Math.ceil(usd*100)/100:0;},   // 0,05: Wortzeiten und Prüfung der neuen Blöcke
+  kfr(lg,an){if(an)this.E.kf[lg]=this.vorschlag(lg);else delete this.E.kf[lg];this.neuZeichnen();},
+  fwe(lg,v){if(v==M.daten.sprachen[lg].fish_wahl)delete this.E.fw[lg];else this.E.fw[lg]=v;this.zf();},
+  tg(was,k,id,an){const s=this.set(was,k);an?s.add(id):s.delete(id);this.neuZeichnen();},
+  rgSet(k,v){const alt=this.wert(M.daten.regler,k)??null,neu=v??this.std(k)??null;if(neu===alt)delete this.E.regler[k];else this.E.regler[k]=v;this.zf();},
+  danach(){this.zf();if(this.auf)this.T[this.sel+"/"+this.auf]?this.zeigen(this.auf):this.oeffne(this.auf);},
+  neuZeichnen(){this.stopp();$("inhalt").innerHTML=this.html(M.daten);this.danach();},
+  eingabe(){const E=this.E,e={},voll=o=>Object.fromEntries(Object.entries(o).filter(([,s])=>s.size).map(([k,s])=>[k,[...s]]));
+    const neu=voll(E.neu),an=voll(E.an),zeit=Object.fromEntries(Object.entries(E.zeit).filter(([,z])=>Object.keys(z).length));
+    if(Object.keys(neu).length)e.neu=neu;if(Object.keys(an).length)e.annehmen=an;if(Object.keys(zeit).length)e.zeit=zeit;
+    if(Object.keys(E.regler).length)e.regler=E.regler;if(Object.keys(E.fw).length)e.fish_weg=E.fw;
+    if(Object.keys(E.kf).length)e.kosten_freigeben={...E.kf};return e;},
+  zf(){const e=this.eingabe(),t=[],n=o=>Object.entries(o||{});
+    n(e.neu).forEach(([k,l])=>t.push(`${k}: ${l.length} Blöcke neu`));n(e.annehmen).forEach(([k,l])=>t.push(`${k}: ${l.length} annehmen`));
+    n(e.zeit).forEach(([k,z])=>t.push(`${k}: ${Object.values(z).reduce((a,o)=>a+Object.keys(o).length,0)} Wortzeiten`));
+    n(e.kosten_freigeben).forEach(([k,v])=>t.push(`Kosten ${k} bis ${this.usd(v)}`));n(e.fish_weg).forEach(([k,v])=>t.push(`Weg ${k} → ${v}`));
+    n(e.regler).forEach(([k,v])=>t.push(`${k} ${v??"Standard"}`));const el=$("zf500");if(el)el.textContent=t.join(" · ");},
+  async freigeben1(sc){const grund=prompt("Freigabe "+sc+" – Grund (z. B. angehört, in Ordnung):");if(!grund||!grund.trim())return;
+    const r=await api(`/api/werk/${B()}/aktion`,{art:"entscheiden",stage:"500",nach:"frei",grund:grund.trim(),scope:sc,wer:$("wer").value});if(!r.ok)alert(r.fehler);laden();},
+  los(trocken){const E=this.E,d=M.daten,e=this.eingabe();
+    if(trocken){for(const k of ["annehmen","zeit","regler","fish_weg","kosten_freigeben"])delete e[k];e.trocken=true;}
+    else{if(e.annehmen){if(!E.grund.trim()){alert("Annehmen braucht einen Grund");return;}e.grund=E.grund.trim();}
+      for(const lg of Object.keys(e.neu||{})){const v=this.vorschlag(lg);             // Klick auf "neu vertonen" = Freigabe, wie im alten Monitor
+        if(E.kf[lg]==null&&!(d.mandant=="somnio"&&v<=(E.regler.budget??d.regler.budget)))(e.kosten_freigeben=e.kosten_freigeben||{})[lg]=v;}
+      const k=Object.entries(e.kosten_freigeben||{});
+      if(k.length&&!confirm(`Lauf mit Kostenfreigabe: ${k.map(([lg,v])=>`${lg} bis ${this.usd(v)}`).join(", ")}. Weiter?`))return;
+      if(!Object.keys(e).length&&!confirm("Nichts geändert – 500 nur neu prüfen?"))return;}
+    if(E.startLg)e.sprache=[E.startLg];
+    speichern(e).then(ok=>{if(ok&&!trocken){this.E=this.leer();this.T={};this.auf=null;}});}
+});
+// MON["500"] richtet sich nach dem Werk; gezählt und zurückgesetzt (Werkwechsel) werden beide unter eigenem Namen
+MON["500 (alt)"]=MON["500"];MON["500 (neu)"]=M5N;
+Object.defineProperty(MON,"500",{enumerable:false,get(){return MON[M&&M.daten&&M.daten.neu?"500 (neu)":"500 (alt)"];}});
 MON["520"]={
   E:null,sel:null,fa:"",
   ART:{gekippt:["stopp","gekippt"],verdacht:["mensch","Verdacht"],ohne_fa:["mensch","ohne FA-Ränder"],angenommen:["frei","angenommen"]},
@@ -4156,7 +4307,7 @@ const SM={
     window.addEventListener("resize",()=>this.buf&&this.zeichnen());},
   geaendert(){return this.D&&this.gr.some((t,i)=>Math.abs(t-this.D.grenzen[i])>.001);},
   schliessen(){if(this.geaendert()&&!confirm("Änderungen verwerfen?"))return;this.stopp();this.o.style.display="none";this.buf=null;},
-  async speichern(){if(!this.geaendert()&&!confirm("Nichts geändert – Kanten trotzdem als 'von Hand' festschreiben?"))return;
+  async speichern(){if(this.D.neu&&!this.geaendert()){this.schliessen();return;}if(!this.geaendert()&&!confirm("Nichts geändert – Kanten trotzdem als 'von Hand' festschreiben?"))return;
     for(let i=1;i<this.gr.length;i++)if(this.gr[i]<this.gr[i-1]){alert("Kanten dürfen nicht fallen (Kante "+(i+1)+"); gleiche Kanten = stummer Satz");return;}
     this.stopp();const ok=await speichern({schnitt:{lg:this.D.lg,block:this.D.block,grenzen:this.gr}},"500");
     if(ok){this.D.grenzen=this.gr.slice();this.o.style.display="none";this.buf=null;}}

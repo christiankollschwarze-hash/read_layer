@@ -1,30 +1,32 @@
-"""STAGE 500 NEU — Audio-Produktion (Umbau 500/510/520/530 zu einer Stage, CK 14.12.2026) – ETAPPE 4: HOERSPIEL
+"""STAGE 500 NEU — Audio-Produktion (Umbau 500/510/520/530 zu einer Stage, CK 14.12.2026)
 
-Stand:        Die Hoerbuchspur steht bis zur Endfassung: Bloecke -> Synthese -> Tempo -> Wortzeiten -> Blockpruefung
-              (pipeline/produktion_fliessband.py, produktion_motoren.py) -> Satzschnitt -> Satzpruefung -> Lautheit je
-              Kapitel (pipeline/produktion_saetze.py). Schlechte Bloecke und Bloecke mit schlechten Saetzen gehen intern
-              zurueck. Danach die Hoerspielspur: Figurenstimmen (VC), nur diese Saetze erneut Wortzeiten, Pruefung
-              und Lautheit (pipeline/produktion_hoerspiel.py). Es fehlt die Wortbruecke (Etappe 5): Ein normaler Lauf
-              haelt deshalb VOR jeder Ausgabe an ("noch nicht gebaut"). Nur mit --bis wird wirklich vertont; das Gate bleibt auch dann Stopp.
+Funktion:     Sprechtext + Stimmen rein -> geschnittenes, geprueftes Audio mit Wortzeiten raus, je Audiosprache einzeln
+              lauffaehig (--sprache). Ein Gate, ein Monitor, ein Kostenlog.
               Werke laufen nur mit book.json audio_produktion "neu" hier durch; alle anderen nehmen bis Etappe 6 die
               Altkette 500 510 520 530.
-Funktion:     Sprechtext + Stimmen rein -> geschnittenes, geprueftes Audio mit Wortzeiten raus, je Audiosprache einzeln
-              lauffaehig (--sprache).
-Ablauf:       SCHRITTE (Reihenfolge = Ablauf). Jede Etappe traegt ihre Schritte in GEBAUT ein.
+Ablauf:       Bloecke bilden -> Kosten schaetzen und freigeben -> Synthese -> Tempo -> Wortzeiten (MMS_FA) -> Blockpruefung
+              (produktion_fliessband.py, produktion_motoren.py) -> Satzschnitt -> Satzpruefung -> Lautheit je Kapitel
+              (produktion_saetze.py) -> Hoerspiel: Figurenstimmen (VC), nur diese Saetze erneut Wortzeiten, Pruefung,
+              Lautheit (produktion_hoerspiel.py) -> Wortbruecke 340 <-> Wortzeiten (produktion_abschluss.py).
+              Schlechte Bloecke und Bloecke mit schlechten Saetzen gehen intern zurueck zur Synthese.
 Eingang:      work/400_regie.json, casting.json (410, freigegeben), 420_sprecher.json, 430_fish_regie.json (Fish),
-              340_wortalignment.json (Wortbruecke), book.json (Bestellung, produktion_regler).
+              340_wortalignment.json (Wortbruecke), book.json (Bestellung, produktion_regler),
+              work/500_korrekturen.json (Mensch: Annahmen, Wortzeiten, Schnittgrenzen; produktion_korrektur.py).
 Kosten:       Schaetzung (Synthese, Wortzeiten, VC, Whisper, je x PUFFER) vor dem ersten Aufruf; Freigabe wie bisher (Budget
               Somnio, --kosten-freigeben, config.KOSTEN_KLEINBETRAG_USD), sonst Stopp. Der Betrag gilt auch fuer interne
-              Wiederholungen. Kostenlog Stage 500, Teile synthese, fa, vc, pruefung.
+              Wiederholungen. Kostenlog Stage 500, Teile synthese, fa, vc, pruefung (usage_log.teile).
 Ausgabe:      siehe pipeline/produktion_vertrag.py (Schema config/schema/500_audio_produktion.schema.json):
               work/500_produktion_<lg>.json, 500_hoerliste.json, 500_korrekturen.json, 500_wortbruecke.json;
               fassungen/<lg>/audio|hoerspiel (roh), audio_final|hoerspiel_final (Endfassung).
 Gate:         Scope <lg>:<spur>. Vorgaenger nicht frei, Casting nicht freigegeben, Vertrag verletzt, Regler ungueltig,
-              Werkzeug fehlt, Satz ohne Endfassung, Schritt nicht gebaut -> Stopp. Schwellen (REGLER_STD) verfehlt oder
-              Rest auf der Hoerliste -> Mensch.
+              Werkzeug fehlt, Kosten nicht freigegeben, Fish antwortet mit anderem Modell, Mock im Live-Lauf, Satz ohne
+              Endfassung, Lauf nur --bis -> Stopp. Schwellen (REGLER_STD) verfehlt oder Rest auf der Hoerliste -> Mensch.
+              Hoerspiel und Verlagswerke gibt immer ein Mensch frei. Die Freigabe gilt bei gleichem ausgabe_hash.
 Regler:       book.json produktion_regler (REGLER_STD).
 Aufruf:       py -3.11 -m pipeline.s500_produktion <werk> [--sprache de] [--trocken] [--wer CK]
               [--bis blockpruefung|satzpruefung|vc|lautheit] [--kosten-freigeben de=1.20] [--neu de:<block- oder satz-id>]
+              Monitor (schreibt, dann Lauf): [--annehmen de:hoerbuch|hoerspiel|block:ID --grund TEXT]
+              [--zeit de:hoerbuch:ID:WORT=T0,T1] [--grenzen de:BLOCK=T,T,...] [--regler NAME=WERT|standard] [--fish-weg de=api]
 Exit: 0 auto, 2 Stopp, 3 Mensch, 1 Fehler.
 """
 import argparse
@@ -35,27 +37,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
 from pipeline import bestellung, fortschritt, gate, kette, mock, produktion_vertrag as V, status, usage_log
-from pipeline import produktion_fliessband as F, produktion_hoerspiel as H, produktion_motoren as M, produktion_saetze as S
+from pipeline import produktion_abschluss as A, produktion_fliessband as F, produktion_hoerspiel as H
+from pipeline import produktion_motoren as M, produktion_saetze as S
 
 STAGE = "500"
 
-# (Name, Etappe, nur Hoerspiel?, Klartext) in Ablaufreihenfolge
-SCHRITTE = (
-    ("bloecke", 2, False, "Bloecke bilden (alle Motoren)"),
-    ("kosten", 2, False, "Kostenschaetzung und Freigabe"),
-    ("synthese", 2, False, "Synthese"),
-    ("tempo", 2, False, "Tempo je Block"),
-    ("fa", 2, False, "Wortzeiten je Block (MMS_FA)"),
-    ("blockpruefung", 2, False, "Blockpruefung und Rueckgabe"),
-    ("satzschnitt", 3, False, "Satzschnitt"),
-    ("satzpruefung", 3, False, "Satzpruefung"),
-    ("vc", 4, True, "Figurenstimmen (VC), Wortzeiten und Pruefung dieser Saetze"),
-    ("lautheit", 3, False, "Lautheit je Kapitel"),
-    ("wortbruecke", 5, False, "Wortbruecke"),
-)
-# Namen fertiger Schritte; erst wenn alle gebaut sind, kann das Gate frei werden
-GEBAUT = {"bloecke", "kosten", "synthese", "tempo", "fa", "blockpruefung", "satzschnitt", "satzpruefung", "vc",
-          "lautheit"}
+TEILE = ("synthese", "fa", "vc", "pruefung")     # Kostenlog
 
 # Standardwerte = bisherige Werte aus 430, 500, 503, 520, 530 (Test vergleicht sie, solange die Altmodule da sind)
 REGLER_STD = {
@@ -128,11 +115,7 @@ def scope(lg, spur):
     return f"{lg}:{spur}"
 
 
-def fehlende_schritte(spur):
-    return [x for x in SCHRITTE if x[0] not in GEBAUT and (spur == "hoerspiel" or not x[2])]
-
-
-# ============================================================ Bloecke vertonen (Etappe 2)
+# ============================================================ Bloecke vertonen
 PUFFER = 1.15                    # Wiederholungen, wie 500/503
 BIS = ("blockpruefung", "satzpruefung", "vc", "lautheit")
 
@@ -239,7 +222,8 @@ def _saetze(werk, e, m, rg, motor, al, hoerer, tempo, grenze, lauf, korr, usd, m
 def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=None):
     """Alle Bloecke einer Sprache durch das Fliessband, danach Saetze und Lautheit (bis: vorher aufhoeren).
     -> {"stopp": Text|None, "kosten", "plan", "lauf", "offen", "saetze": Kennzahlen|None, "satz_offen", "kapitel",
-    "hoerspiel": None | {"stopp", "lauf", "saetze", "satz_offen", "kapitel"}}"""
+    "hoerspiel": None | {"stopp", "lauf", "saetze", "satz_offen", "kapitel"}, "kosten_ist": usage_log.teile, "manifest",
+    "motor", "je_block": F.planen}"""
     lg, m = e["sprache"], V.manifest_laden(werk, e["sprache"])
     tempo, mit_saetzen = F.tempo_fuer(e, rg), bis != "blockpruefung"
     mit_hs = "hoerspiel" in e["spuren"] and bis not in ("blockpruefung", "satzpruefung")
@@ -249,7 +233,8 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
     if mit_saetzen and not trocken:
         S.bewerten(e, m, rg, korr)                             # Annahmen und Regler gelten schon fuer den Plan
         H.bewerten(e, m, rg, korr)
-    plan = F.planen(e, m, rg, tempo, neu)
+    gut = S.bloecke_angenommen(e, m, korr)
+    plan = F.planen(e, m, rg, tempo, neu, gut)
     motor = M.motor_fuer(e, b, rg)
     zu_tun = [i for i, (w, _) in plan.items() if w in ("synthese", "zeiten")]
     hs = H.bedarf(e, m, rg, korr, set(zu_tun)) if mit_hs else None
@@ -259,7 +244,7 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
     hoerer = M.Hoerer(werk, lg, rg["sprache"]) if mit_saetzen and rg["sprache"] != "aus" else None
     ks = schaetzen(e, m, rg, motor, al, plan, hoerer, hs, tempo)
     r = {"stopp": None, "kosten": ks, "lauf": None, "offen": [], "saetze": None, "satz_offen": [], "kapitel": None,
-         "hoerspiel": None,
+         "hoerspiel": None, "manifest": m, "motor": motor, "je_block": plan, "kosten_ist": usage_log.teile(werk, STAGE, lg, TEILE),
          "plan": {w: sum(1 for x, _ in plan.values() if x == w) for w in ("synthese", "zeiten", "fertig", "hoerliste")}}
     if fremd := sorted(set(neu) - set(plan)):
         return {**r, "stopp": "Block unbekannt: " + ", ".join(fremd)}
@@ -298,7 +283,7 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
     finally:
         if zu_tun:
             fs.ende(ok=ok)
-    r["offen"] = F.hoerliste_schreiben(werk, e, m, r["lauf"]["hoerliste"])
+    r["offen"] = F.hoerliste_schreiben(werk, e, m, r["lauf"]["hoerliste"], gut)
     if r["lauf"]["abbruch"]:
         r["stopp"] = f"Abbruch, Fertiges ist gesichert: {r['lauf']['abbruch']}"
     elif mit_saetzen:
@@ -311,6 +296,8 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
         if mit_hs:
             frei_hs = None if grenze is None else grenze - r["lauf"]["ausgegeben"] + ks["hoerspiel"]
             r["hoerspiel"] = _hoerspiel(werk, e, m, rg, korr, al, hoerer, frei_hs, tempo, mit_pegel)
+    vorher, r["kosten_ist"] = r["kosten_ist"]["usd"], usage_log.teile(werk, STAGE, lg, TEILE)
+    r["kosten_ist"]["lauf"] = round(r["kosten_ist"]["usd"] - vorher, 4)
     return r
 
 
@@ -336,6 +323,7 @@ def _block_gate(g, r):
     """Ergebnis von bloecke_vertonen in das Gate einer Spur schreiben (beide Spuren teilen die Bloecke)."""
     l = r["lauf"]
     g.metrik("kosten", r["kosten"])
+    g.metrik("kosten_ist", r["kosten_ist"])
     g.metrik("bloecke", {**r["plan"], **({k: v for k, v in l.items() if k != "hoerliste"} if l else {})})
     g.pflicht("bloecke", not r["stopp"], ruecksprung=STAGE, text="Bloecke vertont" + (f" – {r['stopp']}" if r["stopp"] else ""))
     if l and not r["stopp"]:
@@ -396,7 +384,40 @@ def _satz_gate(g, r, rg):
                  text=f"Spitze je Kapitel ≤ {rg['peak_max']} dBTP" + (" – " + ", ".join(hoch[:5]) if hoch else ""))
 
 
+def _abschluss_gate(g, b, e, r, br, rg, spur):
+    """Wortbruecke, Mock, Ausgabe-Hash und Freigaberegel einer fertigen Spur. -> (Mensch immer?, Grund)"""
+    zu_wenig = []
+    if spur == "hoerbuch":                                     # die Anker sind beiden Spuren gemeinsam: einmal fragen
+        for z, q in A.anker(br, e["sprache"]):
+            if not g.min(f"anker_zeit_{z}", q, rg["anker_min"], ruecksprung="340"):
+                zu_wenig.append([z, q])
+        if not br["je_ziel"]:
+            g.hinweis("wortbruecke", True, text="Wortbruecke entfaellt (keine Anker aus 340)")
+    platzhalter = A.mock_saetze(e, r["manifest"], spur)
+    g.mock(len(platzhalter), platzhalter[:3])
+    h = A.ausgabe_hash(e, r["manifest"], spur, zu_wenig)
+    g.metrik("ausgabe_hash", h)
+    g.pflicht("ausgabe", bool(h), ruecksprung=STAGE, text="Endfassung vollstaendig")
+    if g.freigabe(h):
+        return False, None
+    if b.mandant_art == "verlag":
+        return True, "Verlagswerk: Freigabe immer durch einen Menschen"
+    return spur == "hoerspiel", "Hoerspiel: Figurenstimmen anhoeren und freigeben (Monitor 500)"
+
+
 # ============================================================ Lauf
+def eingang(werk, b, lg, rg, d340=None):
+    """-> (Eingang | None, [Fehler], Ruecksprung)"""
+    try:
+        e = V.eingang(werk, b, lg, rg["motor"].get(lg), rg["block_min"], rg["block_max"])
+    except V.VertragsFehler as x:
+        return None, [str(x)], x.ruecksprung
+    fe, rs = V.eingang_fehler(e), "400" if not e["saetze"] else "430" if e["motor"]["engine"] == "fish" else "420"
+    if not fe and (ab := A.text_340(A.anker_340(werk) if d340 is None else d340, e)):
+        fe, rs = [f"Lesetext 400 weicht in {len(ab)} Saetzen von 340 ab: " + ", ".join(ab[:3])], "400"
+    return e, fe, rs
+
+
 def _vorpruefung(g, werk, b, rg, trocken):
     """Was fuer alle Sprachen gilt. -> bool"""
     from pipeline import s410_casting as s410
@@ -423,7 +444,7 @@ def _vorpruefung(g, werk, b, rg, trocken):
 
 def run(werk, wer=None, sprachen=None, trocken=False, bis=None, kosten_freigeben=None, neu=()):
     """-> [Gate]. Sprachen ausserhalb der Auswahl behalten ihren Stand; nie gelaufene bleiben 'offen'.
-    bis: gebaute Schritte bis dahin wirklich ausfuehren, obwohl spaetere noch fehlen (Gate bleibt Stopp)."""
+    bis: nach diesem Schritt aufhoeren (Gate bleibt Stopp)."""
     if bis not in (None, *BIS):
         raise ValueError(f"--bis {bis}: moeglich sind {', '.join(BIS)}")
     wer = wer or "pipeline"
@@ -440,7 +461,7 @@ def run(werk, wer=None, sprachen=None, trocken=False, bis=None, kosten_freigeben
         g.entscheide(schreiben=not trocken)
         return [g]
 
-    gates, eingaenge, bloecke = [], {}, {}
+    gates, eingaenge, bloecke, bruecken, d340 = [], {}, {}, {}, A.anker_340(werk)
     teile = {} if trocken else (status.laden(werk)["stages"].get(STAGE) or {}).get("teile") or {}
     for lg, spur in alle:
         sc = scope(lg, spur)
@@ -451,44 +472,108 @@ def run(werk, wer=None, sprachen=None, trocken=False, bis=None, kosten_freigeben
             continue
         g = gate.Gate(werk, STAGE, scope=sc, ruecksprung=STAGE, wer=wer)
         if lg not in eingaenge:
-            try:
-                e = V.eingang(werk, b, lg, rg["motor"].get(lg), rg["block_min"], rg["block_max"])
-                eingaenge[lg] = (e, V.eingang_fehler(e), "400" if not e["saetze"] else
-                                 ("430" if e["motor"]["engine"] == "fish" else "420"))
-            except V.VertragsFehler as x:
-                eingaenge[lg] = (None, [str(x)], x.ruecksprung)
+            eingaenge[lg] = eingang(werk, b, lg, rg, d340)
         e, fe, rs = eingaenge[lg]
         g.pflicht("eingang", not fe, ruecksprung=rs,
                   text="Eingang erfuellt den Vertrag" + (" – " + "; ".join(fe) if fe else ""))
+        immer, grund, g.lauf = False, None, None
         if e and not fe:
             g.metrik("eingang", {"motor": e["motor"], "saetze": len(e["saetze"]), "bloecke": len(e["bloecke"]),
                                  "bloecke_quelle": e["bloecke_quelle"], "hoerspiel_saetze": len(V.hoerspiel_saetze(e)),
                                  "zeichen": sum(len(s["gesprochen"]) for s in e["saetze"])})
-            fehlt = fehlende_schritte(spur)
-            if bis or trocken or not fehlt:            # sonst: nichts ausgeben, was danach nicht weiterkommt
-                if lg not in bloecke:
-                    bloecke[lg] = bloecke_vertonen(werk, b, e, rg, wer, kosten_freigeben, trocken,
-                                                   [x.split(":", 1)[1] for x in neu if x.startswith(lg + ":")], bis)
-                _block_gate(g, bloecke[lg])
-                if spur == "hoerbuch" and bloecke[lg].get("saetze"):
-                    _satz_gate(g, bloecke[lg], rg)
-                if spur == "hoerspiel" and bloecke[lg].get("hoerspiel"):
-                    _hoerspiel_gate(g, bloecke[lg]["hoerspiel"], rg)
-            g.pflicht("gebaut", not fehlt, text="Neue Audio-Produktion vollstaendig" + (
-                " – noch nicht gebaut: " + ", ".join(f"{t} (Etappe {n})" for _, n, _, t in fehlt) if fehlt else ""))
-        g.entscheide(schreiben=not trocken)
+            if lg not in bloecke:
+                bloecke[lg] = bloecke_vertonen(werk, b, e, rg, wer, kosten_freigeben, trocken,
+                                               [x.split(":", 1)[1] for x in neu if x.startswith(lg + ":")], bis)
+            r = bloecke[lg]
+            g.lauf = (e, r)                                    # fuer den Monitor
+            _block_gate(g, r)
+            if spur == "hoerbuch" and r["saetze"]:
+                _satz_gate(g, r, rg)
+            if spur == "hoerspiel" and r["hoerspiel"]:
+                _hoerspiel_gate(g, r["hoerspiel"], rg)
+            g.pflicht("vollstaendig", not bis, text="Lauf bis zum Ende" + (f" – nur bis {bis} (--bis)" if bis else ""))
+            if not trocken and not any(p["bei_fehler"] == "stopp" for p in g.fehler()):
+                if lg not in bruecken:
+                    bruecken[lg] = A.wortbruecke(werk, b, rg, d340)
+                immer, grund = _abschluss_gate(g, b, e, r, bruecken[lg], rg, spur)
+        g.entscheide(mensch_immer=immer, mensch_grund=grund, schreiben=not trocken)
         gates.append(g)
     return gates
 
 
+def _nach(x, schalter, teile):
+    """'a:b:c=WERT' -> ([a, b, c], 'WERT'); der letzte Teil darf ':' enthalten."""
+    links, gl, rechts = x.partition("=")
+    t = links.split(":", teile - 1)
+    if not gl or len(t) != teile or not all(t):
+        raise ValueError(f"{schalter} {x!r}: Form stimmt nicht")
+    return t, rechts
+
+
+def _wert(name, text):
+    if text == "standard":
+        return None
+    if text in ("true", "false"):
+        return text == "true"
+    try:
+        return int(text) if text.lstrip("-").isdigit() else float(text)
+    except ValueError:
+        return text
+
+
+def eingreifen(werk, a, wer):
+    """Schreibt, was Monitor oder CLI mitgeben (Regler, Annahmen, Wortzeiten, Grenzen). -> etwas geschrieben?"""
+    from pipeline import produktion_korrektur as KO, s080_mandant
+    schreibt = bool(a.regler or a.fish_weg or a.annehmen or a.zeit or a.grenzen)
+    if (schreibt or a.kosten_freigeben) and not a.trocken:
+        s080_mandant.darf(werk, "entscheiden", wer)
+    if not schreibt:
+        return False
+    if a.trocken:
+        raise ValueError("Korrekturen und Regler werden sofort geschrieben – nicht mit --trocken")
+    if a.regler:
+        KO.regler(werk, {k: _wert(k, v) for (k,), v in (_nach(x, "--regler", 1) for x in a.regler)})
+    if a.fish_weg:
+        from pipeline import s500_vertonung_gemini as s500
+        s500.fish_weg_setzen(werk, a.fish_weg, wer)
+    je = {}
+    for x in a.annehmen:
+        t = x.split(":", 2)
+        if len(t) != 3 or t[1] not in (*V.SPUREN, "block"):
+            raise ValueError(f"--annehmen {x!r}: Form LG:hoerbuch|hoerspiel|block:ID")
+        je.setdefault((t[0], t[1]), []).append(t[2])
+    for (lg, spur), ids in je.items():
+        KO.annehmen(werk, lg, spur, ids, wer, a.grund)
+    zeiten = {}
+    for (lg, spur, tid, i), v in (_nach(x, "--zeit", 4) for x in a.zeit):
+        t0, t1 = v.split(",")
+        zeiten.setdefault((lg, spur, tid), {})[int(i)] = (float(t0), float(t1))
+    for (lg, spur, tid), z in zeiten.items():
+        KO.wortzeiten(werk, lg, spur, tid, z, wer)
+    if a.grenzen:
+        b = bestellung.lesen(werk)
+        for (lg, block), v in (_nach(x, "--grenzen", 2) for x in a.grenzen):
+            e, fe, _ = eingang(werk, b, lg, regler(b.roh))
+            if fe:
+                raise ValueError(f"{lg}: {fe[0]}")
+            KO.grenzen(werk, e, block, v.split(","), wer)
+    return True
+
+
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Stage 500 Audio-Produktion (neu, Etappe 4)")
+    ap = argparse.ArgumentParser(description="Stage 500 Audio-Produktion (neu)")
     ap.add_argument("werk")
     ap.add_argument("--sprache", action="append", metavar="LG", help="nur diese Audiosprache(n)")
     ap.add_argument("--trocken", action="store_true", help="nur pruefen und Kosten schaetzen, nichts schreiben")
-    ap.add_argument("--bis", choices=BIS, help="gebaute Schritte ausfuehren, obwohl spaetere fehlen (KOSTET)")
+    ap.add_argument("--bis", choices=BIS, help="nach diesem Schritt aufhoeren (KOSTET, Gate bleibt Stopp)")
     ap.add_argument("--kosten-freigeben", action="append", metavar="[LG=]USD", help="Freigabe und Obergrenze je Sprache")
     ap.add_argument("--neu", action="append", default=[], metavar="LG:ID", help="diesen Block (oder den Block dieses Satzes) neu vertonen")
+    ap.add_argument("--annehmen", action="append", default=[], metavar="LG:SPUR:ID", help="Befund annehmen (SPUR auch 'block')")
+    ap.add_argument("--grund", help="Pflicht bei --annehmen")
+    ap.add_argument("--zeit", action="append", default=[], metavar="LG:SPUR:ID:WORT=T0,T1", help="Wortzeit von Hand")
+    ap.add_argument("--grenzen", action="append", default=[], metavar="LG:BLOCK=T,T,...", help="alle Schnittgrenzen des Blocks")
+    ap.add_argument("--regler", action="append", default=[], metavar="NAME=WERT", help="Regler in book.json ('standard' = zuruecksetzen)")
+    ap.add_argument("--fish-weg", action="append", metavar="[LG=]api|modal|auto")
     ap.add_argument("--wer")
     a = ap.parse_args(argv)
     try:
@@ -496,8 +581,9 @@ def main(argv=None):
         for x in a.kosten_freigeben or ():
             k, _, v = x.rpartition("=")
             kf[k or "*"] = float(v.replace(",", "."))
+        eingreifen(a.werk, a, a.wer or "pipeline")
         gates = run(a.werk, a.wer, a.sprache, a.trocken, a.bis, kf or None, a.neu)
-    except (OSError, ValueError, RuntimeError) as e:
+    except (OSError, ValueError, RuntimeError) as e:        # PermissionError ist ein OSError
         print(f"[500] Fehler: {e}")
         return 1
     for g in gates:

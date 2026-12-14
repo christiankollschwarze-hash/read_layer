@@ -137,15 +137,16 @@ def zeiten_hash(aufnahme_hash, block, tempo):
     return manifest.hash_obj({"v": ZEITEN_VERSION, "d": aufnahme_hash, "t": block["abschnitte"], "tempo": tempo})
 
 
-def satz_hash(e, satz, spur, aufnahme, tempo, rg, korrektur=None):
+def satz_hash(e, satz, spur, aufnahme, tempo, rg):
     """Endfassung eines Satzes vor der Lautheit. aufnahme: Hash aus Blockaufnahme und ihren Wortzeiten (eine Wiederholung
-    hat denselben block_hash, aber anderen Klang). Figurenstimmen zaehlen nur in der Hoerspielspur."""
+    hat denselben block_hash, aber anderen Klang). Figurenstimmen zaehlen nur in der Hoerspielspur. Wortzeiten von Hand
+    zaehlen nicht: sie aendern den Klang nicht (produktion_saetze.satz_bewerten setzt sie ein)."""
     figuren = {}
     if spur == "hoerspiel":
         figuren = {s["fig"]: e["stimmen"]["figuren"].get(s["fig"]) for s in satz["spannen"] if s["fig"] != ERZ}
     return manifest.hash_obj({"v": VERSION, "b": aufnahme, "l": satz["lesetext"], "g": satz["gesprochen"],
                               "a": satz["abbildung"], "sp": satz["spannen"], "tempo": tempo, "f": figuren,
-                              "r": _auswahl(rg, SCHNITT_REGLER + (VC_REGLER if spur == "hoerspiel" else ())), **({"k": korrektur} if korrektur else {})})
+                              "r": _auswahl(rg, SCHNITT_REGLER + (VC_REGLER if spur == "hoerspiel" else ()))})
 
 
 def kapitel_hash(satz_hashes, rg):

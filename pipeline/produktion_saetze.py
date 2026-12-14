@@ -75,7 +75,12 @@ def _gilt(k, x):
 
 
 def angenommen(korr, lg, spur, tid, x):
+    """spur 'block': Annahme eines ganzen Blocks (tid = Block-id)."""
     return _gilt(korr["annahmen"].get(f"{lg}/{spur}/{tid}"), x)
+
+
+def bloecke_angenommen(e, m, korr):
+    return {b["id"] for b in e["bloecke"] if angenommen(korr, e["sprache"], "block", b["id"], m.get(f"block/{b['id']}") or {})}
 
 
 # ============================================================ Schnitt
@@ -170,6 +175,18 @@ def abschnitte(snd, sr, pegel, lage, spannen, fenster, hand=None):
     return kanten.spannen(spannen, 0.0, round(dauer, 3), g), laut
 
 
+def schnittstellen(x, sr, pegel, fenster, hand=None):
+    """[s] zwischen je zwei Nachbarn (Fenster lueckenlos gefuellt); hand: von Hand gesetzte, soweit vorhanden."""
+    dauer, g = len(x) / sr, [0.0]
+    for k in range(len(fenster) - 1):
+        if hand and k < len(hand):
+            m = min(max(hand[k], 0.0), dauer)
+        else:
+            m = K._schnitt(x, sr, pegel, fenster[k][1], fenster[k + 1][0])
+        g.append(max(m, g[-1]))
+    return g[1:]
+
+
 def lagen(x, sr, fenster, vor, nach, hand=None):
     """Schnittlagen der Saetze eines Blocks. fenster [(t0, t1) | None] je Satz in Sprechreihenfolge (s);
     hand: Schnittstellen von Hand (je Satzpaar). -> [{a, b, rand, klang, kante}] (s; kante = Pegel vorn/hinten in dB, wenn
@@ -178,13 +195,8 @@ def lagen(x, sr, fenster, vor, nach, hand=None):
         raise ValueError(f"Block mit {sr} Hz statt {K.SR}")
     fenster = _ohne_worte(x, list(fenster))
     von_hand = lambda k: bool(hand) and k < len(hand)
-    pegel, n, dauer, g, out = K._pegel(x), len(fenster), len(x) / sr, [0.0], []
-    for k in range(n - 1):
-        if von_hand(k):
-            m = min(max(hand[k], 0.0), dauer)
-        else:
-            m = K._schnitt(x, sr, pegel, fenster[k][1], fenster[k + 1][0])
-        g.append(max(m, g[-1]))
+    pegel, n, dauer, out = K._pegel(x), len(fenster), len(x) / sr, []
+    g = [0.0] + schnittstellen(x, sr, pegel, fenster, hand)
     laut = [None] + [_im_klang(pegel, m) for m in g[1:]] + [None]
     g.append(dauer)
     hoerbar = _hoerbar(x)
@@ -263,8 +275,8 @@ def _aufnahme(x, hand):
     return manifest.hash_obj({"b": x["eingang"], "z": x["zeiten"]["eingang"], "g": hand})
 
 
-def _block_schneiden(e, m, b, x, saetze, hand, rg, ersatz, hand_satz):
-    """Rechnet und schreibt die Clips eines Blocks. -> {tid: Felder}"""
+def _block_lesen(m, b, x, saetze):
+    """-> (Samples, Rate, Wortliste des Blocks, reihe [tid], worte {tid: [(Lautwort, t0, t1, guete)]}, fenster je tid)"""
     zu = {s["id"]: t["id"] for t in saetze for s in t["spannen"]}
     with open(m._abs(x["zeiten"]["datei"]), encoding="utf-8") as f:
         ww = json.load(f)["woerter"]
@@ -281,17 +293,69 @@ def _block_schneiden(e, m, b, x, saetze, hand, rg, ersatz, hand_satz):
         z = [w for w in worte[t] if w[1] is not None]
         fenster.append((z[0][1], max(w[2] for w in z)) if z else None)
     snd, sr = M.lesen(m._abs(x["klang"] or x["datei"]))
+    return snd, sr, ww, reihe, worte, fenster
+
+
+def _abschnitt_fenster(s, ww):
+    """Zeitspanne (t0, t1) | None je Redeabschnitt eines Satzes, aus den Wortzeiten des Blocks."""
+    f = []
+    for sp in s["spannen"]:
+        z = [(v["t0"], v["t1"]) for v in ww if v["id"] == sp["id"] and v["t0"] is not None]
+        f.append((z[0][0], max(q[1] for q in z)) if z else None)
+    return f
+
+
+def _hand(korr, lg, b, x, saetze):
+    """(Satzgrenzen | None, {tid: Abschnittsgrenzen}) von Hand, soweit sie fuer genau diese Aufnahme gelten."""
+    ein = x["zeiten"]["eingang"]
+    k = korr["schnitt"].get(f"{lg}/{b['id']}")
+    return (k["grenzen"] if k and k["eingang"] == ein else None,
+            {s["id"]: k["grenzen"] for s in saetze if (k := korr["abschnitte"].get(f"{lg}/{s['id']}")) and k["eingang"] == ein})
+
+
+def grenzen_zeigen(e, m, block, korr):
+    """Schnitt-Monitor: alle Grenzen eines Blocks in Sprechreihenfolge (Satzgrenzen und Redeabschnitte im Satz), Sekunden
+    im Block. -> {"stuecke": [{id, tid, fig, text}], "auto": [s], "grenzen": [s], "woerter": [{w, a, b}], "datei",
+    "eingang", "hand": {"schnitt": bool, "abschnitte": [tid]}}"""
+    b = next((b for b in e["bloecke"] if b["id"] == block), None)
+    x = m.get(f"block/{block}") if b else None
+    if not x or not x.get("zeiten"):
+        raise ValueError(f"Block {block} ({e['sprache']}) ist noch nicht ausgerichtet")
+    ids = set(b["ids"])
+    saetze = [s for s in e["saetze"] if s["spannen"][0]["id"] in ids]
+    snd, sr, ww, reihe, _, fenster = _block_lesen(m, b, x, saetze)
+    hand, hand_satz = _hand(korr, e["sprache"], b, x, saetze)
+    pegel, je, fenster = K._pegel(snd), {s["id"]: s for s in saetze}, _ohne_worte(snd, fenster)
+    voll = {"a": 0.0, "b": len(snd) / sr}
+
+    def linie(hs, ha):
+        aussen, out = schnittstellen(snd, sr, pegel, fenster, hs), []
+        for k, t in enumerate(reihe):
+            if t in je and len(je[t]["spannen"]) > 1:
+                o = {"a": aussen[k - 1] if k else 0.0, "b": aussen[k] if k < len(aussen) else voll["b"]}
+                sp, _ = abschnitte(snd, sr, pegel, o, je[t]["spannen"], _abschnitt_fenster(je[t], ww), ha.get(t))
+                out += [o["a"] + y["b"] for y in sp[:-1]]
+            out += aussen[k:k + 1]
+        return [round(v, 3) for v in out]
+    text, stuecke = {a["id"]: a["text"] for a in b["abschnitte"]}, []
+    for t in reihe:
+        for y in je[t]["spannen"] if t in je else [{"id": t[1:], "fig": V.ERZ}]:
+            stuecke.append({"id": y["id"], "tid": t, "fig": y["fig"], "text": text.get(y["id"], "")})
+    return {"stuecke": stuecke, "auto": linie(None, {}), "grenzen": linie(hand, hand_satz), "datei": x["klang"] or x["datei"],
+            "woerter": [{"w": w["w"], "a": w["t0"], "b": w["t1"]} for w in ww if w["t0"] is not None],
+            "eingang": x["zeiten"]["eingang"], "hand": {"schnitt": hand is not None, "abschnitte": sorted(hand_satz)}}
+
+
+def _block_schneiden(e, m, b, x, saetze, hand, rg, ersatz, hand_satz):
+    """Rechnet und schreibt die Clips eines Blocks. -> {tid: Felder}"""
+    snd, sr, ww, reihe, worte, fenster = _block_lesen(m, b, x, saetze)
     lage = dict(zip(reihe, lagen(snd, sr, fenster, rg["vor"], rg["nach"], hand)))
     out, ziel = {}, V.roh_dir(e["werk"], e["sprache"], "hoerbuch")
     os.makedirs(ziel, exist_ok=True)
     pegel = K._pegel(snd)
     for s in saetze:
         o, w = lage[s["id"]], worte[s["id"]]
-        f = []
-        for sp in s["spannen"]:
-            z = [(v["t0"], v["t1"]) for v in ww if v["id"] == sp["id"] and v["t0"] is not None]
-            f.append((z[0][0], max(q[1] for q in z)) if z else None)
-        sp, laut = abschnitte(snd, sr, pegel, o, s["spannen"], f, hand_satz.get(s["id"]))
+        sp, laut = abschnitte(snd, sr, pegel, o, s["spannen"], _abschnitt_fenster(s, ww), hand_satz.get(s["id"]))
         felder = satz_felder(s, w, o, snd, sr, os.path.join(ziel, s["id"] + ".wav"), ersatz, rg, m)
         felder["messung"]["kante_innen"] = laut
         out[s["id"]] = {**felder, "spannen": sp}
@@ -333,13 +397,9 @@ def schneiden(e, m, rg, korr):
             for s in saetze:
                 m.entfernen(f"hoerbuch/{s['id']}")
             continue
-        hand_satz = {s["id"]: k["grenzen"] for s in saetze if (k := korr["abschnitte"].get(f"{lg}/{s['id']}"))
-                     and k["eingang"] == x["zeiten"]["eingang"]}
-        k = korr["schnitt"].get(f"{lg}/{b['id']}")
-        hand = k["grenzen"] if k and k["eingang"] == x["zeiten"]["eingang"] else None
+        hand, hand_satz = _hand(korr, lg, b, x, saetze)
         auf = _aufnahme(x, hand)
-        soll = {s["id"]: manifest.hash_obj([V.satz_hash(e, s, "hoerbuch", auf, x["tempo"], rg,
-                                                        korr["wortzeiten"].get(f"{lg}/hoerbuch/{s['id']}")), hand_satz.get(s["id"])])
+        soll = {s["id"]: manifest.hash_obj([V.satz_hash(e, s, "hoerbuch", auf, x["tempo"], rg), hand_satz.get(s["id"])])
                 for s in saetze}
         ist = {t: m.get(f"hoerbuch/{t}") or {} for t in soll}
         if any(ist[t].get("eingang") != h or not _roh_aktuell(m, ist[t]) for t, h in soll.items()):
@@ -462,11 +522,14 @@ def befund(satz, x, rg):
 
 
 def satz_bewerten(s, x, lg, spur, rg, korr, m):
-    """Wortzeiten von Hand, Sprachstufe und Befund eines Satzes aus seinen Messwerten."""
+    """Wortzeiten von Hand, Sprachstufe und Befund eines Satzes aus seinen Messwerten. Die gemessenen Zeiten bleiben in
+    'woerter_fa' stehen; faellt die Korrektur weg, gelten sie wieder."""
+    x["woerter"] = x.pop("woerter_fa", x["woerter"])
     k = korr["wortzeiten"].get(f"{lg}/{spur}/{s['id']}")
     if _gilt(k, x):
         hand = {int(i): z for i, z in k["woerter"].items()}
-        x["woerter"] = sorted([w for w in x["woerter"] if w["i"] not in hand]
+        x["woerter_fa"] = x["woerter"]
+        x["woerter"] = sorted([w for w in x["woerter_fa"] if w["i"] not in hand]
                               + [{"i": i, "t0": z[0], "t1": z[1], "manuell": True} for i, z in hand.items()],
                               key=lambda w: w["i"])
     if x.get("sprache"):

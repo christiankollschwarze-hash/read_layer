@@ -176,14 +176,19 @@ class Ablauf(Basis):
         self.assertEqual(V.form_fehler("hoerliste", d), [])
         self.assertEqual([(x["art"], x["id"], x["stand"]) for x in offen], [("block", self.A, "offen")])
         # Neulauf kostet nichts; eine Annahme ueberlebt ihn, solange die Aufnahme dieselbe ist
-        d["eintraege"][0]["stand"] = "angenommen"
-        self.schreib("500_hoerliste.json", d)
+        from pipeline import produktion_korrektur as KO, produktion_saetze as SZ
+        KO.annehmen("w", "de", "block", [self.A], "CK", "klingt gut")
         r, m = self.band(Sprecher())
         self.assertEqual((r["synthesen"], list(r["hoerliste"])), (0, [self.A]))
-        self.assertEqual(F.hoerliste_schreiben("w", e, m, r["hoerliste"]), [])
+        gut = SZ.bloecke_angenommen(e, m, SZ.korrekturen("w"))
+        self.assertEqual(F.hoerliste_schreiben("w", e, m, r["hoerliste"], gut), [])
+        # auch mit freien Versuchen (z. B. nach einer Bremse) wird ein angenommener Block nicht noch einmal bezahlt
+        rg = {**self.rg, "versuche": 3}
+        self.assertEqual([F.planen(e, m, rg, 1.0, (), g)[self.A][0] for g in ((), gut)], ["synthese", "hoerliste"])
         # ausdruecklich neu -> Hoerliste leer
         r, m = self.band(Sprecher(), neu=[self.A])
         self.assertEqual((r["synthesen"], r["hoerliste"]), (1, {}))
+        self.assertEqual(SZ.bloecke_angenommen(e, m, SZ.korrekturen("w")), set())      # galt nur fuer die alte Aufnahme
         F.hoerliste_schreiben("w", e, m, r["hoerliste"])
         with open(V.hoerliste_pfad("w"), encoding="utf-8") as fh:
             self.assertEqual(json.load(fh)["eintraege"], [])
@@ -449,11 +454,11 @@ class Stage(Basis):
                 mock.patch.object(M, "Hoerer", lambda *a: Lauscher()), contextlib.redirect_stdout(io.StringIO()):
             return {g.scope: {**g.ergebnis, "metriken": g.metriken} for g in P.run("w", wer="test", **kw)}
 
-    def test_normaler_lauf_gibt_nichts_aus(self):
-        mo = Sprecher()
-        e = self.lauf(mo)
-        self.assertEqual(mo.verlauf, [])                                   # Wortbruecke fehlt -> vorher Halt
-        self.assertIn("noch nicht gebaut", e["de:hoerbuch"]["gruende"][0])
+    def test_modell_rueckfall_ist_stopp(self):
+        self.werk(produkte=HOERBUCH)
+        e = self.lauf(Sprecher(fehler={(self.A, 0): "rueckfall"}))["de:hoerbuch"]
+        self.assertEqual(e["ergebnis"], "stopp")
+        self.assertIn("ModellRueckfall", e["gruende"][0])
 
     def test_trocken_schaetzt_nur(self):
         mo = Sprecher()
@@ -470,14 +475,13 @@ class Stage(Basis):
         self.assertEqual(len([v for v in mo.verlauf if v[0] == "sprechen"]), 2)      # beide Spuren teilen die Bloecke
         for sc in ("de:hoerbuch", "de:hoerspiel"):
             self.assertEqual(e[sc]["metriken"]["bloecke"]["fertig"], 2)
-            self.assertEqual(e[sc]["ergebnis"], "stopp")                   # Wortbruecke fehlt weiter
+            self.assertEqual(e[sc]["ergebnis"], "stopp")                   # nur ein Teil des Wegs
         with self.assertRaises(ValueError):
             self.lauf(mo, bis="wortbruecke")
 
     def test_hoerliste_ist_menschensache(self):
-        with mock.patch.object(P, "GEBAUT", {x[0] for x in P.SCHRITTE}):
-            self.werk(produkte=HOERBUCH)
-            e = self.lauf(Sprecher(fehler={(self.A, "*"): "fehlt"}), sprachen=["de"])
+        self.werk(produkte=HOERBUCH)
+        e = self.lauf(Sprecher(fehler={(self.A, "*"): "fehlt"}), sprachen=["de"])
         self.assertEqual(e["de:hoerbuch"]["ergebnis"], "mensch")
         self.assertIn(self.A, " ".join(e["de:hoerbuch"]["gruende"]))
 

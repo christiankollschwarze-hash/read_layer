@@ -178,8 +178,9 @@ def _note(x):
 
 
 # ============================================================ Plan
-def planen(e, m, rg, tempo, neu=()):
-    """{block-id: (was, versuch)} mit was = synthese | zeiten | hoerliste | fertig."""
+def planen(e, m, rg, tempo, neu=(), angenommen=()):
+    """{block-id: (was, versuch)} mit was = synthese | zeiten | hoerliste | fertig. angenommen: Bloecke, deren Befund ein
+    Mensch angenommen hat; sie werden nicht noch einmal vertont."""
     out, max_n = {}, 1 + int(rg["versuche"])
     for b in e["bloecke"]:
         k = f"block/{b['id']}"
@@ -197,7 +198,7 @@ def planen(e, m, rg, tempo, neu=()):
         elif not befund(x["messung"], rg):                     # Block gut, einzelne Saetze nicht: Rest steht als Satz auf der Liste
             out[b["id"]] = ("synthese" if x["versuche"] < max_n else "fertig", x["versuche"])
         else:
-            out[b["id"]] = ("synthese" if x["versuche"] < max_n else "hoerliste", x["versuche"])
+            out[b["id"]] = ("synthese" if x["versuche"] < max_n and b["id"] not in angenommen else "hoerliste", x["versuche"])
     return out
 
 
@@ -452,24 +453,23 @@ def aufraeumen(m, e):
 
 
 # ============================================================ Hoerliste
-def hoerliste_schreiben(werk, e, m, hoer):
-    """Blockeintraege dieser Sprache ersetzen, alles andere bleibt. Eine Annahme gilt, solange die Aufnahme dieselbe ist."""
+def hoerliste_schreiben(werk, e, m, hoer, angenommen=()):
+    """Blockeintraege dieser Sprache ersetzen, alles andere bleibt. angenommen: ids laut 500_korrekturen.json."""
     pfad, lg = V.hoerliste_pfad(werk), e["sprache"]
     d = {"schema": 1, "werk": werk, "eintraege": []}
     if os.path.exists(pfad):
         with open(pfad, encoding="utf-8") as f:
             d = json.load(f)
-    alt = {x["id"]: x for x in d["eintraege"] if x["art"] == "block" and x["sprache"] == lg}
+    alt = any(x["art"] == "block" and x["sprache"] == lg for x in d["eintraege"])
     neu = []
     for b in e["bloecke"]:
         if b["id"] not in hoer:
             continue
         x = m.get(f"block/{b['id']}") or {}
-        v, h = alt.get(b["id"]) or {}, x.get("datei_hash")
         neu.append({"art": "block", "sprache": lg, "spur": "hoerbuch", "id": b["id"], "block": b["id"],
                     "befund": list(hoer[b["id"]]), "text": " ".join(a["text"] for a in b["abschnitte"]),
-                    "roh": x.get("klang") or x.get("datei"), "datei_hash": h, "versuche": x.get("versuche", 0),
-                    "stand": "angenommen" if h and v.get("datei_hash") == h and v.get("stand") == "angenommen" else "offen"})
+                    "roh": x.get("klang") or x.get("datei"), "datei_hash": x.get("datei_hash"), "versuche": x.get("versuche", 0),
+                    "stand": "angenommen" if b["id"] in angenommen else "offen"})
     d["eintraege"] = [x for x in d["eintraege"] if not (x["art"] == "block" and x["sprache"] == lg)] + neu
     d["stand"] = manifest.jetzt()
     if neu or alt:

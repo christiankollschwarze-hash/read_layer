@@ -344,6 +344,21 @@ def summe(book_id, stage=None):
     return out
 
 
+def teile(book_id, stage, sprache, nur):
+    """Ist-Kosten einer Stage je Teil fuer eine Sprache: {teil: {usd, aufrufe, gpu_s, ohne_preis}} + "usd" gesamt.
+    nur: Namen der Teile (andere Zeilen der Stage, z. B. aus der Altkette, zaehlen nicht)."""
+    out = {t: {"usd": 0.0, "aufrufe": 0, "gpu_s": 0.0, "ohne_preis": 0} for t in nur}
+    for r in zeilen(book_id):
+        d = out.get(r.get("teil"))
+        if r["stage"] != str(stage) or r.get("sprache") != sprache or d is None:
+            continue
+        d["aufrufe"] += 1
+        d["gpu_s"] = round(d["gpu_s"] + (r.get("gpu_s") or 0), 1)
+        d["usd"] = round(d["usd"] + (r.get("usd") or 0), 6)
+        d["ohne_preis"] += r.get("usd") is None
+    return {**out, "usd": round(sum(d["usd"] for d in out.values()), 4)}
+
+
 def _alle_werke():
     import glob
     cfg = _config()

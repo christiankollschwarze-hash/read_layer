@@ -26,6 +26,7 @@ from test_s500_saetze import H1, KIPP, Lauscher, S1, S2, SatzOhr, SatzSprecher, 
 from test_s500_saetze import Basis as _Basis
 
 SR = M.SR
+FREIGABE = "Hoerspiel: Figurenstimmen anhoeren und freigeben (Monitor 500)"
 FIG, BEGL = "c001_00002_s_00", "c001_00002_s_01"               # "Ich gehe jetzt heim," (Alice) / " sagte Alice."
 
 
@@ -120,7 +121,8 @@ class Basis(_Basis):
         return gates
 
     def ergebnis(self, gates):
-        return tuple(g.ergebnis["ergebnis"] for g in gates)
+        """Urteil je Spur; 'freigabe' = alles gut, es fehlt nur die Freigabe, die beim Hoerspiel immer ein Mensch gibt."""
+        return tuple("freigabe" if g.ergebnis["gruende"] == [FREIGABE] else g.ergebnis["ergebnis"] for g in gates)
 
     def hs(self, t=S1):
         return self.m.get(f"hoerspiel/{t}")
@@ -142,7 +144,7 @@ class Basis(_Basis):
 class Durchlauf(Basis):
     def test_figur_bekommt_ihre_stimme(self):
         gates = self.lauf()
-        self.assertEqual(self.ergebnis(gates), ("auto", "auto"), gates[1].bericht())
+        self.assertEqual(self.ergebnis(gates), ("auto", "freigabe"), gates[1].bericht())
         self.assertEqual(V.manifest_fehler(self.m.d, self.eingang()), [])
         self.assertEqual(self.vc.laeufe, [[FIG]])                          # nur Alice' Worte
         self.assertEqual(self.ohr.saetze, [S1])                            # nur dieser Satz wird neu ausgerichtet
@@ -181,7 +183,7 @@ class Durchlauf(Basis):
     def test_neulauf_tut_nichts(self):
         self.lauf()
         vor = {k: x["datei_sig"] for k, x in self.m.eintraege.items()}
-        self.assertEqual(self.ergebnis(self.lauf()), ("auto", "auto"))
+        self.assertEqual(self.ergebnis(self.lauf()), ("auto", "freigabe"))
         self.assertEqual((self.motor.verlauf, self.vc.laeufe, self.ohr.saetze, self.lauscher.laeufe), ([], [], [], []))
         self.assertEqual({k: x["datei_sig"] for k, x in self.m.eintraege.items()}, vor)
 
@@ -209,7 +211,8 @@ class Durchlauf(Basis):
         self.lauf(bis="vc")
         self.assertEqual(self.vc.laeufe, [[FIG]])
         self.assertIsNone(self.hs().get("datei"))
-        self.assertEqual(self.ergebnis(self.lauf(bis="lautheit")), ("auto", "auto"))
+        gates = self.lauf(bis="lautheit")
+        self.assertEqual([g.ergebnis["gruende"] for g in gates], [["Lauf bis zum Ende – nur bis lautheit (--bis)"]] * 2)
         self.assertEqual(self.vc.laeufe, [])
 
     def test_satz_ohne_figur_verschwindet(self):
@@ -233,7 +236,7 @@ class Durchlauf(Basis):
                 i = b["ids"].index(BEGL) + 1
                 b["ids"].insert(i, komma["id"])
                 b["abschnitte"].insert(i, {**b["abschnitte"][i - 1], "id": komma["id"], "text": "."})
-        self.assertEqual(self.ergebnis(self.lauf(e=e)), ("auto", "auto"))
+        self.assertEqual(self.ergebnis(self.lauf(e=e)), ("auto", "freigabe"))
         z = self.hs()["spannen"][2]
         self.assertEqual((z["a"], z["b"]), (self.hs()["dauer"],) * 2)
         self.assertEqual(self.lauscher.laeufe[-1], [S1, FIG, BEGL])        # das Satzzeichen hoert niemand ab
@@ -252,7 +255,7 @@ class Fehlerfaelle(Basis):
         """Der Hoerbuch-Satz ist gut, die Umwandlung kippt: nur die Figurenstimme kommt neu."""
         gut = {"top": "de", "p": 1.0, "text": "Ich gehe jetzt heim, sagte Alice."}
         gates = self.lauf(lauscher=Lauscher({S1: [gut, KIPP, gut]}))
-        self.assertEqual(self.ergebnis(gates), ("auto", "auto"), gates[1].bericht())
+        self.assertEqual(self.ergebnis(gates), ("auto", "freigabe"), gates[1].bericht())
         self.assertEqual(self.vc.laeufe, [[FIG], [FIG]])
         self.assertEqual(len([v for v in self.motor.verlauf if v[0] == "sprechen"]), 2)    # kein Block neu gesprochen
         self.assertEqual((self.hs()["versuche"], self.x(S1)["versuche"]), (2, 1))
@@ -264,11 +267,11 @@ class Fehlerfaelle(Basis):
         self.assertIn("vc_fehlt", self.hs()["befund"])
         self.assertIn("Erzaehlerstimme", " ".join(gates[1].ergebnis["gruende"]))
         gates = self.lauf()                                                # naechster Lauf holt sie nach
-        self.assertEqual((self.ergebnis(gates), self.vc.laeufe), (("auto", "auto"), [[FIG]]))
+        self.assertEqual((self.ergebnis(gates), self.vc.laeufe), (("auto", "freigabe"), [[FIG]]))
 
     def test_falsche_laenge(self):
         gates = self.lauf(vc=ModalVC({FIG: ["lang", None]}))
-        self.assertEqual((self.ergebnis(gates), len(self.vc.laeufe)), (("auto", "auto"), 2))
+        self.assertEqual((self.ergebnis(gates), len(self.vc.laeufe)), (("auto", "freigabe"), 2))
         gates = self.lauf(vc=ModalVC({FIG: ["lang"]}), regler={"versuche": 0}, e=self.frisch())
         self.assertEqual(self.ergebnis(gates)[1], "mensch")
         self.assertIn("dauer", self.hs()["befund"])
@@ -292,13 +295,13 @@ class Fehlerfaelle(Basis):
         self.assertAlmostEqual(self.x(S1)["spannen"][0]["b"], neu, delta=.002)
         self.assertIn(FIG, self.lauscher.laeufe[-1])                       # neue Grenze = neu gehoert
         self.assertEqual(self.hs()["befund"], [])
-        self.assertEqual((self.ergebnis(gates), self.vc.laeufe, self.motor.verlauf), (("auto", "auto"), [[FIG]], []))
+        self.assertEqual((self.ergebnis(gates), self.vc.laeufe, self.motor.verlauf), (("auto", "freigabe"), [[FIG]], []))
 
     def test_annahme(self):
         self.lauf(vc=ModalVC({FIG: ["lang"]}))
         self.assertEqual(len(self.vc.laeufe), 3)
         self.korrektur("annahmen", f"de/hoerspiel/{S1}", datei_hash=self.hs()["roh"]["datei_hash"], grund="passt so")
-        self.assertEqual((self.ergebnis(self.lauf()), self.vc.laeufe), (("auto", "auto"), []))
+        self.assertEqual((self.ergebnis(self.lauf()), self.vc.laeufe), (("auto", "freigabe"), []))
 
     def test_vc_faellt_aus(self):
         """Das Hoerbuch wird trotzdem fertig; der naechste Lauf macht nur das Hoerspiel."""
@@ -307,7 +310,7 @@ class Fehlerfaelle(Basis):
         self.assertIn("Exit 1", " ".join(gates[1].ergebnis["gruende"]))
         self.assertTrue(os.path.exists(self.m._abs(self.x(S1)["datei"])))
         gates = self.lauf()
-        self.assertEqual((self.ergebnis(gates), self.motor.verlauf, self.vc.laeufe), (("auto", "auto"), [], [[FIG]]))
+        self.assertEqual((self.ergebnis(gates), self.motor.verlauf, self.vc.laeufe), (("auto", "freigabe"), [], [[FIG]]))
 
     def test_zielstimme_fehlt(self):
         os.remove(self.klon)
@@ -319,7 +322,7 @@ class Fehlerfaelle(Basis):
     def test_schlechter_block_kostet_keine_vc(self):
         gut = {"top": "de", "p": 1.0, "text": "Ich gehe jetzt heim, sagte Alice."}
         gates = self.lauf(lauscher=Lauscher({S1: [KIPP, gut]}))
-        self.assertEqual(self.ergebnis(gates), ("auto", "auto"))
+        self.assertEqual(self.ergebnis(gates), ("auto", "freigabe"))
         self.assertEqual((self.vc.laeufe, self.x(S1)["versuche"]), ([[FIG]], 2))
 
 
@@ -335,7 +338,7 @@ class Kosten(Basis):
         self.assertEqual((k["figurenabschnitte"], k["usd"]), (1, round(k["synthese"] + k["vc"] + k["fa"] + k["pruefung"], 4)))
         self.assertEqual(self.ergebnis(self.geld(kosten_freigeben={"de": k["usd"] - .01})), ("stopp", "stopp"))
         self.assertEqual(self.motor.verlauf, [])
-        self.assertEqual(self.ergebnis(self.geld(kosten_freigeben={"de": k["usd"] + .001})), ("auto", "auto"))
+        self.assertEqual(self.ergebnis(self.geld(kosten_freigeben={"de": k["usd"] + .001})), ("auto", "freigabe"))
 
     def test_betrag_begrenzt_wiederholungen(self):
         umsonst = SatzSprecher()
@@ -350,7 +353,7 @@ class Kosten(Basis):
         usd = self.geld(trocken=True)[1].metriken["kosten"]["usd"]
         gates = self.geld(lauscher=Lauscher({S2: [KIPP]}), kosten_freigeben={"de": usd + .12})     # Platz fuer genau einen Block
         self.assertEqual(len([v for v in self.motor.verlauf if v[0] == "sprechen"]), 3)
-        self.assertEqual((self.ergebnis(gates), self.vc.laeufe), (("mensch", "auto"), [[FIG]]))
+        self.assertEqual((self.ergebnis(gates), self.vc.laeufe), (("mensch", "freigabe"), [[FIG]]))
 
 
 class Abschnitte(unittest.TestCase):

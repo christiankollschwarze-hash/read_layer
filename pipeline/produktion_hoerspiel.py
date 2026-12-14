@@ -95,7 +95,7 @@ def bedarf(e, m, rg, korr, neu_bloecke=(), nochmal=()):
             ein = _vc_soll(e, hb)
             p["vc_soll"].update(ein)
             auf = manifest.hash_obj({"sp": hb["spannen"], "r": hb["roh"]["datei_hash"], "vc": ein})
-            p["soll"][t] = V.satz_hash(e, s, SPUR, auf, hb["tempo"], rg, korr["wortzeiten"].get(f"{lg}/{SPUR}/{t}"))
+            p["soll"][t] = V.satz_hash(e, s, SPUR, auf, hb["tempo"], rg)
             wandeln = [i for i, h in ein.items()
                        if t in nochmal or idx.get(i) != h or not os.path.exists(os.path.join(vdir, f"{i}.wav"))]
             if not (wandeln or x.get("eingang") != p["soll"][t] or not S._roh_aktuell(m, x)

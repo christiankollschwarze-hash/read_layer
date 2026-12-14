@@ -1,5 +1,29 @@
 # PROJEKTSTAND — Read Layer
 
+## Audio-Produktion, Etappe 5 von 6: Wortbrücke, Gate, Monitor, Kostenlog (14.12.2026, CK: „Ja, Etappe 5")
+
+- **Gebaut und nur mit Attrappen getestet, kein Live-Lauf, 0 $. Kein Werk geändert, keines auf „neu".** Die neue Stage 500 läuft jetzt ohne Lücke vom Text bis zur Wortbrücke. Es fehlen nur noch die Abnehmer (Etappe 6). Sicherung `archive/2026-12-14_500_abschluss/`.
+- **Wortbrücke, kein Nachbau:** Gerechnet wird mit `s530.bruecke` und `s535_wortbruecke`, sie bekamen nur einen anderen Lader und Ablageort (`work/500_wortbruecke.json`). Bei gleichen Wortzeiten kommt dieselbe Datei heraus wie im Altpfad (Test). Eine Sprache zählt erst, wenn ihre Hörbuchspur fertig ist. Der Schritt läuft nach jedem vollständigen Lauf und kostet nichts.
+  - Passt der Lesetext aus 400 nicht zu dem, für den 340 die Anker gesetzt hat, hält die Stage **vor** der ersten Ausgabe an. Nachgesehen an den vier Werken mit sonst vollständigem Eingang (sieben Sprachfassungen): keine Abweichung.
+- **Gate:**
+  - Immer Mensch: Hörspiel und jedes Verlagswerk.
+  - Stopp: Vorgänger oder Stimmen nicht frei, Kosten nicht freigegeben, anderes Fish-Modell, Platzhalter-Audio im Live-Lauf, fehlendes Werkzeug, Satz ohne Endfassung, Lauf nur mit `--bis`.
+  - Mensch bei Anker mit Zeit unter 95 % (Rücksprung 340) oder Rest auf der Hörliste.
+  - **Eine Freigabe gilt, solange Klang und Wortzeiten gleich bleiben.** Das Hörspiel hängt auch an den Erzählersätzen, die es aus dem Hörbuch nimmt.
+- **Kostenlog:** Ist-Kosten je Sprache und Teil (`synthese`, `fa`, `vc`, `pruefung`) stehen im Gate und im Monitor (`usage_log.teile`). Zeilen der alten 500 zählen nicht mit.
+- **Monitor 500 für Werke auf „neu", Altwerke behalten ihren.** Karaoke und Wortzeiten kommen aus Monitor 530, die Grenzen aus dem vorhandenen Schnitt-Monitor. Er zeigt dort jetzt auch die Grenze zwischen Figur und Erzähler im Satz.
+  - Anzeige: Blöcke vertont, geprüft, wiederholt; Kosten bisher und offen; Motor, Weg und Grund; Hörliste je Sprache und Spur mit Roh- und Endfassung; Hörproben je Figur; Lautheit je Kapitel.
+  - Handeln: Block neu, Wortzeit, Grenze, annehmen mit Grund, jede Spur einzeln freigeben, Regler je Werk. Aussprache und Stimme sind Links zu 400 und 410.
+  - Geschrieben wird nur über die Stage selbst (`--annehmen`, `--zeit`, `--grenzen`, `--regler`, `--fish-weg`), mit Rechteprüfung, Name und Zeit.
+- **Zwei Fehler aus früheren Etappen behoben, beide mit Test:**
+  - Eine Wortzeit von Hand im Hörspiel löste einen neuen Einbau der Figurenstimme aus. Praat liefert dabei leicht anderen Ton, also wäre die Korrektur sofort wieder verfallen. Jetzt ändert sie nur die Zeit.
+  - Ein angenommener Block wäre beim nächsten Lauf erneut vertont worden, wenn noch Versuche offen waren (kostet). Jetzt bleibt er stehen.
+- **Geprüft im Browser** mit einem Attrappen-Werk: laden, Karaoke, Wortzeit, Schnitt-Monitor, übernehmen bis zum fertigen Aufruf. Dazu Thief of Bagdad in den alten Monitoren 500 und 530. Keine Fehler. Ein echter Lauf aus dem neuen Monitor heraus steht aus.
+- **Kostenschätzung Live-Test Alice Kap. 7, DE + EN, unverändert:** rund 1,05 $, im schlimmsten Fall rund 2,60 $. Davor fehlen dort 430 (grob 0,15 $) und **auch 340** (12.340 Zeichen, nach dem Kostenlog anderer Werke 0,02 bis 0,06 $). Ohne 340 hält das Gate an, und die Wortbrücke wäre nicht mitgetestet.
+- **Offen für Etappe 6:** Abnehmer 540, 620/630, 650, 700, 710 umstellen, Altstages nach `archive/`, GATE_KATALOG, Hilfetext zu 500 in `config/stage_hilfe.json`.
+- **Tests:** neu `tests/test_s500_abschluss.py` (22). Gesamt 1.194 in 69 Modulen, 2 Fehler, beide schon vorher da (`test_eu_modus`, `test_s195`).
+- **Nächster Schritt:** Etappe 6, nach Freigabe durch CK.
+
 ## Audio-Produktion, Etappe 4 von 6: Hörspiel (14.12.2026, CK: „Ja, Etappe 4")
 
 - **Gebaut und nur mit Attrappen getestet, kein Live-Lauf, 0 $. Kein Werk geändert, keines auf „neu".** Es fehlen die Wortbrücke und der Monitor (Etappe 5), normale Läufe halten deshalb weiter vor jeder Ausgabe an. Sicherung `archive/2026-12-14_500_hoerspiel/`.

@@ -3587,6 +3587,8 @@ def _m500_daten(book_id):
     import io as _io
     from pipeline import s500_vertonung_gemini as P
     b = bestellung.lesen(book_id)
+    if kette.ist_neu(b.roh):
+        return _m500n_daten(book_id, b)
     roh = b.roh or {}
     rg = P._regler(roh)
     ordner = config.book_dir(book_id)
@@ -3671,6 +3673,8 @@ def _m500_argv(book_id, e, wer):
     import re as _re
     from pipeline import s500_vertonung_gemini as P
     b = bestellung.lesen(book_id)
+    if kette.ist_neu(b.roh):
+        return _m500n_argv(book_id, b, e, wer)
     audio = list(P._stufen(b))
     data = _m200_lesen(book_id, "400_regie.json") or {}
     ids_ok = set(data.get("content") or {}) | {a.get("id") for l in (data.get("ansagen") or {}).values()
@@ -3752,6 +3756,9 @@ def _m500_teil(book_id, q):
     import json
     import re as _re
     from pipeline import s430_fish_regie as R, s503_vertonung_fish as F
+    b = bestellung.lesen(book_id)
+    if kette.ist_neu(b.roh):
+        return _m500n_teil(book_id, b, q)
     if q.get("art") != "schnitt":
         raise ValueError("Teil: art=schnitt")
     lg, block = q.get("lg") or "", q.get("block") or ""
@@ -3790,6 +3797,196 @@ def _m500_teil(book_id, q):
             "whisper": [{"w": w["w"], "a": w["a"], "b": w["b"]} for w in o.get("whisper") or []],
             "grenzen": grenzen or auto, "auto": auto, "hand": bool(grenzen),
             "hand_wer": hand.get("wer") if grenzen else None, "hand_wann": hand.get("wann") if grenzen else None}
+
+
+# ---- 500 neu: Audio-Produktion (book.json audio_produktion "neu"; Umbau 14.12.2026, pipeline/s500_produktion.py).
+#      Altwerke sehen weiter den Monitor darueber. Schreiben geht nur ueber die Schalter der Stage.
+def _m500n_daten(book_id, b):
+    from pipeline import fish_motor, produktion_abschluss as A, produktion_fliessband as F
+    from pipeline import produktion_saetze as SZ, produktion_vertrag as V, s500_produktion as P
+    rg, ordner = P.regler(b.roh), config.book_dir(book_id)
+    gates, fehler = _m5x_trocken(P, book_id)
+    gates = gates or []
+    je = {g.scope: g for g in gates}
+    liste = (V._json(V.hoerliste_pfad(book_id)) or {}).get("eintraege") or []
+    try:
+        korr = SZ.korrekturen(book_id)
+    except ValueError as x:
+        korr, fehler = {"annahmen": {}, "wortzeiten": {}}, fehler or str(x)
+    je_ziel = (V._json(V.wortbruecke_pfad(book_id)) or {}).get("je_ziel") or {}
+    bruecke = {lg: x.get("anker_quote") for lg, x in je_ziel.items()}
+    status500 = (status.laden(book_id)["stages"].get("500") or {}).get("teile") or {}
+    rel = lambda d: _m5x_rel(ordner, d)
+    sprachen, spuren = {}, {}
+    for lg, spur in P.scopes(b):
+        g = je.get(P.scope(lg, spur))
+        e, r = getattr(g, "lauf", None) or (None, None)
+        if not e:
+            continue
+        m = r["manifest"]
+        if lg not in sprachen:
+            bl, erz, vertont = [], e["stimmen"]["erzaehler"], 0
+            for x in e["bloecke"]:
+                w, n = r["je_block"][x["id"]]
+                y = m.get(f"block/{x['id']}") or {}
+                da = w != "synthese" or n > 0                  # Aufnahme zum jetzigen Text liegt vor
+                vertont += da
+                bl.append({"id": x["id"], "kapitel": x["kapitel"], "abschnitte": len(x["ids"]), "zeichen": len(x["text"]),
+                           "stand": w, "versuche": y.get("versuche") or 0, "audio": rel(y.get("klang") or y.get("datei")) if da else None,
+                           "dauer": y.get("dauer"), "abdeckung": y.get("abdeckung"), "befund": y.get("befund") or [],
+                           "saetze_schlecht": len(y.get("satzbefund") or {}), "grenzen": bool(y.get("zeiten")) and da,
+                           "usd_neu": round(r["motor"].kosten([x]) * P.PUFFER, 4)})
+            sprachen[lg] = {
+                "motor": e["motor"], "stimme": erz["stimme"], "stimme_probe": _m410_probe(erz["stimme"], lg),
+                "tempo": F.tempo_fuer(e, rg), "bloecke": bl, "bloecke_quelle": e["bloecke_quelle"], "saetze": len(e["saetze"]),
+                "vertont": vertont, "geprueft": sum(1 for x in bl if x["stand"] in ("fertig", "hoerliste")),
+                "zurueck": sum(1 for x in bl if x["versuche"] > 1),
+                "kosten": r["kosten"], "kosten_ist": r["kosten_ist"], "freigabe": r.get("freigabe"), "stopp": r["stopp"],
+                "fish_wahl": fish_motor.weg_roh(b.roh, lg) if e["motor"]["engine"] == "fish" else None}
+        alle = SZ.saetze_von(e, spur)
+        eint = {s["id"]: m.get(f"{spur}/{s['id']}") or {} for s in alle}
+        zeilen = []
+        for x in liste:
+            if (x["sprache"], x["spur"]) != (lg, spur):
+                continue
+            art = "block" if x["art"] == "block" else spur
+            an = korr["annahmen"].get(f"{lg}/{art}/{x['id']}") if x["stand"] == "angenommen" else None
+            zeilen.append({**x, "roh": rel(x.get("roh")), "endfassung": rel(x.get("endfassung")), "annahme": an,
+                           "hart": x["art"] == "block" or bool(set(x["befund"]) & SZ.HART)})
+        ids = {x["id"] for x in zeilen}
+        hand = sorted(k.split("/")[2] for k in korr["wortzeiten"] if k.startswith(f"{lg}/{spur}/"))
+        proben, gezeigt = [], {}
+        for s in sorted(alle, key=lambda s: -len(s["sprechtext"])) if spur == "hoerspiel" else ():
+            for fig in {p["fig"] for p in s["spannen"]} - {V.ERZ}:      # je Figur die drei laengsten Saetze
+                if eint[s["id"]].get("datei") and gezeigt.get(fig, 0) < 3 and s["id"] not in ids:
+                    gezeigt[fig] = gezeigt.get(fig, 0) + 1
+                    proben.append({"fig": fig, "stimme": (e["stimmen"]["figuren"].get(fig) or {}).get("stimme"), "id": s["id"],
+                                   "text": s["sprechtext"], "audio": rel(eint[s["id"]]["datei"])})
+        kap = [dict(v, kapitel=k.split("/", 1)[1], lufs_aus=v.get("lufs") is not None and abs(v["lufs"] - rg["lufs"]) > rg["lufs_tol"] + 1e-6,
+                    spitze_aus=v.get("peak") is not None and v["peak"] > rg["peak_max"] + 0.05)
+               for k, v in sorted((m.meta.get("kapitel") or {}).items()) if k.startswith(spur + "/")]
+        t = status500.get(P.scope(lg, spur)) or {}
+        spuren[f"{lg}/{spur}"] = {
+            "sprache": lg, "spur": spur, "saetze": len(alle), "geschnitten": sum(1 for x in eint.values() if x.get("messung")),
+            "endfassung": sum(1 for x in eint.values() if x.get("datei")), "stand": t.get("zustand") or "offen",
+            "gruende": t.get("gruende") or [], "dauer_min": round(sum(x.get("dauer") or 0 for x in eint.values()) / 60, 1),
+            "liste": zeilen, "hand": hand, "kapitel": kap, "proben": sorted(proben, key=lambda x: x["fig"]),
+            "kennzahlen": SZ.kennzahlen(e, m, rg, korr, spur) if any(x.get("messung") for x in eint.values()) else None}
+    fr = (_m200_lesen(book_id, "500_kosten.json") or {}).get("freigaben") or []
+    return {"neu": True, "plan_fehler": fehler, "mandant": b.mandant_art, "sprachen": sprachen, "spuren": spuren, "bruecke": bruecke,
+            "regler": rg, "standard": P.REGLER_STD, "freigaben": fr[-10:],
+            "gruende_probe": [f"{g.scope or 'alle'}: {t}" for g in gates for t in (g.ergebnis or {}).get("gruende", [])],
+            "hinweise_probe": sorted({t for g in gates for t in (g.ergebnis or {}).get("hinweise", [])})}
+
+
+def _m500n_teil(book_id, b, q):
+    """?art=schnitt&lg&block -> Grenzen eines Blocks; ?art=satz&lg&spur&id -> Karaoke (Lesetext, Wortzeiten, Roh, Endfassung)."""
+    from pipeline import produktion_saetze as SZ, produktion_vertrag as V, s500_produktion as P
+    lg, spur = q.get("lg") or "", q.get("spur") or "hoerbuch"
+    if (lg, spur) not in P.scopes(b):
+        raise ValueError(f"{lg}/{spur} nicht bestellt")
+    e, fe, _ = P.eingang(book_id, b, lg, P.regler(b.roh))
+    if fe:
+        raise ValueError(fe[0])
+    m, korr, ordner = V.manifest_laden(book_id, lg), SZ.korrekturen(book_id), config.book_dir(book_id)
+    if q.get("art") == "schnitt":
+        z = SZ.grenzen_zeigen(e, m, q.get("block"), korr)
+        bef = {s["tid"]: (m.get(f"hoerbuch/{s['tid']}") or {}).get("befund") or [] for s in z["stuecke"]}
+        hand = bool(z["hand"]["schnitt"] or z["hand"]["abschnitte"])
+        ein = [korr["schnitt"].get(f"{lg}/{q['block']}")] + [korr["abschnitte"].get(f"{lg}/{t}") for t in z["hand"]["abschnitte"]]
+        wer = max((x for x in ein if x), key=lambda x: x["wann"], default={}) if hand else {}
+        return {"neu": True, "lg": lg, "block": q["block"], "audio": _m5x_rel(ordner, z["datei"]), "whisper": z["woerter"],
+                "beitraege": [{**s, "pruefung": "nicht_gehoert" if "nicht_gehoert" in bef[s["tid"]] else ", ".join(bef[s["tid"]]) or None}
+                              for s in z["stuecke"]],
+                "grenzen": z["grenzen"], "auto": z["auto"], "hand": hand, "hand_wer": wer.get("wer"), "hand_wann": wer.get("wann")}
+    if q.get("art") != "satz":
+        raise ValueError("Teil: art=schnitt|satz")
+    s = next((s for s in SZ.saetze_von(e, spur) if s["id"] == q.get("id")), None)
+    x = m.get(f"{spur}/{q.get('id')}")
+    if not s or not x:
+        raise ValueError(f"Satz {q.get('id')} ({lg}, {spur}) unbekannt oder noch nicht vertont")
+    sp = x.get("sprache") or {}
+    return {"id": s["id"], "block": x["block"], "tokens": s["lesetext"].split(), "sprechtext": s["sprechtext"], "tags": x["woerter"],
+            "audio": _m5x_rel(ordner, x.get("datei")), "roh": _m5x_rel(ordner, x["roh"]["datei"]), "dauer": x["dauer"],
+            "befund": x["befund"], "manuell": [w["i"] for w in x["woerter"] if w.get("manuell")], "erkannt": sp.get("text"),
+            "erkannt_sprache": sp.get("top"), "cer": sp.get("cer"),
+            "spannen": [{"fig": y["fig"], "a": y["a"], "b": y["b"]} for y in x.get("spannen") or []]}
+
+
+def _m500n_argv(book_id, b, e, wer):
+    """e: sprache [lg], kosten_freigeben {lg: usd}, neu {lg: [id]}, annehmen {"lg/spur|block": [id]}, grund,
+    zeit {"lg/spur": {tid: {wort: [t0, t1]}}}, schnitt {lg, block, grenzen}, regler {name: wert|null}, fish_weg {lg: weg}, trocken."""
+    import re as _re
+    from pipeline import fish_motor, produktion_korrektur as KO, s500_produktion as P
+    sc = P.scopes(b)
+    audio = list(dict.fromkeys(lg for lg, _ in sc))
+    a = [PY, "-m", "pipeline.s500_produktion", book_id, "--wer", wer]
+
+    def lg_ok(lg):
+        if lg not in audio:
+            raise ValueError(f"Audiosprache {lg!r} nicht bestellt {audio}")
+        return lg
+
+    def id_ok(t):
+        if not _re.fullmatch(r"[\w-]+", str(t)):
+            raise ValueError(f"ID {t!r} ungueltig")
+        return t
+    betroffen, wahl = set(), [lg_ok(lg) for lg in e.get("sprache") or []]
+    for lg, v in (e.get("kosten_freigeben") or {}).items():
+        x = float(v)
+        if not 0 <= x <= 500:
+            raise ValueError("Kostenfreigabe 0–500 $")
+        a.append(f"--kosten-freigeben={lg_ok(lg)}={x:g}")
+    for lg, ids in (e.get("neu") or {}).items():
+        a += [f"--neu={lg_ok(lg)}:{id_ok(t)}" for t in ids]
+        betroffen |= {lg} if ids else set()
+    schreibt = []
+    for k, ids in (e.get("annehmen") or {}).items():
+        lg, _, art = k.partition("/")
+        if art != "block" and (lg, art) not in sc or lg_ok(lg) is None:
+            raise ValueError(f"{k} nicht bestellt")
+        schreibt += [f"--annehmen={lg}:{art}:{id_ok(t)}" for t in ids]
+        betroffen |= {lg} if ids else set()
+    if schreibt:
+        grund = " ".join(str(e.get("grund") or "").split())
+        if not grund:
+            raise ValueError("Annehmen braucht einen Grund")
+        schreibt.append(f"--grund={grund}")
+    for k, saetze in (e.get("zeit") or {}).items():
+        lg, _, spur = k.partition("/")
+        if (lg, spur) not in sc:
+            raise ValueError(f"{k} nicht bestellt")
+        for t, ws in saetze.items():
+            for i, v in ws.items():
+                t0, t1 = float(v[0]), float(v[1])
+                if not str(i).isdigit() or not 0 <= t0 < t1 <= 3600:
+                    raise ValueError(f"Wortzeit {t}:{i} {t0}–{t1} ungueltig")
+                schreibt.append(f"--zeit={lg}:{spur}:{id_ok(t)}:{int(i)}={t0:g},{t1:g}")
+                betroffen.add(lg)
+    if sh := e.get("schnitt"):
+        g = [float(x) for x in sh.get("grenzen") or []]
+        if not g or g[0] < 0 or any(y < x for x, y in zip(g, g[1:])):
+            raise ValueError("Schnitt: Kanten duerfen nicht fallen")
+        schreibt.append(f"--grenzen={lg_ok(sh.get('lg'))}:{id_ok(sh.get('block'))}=" + ",".join(f"{x:.3f}" for x in g))
+        betroffen.add(sh["lg"])
+    if rg := e.get("regler"):
+        KO.regler_neu(b.roh, rg)                                # Bereich sofort pruefen, nicht erst im Lauf
+        schreibt += [f"--regler={k}=" + ("standard" if v is None else str(v).lower() if isinstance(v, bool) else str(v))
+                     for k, v in rg.items()]
+    for lg, v in (e.get("fish_weg") or {}).items():
+        if v not in fish_motor.WEGE:
+            raise ValueError(f"Fish-Weg {lg}={v!r}: {fish_motor.WEGE}")
+        schreibt.append(f"--fish-weg={lg_ok(lg)}={v}")
+    if schreibt and e.get("trocken"):
+        raise ValueError("Annahmen, Wortzeiten, Grenzen und Regler werden sofort geschrieben – Probe ohne sie")
+    if betroffen and not wahl and not e.get("regler"):          # nur die Sprachen anfassen, um die es geht
+        wahl = [lg for lg in audio if lg in betroffen | set(e.get("kosten_freigeben") or {})]
+    a += schreibt + [f"--sprache={lg}" for lg in wahl]
+    if sum(len(x) + 3 for x in a) > 30000:                      # Windows: hoechstens 32.767 Zeichen je Aufruf
+        raise ValueError("Zu viele Aenderungen auf einmal – bitte in kleineren Schritten uebernehmen")
+    if e.get("trocken"):
+        a.append("--trocken")
+    return a
 
 
 MONITOR_TEIL["500"] = _m500_teil
