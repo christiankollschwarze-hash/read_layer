@@ -1,5 +1,25 @@
 # PROJEKTSTAND — Read Layer
 
+## Audio-Produktion, Etappe 4 von 6: Hörspiel (14.12.2026, CK: „Ja, Etappe 4")
+
+- **Gebaut und nur mit Attrappen getestet, kein Live-Lauf, 0 $. Kein Werk geändert, keines auf „neu".** Es fehlen die Wortbrücke und der Monitor (Etappe 5), normale Läufe halten deshalb weiter vor jeder Ausgabe an. Sicherung `archive/2026-12-14_500_hoerspiel/`.
+- **Kein Nachbau:** Figurenstimmen und Einbau macht weiter 511 (`vc_lauf`, `montage`: Korrektur je Figur, Pegel, Überblendung), den Wechsel im Satz `kanten._schnitt`, „Wort in falscher Stimme" `abschnitt_pruefung.urteil`. 511 bekam nur einen Parameter für den Ablageort (`work/_500/<lg>/vc`). Neu ist der Ablauf: `pipeline/produktion_hoerspiel.py`.
+- **Ablauf:** Erst wird die Hörbuchspur fertig, dann werden die Figurenabschnitte umgewandelt. Ein Satz, der noch neu gesprochen wird, kostet so keine VC. Danach nur für Sätze mit Figur: Wortzeiten neu, Whisper (ganzer Satz, bei mehreren Stimmen auch jeder Abschnitt), Lautheit je Kapitel. Reine Erzählersätze nimmt das Hörspiel aus der Hörbuchspur.
+- **Wiederholung:** Kippt ein Satz erst durch die VC, kommt nur die Figurenstimme neu (bis 2-mal), nicht der Block. „Wort in falscher Stimme" liegt an der Grenze im Satz und geht gleich auf die Hörliste; Korrektur von Hand über `abschnitte` in `500_korrekturen.json`. Fehlt am Ende eine Figurenstimme: Stopp fürs Hörspiel, das Hörbuch bleibt fertig.
+- **Was neu gerechnet wird:** Andere Korrektur → nur Einbau, keine VC. Andere Zielstimme, auch unter gleichem Dateinamen → VC dieser Figur. Schwelle oder Lautheit → weder noch.
+- **Vergleich mit dem Altpfad (40 gemischte Sätze, Christmas Carol DE, schon bezahlte Aufnahmen, lokal, 0 $):**
+  - Einbau ohne Stimmkorrektur: 10 von 10 samplegleich. Mit Korrektur: 30 von 30 gleich lang, aber nicht samplegleich, weil Praat bei jedem Aufruf leicht anderen Ton liefert.
+  - Grenzen im Satz: 48, höchstens 95 ms neben der alten und dort in der Pause.
+  - Wortzeiten verschieben sich durch die VC im Mittel um 20 ms, höchstens um 51 ms.
+  - Am Ohr hat noch niemand geprüft.
+- **Dabei gefundener Fehler, behoben:** Abschnitte, die nur aus einem Satzzeichen bestehen (Christmas Carol DE: 40 von 2.230), bekamen bis zu 0,4 s vom Satzende der Figur. Jetzt Länge 0 wie im Altpfad, mit Test.
+- **Gate Hörspiel:** Figurenstimme fehlt → Stopp. Nahtsprung oder fehlende Wörter je Abschnitt über 1 % → Mensch. Sonst wie beim Hörbuch. Die Regel „Hörspiel gibt immer ein Mensch frei" kommt mit dem Gate in Etappe 5.
+- **Kosten:** VC steht in Schätzung, Freigabe und Protokoll (Stage 500, Teil `vc`). Der Anteil fürs Hörspiel ist zurückgelegt, Wiederholungen beim Hörbuch brauchen ihn nicht auf.
+- **Kostenschätzung Live-Test Alice Kap. 7, DE + EN:** Hörbuch rund 0,75 $, Hörspiel rund 0,30 $ dazu (310 Figurenabschnitte), **zusammen rund 1,05 $**. Im schlimmsten Fall (alles dreimal) rund 2,60 $. Vorher muss dort noch 430 laufen (Sprachmodell, grob 0,15 $).
+- **Aufruf:** `--bis vc` oder `--bis lautheit` (kostet). `--bis satzpruefung` hält vor der VC.
+- **Tests:** neu `tests/test_s500_hoerspiel.py` (25). Gesamt 1.172 in 68 Modulen, 2 Fehler, beide schon vorher da (`test_eu_modus`, `test_s195`).
+- **Nächster Schritt:** Etappe 5 (Wortbrücke, Gate, Monitor, Kostenlog), nach Freigabe durch CK.
+
 ## Audio-Produktion, Etappe 3 berichtigt: Schnitt auf die vorhandene Mechanik umgestellt (14.12.2026, CK: „Ja, umstellen")
 
 - **Anlass (CK):** Für FA und Schnitt gibt es schon eine gute Mechanik. Der Schnitt in Etappe 3 war ein Nachbau. Er ist raus. Kein Live-Lauf, 0 $, kein Werk geändert. Sicherung `archive/2026-12-14_500_schnittkern/`.

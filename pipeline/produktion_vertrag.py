@@ -44,6 +44,7 @@ WEGE = {"chatterbox": ("modal", "Chatterbox laeuft auf Modal"), "qwen": ("modal"
 TOLERANZ_S = 0.05                # Wortzeit darf so weit hinter dem Clipende liegen (wie 530 toleranz_s)
 SYNTHESE_REGLER = ("ex", "cfg")  # nur Chatterbox
 SCHNITT_REGLER = ("vor", "nach")
+VC_REGLER = ("ueberblend_ms", "figur_pegel")      # nur Hoerspiel: Einbau der Figurenstimme
 LAUTHEIT_REGLER = ("lufs", "peak_max")
 
 
@@ -144,7 +145,7 @@ def satz_hash(e, satz, spur, aufnahme, tempo, rg, korrektur=None):
         figuren = {s["fig"]: e["stimmen"]["figuren"].get(s["fig"]) for s in satz["spannen"] if s["fig"] != ERZ}
     return manifest.hash_obj({"v": VERSION, "b": aufnahme, "l": satz["lesetext"], "g": satz["gesprochen"],
                               "a": satz["abbildung"], "sp": satz["spannen"], "tempo": tempo, "f": figuren,
-                              "r": _auswahl(rg, SCHNITT_REGLER), **({"k": korrektur} if korrektur else {})})
+                              "r": _auswahl(rg, SCHNITT_REGLER + (VC_REGLER if spur == "hoerspiel" else ())), **({"k": korrektur} if korrektur else {})})
 
 
 def kapitel_hash(satz_hashes, rg):

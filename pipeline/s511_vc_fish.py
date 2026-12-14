@@ -49,20 +49,20 @@ def hat_ton(s_):
     return s_["b"] - s_["a"] >= TON_MIN_S
 
 
-def vc_dir(werk, lg):
-    return os.path.join(config.work_dir(werk), "_510", lg, "vc")
+def vc_dir(werk, lg, stage="510"):
+    return os.path.join(config.work_dir(werk), f"_{stage}", lg, "vc")
 
 
-def src_dir(werk, lg):
-    return os.path.join(config.work_dir(werk), "_510", lg, "src")
+def src_dir(werk, lg, stage="510"):
+    return os.path.join(config.work_dir(werk), f"_{stage}", lg, "src")
 
 
-def paket_name(werk, lg):
-    return f"{werk}_{lg}_510"
+def paket_name(werk, lg, stage="510"):
+    return f"{werk}_{lg}_{stage}"
 
 
-def paket_dir(werk, lg):
-    return os.path.join(config.BASE_DIR, "gpu_overlay", paket_name(werk, lg))
+def paket_dir(werk, lg, stage="510"):
+    return os.path.join(config.BASE_DIR, "gpu_overlay", paket_name(werk, lg, stage))
 
 
 def _s510():
@@ -140,28 +140,28 @@ def _json(p, leer=None):
 
 
 # ============================================================ VC (Modal)
-def quelle_schneiden(werk, lg, m500, tid, s_):
+def quelle_schneiden(werk, lg, m500, tid, s_, stage="510"):
     s510 = _s510()
     e5 = m500.get(f"{lg}/{tid}")
     x = s510.lesen(m500._abs(e5["datei"]))
     y = x[int(s_["a"] * SR):int(s_["b"] * SR)]
-    p = os.path.join(src_dir(werk, lg), f"{s_['id']}.wav")
+    p = os.path.join(src_dir(werk, lg, stage), f"{s_['id']}.wav")
     s510.schreiben(p, y)
     return p
 
 
-def vc_lauf(werk, lg, p, m500):
-    """VC fuer p['vc_neu'] -> Cache. -> (n_ok, fehler[list], gpu_s)."""
+def vc_lauf(werk, lg, p, m500, stage="510"):
+    """VC fuer p['vc_neu'] -> Cache. -> (n_ok, fehler[list], gpu_s). stage "500": neue Audio-Produktion (eigene Ablage)."""
     s510 = _s510()
-    vdir = vc_dir(werk, lg)
+    vdir = vc_dir(werk, lg, stage)
     os.makedirs(vdir, exist_ok=True)
-    quellen = {s_["id"]: quelle_schneiden(werk, lg, m500, tid, s_) for tid, s_ in p["vc_neu"]}
+    quellen = {s_["id"]: quelle_schneiden(werk, lg, m500, tid, s_, stage) for tid, s_ in p["vc_neu"]}
     erg, gpu_s, bericht = {}, 0.0, ""
     if mock.aktiv():
         for bid, q in quellen.items():
             erg[bid] = s510.lesen(q)
     else:
-        d = paket_dir(werk, lg)
+        d = paket_dir(werk, lg, stage)
         shutil.rmtree(d, ignore_errors=True)
         os.makedirs(os.path.join(d, "src"))
         os.makedirs(os.path.join(d, "ref"))
@@ -177,14 +177,14 @@ def vc_lauf(werk, lg, p, m500):
         with open(os.path.join(d, "jobs.json"), "w", encoding="utf-8") as f:
             json.dump({"werk": werk, "lang": lg, "jobs": jobs}, f, ensure_ascii=False, indent=1)
         n_t = teile_zahl(p["dial_s"])
-        cmd = [sys.executable, "-m", "modal", "run", "gpu_overlay/vc_modal.py", "--paket", paket_name(werk, lg),
+        cmd = [sys.executable, "-m", "modal", "run", "gpu_overlay/vc_modal.py", "--paket", paket_name(werk, lg, stage),
                "--teile", str(n_t)]
         print(f"[511] Modal-VC: {len(jobs)} Figurenbeitraege ({p['dial_s']} s Dialog, {n_t} Container)", flush=True)
         from pipeline import spuren as SP
         with SP.modal_platz():
             r = subprocess.run(cmd, cwd=config.BASE_DIR)
         if r.returncode != 0:
-            raise RuntimeError(f"Modal-VC {paket_name(werk, lg)} Exit {r.returncode}")
+            raise RuntimeError(f"Modal-VC {paket_name(werk, lg, stage)} Exit {r.returncode}")
         z = zipfile.ZipFile(os.path.join(d, "ergebnis.zip"))
         for n in z.namelist():
             if n.startswith("vc/") and n.endswith(".wav"):
@@ -198,7 +198,8 @@ def vc_lauf(werk, lg, p, m500):
         gpu_s = float(mw.group(1)) if mw else p["gpu_s"]
         mg = re.search(r"GPU ([^\n|]+)", bericht)
         gpu = "A10G" if not mg else next((g for g in ("L40S", "A10G", "L4") if g in mg.group(1)), "A10G")
-        usage_log.log_gpu(werk, "510", gpu_s, gpu=gpu, extra={"sprache": lg, "art": "fish-vc", "jobs": len(jobs)})
+        usage_log.log_gpu(werk, stage, gpu_s, gpu=gpu, extra={"sprache": lg, "art": "fish-vc", "jobs": len(jobs),
+                                                              **({"teil": "vc"} if stage == "500" else {})})
     idx = p["idx"]
     for bid, y in erg.items():
         s510.schreiben(os.path.join(vdir, f"{bid}.wav"), y)

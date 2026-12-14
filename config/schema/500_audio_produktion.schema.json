@@ -11,7 +11,7 @@
   "sekunden": {"type": "number", "minimum": 0},
   "paar": {"type": "array", "items": {"type": "number", "minimum": 0}, "minItems": 2, "maxItems": 2},
   "befund_block": {"enum": ["abdeckung", "satz", "lautwoerter", "monoton", "dauer", "leer", "modell_rueckfall", "ohne_zeiten", "fehler"]},
-  "befund_satz": {"enum": ["abdeckung", "lautwoerter", "monoton", "dauer", "leer", "clipping", "rand", "ohne_zeiten", "nicht_gehoert", "nachklang", "vorlauf", "kante_unsicher", "gekippt", "verdacht", "unplausibel", "naht", "vc_fehlt", "wort_in_falscher_stimme", "fehler"]},
+  "befund_satz": {"enum": ["abdeckung", "lautwoerter", "monoton", "dauer", "leer", "clipping", "rand", "ohne_zeiten", "nicht_gehoert", "nachklang", "vorlauf", "kante_unsicher", "gekippt", "verdacht", "unplausibel", "naht", "vc_fehlt", "wort_in_falscher_stimme", "abschnitt_woerter", "fehler"]},
 
   "spanne": {
    "type": "object", "required": ["id", "fig", "text"], "additionalProperties": false,
@@ -187,6 +187,11 @@
     },
     "woerter": {"type": "array", "items": {"$ref": "#/$defs/wort"}, "description": "i = Token (ohne Leerraum) im Lesetext; Sekunden ab Anfang der Endfassung"},
     "figuren": {"type": "array", "items": {"type": "string"}, "description": "nur Hoerspiel"},
+    "spannen": {"type": "array", "minItems": 1, "description": "Redeabschnitte im Clip (s), lueckenlos",
+     "items": {"type": "object", "required": ["id", "fig", "a", "b"], "additionalProperties": false,
+      "properties": {"id": {"type": "string", "minLength": 1}, "fig": {"type": "string", "minLength": 1},
+       "a": {"$ref": "#/$defs/sekunden"}, "b": {"$ref": "#/$defs/sekunden"}}}},
+    "abschnitte": {"type": ["object", "null"], "description": "nur Hoerspiel, gemischte Saetze: hoert Whisper je Abschnitt die richtigen Woerter? (abschnitt_pruefung.urteil)"},
     "befund": {"type": "array", "items": {"$ref": "#/$defs/befund_satz"}}
    }
   },
@@ -292,6 +297,16 @@
     "schnitt": {
      "type": "object", "additionalProperties": false,
      "description": "<lg>/<block>, gilt fuer genau diese Aufnahme",
+     "patternProperties": {
+      "^[a-z]{2}/.+$": {
+       "allOf": [{"$ref": "#/$defs/wer_wann"}], "required": ["eingang", "grenzen"],
+       "properties": {"eingang": {"$ref": "#/$defs/hash"}, "grenzen": {"type": "array", "items": {"$ref": "#/$defs/sekunden"}}}
+      }
+     }
+    },
+    "abschnitte": {
+     "type": "object", "additionalProperties": false,
+     "description": "<lg>/<tid>: Grenzen zwischen den Redeabschnitten eines Satzes, Sekunden im Block wie bei 'schnitt', gilt fuer genau diese Aufnahme (eingang der Wortzeiten)",
      "patternProperties": {
       "^[a-z]{2}/.+$": {
        "allOf": [{"$ref": "#/$defs/wer_wann"}], "required": ["eingang", "grenzen"],

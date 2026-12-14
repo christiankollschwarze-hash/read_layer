@@ -5,6 +5,7 @@
   bewerten(e, m, rg, korr)      Messwerte + Regler -> Befund je Satz, 'satzbefund' je Block (Regler aendern kostet nichts)
   aufnahme_waehlen(m)           von zwei Aufnahmen eines Blocks bleibt die mit weniger schlechten Saetzen
   lautheit(e, m, rg)            Endfassungen: je Kapitel auf Ziel-LUFS, Spitze begrenzt (nur geaenderte Kapitel)
+  (spur="hoerspiel": dieselben Regeln fuer Saetze mit Figurenstimme, Ablauf in produktion_hoerspiel.py)
   hoerliste_schreiben(...)      Saetze mit Befund; Annahmen stehen in 500_korrekturen.json
 
 Satzschnitt. Der Block hat schon das Endtempo, die Wortzeiten (MMS_FA) gelten fuer genau diesen Klang. Darum ist
@@ -22,6 +23,7 @@ import concurrent.futures as cf
 import difflib
 import json
 import os
+import re
 
 import numpy as np
 
@@ -44,19 +46,27 @@ KURZ_S = 1.0                     # wie 520 kurz_s: kurze Clips kippen die Sprach
 GAIN_MAX = 20.0
 
 RUECKGABE = {"leer", "clipping", "ohne_zeiten", "lautwoerter", "dauer", "nicht_gehoert", "gekippt"}
-HART = RUECKGABE | {"monoton", "rand", "fehler"}        # muss ein Mensch annehmen; neu sprechen hilft nur bei RUECKGABE
+HART = RUECKGABE | {"monoton", "rand", "fehler", "vc_fehlt", "wort_in_falscher_stimme"}        # muss ein Mensch annehmen; neu sprechen hilft nur bei RUECKGABE
 
 
 # ============================================================ Korrekturen
 def korrekturen(werk):
-    d = {"schema": 1, "wortzeiten": {}, "schnitt": {}, "annahmen": {}}
+    d = {"schema": 1, "wortzeiten": {}, "schnitt": {}, "annahmen": {}, "abschnitte": {}}
     p = V.korrekturen_pfad(werk)
     if os.path.exists(p):
         with open(p, encoding="utf-8") as f:
-            d = json.load(f)
+            d.update(json.load(f))
         if fe := V.form_fehler("korrekturen", d):
             raise ValueError(f"500_korrekturen.json: {fe[0]}")
     return d
+
+
+def saetze_von(e, spur):
+    """Saetze mit eigener Fassung in dieser Spur (Hoerspiel: nur solche mit Figurenanteil)."""
+    if spur == "hoerbuch":
+        return e["saetze"]
+    ids = set(V.hoerspiel_saetze(e))
+    return [s for s in e["saetze"] if s["id"] in ids]
 
 
 def _gilt(k, x):
@@ -125,6 +135,41 @@ def _ohne_worte(x, fenster):
     return fenster
 
 
+def _im_klang(pegel, m):
+    """Pegel an der Schnittstelle (dB), wenn es dort und 10 ms daneben laut ist, sonst None."""
+    i = int(m / 0.01)
+    p = float(min(pegel[max(0, i - 1):i + 2], default=-99.0)) if pegel is not None else -99.0
+    return round(p, 1) if p > K.PAUSE_DB else None
+
+
+def mit_wort(a):
+    """Redeabschnitt mit etwas zu sprechen? 420 liefert auch Abschnitte, die nur aus einem Komma bestehen."""
+    return bool(re.search(r"\w", a["text"]))
+
+
+def abschnitte(snd, sr, pegel, lage, spannen, fenster, hand=None):
+    """Redeabschnitte eines Satzes im Clip, geschnitten wie in der Redetrennung (kanten: Pausenmitte zwischen den Woertern).
+    fenster [(t0, t1) | None] je Abschnitt im Block (s); hand: Grenzen im Block (s). Reine Satzzeichen bekommen Laenge 0.
+    -> ([{id, fig, a, b}], [Pegel | None])"""
+    from pipeline import kanten
+    dauer, a0, n = lage["b"] - lage["a"], lage["a"], len(spannen)
+    da = [i for i, s in enumerate(spannen) if mit_wort(s)] or [0]
+    g, laut = [0.0] * da[0] + [dauer] * (n - 1 - da[0]), [None] * (n - 1)
+    if len(da) > 1:
+        rel = [(max(fenster[i][0] - a0, 0.0), min(fenster[i][1] - a0, dauer)) if fenster[i] else None for i in da]
+        rel = _ohne_worte(snd[int(round(a0 * sr)):int(round(lage["b"] * sr))], rel)
+        for k, (i, j) in enumerate(zip(da, da[1:])):
+            g[i:j] = [K._schnitt(snd, sr, pegel, a0 + rel[k][1], a0 + rel[k + 1][0]) - a0] * (j - i)
+    if hand and len(hand) == n - 1:
+        g = [h - a0 for h in hand]
+    for k in range(n - 1):
+        g[k] = min(max(g[k], g[k - 1] if k else 0.0, 0.0), dauer)
+    for i, j in zip(da, da[1:]):
+        if spannen[i]["fig"] != spannen[j]["fig"]:
+            laut[i] = _im_klang(pegel, a0 + g[i])
+    return kanten.spannen(spannen, 0.0, round(dauer, 3), g), laut
+
+
 def lagen(x, sr, fenster, vor, nach, hand=None):
     """Schnittlagen der Saetze eines Blocks. fenster [(t0, t1) | None] je Satz in Sprechreihenfolge (s);
     hand: Schnittstellen von Hand (je Satzpaar). -> [{a, b, rand, klang, kante}] (s; kante = Pegel vorn/hinten in dB, wenn
@@ -140,12 +185,7 @@ def lagen(x, sr, fenster, vor, nach, hand=None):
         else:
             m = K._schnitt(x, sr, pegel, fenster[k][1], fenster[k + 1][0])
         g.append(max(m, g[-1]))
-    laut = [None]
-    for m in g[1:]:
-        i = int(m / 0.01)                                      # im Klang nur, wenn es auch daneben (10 ms) laut ist
-        p = float(min(pegel[max(0, i - 1):i + 2], default=-99.0)) if pegel is not None else -99.0
-        laut.append(round(p, 1) if p > K.PAUSE_DB else None)
-    laut.append(None)
+    laut = [None] + [_im_klang(pegel, m) for m in g[1:]] + [None]
     g.append(dauer)
     hoerbar = _hoerbar(x)
     for k, (t0, t1) in enumerate(fenster):
@@ -223,7 +263,7 @@ def _aufnahme(x, hand):
     return manifest.hash_obj({"b": x["eingang"], "z": x["zeiten"]["eingang"], "g": hand})
 
 
-def _block_schneiden(e, m, b, x, saetze, hand, rg, ersatz):
+def _block_schneiden(e, m, b, x, saetze, hand, rg, ersatz, hand_satz):
     """Rechnet und schreibt die Clips eines Blocks. -> {tid: Felder}"""
     zu = {s["id"]: t["id"] for t in saetze for s in t["spannen"]}
     with open(m._abs(x["zeiten"]["datei"]), encoding="utf-8") as f:
@@ -244,26 +284,38 @@ def _block_schneiden(e, m, b, x, saetze, hand, rg, ersatz):
     lage = dict(zip(reihe, lagen(snd, sr, fenster, rg["vor"], rg["nach"], hand)))
     out, ziel = {}, V.roh_dir(e["werk"], e["sprache"], "hoerbuch")
     os.makedirs(ziel, exist_ok=True)
+    pegel = K._pegel(snd)
     for s in saetze:
         o, w = lage[s["id"]], worte[s["id"]]
-        y = _clip(snd, sr, o["a"], o["b"])
-        pfad = os.path.join(ziel, s["id"] + ".wav")
-        M.schreiben(pfad, y, sr)
-        zeit = [v for v in w if v[1] is not None]
-        buchst = sum(len(v[0]) for v in w)
-        sicher = sum(len(v[0]) for v in zeit if v[3] is None or v[3] >= F.GUETE_MIN)
-        token, n = _auf_lesetext(s, w, ersatz, o)
-        sprech = (zeit[-1][2] - zeit[0][1]) if zeit else 0.0
-        out[s["id"]] = {
-            "roh": {"datei": m._rel(pfad), "datei_hash": manifest.hash_datei(pfad), "datei_sig": manifest._sig(pfad),
-                    "a": round(o["a"], 3), "b": round(o["b"], 3)},
-            "rand": list(o["rand"]) if w and zeit or not w else None, "dauer": round(len(y) / sr, 3), "woerter": token,
-            "messung": {"woerter": n, "mit_zeit": min(n, len(zeit)), "gehoert": round(sicher / buchst, 3) if buchst else None,
-                        "buchstaben": buchst, "sprech_s": round(sprech, 3), "kante": o["kante"],
-                        "unplausibel": sum(1 for v in zeit if not rg["wortdauer_min"] <= v[2] - v[1] <= rg["wortdauer_max"]),
-                        "clip": round(float(np.mean(np.abs(y) > 0.999)), 5) if len(y) else 0.0,
-                        "pegel_db": round(float(10 * np.log10(np.mean(y ** 2) + 1e-12)) if len(y) else -120.0, 1)}}
+        f = []
+        for sp in s["spannen"]:
+            z = [(v["t0"], v["t1"]) for v in ww if v["id"] == sp["id"] and v["t0"] is not None]
+            f.append((z[0][0], max(q[1] for q in z)) if z else None)
+        sp, laut = abschnitte(snd, sr, pegel, o, s["spannen"], f, hand_satz.get(s["id"]))
+        felder = satz_felder(s, w, o, snd, sr, os.path.join(ziel, s["id"] + ".wav"), ersatz, rg, m)
+        felder["messung"]["kante_innen"] = laut
+        out[s["id"]] = {**felder, "spannen": sp}
     return out
+
+
+def satz_felder(s, w, o, snd, sr, pfad, ersatz, rg, m):
+    """Clip an der Lage o schreiben und messen. w [(Lautwort, t0, t1, guete)] auf der Zeitachse von snd. -> Felder"""
+    y = _clip(snd, sr, o["a"], o["b"])
+    M.schreiben(pfad, y, sr)
+    zeit = [v for v in w if v[1] is not None]
+    buchst = sum(len(v[0]) for v in w)
+    sicher = sum(len(v[0]) for v in zeit if v[3] is None or v[3] >= F.GUETE_MIN)
+    token, n = _auf_lesetext(s, w, ersatz, o)
+    sprech = (zeit[-1][2] - zeit[0][1]) if zeit else 0.0
+    return {
+        "roh": {"datei": m._rel(pfad), "datei_hash": manifest.hash_datei(pfad), "datei_sig": manifest._sig(pfad),
+                "a": round(o["a"], 3), "b": round(o["b"], 3)},
+        "rand": list(o["rand"]) if w and zeit or not w else None, "dauer": round(len(y) / sr, 3), "woerter": token,
+        "messung": {"woerter": n, "mit_zeit": min(n, len(zeit)), "gehoert": round(sicher / buchst, 3) if buchst else None,
+                    "buchstaben": buchst, "sprech_s": round(sprech, 3), "kante": o["kante"],
+                    "unplausibel": sum(1 for v in zeit if not rg["wortdauer_min"] <= v[2] - v[1] <= rg["wortdauer_max"]),
+                    "clip": round(float(np.mean(np.abs(y) > 0.999)), 5) if len(y) else 0.0,
+                    "pegel_db": round(float(10 * np.log10(np.mean(y ** 2) + 1e-12)) if len(y) else -120.0, 1)}}
 
 
 def schneiden(e, m, rg, korr):
@@ -281,20 +333,23 @@ def schneiden(e, m, rg, korr):
             for s in saetze:
                 m.entfernen(f"hoerbuch/{s['id']}")
             continue
+        hand_satz = {s["id"]: k["grenzen"] for s in saetze if (k := korr["abschnitte"].get(f"{lg}/{s['id']}"))
+                     and k["eingang"] == x["zeiten"]["eingang"]}
         k = korr["schnitt"].get(f"{lg}/{b['id']}")
         hand = k["grenzen"] if k and k["eingang"] == x["zeiten"]["eingang"] else None
         auf = _aufnahme(x, hand)
-        soll = {s["id"]: V.satz_hash(e, s, "hoerbuch", auf, x["tempo"], rg, korr["wortzeiten"].get(f"{lg}/hoerbuch/{s['id']}"))
+        soll = {s["id"]: manifest.hash_obj([V.satz_hash(e, s, "hoerbuch", auf, x["tempo"], rg,
+                                                        korr["wortzeiten"].get(f"{lg}/hoerbuch/{s['id']}")), hand_satz.get(s["id"])])
                 for s in saetze}
         ist = {t: m.get(f"hoerbuch/{t}") or {} for t in soll}
         if any(ist[t].get("eingang") != h or not _roh_aktuell(m, ist[t]) for t, h in soll.items()):
-            arbeit.append((b, x, saetze, hand, auf, soll, ist))
+            arbeit.append((b, x, saetze, hand, auf, soll, ist, hand_satz))
 
     def einer(a):
-        return _block_schneiden(e, m, a[0], a[1], a[2], a[3], rg, ersatz)
+        return _block_schneiden(e, m, a[0], a[1], a[2], a[3], rg, ersatz, a[7])
     n = 0
     with cf.ThreadPoolExecutor(max(1, min(4, (os.cpu_count() or 2) - 1))) as ex:
-        for (b, x, saetze, hand, auf, soll, ist), erg in zip(arbeit, ex.map(einer, arbeit)):
+        for (b, x, saetze, hand, auf, soll, ist, _), erg in zip(arbeit, ex.map(einer, arbeit)):
             for s in saetze:
                 t, neu, alt = s["id"], erg[s["id"]], ist[s["id"]]
                 halten = {}
@@ -310,10 +365,10 @@ def schneiden(e, m, rg, korr):
     return {"bloecke": len(arbeit), "saetze": n}
 
 
-def _entfallen(e, m):
-    """Saetze, die es im Text nicht mehr gibt: Eintrag und eigene Dateien weg."""
-    da = {s["id"] for s in e["saetze"]}
-    weg = [k for k in m.eintraege if k.startswith("hoerbuch/") and k.split("/", 1)[1] not in da]
+def _entfallen(e, m, spur="hoerbuch"):
+    """Saetze, die es im Text (bzw. in dieser Spur) nicht mehr gibt: Eintrag und eigene Dateien weg."""
+    da = {s["id"] for s in saetze_von(e, spur)}
+    weg = [k for k in m.eintraege if k.startswith(spur + "/") and k.split("/", 1)[1] not in da]
     for k in weg:
         x = m.entfernen(k)
         for p in (x.get("datei"), (x.get("roh") or {}).get("datei")):
@@ -324,14 +379,21 @@ def _entfallen(e, m):
 
 
 # ============================================================ Hoeren und bewerten
-def _offen(e, m):
+def _offen(e, m, spur="hoerbuch"):
     """[(satz, eintrag)] ohne Whisper-Urteil zur aktuellen Aufnahme; Fremdsprachsaetze bleiben aussen vor."""
     out = []
-    for s in e["saetze"]:
-        x = m.get(f"hoerbuch/{s['id']}")
+    for s in saetze_von(e, spur):
+        x = m.get(f"{spur}/{s['id']}")
         if x and not s.get("fremdsprache") and (not x.get("sprache") or x["sprache"].get("fehler")):
             out.append((s, x))
     return out
+
+
+def gehoertes(r, x):
+    """Whisper-Antwort -> Feld 'sprache' (Stufe und CER setzt bewerten)."""
+    r = r or {"fehler": "kein Ergebnis"}
+    return {"stufe": "verdacht", "cer": None, "top": r.get("top"), "p": r.get("p"), "text": r.get("text"),
+            "dauer": r.get("dauer", x["dauer"]), **({"fehler": str(r["fehler"])[:200]} if r.get("fehler") else {})}
 
 
 def hoeren(e, m, hoerer, gehoert):
@@ -347,10 +409,8 @@ def hoeren(e, m, hoerer, gehoert):
             jobs.append((s, x))
     res = hoerer.hoeren([(s["id"], m._abs(x["roh"]["datei"]), s["sprechtext"]) for s, x in jobs])
     for s, x in jobs:
-        r = res.get(s["id"]) or {"fehler": "kein Ergebnis"}
-        x["sprache"] = {"stufe": "verdacht", "cer": None, "top": r.get("top"), "p": r.get("p"), "text": r.get("text"),
-                        "dauer": r.get("dauer", x["dauer"]), **({"fehler": str(r["fehler"])[:200]} if r.get("fehler") else {})}
-        if not r.get("fehler"):
+        x["sprache"] = gehoertes(res.get(s["id"]), x)
+        if not x["sprache"].get("fehler"):
             gehoert[(x["aufnahme"], s["id"])] = x["sprache"]
     m.speichern()
     return len(jobs)
@@ -401,6 +461,23 @@ def befund(satz, x, rg):
     return out
 
 
+def satz_bewerten(s, x, lg, spur, rg, korr, m):
+    """Wortzeiten von Hand, Sprachstufe und Befund eines Satzes aus seinen Messwerten."""
+    k = korr["wortzeiten"].get(f"{lg}/{spur}/{s['id']}")
+    if _gilt(k, x):
+        hand = {int(i): z for i, z in k["woerter"].items()}
+        x["woerter"] = sorted([w for w in x["woerter"] if w["i"] not in hand]
+                              + [{"i": i, "t0": z[0], "t1": z[1], "manuell": True} for i, z in hand.items()],
+                              key=lambda w: w["i"])
+    if x.get("sprache"):
+        if x["sprache"].get("fehler"):
+            x["sprache"].update(stufe="verdacht", cer=None)
+        else:
+            st, c = _urteil(s, x, lg, rg)
+            x["sprache"].update(stufe=st, cer=c)
+    x["befund"] = befund(s, {**x, "pfad": m._abs(x["roh"]["datei"])}, rg)
+
+
 def bewerten(e, m, rg, korr):
     """Befund je Satz und 'satzbefund' je Block ({tid: [Befund]}, nur was eine neue Aufnahme beheben kann und niemand
     angenommen hat) aus den gespeicherten Messwerten. Kostet nichts; laeuft auch vor der Planung."""
@@ -409,19 +486,7 @@ def bewerten(e, m, rg, korr):
         x = m.get(f"hoerbuch/{s['id']}")
         if not x or not x.get("messung"):
             continue
-        k = korr["wortzeiten"].get(f"{lg}/hoerbuch/{s['id']}")
-        if _gilt(k, x):
-            hand = {int(i): z for i, z in k["woerter"].items()}
-            x["woerter"] = sorted([w for w in x["woerter"] if w["i"] not in hand]
-                                  + [{"i": i, "t0": z[0], "t1": z[1], "manuell": True} for i, z in hand.items()],
-                                  key=lambda w: w["i"])
-        if x.get("sprache"):
-            if x["sprache"].get("fehler"):
-                x["sprache"].update(stufe="verdacht", cer=None)
-            else:
-                st, c = _urteil(s, x, lg, rg)
-                x["sprache"].update(stufe=st, cer=c)
-        x["befund"] = befund(s, {**x, "pfad": m._abs(x["roh"]["datei"])}, rg)
+        satz_bewerten(s, x, lg, "hoerbuch", rg, korr, m)
         hart = [b for b in x["befund"] if b in RUECKGABE]
         if hart and not angenommen(korr, lg, "hoerbuch", s["id"], x):
             je_block.setdefault(x["block"], {})[s["id"]] = hart
@@ -480,7 +545,7 @@ def lautheit(e, m, rg, spur="hoerbuch"):
     """Endfassungen aller Kapitel, deren Saetze oder Lautheits-Regler sich geaendert haben.
     -> {"kapitel", "gebaut": [kap], "fehlt": [tid]}; ein Kapitel mit fehlendem Satz bleibt ungebaut."""
     kap = {}
-    for s in e["saetze"]:
+    for s in saetze_von(e, spur):
         kap.setdefault(s["kapitel"], []).append(s["id"])
     stand, ziel, fehlt, arbeit = m.meta.setdefault("kapitel", {}), V.final_dir(e["werk"], e["sprache"], spur), [], []
     for k, ids in kap.items():
@@ -510,7 +575,7 @@ def lautheit(e, m, rg, spur="hoerbuch"):
         m.meta.get("ausgabe_hash", {}).pop(spur, None)
     else:
         m.meta.setdefault("ausgabe_hash", {})[spur] = manifest.hash_obj(
-            [(s["id"], m.get(f"{spur}/{s['id']}")["datei_hash"]) for s in e["saetze"]])
+            [(s["id"], m.get(f"{spur}/{s['id']}")["datei_hash"]) for s in saetze_von(e, spur)])
     m.speichern()
     return {"kapitel": len(kap), "gebaut": [k for k, _, _ in arbeit], "fehlt": fehlt}
 
@@ -525,7 +590,7 @@ def hoerliste_schreiben(werk, e, m, korr, spur="hoerbuch"):
             d = json.load(f)
     unser = lambda x: x["art"] == "satz" and x["sprache"] == lg and x["spur"] == spur
     neu = []
-    for s in e["saetze"]:
+    for s in saetze_von(e, spur):
         x = m.get(f"{spur}/{s['id']}")
         if not x or not x["befund"]:
             continue
@@ -544,7 +609,7 @@ def hoerliste_schreiben(werk, e, m, korr, spur="hoerbuch"):
 
 def kennzahlen(e, m, rg, korr, spur="hoerbuch"):
     """Messwerte fuer das Gate (angenommene Saetze zaehlen nicht als auffaellig)."""
-    lg, ids = e["sprache"], [s["id"] for s in e["saetze"]]
+    lg, ids = e["sprache"], [s["id"] for s in saetze_von(e, spur)]
     ein = {t: m.get(f"{spur}/{t}") for t in ids if (m.get(f"{spur}/{t}") or {}).get("messung")}
     offen = {t: x for t, x in ein.items() if not angenommen(korr, lg, spur, t, x)}
     n = len(ids) or 1
@@ -553,11 +618,11 @@ def kennzahlen(e, m, rg, korr, spur="hoerbuch"):
     me = [x["messung"] for x in ein.values()]
     ww = sum(x["woerter"] for x in me) or 1
     return {"saetze": len(ids), "geschnitten": len(ein), "gehoert": len(gehoert),
-            "zu_hoeren": sum(1 for s in e["saetze"] if not s.get("fremdsprache")),
+            "zu_hoeren": sum(1 for s in saetze_von(e, spur) if not s.get("fremdsprache")),
             "lautwoerter": round(sum(x["mit_zeit"] for x in me) / ww, 4),
             "unplausibel": round(sum(x["unplausibel"] for x in me) / ww, 4),
             "ohne_fa": round(sum(1 for x in offen.values() if not x["rand"]) / n, 4),
             "verdacht": anteil("verdacht"), "kante_unsicher": anteil("kante_unsicher"),
             "rand": round(max([max(x["rand"]) for x in offen.values() if x["rand"]] or [0.0]), 3),
-            "befunde": {b: c for b in sorted(HART | {"verdacht", "kante_unsicher", "unplausibel"})
+            "befunde": {b: c for b in sorted(HART | {"verdacht", "kante_unsicher", "unplausibel", "naht", "abschnitt_woerter"})
                         if (c := sum(1 for x in offen.values() if b in x["befund"]))}}

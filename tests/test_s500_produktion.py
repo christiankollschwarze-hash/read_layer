@@ -296,8 +296,9 @@ class Geruest(Basis):
         for g in gates:
             self.assertEqual(g.ergebnis["ergebnis"], "stopp", g.bericht())
             self.assertIn("noch nicht gebaut", g.ergebnis["gruende"][0])
-        self.assertNotIn("VC", gates[0].ergebnis["gruende"][0])            # Hoerbuch braucht keine Figurenstimmen
-        self.assertIn("VC", gates[1].ergebnis["gruende"][0])
+        with mock.patch.object(P, "GEBAUT", P.GEBAUT - {"vc"}):
+            self.assertNotIn("vc", [x[0] for x in P.fehlende_schritte("hoerbuch")])        # Hoerbuch braucht keine Figurenstimmen
+            self.assertIn("vc", [x[0] for x in P.fehlende_schritte("hoerspiel")])
         self.assertEqual(S.zustand("w", "500"), "stopp")
         with self.assertRaises(ValueError):                                # Geruest laesst sich nicht freigeben
             S.override("w", "500", "CK", "admin", "egal", scope="de:hoerbuch")

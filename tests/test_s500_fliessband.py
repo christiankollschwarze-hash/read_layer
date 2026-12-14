@@ -460,7 +460,9 @@ class Stage(Basis):
         e = self.lauf(mo, trocken=True)
         self.assertEqual(mo.verlauf, [])
         self.assertFalse(os.path.exists(os.path.join(self.d, "fassungen")))
-        self.assertEqual(e["de:hoerbuch"]["metriken"]["kosten"]["usd"], round(2 * 0.10 * P.PUFFER, 4))
+        k = e["de:hoerbuch"]["metriken"]["kosten"]
+        self.assertEqual(k["synthese"], round(2 * 0.10 * P.PUFFER, 4))
+        self.assertEqual(k["usd"], round(k["synthese"] + k["vc"], 4))
 
     def test_bis_blockpruefung(self):
         mo = Sprecher()
@@ -474,6 +476,7 @@ class Stage(Basis):
 
     def test_hoerliste_ist_menschensache(self):
         with mock.patch.object(P, "GEBAUT", {x[0] for x in P.SCHRITTE}):
+            self.werk(produkte=HOERBUCH)
             e = self.lauf(Sprecher(fehler={(self.A, "*"): "fehlt"}), sprachen=["de"])
         self.assertEqual(e["de:hoerbuch"]["ergebnis"], "mensch")
         self.assertIn(self.A, " ".join(e["de:hoerbuch"]["gruende"]))
