@@ -30,7 +30,8 @@ from pipeline import produktion_motoren as M
 from pipeline import produktion_saetze as S
 
 SPUR, ERZ = "hoerspiel", V.ERZ
-VC_NEU = S.RUECKGABE | {"vc_fehlt"}
+VC_NEU = (S.RUECKGABE - {"clipping"}) | {"vc_fehlt"}     # zu laut ist jeder Versuch gleich: Spitzen begrenzt s511.montage
+VC_FASSUNG = 2                   # 2: Clips der Stimmwandlung nicht mehr gekappt (14.12.2026)
 BREMSE_SAETZE = 20               # ab so vielen Saetzen: faellt ein grosser Teil durch, liegt es nicht am Zufall
 
 
@@ -59,7 +60,7 @@ def _vc_soll(e, hb):
     """{abschnitt-id: Hash} der Figurenabschnitte eines Hoerbuch-Satzes (Aufnahme, Lage, Zielstimme)."""
     from pipeline import s511_vc_fish as s511
     fig = e["stimmen"]["figuren"]
-    return {s["id"]: manifest.hash_obj({"d": hb["roh"]["datei_hash"], "a": s["a"], "b": s["b"], "v": s511.VERSION,
+    return {s["id"]: manifest.hash_obj({"d": hb["roh"]["datei_hash"], "a": s["a"], "b": s["b"], "v": [s511.VERSION, VC_FASSUNG],
                                         "z": [fig[s["fig"]]["vc_ziel"], _ziel_hash(fig[s["fig"]]["vc_ziel"])]})
             for s in hb["spannen"] if s["fig"] != ERZ and s511.hat_ton(s)}
 
@@ -305,21 +306,23 @@ def _faellig(e, m, rg, korr):
 
 
 # ============================================================ Lauf
-def laufen(e, m, rg, korr, al, hoerer, rest=None, tempo=1.0):
+def laufen(e, m, rg, korr, al, hoerer, rest=None, tempo=1.0, ist=None):
     """Hoerspielspur bis vor die Lautheit. rest: verbleibender freigegebener Betrag (None = keine Grenze).
+    ist(): schon gebuchte USD; was hier wirklich ausgegeben wurde, zaehlt gegen rest, wenn es ueber der Schaetzung liegt.
     -> {"saetze": gebaut, "vc": Abschnitte umgewandelt, "zurueck", "gebremst", "abbruch", "usd_geschaetzt"}"""
     r = {"saetze": 0, "vc": 0, "zurueck": 0, "gebremst": None, "abbruch": None, "usd_geschaetzt": 0.0}
     for t in [k.split("/", 1)[1] for k in list(m.eintraege) if k.startswith(SPUR + "/")]:
         if not m.get(f"hoerbuch/{t}"):                         # ohne Quelle keine Figurenstimme
             m.entfernen(f"{SPUR}/{t}")
     S._entfallen(e, m, SPUR)
-    versuche, nochmal = {}, ()
+    versuche, nochmal, vorher = {}, (), ist() if ist else 0.0
     try:
         while True:
             p = bedarf(e, m, rg, korr, nochmal=nochmal)
             usd = sum(kosten(p, al, hoerer, tempo).values())
-            if usd and rest is not None and r["usd_geschaetzt"] + usd > rest + 1e-6:
-                text = f"freigegebener Betrag reicht nicht ({r['usd_geschaetzt'] + usd:.2f} $ noetig, {rest:.2f} $ uebrig)"
+            bisher = max(r["usd_geschaetzt"], ist() - vorher if ist else 0.0)
+            if usd and rest is not None and bisher + usd > rest + 1e-6:
+                text = f"freigegebener Betrag reicht nicht ({bisher + usd:.2f} $ noetig, {rest:.2f} $ uebrig)"
                 r["gebremst" if nochmal else "abbruch"] = text
                 break
             r["usd_geschaetzt"] = round(r["usd_geschaetzt"] + usd, 4)
@@ -327,6 +330,7 @@ def laufen(e, m, rg, korr, al, hoerer, rest=None, tempo=1.0):
                 r["vc"] += _umwandeln(e, m, p)[0]
             if p["saetze"]:
                 _bauen(e, m, p, rg, al, versuche)
+                al.schliessen()                                # Whisper wartet oft minutenlang auf eine GPU
                 r["saetze"] += len(p["saetze"])
             _hoeren(e, m, hoerer)
             bewerten(e, m, rg, korr)

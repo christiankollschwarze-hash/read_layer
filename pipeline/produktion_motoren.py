@@ -34,7 +34,11 @@ QWEN_RTF, QWEN_ANLAUF_S = 0.41, 90.0             # gemessen 13.12.2026 (A10G, St
 ZEICHEN_JE_S = 13.3                              # wie config.FISH_ZEICHEN_JE_AUDIO_S
 FA_USD_100K = 0.03                               # config.ANGEBOT_USD_100K["wortzeiten"] (Monte Cristo gemessen)
 FA_ANLAUF_S = 60.0                               # Container und Modell laden
-HOEREN_ANLAUF_S = 120                            # Whisper-Container starten und Modell laden (L4)
+HOEREN_ANLAUF_S = 40                             # je Whisper-Container: starten, Modell laden, ausklingen (gemessen 22-24 s)
+HOEREN_JE_CONTAINER = 60                         # Saetze; je Container kommt der Anlauf dazu (14.12.2026: 20 -> 60)
+FA_ZEICHEN_JE_CONTAINER = 40000                  # rund 45 Minuten Ton; weniger Container, weil jeder Anlauf und Ausklang kostet
+FA_CONTAINER_MAX = 10
+FA_LEERLAUF_S = 60                               # so lange haelt Modal einen Container ohne Arbeit offen (Standard)
 FA_LOKAL_BLOECKE = 3                             # bis so viele Bloecke: CPU hier (~95 s je Block) statt Modal
 
 
@@ -340,12 +344,20 @@ def _parallel(motor, liste):
 
 
 # ============================================================ Wortzeiten (MMS_FA)
+def fa_container(zeichen):
+    return min(FA_CONTAINER_MAX, max(1, -(-int(zeichen) // FA_ZEICHEN_JE_CONTAINER)))
+
+
+def hoeren_container(saetze):
+    return min(FA_CONTAINER_MAX, max(1, -(-int(saetze) // HOEREN_JE_CONTAINER)))
+
+
 class Ausrichter:
     """MMS_FA ueber viele kleine Lieferungen: Modal-App bzw. Modell bleiben bis schliessen() offen."""
 
     def __init__(self, werk, lg, art):
         self.werk, self.lg, self.art = werk, lg, art
-        self._app = self._al = None
+        self._app = self._al = self._fertig = None
 
     def pruefen(self):
         from pipeline import s510_hoerspiel_hybrid as s510
@@ -354,7 +366,7 @@ class Ausrichter:
     def kosten(self, zeichen):
         if self.art == "cpu" or mock.aktiv() or not zeichen:
             return 0.0
-        return FA_ANLAUF_S / 3600 * float(config.MODAL_L4_USD_H) + zeichen / 1e5 * FA_USD_100K
+        return fa_container(zeichen) * FA_ANLAUF_S / 3600 * float(config.MODAL_L4_USD_H) + zeichen / 1e5 * FA_USD_100K
 
     def rechnen(self, jobs):
         if mock.aktiv():
@@ -386,6 +398,7 @@ class Ausrichter:
         if self._app is None:
             self._app = F.app.run()
             self._app.__enter__()
+        self._leerlauf()
         prefix = f"s500/{self.werk}/{self.lg}/{time.strftime('%Y%m%d%H%M%S')}"
         arbeit, t0 = [], time.time()
         with F.vol.batch_upload(force=True) as v:
@@ -393,16 +406,30 @@ class Ausrichter:
                 v.put_file(p, f"/{prefix}/{i:05d}.wav")
                 arbeit.append({"key": k, "wav": f"/{prefix}/{i:05d}.wav", "woerter": w, "guete": True})
         out = {}
-        for res in SP.modal_map(F.zeiten, SP.modal_stuecke(arbeit, mindest=10)):
+        n = min(len(arbeit), fa_container(sum(len(x) for a in arbeit for x in a["woerter"])))
+        laeufe = []
+        for res in SP.modal_map(F.zeiten, SP.modal_stuecke(arbeit, mindest=-(-len(arbeit) // max(1, n)))):
+            laeufe.append(res.pop("_lauf", None) or {})
             out.update(res)
         try:
             F.vol.remove_file(f"/{prefix}", recursive=True)
         except Exception:
             pass                                               # Rest im Volume stoert nicht
-        usage_log.log_gpu(None, None, time.time() - t0, gpu="L4", extra={"art": "fa", "bloecke": len(jobs)})
+        ex = {"art": "fa", "bloecke": len(jobs)}
+        if usage_log.log_laeufe(None, None, laeufe, ex) is None:       # Zeit nicht gemeldet
+            usage_log.log_gpu(None, None, time.time() - t0, gpu="L4", extra=ex)
+        self._fertig = (time.time(), max(1, len(laeufe)))
         return out
 
+    def _leerlauf(self):
+        """Zeit seit der letzten Lieferung buchen: bis zu FA_LEERLAUF_S je Container bleibt die GPU an und kostet."""
+        if self._fertig:
+            (t, n), self._fertig = self._fertig, None
+            if (s := min(FA_LEERLAUF_S, time.time() - t) * n) >= 1:
+                usage_log.log_gpu(self.werk, "500", s, gpu="L4", extra={"sprache": self.lg, "teil": "fa", "art": "fa-leerlauf"})
+
     def schliessen(self):
+        self._leerlauf()
         if self._app is not None:
             app, self._app = self._app, None
             app.__exit__(None, None, None)
@@ -422,14 +449,15 @@ class Hoerer:
         from pipeline import spuren as SP
         if self.art == "cpu" or mock.aktiv() or not saetze or SP.lokal(saetze):
             return 0.0
-        return HOEREN_ANLAUF_S / 3600 * float(config.MODAL_L4_USD_H) + zeichen / 1e5 * float(config.ANGEBOT_USD_100K["pruefung"])
+        return hoeren_container(saetze) * HOEREN_ANLAUF_S / 3600 * float(config.MODAL_L4_USD_H) + zeichen / 1e5 * float(config.ANGEBOT_USD_100K["pruefung"])
 
     def hoeren(self, jobs):
         """jobs [(id, wav, text)] -> {id: {top, p, text, dauer} | {fehler}}"""
         if mock.aktiv():
             return {i: {"top": self.lg, "p": 1.0, "text": t} for i, _, t in jobs}
         from pipeline import s520_audio_pruefung as s520
-        return s520.sprache([(i, p) for i, p, _ in jobs], self.werk, self.lg, self.art, stage="500", teil="pruefung")
+        return s520.sprache([(i, p) for i, p, _ in jobs], self.werk, self.lg, self.art, stage="500", teil="pruefung",
+                            mindest=HOEREN_JE_CONTAINER)
 
 
 def _gleichmaessig(pfad, woerter):

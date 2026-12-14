@@ -23,7 +23,11 @@ def rms_angleichen(wav, ref):
 
 
 def speichern(p, wav, sr):
-    torchaudio.save(p, wav.detach().cpu().reshape(1, -1).clamp(-1, 1), sr, encoding="PCM_S", bits_per_sample=16)
+    """Zu laute Clips werden leiser gespeichert, nicht gekappt (14.12.2026, Alice Kap. 7: 145 von 155 uebersteuert).
+    Den Pegel stellt 511 (montage) wieder her und begrenzt dort die Spitzen."""
+    wav = wav.detach().cpu().reshape(1, -1)
+    wav = wav / max(1.0, float(wav.abs().max()) / 0.98)
+    torchaudio.save(p, wav, sr, encoding="PCM_S", bits_per_sample=16)
 
 
 from chatterbox.vc import ChatterboxVC

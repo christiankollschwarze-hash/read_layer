@@ -276,6 +276,22 @@ def log_gpu(book_id, stage, gpu_s, gpu="L4", extra=None, aufschlag=1.0):
         return None
 
 
+def log_laeufe(book_id, stage, laeufe, extra=None):
+    """Modal-Aufrufe mit im Container gemessener Zeit ("_lauf": {s, neu, gpu}): eine Zeile zum Preis der zugeteilten GPUs.
+    Je neuem Container kommen config.MODAL_RAND_S dazu (Start vor der Messung, Ausklang). Das Warten auf eine GPU zaehlt nicht."""
+    rand, je = float(getattr(_config(), "MODAL_RAND_S", 10)), {}
+    for x in laeufe or []:
+        name = str(x.get("gpu") or "").upper()
+        g = next((g for kenn, g in (("A10", "A10G"), ("L40S", "L40S"), ("L4", "L4"), ("T4", "T4")) if kenn in name), "L4")
+        je[g] = je.get(g, 0.0) + float(x.get("s") or 0) + (rand if x.get("neu") else 0.0)
+    sek = sum(je.values())
+    if not sek:
+        return None
+    haupt = max(je, key=je.get)
+    return log_gpu(book_id, stage, sek, gpu=haupt, aufschlag=gpu_kosten(je) / (sek / 3600 * gpu_preis(haupt)),
+                   extra={**(extra or {}), "gpu_typen": {k: round(v, 1) for k, v in je.items()}, "container": sum(bool(x.get("neu")) for x in laeufe)})
+
+
 def log_stueck(model, anzahl=1, book_id=None, stage=None, extra=None):
     """Stueckpreis-Aufruf (Voice Design u. a.): anzahl x config.STUECKPREISE[model]."""
     try:

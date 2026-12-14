@@ -3,6 +3,8 @@ Wird aus pipeline/s520_audio_pruefung.py (sprache_modal) ueber `with app.run():`
 Je Satz: erkannte Sprache + Wahrscheinlichkeit der Zielsprache (frei) und Abschrift in der Zielsprache (CER).
 Eingang je Job: {key, wav (16 kHz mono WAV-Bytes), lg}. GPU-Liste wie fa_modal.py.
 """
+import time as _time
+
 import modal
 
 
@@ -26,6 +28,18 @@ image = (
 
 
 _M = None
+_T0 = _time.time()                        # Containerstart
+
+
+def _messen(out, t0, neu):
+    """Rechenzeit dieses Aufrufs unter "_lauf": bezahlt wird sie, nicht das Warten auf eine GPU (14.12.2026)."""
+    import subprocess
+    try:
+        gpu = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+                             capture_output=True, text=True).stdout.strip()
+    except OSError:
+        gpu = ""
+    out["_lauf"] = {"s": round(_time.time() - (_T0 if neu else t0), 1), "neu": neu, "gpu": gpu}
 
 
 def _sprache_erkennen(m, a):
@@ -46,6 +60,7 @@ def pruefen(chunk: list) -> dict:
     from faster_whisper import WhisperModel
     from faster_whisper.audio import decode_audio
     global _M
+    t0, neu = _time.time(), _M is None
     if _M is None:                        # je Container einmal laden (28.11.2026)
         _M = WhisperModel("/modell", device="cuda", compute_type="float16")
     m = _M
@@ -60,6 +75,8 @@ def pruefen(chunk: list) -> dict:
                              "text": " ".join(s.text.strip() for s in segs), "dauer": round(len(a) / 16000, 2)}
         except Exception as e:
             out[j["key"]] = {"fehler": f"{type(e).__name__}: {e}"[:200]}
+    if any(j.get("mess") for j in chunk):
+        _messen(out, t0, neu)
     return out
 
 

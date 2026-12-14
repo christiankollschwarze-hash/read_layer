@@ -297,6 +297,7 @@ LORA_ADAPTER = {"mix_v1": {"version": "1", "freigegeben": True, "datei": "gpu_lo
 # Gemini: Developer-API-Preisliste laut CK, Stand 10.10.2026. "ab" = Preiswechsel zum Datum,
 # "gross" = Aufschlag ab Schwelle Eingabe-Token je Aufruf. Fehlt ein Modell, werden nur Token gezaehlt.
 MODAL_L4_USD_H = 0.80   # Modal L4, reiner GPU-Listenpreis $/h (CPU/RAM extra, s. MODAL_AUFSCHLAG_CHATTERBOX)
+MODAL_RAND_S = 10        # s je neuem Container ausserhalb der Messung (Start, Ausklang); Alice Kap. 7, 14.12.2026
 MODAL_A10G_USD_H = 1.10  # Modal A10G, GPU-Listenpreis $/h (Modal-Rechnung 28.11.: 1,67 $ ~ 91 min)
 # Modal-Rechnung / im Kapitel gemessene GPU-Zeit (zum Preis der zugeteilten GPU) fuer Chatterbox 500:
 # Container-Start, Leerlauf bis Abschalten, CPU, RAM. Kalibriert War of the Worlds DE 28.11.2026:

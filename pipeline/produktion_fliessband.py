@@ -204,10 +204,11 @@ def planen(e, m, rg, tempo, neu=(), angenommen=()):
 
 # ============================================================ Lauf
 class Fliessband:
-    def __init__(self, e, m, rg, motor, aligner, tempo, plan, grenze=None, melden=None):
+    def __init__(self, e, m, rg, motor, aligner, tempo, plan, grenze=None, melden=None, ist=None):
         self.e, self.m, self.rg, self.motor, self.al = e, m, rg, motor, aligner
         self.tempo, self.plan, self.grenze = tempo, plan, grenze
         self.melden = melden or (lambda block: None)
+        self.ist = ist or (lambda: 0.0)                        # in diesem Lauf gebuchte Synthese, zaehlt, wenn sie ueber der Schaetzung liegt
         self.lg, self.werk = e["sprache"], e["werk"]
         self.bl = {b["id"]: b for b in e["bloecke"]}
         self.satz_von = {x["id"]: s["id"] for s in e["saetze"] for x in s["spannen"]}
@@ -303,7 +304,7 @@ class Fliessband:
     def _zurueck(self, i, versuch, grund, warte):
         """Noch ein Versuch oder Hoerliste. versuch = Nummer der naechsten Aufnahme."""
         nochmal = versuch < self.max_n and not self.abbruch and not self.gebremst
-        if nochmal and self.grenze is not None and self.usd + self.motor.kosten([self.bl[i]]) > self.grenze + 1e-6:
+        if nochmal and self.grenze is not None and max(self.usd, self.ist()) + self.motor.kosten([self.bl[i]]) > self.grenze + 1e-6:
             self.gebremst = f"freigegebener Betrag {self.grenze:.2f} $ erreicht"
             nochmal = False
         if nochmal:

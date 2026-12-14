@@ -29,6 +29,7 @@ from pipeline import kanten, manifest, mock, status, usage_log
 from pipeline import s410_casting as s410
 
 VERSION = 1
+SPITZE_DB = -1.0                 # Figurenstimme auf Erzaehlerpegel: hoechste Spitze nach dem Einbau
 SR = 24000
 ERZ = "Erzaehler"
 RTF = 0.25
@@ -249,6 +250,9 @@ def montage(x, spannen, vc, korr, rg):
             naht = max(naht, abs(pegel[-1][1] - pegel[-2][1]))
         out.append(y)
     y = np.concatenate(out) if out else x
+    if len(y) and float(np.abs(y).max()) > 10 ** (SPITZE_DB / 20):   # Figur auf Erzaehlerpegel: Spitzen begrenzen statt kappen
+        from pipeline import s520_audio_pruefung as s520
+        y = s520.begrenzen(y, SPITZE_DB)
     if naht > float(rg["naht_db"]):
         grund = grund or "naht"
     if len(x) and not (dmin <= len(y) / len(x) <= dmax):  # 13.12.2026: ganzer Satz gegen seine Vorlage

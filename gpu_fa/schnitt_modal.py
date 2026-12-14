@@ -4,6 +4,8 @@ Wird aus pipeline/s510_hoerspiel_hybrid.py (zeiten_modal) ueber `with app.run():
 genutzt von 510 (Schnitt), 520 (Raender) und 530 (Wortzeiten). Rueckfall: CPU (lokal). GPU-Liste ["L4", "A10G", "T4"].
 """
 from pathlib import Path
+import time as _time
+
 import modal
 
 import os as _os_region
@@ -26,6 +28,18 @@ image = (
 
 
 _AL = None
+_T0 = _time.time()                        # Containerstart
+
+
+def _messen(out, t0, neu):
+    """Rechenzeit dieses Aufrufs unter "_lauf": bezahlt wird sie, nicht das Warten auf eine GPU (14.12.2026)."""
+    import subprocess
+    try:
+        gpu = subprocess.run(["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"],
+                             capture_output=True, text=True).stdout.strip()
+    except OSError:
+        gpu = ""
+    out["_lauf"] = {"s": round(_time.time() - (_T0 if neu else t0), 1), "neu": neu, "gpu": gpu}
 
 
 @app.function(image=image, gpu=["L4", "A10G", "T4"], volumes={"/vol": vol}, timeout=3 * 3600, **REGION_KW)
@@ -36,6 +50,7 @@ def zeiten(chunk: list) -> dict:
     sys.path.insert(0, "/rl")
     vol.reload()
     global _AL
+    t0, neu = _time.time(), _AL is None
     if _AL is None:                       # je Container einmal laden (28.11.2026)
         from pipeline.fa_mms import Aligner
         _AL = Aligner()
@@ -50,4 +65,6 @@ def zeiten(chunk: list) -> dict:
                 raise
             print(f"[FA] {j['key']}: {type(e).__name__}: {str(e)[:120]}", flush=True)
             out[j["key"]] = [None] * len(j["woerter"])
+    if any(j.get("guete") for j in chunk):
+        _messen(out, t0, neu)
     return out

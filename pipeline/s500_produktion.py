@@ -166,9 +166,10 @@ def _summe(a, b):
             "gebremst": a["gebremst"] or b["gebremst"]}
 
 
-def _saetze(werk, e, m, rg, motor, al, hoerer, tempo, grenze, lauf, korr, usd, melden):
+def _saetze(werk, e, m, rg, motor, al, hoerer, tempo, grenze, lauf, korr, usd, melden, ist=None, spaeter=0.0):
     """Schneiden, hoeren, bewerten; Bloecke mit schlechten Saetzen gehen zurueck ins Fliessband, bis alles gut ist, die
-    Versuche verbraucht sind oder der freigegebene Betrag nicht mehr reicht. usd: schon ausgegeben (geschaetzt).
+    Versuche verbraucht sind oder der freigegebene Betrag nicht mehr reicht. usd: schon ausgegeben (geschaetzt);
+    ist(): in diesem Lauf wirklich gebucht, zaehlt, wenn es mehr ist. spaeter: fuer die Hoerspielspur zurueckgelegt.
     Whisper laeuft je Runde einmal fuer alle neuen Saetze (ein Kaltstart statt eines je Block). -> lauf"""
     gehoert, bl, max_n = {}, {b["id"]: b for b in e["bloecke"]}, 1 + int(rg["versuche"])
     erste = True
@@ -189,7 +190,7 @@ def _saetze(werk, e, m, rg, motor, al, hoerer, tempo, grenze, lauf, korr, usd, m
         if not faellig or lauf["gebremst"]:
             break
         if grenze is not None:
-            passt = []
+            passt, usd = [], max(usd, (ist() if ist else 0.0) + spaeter)
             for i in faellig:
                 z = len(bl[i]["text"])
                 usd += (k := motor.kosten([bl[i]]) + al.kosten(z) + (hoerer.kosten(len(bl[i]["ids"]), z) if hoerer else 0.0))
@@ -215,7 +216,7 @@ def _saetze(werk, e, m, rg, motor, al, hoerer, tempo, grenze, lauf, korr, usd, m
         if lauf["abbruch"]:
             break
     F.aufraeumen(m, e)
-    lauf["ausgegeben"] = round(usd, 4)
+    lauf["ausgegeben"] = round(max(usd, (ist() if ist else 0.0) + spaeter), 4)
     return lauf
 
 
@@ -270,15 +271,19 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
     fs = fortschritt.Fortschritt(werk, STAGE, "Bloecke", len(zu_tun), gewicht=sum(
         len(x["text"]) for x in e["bloecke"] if x["id"] in set(zu_tun)) or None, schreiben=bool(zu_tun),
         art=e["motor"]["engine"])
-    ok = False
+    ok, vor_lauf = False, r["kosten_ist"]["usd"]
+    ist = lambda: usage_log.teile(werk, STAGE, lg, TEILE)["usd"] - vor_lauf      # gebucht seit Beginn dieses Laufs
+    syn_vorher = r["kosten_ist"]["synthese"]["usd"]
+    ist_syn = lambda: usage_log.teile(werk, STAGE, lg, TEILE)["synthese"]["usd"] - syn_vorher
     rest = None if grenze is None else grenze - ks["fa"] - ks["vc"] - ks["pruefung"]      # fuer die erste Runde zurueckgelegt
     try:
         r["lauf"] = F.Fliessband(e, m, rg, motor, al, tempo, plan, grenze=rest,
-                                 melden=lambda x: fs.plus(1, len(x["text"]))).laufen()
+                                 melden=lambda x: fs.plus(1, len(x["text"])), ist=ist_syn).laufen()
         if mit_saetzen and not r["lauf"]["abbruch"]:
             usage_log.set_context(werk, STAGE, sprache=lg, teil="pruefung")
             r["lauf"] = _saetze(werk, e, m, rg, motor, al, hoerer, tempo, grenze, r["lauf"], korr,
-                                r["lauf"]["usd_geschaetzt"] + ks["fa"] + ks["vc"] + ks["pruefung"], lambda x: None)
+                                r["lauf"]["usd_geschaetzt"] + ks["fa"] + ks["vc"] + ks["pruefung"], lambda x: None,
+                                ist, ks["hoerspiel"])
         ok = not r["lauf"]["abbruch"]
     finally:
         if zu_tun:
@@ -295,7 +300,7 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
         r["satz_offen"] = S.hoerliste_schreiben(werk, e, m, korr)
         if mit_hs:
             frei_hs = None if grenze is None else grenze - r["lauf"]["ausgegeben"] + ks["hoerspiel"]
-            r["hoerspiel"] = _hoerspiel(werk, e, m, rg, korr, al, hoerer, frei_hs, tempo, mit_pegel)
+            r["hoerspiel"] = _hoerspiel(werk, e, m, rg, korr, al, hoerer, frei_hs, tempo, mit_pegel, ist)
     vorher, r["kosten_ist"] = r["kosten_ist"]["usd"], usage_log.teile(werk, STAGE, lg, TEILE)
     r["kosten_ist"]["lauf"] = round(r["kosten_ist"]["usd"] - vorher, 4)
     return r
@@ -306,9 +311,9 @@ def _pegel(e, m, rg, spur):
                                                     if k.startswith(spur + "/")}}
 
 
-def _hoerspiel(werk, e, m, rg, korr, al, hoerer, rest, tempo, mit_pegel):
+def _hoerspiel(werk, e, m, rg, korr, al, hoerer, rest, tempo, mit_pegel, ist=None):
     """Figurenstimmen, Wortzeiten, Pruefung, Lautheit. Ein Fehler hier laesst die Hoerbuchspur unberuehrt."""
-    h = {"stopp": None, "lauf": H.laufen(e, m, rg, korr, al, hoerer, rest, tempo), "kapitel": None}
+    h = {"stopp": None, "lauf": H.laufen(e, m, rg, korr, al, hoerer, rest, tempo, ist), "kapitel": None}
     if h["lauf"]["abbruch"]:
         h["stopp"] = h["lauf"]["abbruch"]
     elif mit_pegel:

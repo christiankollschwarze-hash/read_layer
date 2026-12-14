@@ -1,5 +1,44 @@
 # PROJEKTSTAND — Read Layer
 
+## Sprechtext: englisches „I" nicht mehr als Königsnummer (14.12.2026)
+
+- **Regel korrigiert** (`pipeline/sprechtext.py`, `_r_herrscher`, `REGELN_V` 6). „I" gilt im Englischen nur noch nach einem bekannten Herrschernamen oder nach Titel plus Name als Nummer („Charles I.", „King Zog I,"). Sonst ist es das Pronomen. Vorher entschied eine Ausschlussliste, die nie vollständig war.
+- **Auch Kurzformen waren betroffen:** „Only I'll" wurde „Only the First'll". „Charles I's reign" bleibt richtig. II, III usw. und die anderen Sprachen sind unverändert.
+- **Vergleich alt gegen neu, nur gelesen:** 257 Rohtexte, 1.340 falsche Stellen in 225 Werken korrigiert, 98 echte Nummern bleiben. Nicht mehr erkannt werden sehr seltene Namen (Marco Polo: „Bhuwaneka Bahu I.", „Arikbuga I.") und Nummern wie „Note I." oder „Axiom I."; dort bleibt jetzt „I" stehen, vorher stand da „the First".
+- **Hörbar falsch, mit lokalem Whisper nachgeprüft (0 $), jeweils Englisch:**
+  - Christmas Carol `c005_00231_s`: „It's the first." (Hörbuch und Hörspiel)
+  - Thief of Bagdad `c004_00069_dl`: „Wouldn't the first?" (Hörbuch und Hörspiel)
+  - War of the Worlds `c024_00230_s`: „Says the first, food won't last this way" (Hörbuch)
+- **Falsch berechnet, aber richtig gesprochen** (die Aufnahmen brauchen nichts): Alice 6 Sätze, Winnie-the-Pooh 1, As You Like It 3, Die Spiegelschwestern 1.
+- **Nicht vertont, ab jetzt richtig:** Lysistrata 9, Hamlet 4, Romeo and Juliet 2, Enchiridion 2, Peter and Wendy 1, Carmilla 1, Frankenstein 1, Connecticut Yankee 1, dazu die Alice-Testwerke.
+- **Keine Werkdaten geändert, nichts vertont.** In 400, 420 und 430 der drei hörbaren Werke steht weiter der alte Text.
+- **Vorschlag Neuvertonung, wartet auf Freigabe:** die drei Sätze oben. `--satz` vertont immer den ganzen Block neu (39 bis 52 Sätze): Christmas Carol 0,07 $, Thief 0,06 $, War of the Worlds 0,04 $, mit Puffer rund 0,20 $. Dazu 430, 510, 520 und 530, grob 0,30 bis 0,60 $ (nach dem Kostenlog geschätzt, kein Trockenlauf).
+- **Offen, zweiter Fehler gleicher Art in `_r_schluessel`, nicht geändert:** Nach „part", „letter", „book", „scene" usw. wird „I" zu „One": „for my own part I have" wird „for my own part One have". 330 Stellen in 122 Rohtexten, 13 Sätze in übersetzten Werken. Hörbar in The Happy Prince `c002_00439_s` (EN).
+- **Tests:** neue Fälle in `tests/test_sprech_roemisch.py`, grün. Gesamtlauf: durch die Änderung kein neuer Fehler. Mit alter wie neuer Regel fallen `test_eu_modus` und `test_s195` (bekannt) und `test_qwen_design` (Zeichensatz der Konsole). Die übrigen Meldungen im Gesamtlauf lagen am Aufruf (ein fremdes Paket `tests` in site-packages) oder traten einzeln nicht wieder auf.
+
+## Audio-Produktion: Fehler aus dem Live-Test behoben (14.12.2026, CK: „Ja, beheben")
+
+- **Kein bezahlter Lauf.** Geprüft mit Attrappen und an den vorhandenen Aufnahmen; die geänderten Modal-Funktionen selbst liefen noch nicht auf einer GPU.
+- **Übersteuerung:** `gpu_overlay/overlay_gpu.py` speichert zu laute Clips leiser statt sie zu kappen. `s511.montage` stellt den Pegel wieder her und begrenzt Spitzen auf −1 dBFS (vorhandener Begrenzer aus 520). An den vorhandenen Aufnahmen landet nach dem Einbau kein Satz mehr am Vollausschlag (vorher EN 52, DE 27 von je 130). Gilt auch für 510/511 bei künftigen Läufen, Altwerke werden nicht neu gerechnet.
+- **Bereits gekappte Clips bleiben beschädigt**, darum gelten die Figurenstimmen des Testwerks als veraltet (`VC_FASSUNG` 2). `clipping` löst keine neue Stimmwandlung mehr aus.
+- **Offene GPU:** Die Ausrichtung schließt im Hörspiel, bevor Whisper wartet. Außerdem starten weniger Container (Ausrichtung je 40.000 Zeichen einer statt je 10 Blöcke, Whisper in 500 je 60 Sätze statt 20).
+- **Kostenlog:** Ausrichtung (500) und Whisper (500, 520) melden die Rechenzeit aus dem Container samt GPU-Typ. Dazu kommen `MODAL_RAND_S` (10 s) je Container und bei der Ausrichtung der Leerlauf bis 60 s. Warten auf eine GPU zählt nicht mehr.
+- **Kostengrenze:** Vor jeder Wiederholung und vor jeder Hörspielrunde zählt der höhere Wert aus Schätzung und gebuchten Kosten. Ein schon gestarteter Schritt läuft zu Ende und kann seine Schätzung noch überschreiten. Die alten, zu hoch gebuchten Zeilen des ersten Laufs stehen weiter im Log.
+- **Neues Hörspiel für Alice Kap. 7:** geschätzt EN 0,17 $, DE 0,18 $, ohne Wiederholungen. Das Hörbuch bleibt, es wird nichts neu gesprochen.
+- Sicherung: `archive/2026-12-14_500_livetest_fixes/`. Tests: `tests/test_s500_livetest.py`.
+
+## Audio-Produktion: Live-Test Alice Kap. 7 gelaufen (14.12.2026, CK: „Ja, freigeben und starten")
+
+- **Die neue Stage 500 ist an einem echten Kapitel durchgelaufen**, DE + EN, Hörbuch und Hörspiel, alle vier Spuren mit Endfassung und Wortzeiten. Alle vier stehen auf „Mensch". 410 hat CK im Chat freigegeben. Hörproben: `authors/carroll-l/books/alice-kap7-produktion/work/_hoerprobe/` (nicht im Git).
+- **Befunde Hörbuch:** je Sprache ein Satz auf der Hörliste, dort hört Whisper den Nachsatz nicht: EN `c007_00057_dl` („sighed the Hatter"), DE `c007_00114_s` („flüsterte der Märzhase vor sich hin"), jeweils nach drei Versuchen. Dazu unsichere Schnittkanten (DE 3,7 %, EN 1,2 %) und unplausible Wortzeiten (EN 4,3 %).
+- **Befund Hörspiel: Übersteuerung**, EN 48 von 130 Sätzen, DE 18. Ursache ist `gpu_overlay/overlay_gpu.py`: Die Stimmwandlung kappt hart bei Vollausschlag (145 von 155 Abschnitten EN, 97 von 155 DE). Das trifft auch Altwerke: in Stichproben von höchstens 150 Abschnitten Thief of Bagdad DE 56 und EN 37, Monte Cristo DE 39, Christmas Carol DE 24. Ob man es hört, ist offen. Nicht geändert.
+- **Kosten: Die Grenze von 1,20 $ je Sprache ist bei Englisch überschritten.** Echt (Fish aus dem Log, Modal aus der Abrechnung): EN rund 1,35 $, DE rund 1,10 $ (letzte Stunde geschätzt), 430 0,14 $, zusammen rund 2,60 $. Gründe, alle offen:
+  - Die Ausrichtung (`M.Ausrichter`) hält ihre Modal-App offen, während Whisper auf eine GPU wartet: ein Lauf 0,33 $ statt unter 0,02 $.
+  - Englisch wiederholte die Stimmwandlung zweimal wegen der Übersteuerung, das konnte nichts bessern.
+  - Die Grenze rechnet mit Schätzwerten, nicht mit Ist-Kosten. Das Kostenlog zählt bei Whisper die Wartezeit mit und bei der Ausrichtung das Offenhalten nicht.
+- **Dauer:** rund 70 Minuten, fast nur Warten auf eine GPU (je Whisper-Lauf 5 bis 12 Minuten bei unter einer Minute Rechenzeit).
+- **Start aus Git Bash** braucht `PYTHONUTF8=1` und `PYTHONIOENCODING=utf-8`, sonst bricht `modal run` in der Stimmwandlung ab. Das Cockpit setzt die Ausgabekodierung selbst.
+
 ## Audio-Produktion: Live-Test vorbereitet (14.12.2026, CK: „Live-Test vorbereiten")
 
 - **Nichts bezahlt, nichts vertont.** Neues Testwerk `alice-kap7-produktion` (Kap. 7, DE + EN, Hörbuch und Hörspiel, `audio_produktion: "neu"`, nicht ausliefern). Die beiden Casting-Testwerke bleiben unberührt. 330, 400 und 420 sind übernommen statt gelaufen.

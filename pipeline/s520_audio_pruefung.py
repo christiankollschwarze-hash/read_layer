@@ -302,24 +302,26 @@ def _whisper(m, quelle, lg):
             "text": " ".join(s.text.strip() for s in segs), "dauer": round(len(a) / 16000, 2)}
 
 
-def sprache_modal(jobs, werk, lg, stage=STAGE, teil="whisper"):
+def sprache_modal(jobs, werk, lg, stage=STAGE, teil="whisper", mindest=20):
     from gpu_sprache.sprache_modal import app, pruefen
     t0 = time.time()
-    arbeit = [{"key": k, "wav": _wav16(p), "lg": l2} for k, p, l2 in (_job_lg(j, lg) for j in jobs)]
+    arbeit = [{"key": k, "wav": _wav16(p), "lg": l2, "mess": True} for k, p, l2 in (_job_lg(j, lg) for j in jobs)]
     out = {}
     with app.run():
         from pipeline import spuren as SP              # Modal-Grenze (10 Jobs, alle Stages)
-        stuecke = SP.modal_stuecke(arbeit)
+        stuecke, laeufe = SP.modal_stuecke(arbeit, mindest=mindest), []
         print(f"[520] Whisper {lg} auf Modal: {len(arbeit)} Saetze "
               f"({', '.join(sorted({a['lg'] for a in arbeit}))}) in {len(stuecke)} Aufrufen ...", flush=True)
         for res in SP.modal_map(pruefen, stuecke):
+            laeufe.append(res.pop("_lauf", None) or {})
             out.update(res)
     print(f"[520] Whisper {lg} fertig ({(time.time() - t0) / 60:.1f} min)", flush=True)
-    usage_log.log_gpu(werk, stage, time.time() - t0, extra={"sprache": lg, "teil": teil})
+    if usage_log.log_laeufe(werk, stage, laeufe, {"sprache": lg, "teil": teil}) is None:      # Zeit nicht gemeldet
+        usage_log.log_gpu(werk, stage, time.time() - t0, extra={"sprache": lg, "teil": teil})
     return out
 
 
-def sprache(jobs, werk, lg, art, stage=STAGE, teil="whisper"):
+def sprache(jobs, werk, lg, art, stage=STAGE, teil="whisper", mindest=20):
     """jobs [(key, wav)] -> {key: {top, p, text, dauer} | {fehler}}; Modal mit CPU-Rueckfall."""
     if not jobs:
         return {}
@@ -329,7 +331,7 @@ def sprache(jobs, werk, lg, art, stage=STAGE, teil="whisper"):
         art = "cpu"
     if art == "modal":
         try:
-            return sprache_modal(jobs, werk, lg, stage, teil)
+            return sprache_modal(jobs, werk, lg, stage, teil, mindest)
         except Exception as e:
             print(f"[520] Modal-Whisper nicht nutzbar -> CPU: {type(e).__name__}: {str(e)[:120]}")
     return sprache_cpu(jobs, lg)
