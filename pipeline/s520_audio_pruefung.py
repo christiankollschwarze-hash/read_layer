@@ -997,11 +997,13 @@ def _bauen(werk, lg, spur, p, rg, saetze, kap, neu, fa_vorab=None, fa_quelle=Non
                 ges = begrenzen(ges, float(rg["peak_max"]) - 1.0)
             lu2, pk2 = lautheit(ges)
             grenze = float(rg["peak_max"])
-            for _ in range(3):          # 06.12.2026: True Peak (Messung ebur128) sicher <= peak_max, z. B. VC-Hoerspiel
+            for i in range(3):          # 06.12.2026: True Peak (Messung ebur128) sicher <= peak_max, z. B. VC-Hoerspiel
                 if pk2 <= float(rg["peak_max"]):
                     break
                 begrenzt = True
-                grenze -= (pk2 - float(rg["peak_max"])) + 0.1
+                # 14.12.2026: zuerst an der Grenze selbst (tp_begrenzen misst True Peak); sofort um den ganzen Ueberschuss
+                # tiefer drueckte Kapitel auf -4,4 dBTP und 1 LU unter die Ziellautheit
+                grenze -= 0.1 if i == 0 else (pk2 - float(rg["peak_max"])) + 0.1
                 ges = L.tp_begrenzen(ges, grenze)
                 lu2, pk2 = lautheit(ges)
         pos, neu_e = 0, []
