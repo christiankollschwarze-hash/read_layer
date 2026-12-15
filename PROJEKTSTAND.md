@@ -16,6 +16,16 @@
 - **Offen, zweiter Fehler gleicher Art in `_r_schluessel`, nicht geändert:** Nach „part", „letter", „book", „scene" usw. wird „I" zu „One": „for my own part I have" wird „for my own part One have". 330 Stellen in 122 Rohtexten, 13 Sätze in übersetzten Werken. Hörbar in The Happy Prince `c002_00439_s` (EN).
 - **Tests:** neue Fälle in `tests/test_sprech_roemisch.py`, grün. Gesamtlauf: durch die Änderung kein neuer Fehler. Mit alter wie neuer Regel fallen `test_eu_modus` und `test_s195` (bekannt) und `test_qwen_design` (Zeichensatz der Konsole). Die übrigen Meldungen im Gesamtlauf lagen am Aufruf (ein fremdes Paket `tests` in site-packages) oder traten einzeln nicht wieder auf.
 
+## Audio-Produktion: Live-Lauf Christmas Carol EN, neue Stage 500 mit Hörspiel (15.12.2026, CK: „Ja, sichern und los")
+
+- **Umstellung:** book.json `audio_produktion: "neu"`. Die neue Stage 500 schreibt in dieselben Ordner wie die Altkette (`fassungen/en/audio|audio_final|hoerspiel|hoerspiel_final`); alter Stand gesichert in `archive/2026-12-15_carol_en_vor_neu/` (1,2 GB, mit book.json und work-Dateien 500–540). EN 530/540/600er/700er passen nicht mehr zu den neuen Aufnahmen. DE unberührt.
+- **Lauf 16:16–17:01 (45 min), Exit 3.** Fish 74 Blöcke ohne Fehler, 10.254 s Audio, Kaltstart 201 s, TTS 195 s (16 parallel), Wand 399 s.
+- **Versetzt sichtbar (Modal-Übersicht):** Wortzeiten ab ~16:20 neben Fish (bis ~16:25), Whisper ab 16:19/16:20 zugeteilt. Höchstens 4 GPUs. Abholung schrieb keine Zeile → jetzt alle 10 Blöcke eine (`[503] n/74 Bloecke abgeholt`).
+- **Whisper warm:** Hörbuch 1.940 Sätze 10,9 min (Rechenzeit, nicht Warten: 2 Container zu wenig für große Werke). Hörspiel: App 16:41 vor der VC (16:42–16:47) geöffnet, 1.230 Sätze 5,5 min, zwei Nachrunden je 0,0 min.
+- **Ist-Kosten 2,37 $** (Schätzung 2,47, Freigabe 3,00): Fish H100 0,44 + Fish-API-Wiederholungen 0,27, Wortzeiten 0,10, Whisper-Rechnen 0,87, Whisper-Leerlauf 0,48 (2.176 s), VC 0,20.
+- **Gebremst trotz 2,37 $:** Block `c003_00334_s_00` auf der Hörliste, weil die Freigabe die geschätzten Beträge der späteren Phasen zurücklegt (Rest für die Wiederholung zu klein). Hörliste außerdem Hörbuch c001_00427_s, c003_00346_s (nicht gehört, Kante unsicher), c003_00347_s (leer); Hörspiel c003_00310_s (nicht gehört).
+- **Offen:** Zahl warmer Container nach Satzzahl richten (z. B. 5 bei ~2.000 Sätzen → ~4–5 min statt 11); Leerlauf der warmen Container während lokaler Phasen (Schnitt, FA) prüfen; Wiederholungen in den laufenden Fish-Server.
+
 ## Audio-Produktion: Live-Lauf versetzt, Alice Kap. 7 DE + EN (15.12.2026, CK: „Ja, beide Sprachen")
 
 - Alle Blöcke neu (DE 7, EN 6), Weg Modal (Schwelle 25.000), Freigabe je Sprache 1,00 $. 15:24–15:56, 32 min für beide Sprachen, Exit 3 (Mensch).

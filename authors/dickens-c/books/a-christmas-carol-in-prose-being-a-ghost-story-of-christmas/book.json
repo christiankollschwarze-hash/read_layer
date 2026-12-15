@@ -140,5 +140,6 @@
     "geschichten": null,
     "grundhaltung": {}
   },
-  "casting": "work/casting.json"
+  "casting": "work/casting.json",
+  "audio_produktion": "neu"
 }

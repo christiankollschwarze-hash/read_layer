@@ -608,6 +608,9 @@ def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage=
                         continue
                     erg[nach_key[k]["key"]] = x
                     geliefert(nach_key[k]["key"], x)
+                    if len(erg) % 10 == 0 or len(erg) == len(jobs):
+                        print(f"[503] {len(erg)}/{len(jobs)} Bloecke abgeholt, Fish laeuft {'nicht mehr' if ende else 'noch'}",
+                              flush=True)
                 if ende:
                     break
                 time.sleep(LIEFER_TAKT_S)
