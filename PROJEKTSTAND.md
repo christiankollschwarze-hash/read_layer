@@ -16,6 +16,16 @@
 - **Offen, zweiter Fehler gleicher Art in `_r_schluessel`, nicht geändert:** Nach „part", „letter", „book", „scene" usw. wird „I" zu „One": „for my own part I have" wird „for my own part One have". 330 Stellen in 122 Rohtexten, 13 Sätze in übersetzten Werken. Hörbar in The Happy Prince `c002_00439_s` (EN).
 - **Tests:** neue Fälle in `tests/test_sprech_roemisch.py`, grün. Gesamtlauf: durch die Änderung kein neuer Fehler. Mit alter wie neuer Regel fallen `test_eu_modus` und `test_s195` (bekannt) und `test_qwen_design` (Zeichensatz der Konsole). Die übrigen Meldungen im Gesamtlauf lagen am Aufruf (ein fremdes Paket `tests` in site-packages) oder traten einzeln nicht wieder auf.
 
+## Audio-Produktion: Live-Lauf versetzt, Alice Kap. 7 DE + EN (15.12.2026, CK: „Ja, beide Sprachen")
+
+- Alle Blöcke neu (DE 7, EN 6), Weg Modal (Schwelle 25.000), Freigabe je Sprache 1,00 $. 15:24–15:56, 32 min für beide Sprachen, Exit 3 (Mensch).
+- **Ist-Kosten 1,11 $** (EN 0,62, DE 0,49; Schätzung 1,60). Fish EN 0,33 / DE 0,26, Wortzeiten je 0,02, Stimmwandlung je 0,04, Whisper EN 0,23 / DE 0,17, davon warmer Leerlauf EN 0,07 / DE 0,04.
+- **Vorwärmen wirkt:** Whisper-App mit Fish gestartet, Modal teilte die L4 erst nach 3–4 min zu (in der Fish-Zeit). Hörbuchprüfung danach 1,0 / 1,1 min. Hörspielprüfung auf dem normalen Weg 4,4 / 4,4 min, fast nur Wartezeit auf L4.
+- Höchstens 3 GPUs gleichzeitig (Modal-Übersicht). Lieferung bei 6–7 Blöcken kaum gestaffelt (alles kam fast zugleich).
+- Leerlaufbuchung (EN 299 s, DE 189 s für 2 Container) passt grob zur Modal-Übersicht; die Wartezeit vor Containerstart wird nicht berechnet.
+- Gates: Hörbuch DE/EN `kante_unsicher` 0,0122 (Soll ≤ 0,01), Hörspiel DE zusätzlich `figur_auffaellig` 0,0154; Hörspiel immer Mensch. Alle vier Spuren brauchen neue Freigabe.
+- Nächster Schritt: Whisper auch für die Hörspielprüfung vorwärmen (während der Stimmwandlung), spart je Sprache rund 3–4 min.
+
 ## Audio-Produktion: Hören versetzt zur Vertonung (15.12.2026, CK: „Ja, umbauen")
 
 - **Kein bezahlter Lauf, nur Attrappen.** Anlass: Speichertest zeigte, dass Fish + FA + Whisper auf einer H100 zu knapp sind; CK: höchstens 10 GPUs, je Vertonungsspur grob 2 zum Hören. Sicherung: `archive/2026-12-15_500_versetzt/`. Test: `tests/test_s500_versetzt.py` (12, scheitern 9 am alten Code).
