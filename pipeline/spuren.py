@@ -205,3 +205,10 @@ def modal_platz(zweck="modal_job"):
     """Ein Modal-Job (modal run / .remote) unter der Modal-Grenze. Vermerkt den Datenfluss (Modal-Region)."""
     _modal_vermerk(zweck)
     return grenzen.platz("modal")
+
+
+def modal_plaetze(wunsch, zweck="modal_job"):
+    """Ein Modal-Job, der bis zu `wunsch` Container (GPUs) startet: belegt so viele Plaetze, wie frei sind (mindestens
+    einen, blockiert bis dahin). yield -> bewilligte Anzahl; der Aufrufer startet hoechstens so viele Container."""
+    _modal_vermerk(zweck, max(1, int(wunsch or 1)))
+    return grenzen.plaetze("modal", wunsch)

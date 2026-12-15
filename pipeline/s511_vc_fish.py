@@ -177,12 +177,11 @@ def vc_lauf(werk, lg, p, m500, stage="510"):
             jobs.append({"id": s_["id"], "figur": s_["fig"], "stimme": st, "text": "", "lang": lg})
         with open(os.path.join(d, "jobs.json"), "w", encoding="utf-8") as f:
             json.dump({"werk": werk, "lang": lg, "jobs": jobs}, f, ensure_ascii=False, indent=1)
-        n_t = teile_zahl(p["dial_s"])
-        cmd = [sys.executable, "-m", "modal", "run", "gpu_overlay/vc_modal.py", "--paket", paket_name(werk, lg, stage),
-               "--teile", str(n_t)]
-        print(f"[511] Modal-VC: {len(jobs)} Figurenbeitraege ({p['dial_s']} s Dialog, {n_t} Container)", flush=True)
         from pipeline import spuren as SP
-        with SP.modal_platz():
+        with SP.modal_plaetze(teile_zahl(p["dial_s"]), "fish_vc") as n_t:     # je Container (GPU) ein Platz
+            cmd = [sys.executable, "-m", "modal", "run", "gpu_overlay/vc_modal.py", "--paket",
+                   paket_name(werk, lg, stage), "--teile", str(n_t)]
+            print(f"[511] Modal-VC: {len(jobs)} Figurenbeitraege ({p['dial_s']} s Dialog, {n_t} Container)", flush=True)
             r = subprocess.run(cmd, cwd=config.BASE_DIR)
         if r.returncode != 0:
             raise RuntimeError(f"Modal-VC {paket_name(werk, lg, stage)} Exit {r.returncode}")

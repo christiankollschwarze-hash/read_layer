@@ -114,11 +114,15 @@ def _server_starten():
     return _sglang_starten() if ENGINE == "sglang" else _fish_starten()
 
 
-def _sglang_starten():
-    """sgl-omni serve (Standard-FP8, Attention triton, 16 laufende Anfragen, 0,70 GPU-Speicher); bereit = /health 200."""
+def _sglang_starten(anteil=None):
+    """sgl-omni serve (Standard-FP8, Attention triton, 16 laufende Anfragen); bereit = /health 200.
+    anteil None: Speicher nach Voreinstellung von SGLang-Omni (Engine 0,70 plus Vocoder, zusammen rund 79 von 80 GB).
+    anteil x: --tts_engine.gpu_memory_fraction x (15.12.2026, nur Speichertest; Schalter laut Doku SGLang-Omni)."""
     import subprocess
     import requests
     cmd = ["/omnienv/bin/sgl-omni", "serve", "--model-path", GEWICHTE, "--port", "8000"]
+    if anteil:
+        cmd += ["--tts_engine.gpu_memory_fraction", str(anteil)]
     log = open("/tmp/server.log", "w")
     env = dict(os.environ, PATH="/omnienv/bin:/usr/local/cuda/bin:" + os.environ.get("PATH", ""))   # ninja/nvcc fuer JIT-Kernel
     proc = subprocess.Popen(cmd, cwd="/omni", stdout=log, stderr=subprocess.STDOUT, env=env)
@@ -382,9 +386,147 @@ def vertonen(paket_zip: bytes) -> str:
     return "\n".join(bericht)
 
 
+# ============================================================ Speichertest Fish + Whisper (15.12.2026, Plan Regel 1)
+# Frage: passen Fish (SGLang-Omni mit festem Speicheranteil), MMS_FA und Whisper large-v3 zusammen auf eine H100, und
+# bleibt Fish dabei gleich schnell? Ein Container, nichts landet im Volume /vol/out, kein Manifest wird beruehrt.
+# Vergleich: RTF je Block im Bericht des Pakets (WotW EN 25.11.: 0,319 bei 16 parallel, ohne Anteil, ohne Whisper).
+def _whisper_laden():
+    from huggingface_hub import snapshot_download
+    snapshot_download("Systran/faster-whisper-large-v3", local_dir="/whisper")
+
+
+# Eigenes, abgeleitetes Image: das Image von vertonen bleibt unveraendert (gleiche Schichten, gleicher Commit).
+image_test = image.pip_install("faster-whisper==1.1.1").run_function(_whisper_laden)
+
+
+def _cudnn_vorladen():
+    """ctranslate2 sucht cuDNN 9/cuBLAS 12 ueber den Lader; torch bringt sie als pip-Pakete mit -> global vorladen."""
+    import ctypes
+    import glob
+    import site
+    for sp in site.getsitepackages():
+        for muster in ("nvidia/cublas/lib/libcublas*.so*", "nvidia/cudnn/lib/libcudnn*.so*"):
+            for f in sorted(glob.glob(os.path.join(sp, muster))):
+                try:
+                    ctypes.CDLL(f, mode=ctypes.RTLD_GLOBAL)
+                except OSError:
+                    pass
+
+
+def _vram_mib():
+    import subprocess
+    r = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
+                       capture_output=True, text=True)
+    try:
+        return int(r.stdout.strip().splitlines()[0])
+    except (ValueError, IndexError):
+        return -1
+
+
+@app.function(image=image_test, gpu=GPU, volumes={"/vol": vol}, timeout=15 * 60, secrets=geheim, **REGION_KW)
+def speichertest(paket_zip: bytes, anteil: float) -> str:
+    """Whisper laden, Fish-Server mit Anteil starten, Bloecke vertonen; je fertiger Block MMS_FA und Whisper
+    nebenher. Bericht: Speicher je Phase, Spitze (nvidia-smi alle 2 s), RTF Fish, Whisper-Zeit, Fehler."""
+    import concurrent.futures as cf
+    import queue
+    import sys
+    import threading
+    t_start = time.time()
+    vol.reload()
+    d = "/tmp/paket"
+    zipfile.ZipFile(io.BytesIO(paket_zip)).extractall(d)
+    jobs = json.loads(Path(d, "jobs.json").read_text(encoding="utf-8"))
+    ref, lg = jobs["ref"], jobs.get("lang", "en")
+    bericht = [f"SPEICHERTEST anteil {anteil}", f"GPU {_vram_mib()} MiB belegt vor Start", f"JOBS {len(jobs['jobs'])}"]
+    spitze, stopp = [0], threading.Event()
+
+    def messen():
+        while not stopp.is_set():
+            spitze[0] = max(spitze[0], _vram_mib())
+            stopp.wait(2)
+    threading.Thread(target=messen, daemon=True).start()
+    try:
+        _cudnn_vorladen()                      # 1. Whisper zuerst: scheitert es, endet der Test nach ~1 min
+        from faster_whisper import WhisperModel
+        from faster_whisper.audio import decode_audio
+        t0 = time.time()
+        wm = WhisperModel("/whisper", device="cuda", compute_type="float16")
+        bericht.append(f"WHISPER geladen {time.time() - t0:.1f} s, {_vram_mib()} MiB")
+        t0 = time.time()                       # 2. Fish-Server mit festem Anteil
+        proc, kalt = _sglang_starten(anteil)
+        bericht.append(f"KALTSTART Server {kalt:.1f} s, {_vram_mib()} MiB")
+        sys.path.insert(0, "/rl")
+        os.environ["READLAYER_FA_DEVICE"] = "cuda"
+        from fa_mms import Aligner
+        al = Aligner()
+        kurz, ref_text, _ = ref_kuerzen(Path(d, "ref", ref["datei"]).read_bytes(), ref.get("text") or "", al)
+        ref_pfad = kurz or str(Path(d, "ref", ref["datei"]))
+    except Exception as e:
+        stopp.set()
+        log = Path("/tmp/server.log").read_text(errors="replace")[-1500:] if Path("/tmp/server.log").exists() else ""
+        return "\n".join(bericht + [f"ABBRUCH {type(e).__name__}: {str(e)[:600]}", log,
+                                     f"SPITZE {spitze[0]} MiB", f"WALL {time.time() - t_start:.1f} s"])
+    fertig, w_s, fa_s, fehler = queue.Queue(), [0.0], [0.0], []
+
+    def hoeren():                              # 3. FA + Whisper je fertigem Block, waehrend Fish weiterspricht
+        while True:
+            x = fertig.get()
+            if x is None:
+                return
+            j, p = x
+            try:
+                t = time.time()
+                al.ausrichten(p, [w["l"] for w in j["woerter"]])
+                fa_s[0] += time.time() - t
+                t = time.time()
+                segs, _ = wm.transcribe(decode_audio(p, sampling_rate=16000), language=lg, beam_size=1,
+                                        without_timestamps=True, condition_on_previous_text=False, vad_filter=False)
+                " ".join(s.text for s in segs)
+                w_s[0] += time.time() - t
+            except Exception as e:
+                fehler.append(f"HOEREN {j['key']}: {type(e).__name__}: {str(e)[:160]}")
+    th = threading.Thread(target=hoeren)
+    th.start()
+
+    import numpy as np
+
+    def ein_block(j):
+        t = time.time()
+        x = np.concatenate([_nach_24k(_tts_sglang(tt, ref_pfad, ref_text)) for tt in teile(j["text"])])
+        return j, pegel(x), time.time() - t
+    t_tts, audio_s, tts_s, n = time.time(), 0.0, 0.0, 0
+    with cf.ThreadPoolExecutor(PARALLEL) as ex:
+        for fu in cf.as_completed([ex.submit(ein_block, j) for j in jobs["jobs"]]):
+            try:
+                j, x, dt = fu.result()
+            except Exception as e:
+                fehler.append(f"TTS {type(e).__name__}: {str(e)[:200]}")
+                continue
+            p = f"/tmp/{j['key']}.wav"
+            _schreiben(p, x)
+            fertig.put((j, p))
+            n, audio_s, tts_s = n + 1, audio_s + len(x) / SR, tts_s + dt
+    rt = time.time() - t_tts
+    fertig.put(None)
+    th.join()
+    nach = time.time() - t_tts - rt
+    proc.terminate()
+    stopp.set()
+    bericht += [f"BLOECKE {n} fehler {len(fehler)}", f"AUDIO {audio_s:.1f} s",
+                f"TTS {rt:.1f} s RTF {rt / audio_s if audio_s else 0:.3f} (je Block "
+                f"{tts_s / audio_s if audio_s else 0:.3f}, {PARALLEL} parallel)",
+                f"FA {fa_s[0]:.1f} s, WHISPER {w_s[0]:.1f} s (x{audio_s / w_s[0] if w_s[0] else 0:.0f} Echtzeit), "
+                f"Hoeren nach letztem Block noch {nach:.1f} s",
+                f"SPITZE {spitze[0]} MiB", f"WALL {time.time() - t_start:.1f} s"] + fehler[:20]
+    return "\n".join(bericht)
+
+
 # ============================================================ lokal
 @app.local_entrypoint()
-def main(paket: str = "", gewichte_laden: bool = False):
+def main(paket: str = "", gewichte_laden: bool = False, speichertest_anteil: float = 0.0, bloecke: int = 32):
+    if speichertest_anteil:
+        _speichertest_lokal(paket, speichertest_anteil, bloecke)
+        return
     if gewichte_laden or not paket:
         print(gewichte.remote(), flush=True)
         if not paket:
@@ -418,6 +560,23 @@ def main(paket: str = "", gewichte_laden: bool = False):
             geholt += 1
     (q / "bericht.txt").write_text(bericht + f"\nGEHOLT {geholt}\n", encoding="utf-8")
     print(bericht, f"\nGEHOLT {geholt}/{len(jobs['jobs'])}", flush=True)
+
+
+def _speichertest_lokal(paket, anteil, bloecke):
+    """Die ersten `bloecke` vertonten Bloecke des Pakets (ohne reine FA-Jobs), eigene Schluessel, Ergebnis nur Bericht."""
+    q = HIER / paket
+    jobs = json.loads((q / "jobs.json").read_text(encoding="utf-8"))
+    auswahl = [{**j, "key": f"speichertest_{k:03d}"} for k, j in enumerate(
+        [j for j in jobs["jobs"] if not j.get("audio")][:bloecke])]
+    bio = io.BytesIO()
+    with zipfile.ZipFile(bio, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("jobs.json", json.dumps({**{k: v for k, v in jobs.items() if k != "jobs"}, "jobs": auswahl},
+                                           ensure_ascii=False))
+        z.write(q / "ref" / jobs["ref"]["datei"], f"ref/{jobs['ref']['datei']}")
+    print(f"[fish] Speichertest {paket}: {len(auswahl)} Bloecke, Anteil {anteil} -> Modal ({', '.join(GPU)})", flush=True)
+    bericht = speichertest.remote(bio.getvalue(), anteil)
+    (q / f"speichertest_{anteil}.txt").write_text(bericht + "\n", encoding="utf-8")
+    print(bericht, flush=True)
 
 
 def vol_hat(ordner, name):
