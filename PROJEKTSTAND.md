@@ -16,6 +16,16 @@
 - **Offen, zweiter Fehler gleicher Art in `_r_schluessel`, nicht geändert:** Nach „part", „letter", „book", „scene" usw. wird „I" zu „One": „for my own part I have" wird „for my own part One have". 330 Stellen in 122 Rohtexten, 13 Sätze in übersetzten Werken. Hörbar in The Happy Prince `c002_00439_s` (EN).
 - **Tests:** neue Fälle in `tests/test_sprech_roemisch.py`, grün. Gesamtlauf: durch die Änderung kein neuer Fehler. Mit alter wie neuer Regel fallen `test_eu_modus` und `test_s195` (bekannt) und `test_qwen_design` (Zeichensatz der Konsole). Die übrigen Meldungen im Gesamtlauf lagen am Aufruf (ein fremdes Paket `tests` in site-packages) oder traten einzeln nicht wieder auf.
 
+## Audio-Produktion: Speichertest Fish + Whisper, erster Lauf (15.12.2026, CK: „Ja, alles drei")
+
+- **Umgesetzt:** `wortdauer_min` 0,015 s (500, 530; an den vier Werken jetzt 0 bis 0,2 % statt 3,3 bis 5,2 % EN), `FISH_MODAL_AB_ZEICHEN` 25.000.
+- **Speichertest gelaufen, Anteil 0,6, 32 Blöcke WotW EN, rund 0,39 $** (295 s H100). Erster Startversuch brach lokal ab, bevor eine GPU lief (Image-Aufbau), seitdem `_basis` + lokale Datei zuletzt; Bauschritte von `vertonen` unverändert.
+  - **Der Schalter wirkt:** `--tts_engine.gpu_memory_fraction 0.6` nimmt der Server an. Nach dem Start belegt: 64,6 GB inkl. Whisper (3,5 GB).
+  - **Fish bleibt gleich schnell:** RTF je Block 0,323 (Vergleich ohne Anteil 0,319), gesamt 0,024; Kaltstart 175 s. MMS_FA lief nebenher (57 s für 4.506 s Audio).
+  - **Whisper hat nicht gehört:** `decode_audio` (PyAV) passt nicht zum PyAV im Fish-Image, alle 32 Blöcke mit `TypeError`. Speicher und Tempo von Whisper beim Hören sind damit offen. Behoben: Lesen über soundfile, Umrechnen auf 16 kHz über torchaudio.
+  - **Warnzeichen:** Spitze 80,8 von 81,6 GB, also trotz Anteil fast voll. Wer wächst (Server oder FA), ist offen; der Bericht zeigt künftig die Belegung je Prozess bei der Spitze und den Torch-Höchstwert des FA-Prozesses.
+- **Nächster Schritt, nur nach Freigabe CK:** derselbe Test noch einmal (rund 0,40 $), bei Bedarf zusätzlich mit Anteil 0,5. Bericht: `gpu_fish/the-war-of-the-worlds_en_500/speichertest_0.6.txt` (nicht im Git, Kopie im Archiv).
+
 ## Audio-Produktion: Stage 500 schneller, vier offene Punkte geprüft (15.12.2026, CK: Prompt „Stage 500 schneller“)
 
 - **Kein bezahlter Lauf.** Sicherung: `archive/2026-12-15_500_beschleunigung/`. Test: `tests/test_s500_beschleunigung.py`.

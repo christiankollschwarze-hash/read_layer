@@ -58,7 +58,7 @@ def _hf_token():
 
 app = modal.App("readlayer-fish-500")
 vol = modal.Volume.from_name("readlayer-fish", create_if_missing=True)
-image = (
+_basis = (
     modal.Image.from_registry("nvidia/cuda:12.9.1-devel-ubuntu22.04", add_python="3.12")
     .apt_install("git", "ffmpeg", "portaudio19-dev", "libsox-dev", "libsndfile1", "clang")   # clang: pyaudio-Build (Python von Modal ist mit clang gebaut)
     .run_commands(
@@ -78,8 +78,9 @@ image = (
     .pip_install("huggingface_hub[cli]", "ormsgpack", "requests", "soundfile", "numpy")
     .env({"PYTHONUNBUFFERED": "1", "HF_HUB_ENABLE_HF_TRANSFER": "0", "TORCH_HOME": "/vol/torch"})
     .run_commands("apt-get update && apt-get install -y ninja-build")   # SGLang baut Kernel per JIT (ninja + nvcc)
-    .add_local_file(str(LESER / "pipeline" / "fa_mms.py"), remote_path="/rl/fa_mms.py")
 )
+# Lokale Datei zuletzt (Modal: danach keine Bauschritte mehr); _basis bleibt fuer abgeleitete Images frei.
+image = _basis.add_local_file(str(LESER / "pipeline" / "fa_mms.py"), remote_path="/rl/fa_mms.py")
 geheim = [modal.Secret.from_dict({"HF_TOKEN": _hf_token()})]
 
 
@@ -396,7 +397,8 @@ def _whisper_laden():
 
 
 # Eigenes, abgeleitetes Image: das Image von vertonen bleibt unveraendert (gleiche Schichten, gleicher Commit).
-image_test = image.pip_install("faster-whisper==1.1.1").run_function(_whisper_laden)
+image_test = (_basis.pip_install("faster-whisper==1.1.1").run_function(_whisper_laden)
+              .add_local_file(str(LESER / "pipeline" / "fa_mms.py"), remote_path="/rl/fa_mms.py"))
 
 
 def _cudnn_vorladen():
@@ -440,15 +442,25 @@ def speichertest(paket_zip: bytes, anteil: float) -> str:
     bericht = [f"SPEICHERTEST anteil {anteil}", f"GPU {_vram_mib()} MiB belegt vor Start", f"JOBS {len(jobs['jobs'])}"]
     spitze, stopp = [0], threading.Event()
 
-    def messen():
+    import subprocess
+    je_prozess = [""]
+
+    def messen():                              # Spitze gesamt und, bei neuer Spitze, Belegung je Prozess
         while not stopp.is_set():
-            spitze[0] = max(spitze[0], _vram_mib())
+            v = _vram_mib()
+            if v > spitze[0]:
+                spitze[0] = v
+                r = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory",
+                                    "--format=csv,noheader"], capture_output=True, text=True)
+                je_prozess[0] = "; ".join(z.strip() for z in r.stdout.strip().splitlines())
             stopp.wait(2)
     threading.Thread(target=messen, daemon=True).start()
     try:
         _cudnn_vorladen()                      # 1. Whisper zuerst: scheitert es, endet der Test nach ~1 min
         from faster_whisper import WhisperModel
-        from faster_whisper.audio import decode_audio
+        import soundfile as sf
+        import torch
+        import torchaudio.functional as taf
         t0 = time.time()
         wm = WhisperModel("/whisper", device="cuda", compute_type="float16")
         bericht.append(f"WHISPER geladen {time.time() - t0:.1f} s, {_vram_mib()} MiB")
@@ -479,7 +491,10 @@ def speichertest(paket_zip: bytes, anteil: float) -> str:
                 al.ausrichten(p, [w["l"] for w in j["woerter"]])
                 fa_s[0] += time.time() - t
                 t = time.time()
-                segs, _ = wm.transcribe(decode_audio(p, sampling_rate=16000), language=lg, beam_size=1,
+                # 15.12.: decode_audio (PyAV) passt nicht zum PyAV im Fish-Image -> soundfile + torchaudio
+                y, sr = sf.read(p, dtype="float32")
+                a = taf.resample(torch.from_numpy(y), sr, 16000).numpy()
+                segs, _ = wm.transcribe(a, language=lg, beam_size=1,
                                         without_timestamps=True, condition_on_previous_text=False, vad_filter=False)
                 " ".join(s.text for s in segs)
                 w_s[0] += time.time() - t
@@ -517,7 +532,10 @@ def speichertest(paket_zip: bytes, anteil: float) -> str:
                 f"{tts_s / audio_s if audio_s else 0:.3f}, {PARALLEL} parallel)",
                 f"FA {fa_s[0]:.1f} s, WHISPER {w_s[0]:.1f} s (x{audio_s / w_s[0] if w_s[0] else 0:.0f} Echtzeit), "
                 f"Hoeren nach letztem Block noch {nach:.1f} s",
-                f"SPITZE {spitze[0]} MiB", f"WALL {time.time() - t_start:.1f} s"] + fehler[:20]
+                f"SPITZE {spitze[0]} MiB", f"JE PROZESS bei Spitze: {je_prozess[0]}",
+                f"TORCH dieser Prozess (FA) max {torch.cuda.max_memory_allocated() / 2**20:.0f} MiB, "
+                f"reserviert {torch.cuda.max_memory_reserved() / 2**20:.0f} MiB",
+                f"WALL {time.time() - t_start:.1f} s"] + fehler[:20]
     return "\n".join(bericht)
 
 
