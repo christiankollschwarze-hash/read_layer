@@ -24,7 +24,7 @@ Ausgabe:      work/530_wortzeiten_<lg>.json bzw. 530_wortzeiten_<lg>_hoerspiel.j
 Gate:         je Sprache x Spur: Audio mit TAELLA bestellt, 400 vorhanden, Regler gueltig, Gate 520 (und 340) frei,
               Endfassung 520 aktuell je Satz (Teillauf: ausserhalb Auswahl nur Hinweis), Lesetext 400 = Text 340, FA
               verfuegbar -> sonst Stopp; Saetze ohne Wortzeiten = 0, Lautwoerter mit Zeit >= 98 %, ausserhalb Dauer = 0,
-              nicht monoton = 0, unplausible Wortdauer (0,03–2,0 s) <= 1 % -> sonst Mensch; je Zielsprache Anker mit Zeit
+              nicht monoton = 0, unplausible Wortdauer (0,015–2,0 s) <= 1 % -> sonst Mensch; je Zielsprache Anker mit Zeit
               >= 95 % (Ruecksprung 340) -> sonst Mensch. Mensch-Freigabe gilt bei gleichem ausgabe_hash.
 Kosten:       usage_log Stage 530 (Modal-Sekunden FA je Sprache); CPU 0 $.
 Regler:       book.json wortzeiten_regler: --fa modal|cpu, --wiederholen an|aus, --interpolation an|aus (535),
@@ -58,7 +58,9 @@ ZUSATZ = {"hoerbuch": "", "hoerspiel": "_hoerspiel"}
 FINAL = {"hoerbuch": "audio_final", "hoerspiel": "hoerspiel_final"}
 EINHEIT = "sekunden_clip_relativ_endfassung_520"
 REGLER_STD = {"fa": "modal", "wiederholen": True, "interpolation": True, "lautwoerter_min": 0.98, "anker_min": 0.95,
-              "wortdauer_min": 0.03, "wortdauer_max": 2.0, "unplausibel_max": 0.01, "toleranz_s": 0.05}
+              "wortdauer_min": 0.015, "wortdauer_max": 2.0, "unplausibel_max": 0.01, "toleranz_s": 0.05}
+# wortdauer_min 15.12.2026 (CK): 0,03 -> 0,015 s. MMS_FA misst in 20-ms-Rahmen; englische Ein-Buchstaben-Woerter ("a", "I")
+# bekommen genau einen Rahmen und galten falsch als unplausibel (3,3-4,7 % statt <= 1 %).
 AUFFAELLIG = ("ohne_zeiten", "lautwoerter", "dauer", "monoton")
 
 

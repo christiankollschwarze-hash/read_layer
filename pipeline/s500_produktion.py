@@ -57,7 +57,7 @@ REGLER_STD = {
     "sprache": "modal", "cer_verdacht": 0.35, "p_min": 0.5,
     "verdacht_max": 0.02, "ohne_fa_max": 0.01, "auffaellig_max": 0.01,
     "lautwoerter_min": 0.98, "anker_min": 0.95,
-    "wortdauer_min": 0.03, "wortdauer_max": 2.0, "unplausibel_max": 0.01,
+    "wortdauer_min": 0.015, "wortdauer_max": 2.0, "unplausibel_max": 0.01,   # min unter einem FA-Rahmen (20 ms)
     "ueberblend_ms": 12, "figur_pegel": True, "naht_db": 3.0, "vc_dauer_min": 0.7, "vc_dauer_max": 1.5,     # Hoerspiel
     "budget": getattr(config, "BUDGET_500_USD", 0.0),
 }

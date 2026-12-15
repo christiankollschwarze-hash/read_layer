@@ -3024,7 +3024,7 @@ MON["530"]={
     const P=v=>+(100*v).toFixed(2);
     h+=`<div class="box"><h2>Regler je Werk</h2>
      <div class="akt">${R("lautwoerter_min","Lautwörter ≥",50,100,0.5,P,"+this.value/100")} % · ${R("anker_min","Anker mit Zeit ≥",50,100,0.5,P,"+this.value/100")} %
-      · Wortdauer ${R("wortdauer_min","",0,1,0.01)} – ${R("wortdauer_max","",0.5,10,0.1)} s · ${R("unplausibel_max","unplausibel ≤",0,100,0.1,P,"+this.value/100")} % · ${R("toleranz_s","Toleranz",0,1,0.01)} s
+      · Wortdauer ${R("wortdauer_min","",0,1,0.005)} – ${R("wortdauer_max","",0.5,10,0.1)} s · ${R("unplausibel_max","unplausibel ≤",0,100,0.1,P,"+this.value/100")} % · ${R("toleranz_s","Toleranz",0,1,0.01)} s
       · <label><input type="checkbox" ${(E.interp??d.regler.interpolation)?"checked":""} onchange="MON['530'].E.interp=this.checked==M.daten.regler.interpolation?null:this.checked;MON['530'].zf()"> Interpolation (535)</label></div>
      <div class="klein">Standard: Lautwörter ${100*d.standard.lautwoerter_min} %, Anker ${100*d.standard.anker_min} %, Wortdauer ${d.standard.wortdauer_min}–${d.standard.wortdauer_max} s, unplausibel ${100*d.standard.unplausibel_max} %, Toleranz ${d.standard.toleranz_s} s, Interpolation ${d.standard.interpolation?"an":"aus"}. FA Modal/CPU und Wiederholung nicht im Monitor.</div></div>
     <div class="box"><h2>3 Speichern · 4 Freigeben</h2>
