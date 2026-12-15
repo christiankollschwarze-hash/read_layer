@@ -279,5 +279,79 @@ class Stage(Basis):
         self.assertNotIn("warm", hoerer.verlauf)
 
 
+import test_s500_hoerspiel as THS                               # noqa: E402
+
+
+class HoerspielLauscher(THS.Lauscher):
+    def __init__(self, verlauf, *a):
+        super().__init__(*a)
+        self.verlauf = verlauf
+
+    def warm_kosten(self, sek):
+        self.verlauf.append(("warm_kosten", round(sek)))
+        return 1.0
+
+    def vorwaermen(self):
+        self.verlauf.append("warm")
+
+    def schliessen(self):
+        self.verlauf.append("zu")
+
+    def hoeren(self, jobs):
+        if jobs:
+            self.verlauf.append("hoeren")
+        return super().hoeren(jobs)
+
+
+class HoerspielWarm(THS.Basis):
+    """Hoerspielpruefung: Whisper warm ab Beginn der Stimmwandlung, frei nach dem Hoerspiel (CK: „Ja, einbauen")."""
+    def lauf_mit(self, lokal_unter, **kw):
+        self.verlauf, verlauf = [], None
+        verlauf = self.verlauf
+
+        class VC(THS.ModalVC):
+            def __call__(self, cmd, *a, **k):
+                if "gpu_overlay/vc_modal.py" in cmd:
+                    verlauf.append("vc")
+                return super().__call__(cmd, *a, **k)
+        with mock.patch.object(config, "MODAL_LOKAL_UNTER", lokal_unter, create=True):
+            return self.lauf(lauscher=HoerspielLauscher(self.verlauf), vc=VC(), **kw)
+
+    def test_warm_vor_der_stimmwandlung(self):
+        self.lauf_mit(0)
+        v = [x for x in self.verlauf if isinstance(x, str)]
+        hs = v[v.index("vc") - 1:]                                          # ab dem Hoerspiel
+        self.assertEqual(hs[0], "warm")
+        self.assertLess(hs.index("vc"), hs.index("hoeren"))
+        self.assertEqual(hs[-1], "zu")
+        self.assertEqual(v.count("warm"), 1)                                # Hoerbuch ohne liefernden Motor: nicht warm
+
+    def test_kleiner_lauf_bleibt_lokal(self):
+        self.lauf_mit(20)
+        self.assertNotIn("warm", self.verlauf)
+        self.assertNotIn(("warm_kosten", 0), self.verlauf)
+
+    def test_warmkosten_in_schaetzung(self):
+        with mock.patch.dict(P.REGLER_STD, {"budget": 0.0}):
+            g = self.lauf_mit(0, trocken=True)[1]
+        self.assertGreaterEqual(g.metriken["kosten"]["hoerspiel"], P.PUFFER * 1.0)
+        sek = [x[1] for x in self.verlauf if isinstance(x, tuple)]
+        self.assertTrue(sek and all(s >= THS.s511.LADEZEIT_S for s in sek))     # Wandzeit der VC mit Ladezeit
+        self.assertNotIn("warm", self.verlauf)                              # trocken: nichts gestartet
+
+
+class WarmZweimal(Warm):
+    def test_nach_schliessen_wieder_warm(self):
+        h = M.Hoerer("w", "de", "modal")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(h.vorwaermen())
+            self.assertFalse(h.vorwaermen())                                # schon warm: kein zweiter Start
+            h.schliessen()
+            self.assertTrue(h.vorwaermen())                                 # Hoerspiel nach dem Hoerbuch
+            h.schliessen()
+        self.assertEqual([k.get("min_containers") for k in self.fn.skala], [2, 0, 2, 0])
+        self.assertEqual(G.stand()["modal"]["belegt"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

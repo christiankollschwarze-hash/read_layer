@@ -116,16 +116,27 @@ def bedarf(e, m, rg, korr, neu_bloecke=(), nochmal=()):
     return p
 
 
+def _warm(p, hoerer):
+    """Whisper vorwaermen, solange die Stimmwandlung laeuft (15.12.2026): danach hoeren ohne Warten auf eine L4.
+    Nur wenn umgewandelt und danach auf Modal gehoert wird (unter spuren.lokal_unter() Saetzen rechnet die CPU)."""
+    from pipeline import spuren as SP
+    return bool(hoerer and p["vc_n"] and p["hoer_n"] and not SP.lokal(p["hoer_n"])
+                and hasattr(hoerer, "vorwaermen") and hasattr(hoerer, "warm_kosten"))
+
+
 def kosten(p, al, hoerer, tempo=1.0):
-    """Wie s511.planen (Dialogsekunden x RTF + Ladezeit je Container), Sekunden aus der Zeichenzahl."""
+    """Wie s511.planen (Dialogsekunden x RTF + Ladezeit je Container), Sekunden aus der Zeichenzahl.
+    pruefung enthaelt den Leerlauf warmer Whisper-Container ueber die Dauer der Stimmwandlung (_warm)."""
     from pipeline import s511_vc_fish as s511
     if mock.aktiv():
         return {"vc": 0.0, "fa": 0.0, "pruefung": 0.0}
     sek = p["vc_zeichen"] / M.ZEICHEN_JE_S / (tempo or 1.0)
     gpu = sek * s511.RTF + s511.LADEZEIT_S * s511.teile_zahl(sek) if p["vc_n"] else 0.0
+    h = hoerer.kosten(p["hoer_n"], p["hoer_zeichen"]) if hoerer and p["hoer_n"] else 0.0
+    if _warm(p, hoerer):                                       # Wandzeit der VC: je Container Anteil + Ladezeit
+        h += hoerer.warm_kosten(sek * s511.RTF / s511.teile_zahl(sek) + s511.LADEZEIT_S)
     return {"vc": gpu / 3600 * float(getattr(config, "MODAL_A10G_USD_H", 1.10)),
-            "fa": al.kosten(p["fa_zeichen"]) if p["fa_zeichen"] else 0.0,
-            "pruefung": hoerer.kosten(p["hoer_n"], p["hoer_zeichen"]) if hoerer and p["hoer_n"] else 0.0}
+            "fa": al.kosten(p["fa_zeichen"]) if p["fa_zeichen"] else 0.0, "pruefung": h}
 
 
 def pruefen(e, p):
@@ -326,6 +337,8 @@ def laufen(e, m, rg, korr, al, hoerer, rest=None, tempo=1.0, ist=None):
                 r["gebremst" if nochmal else "abbruch"] = text
                 break
             r["usd_geschaetzt"] = round(r["usd_geschaetzt"] + usd, 4)
+            if _warm(p, hoerer):
+                hoerer.vorwaermen()                            # warm, waehrend VC und FA laufen (offen: nichts)
             if p["vc"]:
                 r["vc"] += _umwandeln(e, m, p)[0]
             if p["saetze"]:
@@ -346,6 +359,10 @@ def laufen(e, m, rg, korr, al, hoerer, rest=None, tempo=1.0, ist=None):
     except Exception as x:                                     # Hoerbuchspur und fertige Saetze bleiben stehen
         r["abbruch"] = f"{type(x).__name__}: {str(x)[:200]}"
     finally:
-        al.schliessen()
-        m.speichern()
+        try:
+            al.schliessen()
+            if hoerer and hasattr(hoerer, "schliessen"):
+                hoerer.schliessen()                            # warme Container und Modal-Plaetze frei
+        finally:
+            m.speichern()
     return r

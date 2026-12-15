@@ -25,6 +25,7 @@
 - Leerlaufbuchung (EN 299 s, DE 189 s für 2 Container) passt grob zur Modal-Übersicht; die Wartezeit vor Containerstart wird nicht berechnet.
 - Gates: Hörbuch DE/EN `kante_unsicher` 0,0122 (Soll ≤ 0,01), Hörspiel DE zusätzlich `figur_auffaellig` 0,0154; Hörspiel immer Mensch. Alle vier Spuren brauchen neue Freigabe.
 - Nächster Schritt: Whisper auch für die Hörspielprüfung vorwärmen (während der Stimmwandlung), spart je Sprache rund 3–4 min.
+- **Eingebaut (CK: „Ja, einbauen"):** `produktion_hoerspiel.laufen` wärmt Whisper vor der Stimmwandlung (nur wenn umgewandelt wird und auf Modal gehört wird, ab `MODAL_LOKAL_UNTER` Sätzen), schließt nach dem Hörspiel. Leerlauf über die Wandzeit der VC (Anteil je Container + Ladezeit) steht in der Schätzung. Sicherung `archive/2026-12-15_500_hoerspiel_warm/`, Tests in `tests/test_s500_versetzt.py` (19, 2 scheitern am alten Code). Ungetestet auf echter GPU.
 
 ## Audio-Produktion: Hören versetzt zur Vertonung (15.12.2026, CK: „Ja, umbauen")
 

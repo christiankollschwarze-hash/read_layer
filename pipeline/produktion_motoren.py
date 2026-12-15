@@ -40,7 +40,7 @@ FA_ZEICHEN_JE_CONTAINER = 40000                  # rund 45 Minuten Ton; weniger 
 HOER_GPUS = 2                                    # 15.12.2026 (CK): je Vertonungsspur 2 GPUs zum Hoeren: Wortzeiten
                                                  # hoechstens so viele Container, Whisper so viele warm ab Fish-Start
 FA_CONTAINER_MAX = HOER_GPUS                     # vorher 10; mit laufender Lieferung kommen die Bloecke verteilt
-HOEREN_CONTAINER_MAX = 10                        # Whisper ohne warme Container (Hoerspiel, Nachrunden)
+HOEREN_CONTAINER_MAX = 10                        # Whisper ohne warme Container (Nachrunden, kleine Laeufe)
 FA_LEERLAUF_S = 60                               # so lange haelt Modal einen Container ohne Arbeit offen (Standard)
 FA_LOKAL_BLOECKE = 3                             # bis so viele Bloecke: CPU hier (~95 s je Block) statt Modal
 
