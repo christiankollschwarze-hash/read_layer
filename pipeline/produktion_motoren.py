@@ -41,6 +41,12 @@ HOER_GPUS = 2                                    # 15.12.2026 (CK): je Vertonung
                                                  # hoechstens so viele Container, Whisper so viele warm ab Fish-Start
 FA_CONTAINER_MAX = HOER_GPUS                     # vorher 10; mit laufender Lieferung kommen die Bloecke verteilt
 HOEREN_CONTAINER_MAX = 10                        # Whisper ohne warme Container (Nachrunden, kleine Laeufe)
+HOER_WARM_MAX = 5                                # 15.12.2026 (CK): warme Whisper-Container nach Satzzahl; mit Fish 1 + FA 2
+                                                 # bzw. VC 4 hoechstens 9 von 10 Modal-Plaetzen
+HOER_SAETZE_JE_WARM = 400                        # Carol EN 15.12.: 1.940 Saetze auf 2 warmen Containern 10,9 min (Rechenzeit)
+WARM_VORLAUF_S = 240                             # bis Modal die L4 zuteilt (gemessen 3-4 min, Alice + Carol 15.12.2026)
+NACHLAUF_S_JE_SATZ = 0.2                         # Arbeit zwischen Ende der Vertonung bzw. VC und dem Hoeren (Carol: ~5 min/1.940)
+WARM_AB_ANTEIL = 0.75                            # spaet vorwaermen: wenn dieser Anteil der Bloecke fertig ist
 FA_LEERLAUF_S = 60                               # so lange haelt Modal einen Container ohne Arbeit offen (Standard)
 FA_LOKAL_BLOECKE = 3                             # bis so viele Bloecke: CPU hier (~95 s je Block) statt Modal
 
@@ -372,6 +378,17 @@ def fa_container(zeichen):
     return min(FA_CONTAINER_MAX, max(1, -(-int(zeichen) // FA_ZEICHEN_JE_CONTAINER)))
 
 
+def warm_zahl(saetze):
+    """Warme Whisper-Container fuer so viele Saetze: HOER_GPUS bis HOER_WARM_MAX."""
+    return min(HOER_WARM_MAX, max(HOER_GPUS, -(-int(saetze or 0) // HOER_SAETZE_JE_WARM)))
+
+
+def warm_spaet(saetze):
+    """Erst spaeter vorwaermen? Ja, wenn zwischen Ende der Vertonung (bzw. VC) und dem Hoeren mehr Zeit liegt, als
+    Modal zum Zuteilen braucht; sonst stehen die Container nur warm herum (Carol EN 15.12.: 36 min L4 Leerlauf)."""
+    return int(saetze or 0) * NACHLAUF_S_JE_SATZ > WARM_VORLAUF_S
+
+
 def hoeren_container(saetze):
     return min(HOEREN_CONTAINER_MAX, max(1, -(-int(saetze) // HOEREN_JE_CONTAINER)))
 
@@ -470,11 +487,11 @@ class Hoerer:
         self._ex = self._warm = None                           # Faden; {app, fn, plaetze, n, seit, belegt_s}
         self._start = None
 
-    def warm_kosten(self, sek):
-        """Leerlauf von HOER_GPUS warmen Containern ueber sek Sekunden (Obergrenze: ohne die Rechenzeit darin)."""
+    def warm_kosten(self, sek, n=HOER_GPUS):
+        """Leerlauf von n warmen Containern ueber sek Sekunden (Obergrenze: ohne die Rechenzeit darin)."""
         if self.art != "modal" or mock.aktiv() or not sek:
             return 0.0
-        return HOER_GPUS * float(sek) / 3600 * float(config.MODAL_L4_USD_H)
+        return int(n) * float(sek) / 3600 * float(config.MODAL_L4_USD_H)
 
     def vorwaermen(self, n=HOER_GPUS):
         """Startet im Hintergrund; blockiert nicht. -> True, wenn gestartet."""

@@ -24,7 +24,8 @@
 - **Whisper warm:** Hörbuch 1.940 Sätze 10,9 min (Rechenzeit, nicht Warten: 2 Container zu wenig für große Werke). Hörspiel: App 16:41 vor der VC (16:42–16:47) geöffnet, 1.230 Sätze 5,5 min, zwei Nachrunden je 0,0 min.
 - **Ist-Kosten 2,37 $** (Schätzung 2,47, Freigabe 3,00): Fish H100 0,44 + Fish-API-Wiederholungen 0,27, Wortzeiten 0,10, Whisper-Rechnen 0,87, Whisper-Leerlauf 0,48 (2.176 s), VC 0,20.
 - **Gebremst trotz 2,37 $:** Block `c003_00334_s_00` auf der Hörliste, weil die Freigabe die geschätzten Beträge der späteren Phasen zurücklegt (Rest für die Wiederholung zu klein). Hörliste außerdem Hörbuch c001_00427_s, c003_00346_s (nicht gehört, Kante unsicher), c003_00347_s (leer); Hörspiel c003_00310_s (nicht gehört).
-- **Offen:** Zahl warmer Container nach Satzzahl richten (z. B. 5 bei ~2.000 Sätzen → ~4–5 min statt 11); Leerlauf der warmen Container während lokaler Phasen (Schnitt, FA) prüfen; Wiederholungen in den laufenden Fish-Server.
+- **Eingebaut (CK: „Ja, einbauen"), nur Attrappen:** `M.warm_zahl` = 1 warmer Container je 400 Sätze, 2 bis 5 (Carol Hörbuch 5, Hörspiel 4, Alice 2). Höchstens 1 + 2 + 5 = 8 (Fish, Wortzeiten, warm) bzw. 4 + 5 = 9 (VC, warm) von 10. `M.warm_spaet`: liegt zwischen Ende der Vertonung bzw. VC und dem Hören mehr als `WARM_VORLAUF_S` = 240 s (0,2 s je Satz, ab 1.200 Sätzen), wärmt das Hörbuch erst, wenn 75 % der Blöcke fertig sind, das Hörspiel erst nach der VC. Schätzung dann 240 s Leerlauf je Container statt der ganzen Fish- bzw. VC-Dauer. Sicherung `archive/2026-12-15_500_warm_zahl/`, `tests/test_s500_versetzt.py` 25 (6 scheitern am alten Code).
+- **Offen:** Wiederholungen in den laufenden Fish-Server; Freigabe hält die Schätzung späterer Phasen zurück und bremste so eine Blockwiederholung (Carol 2,37 von 3,00 $).
 
 ## Audio-Produktion: Live-Lauf versetzt, Alice Kap. 7 DE + EN (15.12.2026, CK: „Ja, beide Sprachen")
 

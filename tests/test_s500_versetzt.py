@@ -232,14 +232,18 @@ class Warm(unittest.TestCase):
 
 
 class WarmLauscher(Lauscher):
-    def __init__(self):
-        self.verlauf = []
+    def __init__(self, beim_warm=None):
+        self.verlauf, self.beim_warm, self.n = [], beim_warm, None
 
-    def warm_kosten(self, sek):
+    def warm_kosten(self, sek, n=2):
+        self.kosten_arg = (sek, n)
         return 0.5
 
-    def vorwaermen(self):
+    def vorwaermen(self, n=None):
         self.verlauf.append("warm")
+        self.n = n
+        if self.beim_warm:
+            self.beim_warm()
 
     def schliessen(self):
         self.verlauf.append("zu")
@@ -272,6 +276,26 @@ class Stage(Basis):
         self.assertEqual(k["pruefung"], round(0.5 * P.PUFFER, 4))
         self.assertEqual(hoerer.verlauf, [])                                # trocken: nichts gestartet
 
+    def test_viele_saetze_spaet_und_mehr_container(self):
+        self.werk(produkte=HOERBUCH)
+        mo = LieferSprecher()
+        mo.dauer_s = lambda bl: 100.0
+        hoerer = WarmLauscher(beim_warm=lambda: stand.append(len(mo.lieferungen)))
+        stand = []
+        with mock.patch.object(M, "warm_spaet", lambda n: True), mock.patch.object(M, "warm_zahl", lambda n: 4):
+            self.lauf(mo, Ohr(mo), hoerer, sprachen=["de"])
+        self.assertEqual(hoerer.n, 4)
+        self.assertEqual(hoerer.verlauf.count("warm"), 1)
+        self.assertGreater(stand[0], 0)                                     # erst, als schon Bloecke fertig waren
+
+    def test_spaet_kosten_nur_vorlauf(self):
+        self.werk(produkte=HOERBUCH)
+        mo, hoerer = LieferSprecher(), WarmLauscher()
+        mo.dauer_s = lambda bl: 1000.0
+        with mock.patch.object(M, "warm_spaet", lambda n: True), mock.patch.object(M, "warm_zahl", lambda n: 5):
+            self.lauf(mo, Ohr(mo), hoerer, sprachen=["de"], trocken=True)
+        self.assertEqual(hoerer.kosten_arg, (M.WARM_VORLAUF_S, 5))
+
     def test_ohne_lieferung_nicht_warm(self):
         self.werk(produkte=HOERBUCH)
         mo, hoerer = Sprecher("stapel"), WarmLauscher()
@@ -287,11 +311,11 @@ class HoerspielLauscher(THS.Lauscher):
         super().__init__(*a)
         self.verlauf = verlauf
 
-    def warm_kosten(self, sek):
+    def warm_kosten(self, sek, n=2):
         self.verlauf.append(("warm_kosten", round(sek)))
         return 1.0
 
-    def vorwaermen(self):
+    def vorwaermen(self, n=None):
         self.verlauf.append("warm")
 
     def schliessen(self):
@@ -338,6 +362,34 @@ class HoerspielWarm(THS.Basis):
         sek = [x[1] for x in self.verlauf if isinstance(x, tuple)]
         self.assertTrue(sek and all(s >= THS.s511.LADEZEIT_S for s in sek))     # Wandzeit der VC mit Ladezeit
         self.assertNotIn("warm", self.verlauf)                              # trocken: nichts gestartet
+
+
+class Zahl(unittest.TestCase):
+    def test_warm_zahl_und_zeitpunkt(self):
+        self.assertEqual([M.warm_zahl(n) for n in (0, 164, 900, 1940, 5000)], [2, 2, 3, 5, 5])
+        self.assertEqual([M.warm_spaet(n) for n in (164, 1000, 1230, 1940)], [False, False, True, True])
+        self.assertLessEqual(1 + M.FA_CONTAINER_MAX + M.HOER_WARM_MAX, 10)       # Fish + Wortzeiten + warm
+        from pipeline import s511_vc_fish as s511
+        self.assertLessEqual(s511.VC_MAX_TEILE + M.HOER_WARM_MAX, 10)             # Stimmwandlung + warm
+
+
+class HoerspielSpaet(HoerspielWarm):
+    def lauf_mit(self, lokal_unter, **kw):
+        with mock.patch.object(M, "warm_spaet", lambda n: True):
+            return super().lauf_mit(lokal_unter, **kw)
+
+    def test_warm_vor_der_stimmwandlung(self):                             # hier: erst nach der Stimmwandlung
+        self.lauf_mit(0)
+        v = [x for x in self.verlauf if isinstance(x, str)]
+        hs = v[v.index("vc"):]
+        self.assertEqual(hs[:2], ["vc", "warm"])
+        self.assertLess(hs.index("warm"), hs.index("hoeren"))
+        self.assertEqual(hs[-1], "zu")
+
+    def test_warmkosten_in_schaetzung(self):
+        with mock.patch.dict(P.REGLER_STD, {"budget": 0.0}):
+            self.lauf_mit(0, trocken=True)
+        self.assertIn(("warm_kosten", M.WARM_VORLAUF_S), self.verlauf)
 
 
 class WarmZweimal(Warm):

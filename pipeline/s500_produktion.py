@@ -139,7 +139,9 @@ def schaetzen(e, m, rg, motor, aligner, plan, hoerer=None, hs=None, tempo=1.0):
     f = round(aligner.kosten(zeit) * PUFFER, 4)
     h = round(hoerer.kosten(*_zu_hoeren(e, m, plan)) * PUFFER, 4) if hoerer else 0.0
     if hoerer and syn and getattr(motor, "liefert", False) is True and hasattr(hoerer, "warm_kosten"):        # warme Whisper-Container, solange Fish spricht
-        h = round(h + hoerer.warm_kosten(motor.dauer_s(syn)) * PUFFER, 4)
+        n_h = _zu_hoeren(e, m, plan)[0]
+        sek = M.WARM_VORLAUF_S if M.warm_spaet(n_h) else motor.dauer_s(syn)
+        h = round(h + hoerer.warm_kosten(sek, M.warm_zahl(n_h)) * PUFFER, 4)
     x = {k: round(v * PUFFER, 4) for k, v in H.kosten(hs, aligner, hoerer, tempo).items()} if hs else \
         {"vc": 0.0, "fa": 0.0, "pruefung": 0.0}
     f, h, v = round(f + x["fa"], 4), round(h + x["pruefung"], 4), x["vc"]
@@ -278,11 +280,22 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
     syn_vorher = r["kosten_ist"]["synthese"]["usd"]
     ist_syn = lambda: usage_log.teile(werk, STAGE, lg, TEILE)["synthese"]["usd"] - syn_vorher
     rest = None if grenze is None else grenze - ks["fa"] - ks["vc"] - ks["pruefung"]      # fuer die erste Runde zurueckgelegt
+    melden = lambda x: fs.plus(1, len(x["text"]))
     if hoerer and ks["bloecke"] and getattr(motor, "liefert", False) is True and hasattr(hoerer, "vorwaermen"):
-        hoerer.vorwaermen()                                    # Whisper wird warm, waehrend Fish spricht (15.12.2026)
+        n_h = _zu_hoeren(e, m, plan)[0]                        # Whisper warm, waehrend Fish spricht (15.12.2026); viele Saetze:
+        n_w = M.warm_zahl(n_h)                                 # mehr Container, und erst gegen Ende (weniger Leerlauf)
+        if not M.warm_spaet(n_h):
+            hoerer.vorwaermen(n_w)
+        else:
+            ab, fertig = max(1, int(len(zu_tun) * M.WARM_AB_ANTEIL)), [0]
+
+            def melden(x, _m=melden):
+                _m(x)
+                fertig[0] += 1
+                if fertig[0] == ab:
+                    hoerer.vorwaermen(n_w)
     try:
-        r["lauf"] = F.Fliessband(e, m, rg, motor, al, tempo, plan, grenze=rest,
-                                 melden=lambda x: fs.plus(1, len(x["text"])), ist=ist_syn).laufen()
+        r["lauf"] = F.Fliessband(e, m, rg, motor, al, tempo, plan, grenze=rest, melden=melden, ist=ist_syn).laufen()
         if mit_saetzen and not r["lauf"]["abbruch"]:
             usage_log.set_context(werk, STAGE, sprache=lg, teil="pruefung")
             r["lauf"] = _saetze(werk, e, m, rg, motor, al, hoerer, tempo, grenze, r["lauf"], korr,
