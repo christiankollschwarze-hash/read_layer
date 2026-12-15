@@ -1,0 +1,89 @@
+{
+  "book_slug": "der-schimmelreiter",
+  "author_slug": "storm-t",
+  "author_wikidata_id": "",
+  "work_wikidata_id": "Q895730",
+  "publisher": "<eigenes-label>",
+  "titel_original": "Der Schimmelreiter",
+  "originalsprache": "de",
+  "erscheinungsjahr": 1888,
+  "gutenberg_id": "",
+  "quell_uebersetzer": "",
+  "quell_uebersetzer_todesjahr": null,
+  "thema_codes": [],
+  "bisac_codes": [],
+  "genre_eigen": "",
+  "ton": "",
+  "schauplatz": "",
+  "essenz": "",
+  "leseprobe_zitat": "",
+  "inhaltshinweise": [],
+  "sicherheit": "",
+  "bedeutung_werk": "",
+  "fassungen": [
+    {
+      "sprache": "de",
+      "titel": "Der Schimmelreiter",
+      "titel_quelle": "manuell",
+      "titel_pruefen": false
+    },
+    {
+      "sprache": "en",
+      "titel": "The Rider on the White Horse",
+      "titel_quelle": "manuell",
+      "titel_pruefen": false
+    }
+  ],
+  "quellsprache": "de",
+  "quelle": "user_txt",
+  "textquelle": {
+    "art": "datei",
+    "quelle": "raw.txt",
+    "bearbeitet": true,
+    "wer": "CK",
+    "wann": "2026-12-14T23:03:01"
+  },
+  "mandant": "somnio",
+  "besitzer": "somnio",
+  "rechte": {
+    "art": "gemeinfrei",
+    "bearbeitung": true,
+    "drm_frei": true,
+    "versichert": null,
+    "hinweis": null,
+    "nachweise": [
+      {
+        "art": "url",
+        "url": "https://projekt-gutenberg.org/authors/theodor-storm/books/theodor-storm-der-schimmelreiter",
+        "quelle": null,
+        "deckt": [
+          "autor"
+        ],
+        "wer": "CK",
+        "wann": "2026-12-14T23:03:01"
+      }
+    ]
+  },
+  "produkte": [
+    {
+      "sprache": "de",
+      "inhalt": "text",
+      "stufe": null,
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    },
+    {
+      "sprache": "en",
+      "inhalt": "text",
+      "stufe": null,
+      "kanaele": [
+        "taella"
+      ],
+      "zusatz": []
+    }
+  ],
+  "werkart": "prosa",
+  "fassung": "modernisiert"
+}

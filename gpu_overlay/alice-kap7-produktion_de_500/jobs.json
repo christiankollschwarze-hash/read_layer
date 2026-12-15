@@ -1,0 +1,1091 @@
+{
+ "werk": "alice-kap7-produktion",
+ "lang": "de",
+ "jobs": [
+  {
+   "id": "c007_00004_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00004_s_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00008_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00010_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00013_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00015_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00017_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00019_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00021_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00021_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00023_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00026_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00026_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00028_s_01",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00030_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00031_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00033_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00035_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00037_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00039_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00039_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00041_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00042_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00044_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00044_dl_02",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00046_dl_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00046_dl_02",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00048_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00052_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00055_s_01",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00057_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00058_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00060_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00062_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00063_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00067_s_01",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00070_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00071_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00073_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00074_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00076_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00076_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00078_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00082_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00084_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00086_s_01",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00088_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00090_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00090_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00092_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00094_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00097_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00097_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00099_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00099_dl_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00100_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00102_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00104_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00105_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00107_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00107_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00109_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00110_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00111_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00112_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00113_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00114_s_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00116_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00116_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00118_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00118_dl_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00120_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00123_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00124_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00124_s_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00125_qt_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00126_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00128_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00130_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00130_s_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00131_qt_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00132_s_01",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00134_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00134_dl_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00136_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00138_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00138_dl_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00139_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00142_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00144_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00144_dl_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00146_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00148_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00148_dl_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00150_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00152_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00153_s_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00154_s_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00156_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00163_dl_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00164_s_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00166_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00168_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00170_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00170_dl_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00172_dl_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00172_dl_02",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00174_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00176_dl_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00178_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00179_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00181_dl_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00182_s_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00184_s_01",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00186_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00188_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00188_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00190_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00191_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00193_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00195_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00198_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00200_s_01",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00202_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00203_dl_01",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00205_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00206_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00207_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00209_dl_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00211_s_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00213_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00215_dl_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00217_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00218_s_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00224_s_01",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00225_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00227_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00227_dl_02",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00229_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00231_dl_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00232_s_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00235_s_00",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00235_s_02",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00237_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00239_dl_00",
+   "figur": "March Hare",
+   "stimme": "m_hoch_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00243_s_01",
+   "figur": "Dormouse",
+   "stimme": "m_tief_01",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00245_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00245_dl_02",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00247_dl_00",
+   "figur": "Hatter",
+   "stimme": "m_mittel_04",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00251_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00252_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00255_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00256_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00257_s_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  },
+  {
+   "id": "c007_00261_dl_00",
+   "figur": "Alice",
+   "stimme": "w_hoch_02",
+   "text": "",
+   "lang": "de"
+  }
+ ]
+}

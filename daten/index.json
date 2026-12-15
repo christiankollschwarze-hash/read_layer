@@ -268,7 +268,8 @@
     "the-yellow-wallpaper-alt-2026-12-12": "gilman-cp",
     "alice-kap7-stimmentest": "carroll-l",
     "alice-kap7-automatik": "carroll-l",
-    "alice-kap7-produktion": "carroll-l"
+    "alice-kap7-produktion": "carroll-l",
+    "der-schimmelreiter": "storm-t"
   },
   "authors": {
     "stevenson-rl": "",
@@ -433,7 +434,8 @@
     "milne-aa": "",
     "sunzi": "Q37151",
     "navarra-b": "Q134929384",
-    "abdullah-a": "Q340550"
+    "abdullah-a": "Q340550",
+    "storm-t": "Q26993"
   },
   "archiviert": {
     "a-bid-for-fortune-or-dr-nikola-s-vendetta": {

@@ -1,0 +1,634 @@
+{
+ "books": [
+  {
+   "titel_original": "Die Verwandlung",
+   "book_slug": "die-verwandlung",
+   "autor_name": "Franz Kafka",
+   "originalsprache": "de",
+   "gutenberg_id": "22367",
+   "txt_url": "https://www.gutenberg.org/cache/epub/22367/pg22367.txt",
+   "author_qid": "Q905",
+   "work_qid": "Q184222"
+  },
+  {
+   "titel_original": "Die Leiden des jungen Werther",
+   "book_slug": "die-leiden-des-jungen-werther",
+   "autor_name": "Johann Wolfgang von Goethe",
+   "originalsprache": "de",
+   "gutenberg_id": "2407",
+   "txt_url": "https://www.gutenberg.org/cache/epub/2407/pg2407.txt",
+   "author_qid": "Q5879",
+   "work_qid": "Q151883"
+  },
+  {
+   "titel_original": "Die Buddenbrooks",
+   "book_slug": "die-buddenbrooks",
+   "autor_name": "Thomas Mann",
+   "originalsprache": "de",
+   "gutenberg_id": "34811",
+   "txt_url": "https://www.gutenberg.org/cache/epub/34811/pg34811.txt",
+   "author_qid": "Q37030",
+   "work_qid": "Q326909"
+  },
+  {
+   "titel_original": "Der Schimmelreiter",
+   "book_slug": "der-schimmelreiter",
+   "autor_name": "Theodor Storm",
+   "originalsprache": "de",
+   "gutenberg_id": "74008",
+   "txt_url": "https://www.gutenberg.org/cache/epub/74008/pg74008.txt",
+   "author_qid": "Q26993",
+   "work_qid": "Q895730"
+  },
+  {
+   "titel_original": "Der Prozess",
+   "book_slug": "der-prozess",
+   "autor_name": "Franz Kafka",
+   "originalsprache": "de",
+   "gutenberg_id": "69327",
+   "txt_url": "https://www.gutenberg.org/cache/epub/69327/pg69327.txt",
+   "author_qid": "Q905",
+   "work_qid": "Q36097"
+  },
+  {
+   "titel_original": "Der zerbrochne Krug",
+   "book_slug": "der-zerbrochne-krug",
+   "autor_name": "Heinrich von Kleist",
+   "originalsprache": "de",
+   "gutenberg_id": "6647",
+   "txt_url": "https://www.gutenberg.org/cache/epub/6647/pg6647.txt",
+   "author_qid": "Q28494",
+   "work_qid": "Q486602"
+  },
+  {
+   "titel_original": "Woyzeck",
+   "book_slug": "woyzeck",
+   "autor_name": "Georg Büchner",
+   "originalsprache": "de",
+   "gutenberg_id": "5322",
+   "txt_url": "https://www.gutenberg.org/cache/epub/5322/pg5322.txt",
+   "author_qid": "Q154014",
+   "work_qid": "Q657215"
+  },
+  {
+   "titel_original": "Der Tod in Venedig",
+   "book_slug": "der-tod-in-venedig",
+   "autor_name": "Thomas Mann",
+   "originalsprache": "de",
+   "gutenberg_id": "12108",
+   "txt_url": "https://www.gutenberg.org/cache/epub/12108/pg12108.txt",
+   "author_qid": "Q37030",
+   "work_qid": "Q828296"
+  },
+  {
+   "titel_original": "Die Räuber",
+   "book_slug": "die-raeuber",
+   "autor_name": "Friedrich Schiller",
+   "originalsprache": "de",
+   "gutenberg_id": "47804",
+   "txt_url": "https://www.gutenberg.org/cache/epub/47804/pg47804.txt",
+   "author_qid": "Q22670",
+   "work_qid": "Q466333"
+  },
+  {
+   "titel_original": "Nathan der Weise",
+   "book_slug": "nathan-der-weise",
+   "autor_name": "Gotthold Ephraim Lessing",
+   "originalsprache": "de",
+   "gutenberg_id": "9186",
+   "txt_url": "https://www.gutenberg.org/cache/epub/9186/pg9186.txt",
+   "author_qid": "Q34628",
+   "work_qid": "Q286611"
+  },
+  {
+   "titel_original": "Effi Briest",
+   "book_slug": "effi-briest",
+   "autor_name": "Theodor Fontane",
+   "originalsprache": "de",
+   "gutenberg_id": "5323",
+   "txt_url": "https://www.gutenberg.org/cache/epub/5323/pg5323.txt",
+   "author_qid": "Q76632",
+   "work_qid": "Q1296168"
+  },
+  {
+   "titel_original": "Kabale und Liebe",
+   "book_slug": "kabale-und-liebe",
+   "autor_name": "Friedrich Schiller",
+   "originalsprache": "de",
+   "gutenberg_id": "6498",
+   "txt_url": "https://www.gutenberg.org/cache/epub/6498/pg6498.txt",
+   "author_qid": "Q22670",
+   "work_qid": "Q263150"
+  },
+  {
+   "titel_original": "Emilia Galotti",
+   "book_slug": "emilia-galotti",
+   "autor_name": "Gotthold Ephraim Lessing",
+   "originalsprache": "de",
+   "gutenberg_id": "9108",
+   "txt_url": "https://www.gutenberg.org/cache/epub/9108/pg9108.txt",
+   "author_qid": "Q34628",
+   "work_qid": "Q782653"
+  },
+  {
+   "titel_original": "Faust. Der Tragödie erster Teil",
+   "book_slug": "faust-der-tragoedie-erster-teil",
+   "autor_name": "Johann Wolfgang von Goethe",
+   "originalsprache": "de",
+   "gutenberg_id": "2229",
+   "txt_url": "https://www.gutenberg.org/cache/epub/2229/pg2229.txt",
+   "author_qid": "Q5879",
+   "work_qid": "Q29478"
+  },
+  {
+   "titel_original": "Wilhelm Tell",
+   "book_slug": "wilhelm-tell",
+   "autor_name": "Friedrich Schiller",
+   "originalsprache": "de",
+   "gutenberg_id": "77182",
+   "txt_url": "https://www.gutenberg.org/cache/epub/77182/pg77182.txt",
+   "author_qid": "Q22670",
+   "work_qid": "Q937281"
+  },
+  {
+   "titel_original": "Der Untertan",
+   "book_slug": "der-untertan",
+   "autor_name": "Heinrich Mann",
+   "originalsprache": "de",
+   "gutenberg_id": "38126",
+   "txt_url": "https://www.gutenberg.org/cache/epub/38126/pg38126.txt",
+   "author_qid": "Q76480",
+   "work_qid": "Q476349"
+  },
+  {
+   "titel_original": "Frühlings Erwachen",
+   "book_slug": "fruehlings-erwachen",
+   "autor_name": "Frank Wedekind",
+   "originalsprache": "de",
+   "gutenberg_id": "45091",
+   "txt_url": "https://www.gutenberg.org/cache/epub/45091/pg45091.txt",
+   "author_qid": "Q57619",
+   "work_qid": "Q2549073"
+  },
+  {
+   "titel_original": "Aus dem Leben eines Taugenichts",
+   "book_slug": "aus-dem-leben-eines-taugenichts",
+   "autor_name": "Joseph von Eichendorff",
+   "originalsprache": "de",
+   "gutenberg_id": "35312",
+   "txt_url": "https://www.gutenberg.org/cache/epub/35312/pg35312.txt",
+   "author_qid": "Q77204",
+   "work_qid": "Q777658"
+  },
+  {
+   "titel_original": "Die Judenbuche",
+   "book_slug": "die-judenbuche",
+   "autor_name": "Annette von Droste-Hülshoff",
+   "originalsprache": "de",
+   "gutenberg_id": "45798",
+   "txt_url": "https://www.gutenberg.org/cache/epub/45798/pg45798.txt",
+   "author_qid": "Q57307",
+   "work_qid": "Q1213685"
+  },
+  {
+   "titel_original": "Dantons Tod",
+   "book_slug": "dantons-tod",
+   "autor_name": "Georg Büchner",
+   "originalsprache": "de",
+   "gutenberg_id": "5072",
+   "txt_url": "https://www.gutenberg.org/cache/epub/5072/pg5072.txt",
+   "author_qid": "Q154014",
+   "work_qid": "Q920590"
+  },
+  {
+   "titel_original": "Also sprach Zarathustra",
+   "book_slug": "also-sprach-zarathustra",
+   "autor_name": "Friedrich Nietzsche",
+   "originalsprache": "de",
+   "gutenberg_id": "7205",
+   "txt_url": "https://www.gutenberg.org/cache/epub/7205/pg7205.txt",
+   "author_qid": "Q9358",
+   "work_qid": "Q199774"
+  },
+  {
+   "titel_original": "Tonio Kröger",
+   "book_slug": "tonio-kroeger",
+   "autor_name": "Thomas Mann",
+   "originalsprache": "de",
+   "gutenberg_id": "23313",
+   "txt_url": "https://www.gutenberg.org/cache/epub/23313/pg23313.txt",
+   "author_qid": "Q37030",
+   "work_qid": "Q692988"
+  },
+  {
+   "titel_original": "Der Zauberberg",
+   "book_slug": "der-zauberberg",
+   "autor_name": "Thomas Mann",
+   "originalsprache": "de",
+   "gutenberg_id": "65661",
+   "txt_url": "https://www.gutenberg.org/cache/epub/65661/pg65661.txt",
+   "author_qid": "Q37030",
+   "work_qid": "Q212898"
+  },
+  {
+   "titel_original": "Heidis Lehr- und Wanderjahre",
+   "book_slug": "heidis-lehr-und-wanderjahre",
+   "autor_name": "Johanna Spyri",
+   "originalsprache": "de",
+   "gutenberg_id": "7511",
+   "txt_url": "https://www.gutenberg.org/cache/epub/7511/pg7511.txt",
+   "author_qid": "Q123053",
+   "work_qid": "Q271697"
+  },
+  {
+   "titel_original": "Bahnwärter Thiel",
+   "book_slug": "bahnwaerter-thiel",
+   "autor_name": "Gerhart Hauptmann",
+   "originalsprache": "de",
+   "gutenberg_id": "29376",
+   "txt_url": "https://www.gutenberg.org/cache/epub/29376/pg29376.txt",
+   "author_qid": "Q43523",
+   "work_qid": "Q803617"
+  },
+  {
+   "titel_original": "Die Elixiere des Teufels",
+   "book_slug": "die-elixiere-des-teufels",
+   "autor_name": "E. T. A. Hoffmann",
+   "originalsprache": "de",
+   "gutenberg_id": "76360",
+   "txt_url": "https://www.gutenberg.org/cache/epub/76360/pg76360.txt",
+   "author_qid": "Q150471",
+   "work_qid": "Q600849"
+  },
+  {
+   "titel_original": "Die Wahlverwandtschaften",
+   "book_slug": "die-wahlverwandtschaften",
+   "autor_name": "Johann Wolfgang von Goethe",
+   "originalsprache": "de",
+   "gutenberg_id": "2403",
+   "txt_url": "https://www.gutenberg.org/cache/epub/2403/pg2403.txt",
+   "author_qid": "Q5879",
+   "work_qid": "Q951198"
+  },
+  {
+   "titel_original": "Wilhelm Meisters Lehrjahre",
+   "book_slug": "wilhelm-meisters-lehrjahre",
+   "autor_name": "Johann Wolfgang von Goethe",
+   "originalsprache": "de",
+   "gutenberg_id": "2335",
+   "txt_url": "https://www.gutenberg.org/cache/epub/2335/pg2335.txt",
+   "author_qid": "Q5879",
+   "work_qid": "Q1194031"
+  },
+  {
+   "titel_original": "Peter Schlemihls wundersame Geschichte",
+   "book_slug": "peter-schlemihls-wundersame-geschichte",
+   "autor_name": "Adelbert von Chamisso",
+   "originalsprache": "de",
+   "gutenberg_id": "31538",
+   "txt_url": "https://www.gutenberg.org/cache/epub/31538/pg31538.txt",
+   "author_qid": "Q154782",
+   "work_qid": "Q1093419"
+  },
+  {
+   "titel_original": "Die Verwirrungen des Zöglings Törleß",
+   "book_slug": "die-verwirrungen-des-zoeglings-toerless",
+   "autor_name": "Robert Musil",
+   "originalsprache": "de",
+   "gutenberg_id": "34717",
+   "txt_url": "https://www.gutenberg.org/cache/epub/34717/pg34717.txt",
+   "author_qid": "Q78487",
+   "work_qid": "Q1112285"
+  },
+  {
+   "titel_original": "Reigen",
+   "book_slug": "reigen",
+   "autor_name": "Arthur Schnitzler",
+   "originalsprache": "de",
+   "gutenberg_id": "37266",
+   "txt_url": "https://www.gutenberg.org/cache/epub/37266/pg37266.txt",
+   "author_qid": "Q44331",
+   "work_qid": "Q1414190"
+  },
+  {
+   "titel_original": "Der Golem",
+   "book_slug": "der-golem",
+   "autor_name": "Gustav Meyrink",
+   "originalsprache": "de",
+   "gutenberg_id": "51476",
+   "txt_url": "https://www.gutenberg.org/cache/epub/51476/pg51476.txt",
+   "author_qid": "Q78511",
+   "work_qid": "Q673861"
+  },
+  {
+   "titel_original": "Professor Unrat",
+   "book_slug": "professor-unrat",
+   "autor_name": "Heinrich Mann",
+   "originalsprache": "de",
+   "gutenberg_id": "35264",
+   "txt_url": "https://www.gutenberg.org/cache/epub/35264/pg35264.txt",
+   "author_qid": "Q76480",
+   "work_qid": "Q457481"
+  },
+  {
+   "titel_original": "Der Stechlin",
+   "book_slug": "der-stechlin",
+   "autor_name": "Theodor Fontane",
+   "originalsprache": "de",
+   "gutenberg_id": "53628",
+   "txt_url": "https://www.gutenberg.org/cache/epub/53628/pg53628.txt",
+   "author_qid": "Q76632",
+   "work_qid": "Q1197130"
+  },
+  {
+   "titel_original": "Minna von Barnhelm",
+   "book_slug": "minna-von-barnhelm",
+   "autor_name": "Gotthold Ephraim Lessing",
+   "originalsprache": "de",
+   "gutenberg_id": "9187",
+   "txt_url": "https://www.gutenberg.org/cache/epub/9187/pg9187.txt",
+   "author_qid": "Q34628",
+   "work_qid": "Q1209859"
+  },
+  {
+   "titel_original": "Frau Jenny Treibel",
+   "book_slug": "frau-jenny-treibel",
+   "autor_name": "Theodor Fontane",
+   "originalsprache": "de",
+   "gutenberg_id": "46184",
+   "txt_url": "https://www.gutenberg.org/cache/epub/46184/pg46184.txt",
+   "author_qid": "Q76632",
+   "work_qid": "Q351933"
+  },
+  {
+   "titel_original": "Amok",
+   "book_slug": "amok",
+   "autor_name": "Stefan Zweig",
+   "originalsprache": "de",
+   "gutenberg_id": "57850",
+   "txt_url": "https://www.gutenberg.org/cache/epub/57850/pg57850.txt",
+   "author_qid": "Q78491",
+   "work_qid": "Q675609"
+  },
+  {
+   "titel_original": "Soll und Haben",
+   "book_slug": "soll-und-haben",
+   "autor_name": "Gustav Freytag",
+   "originalsprache": "de",
+   "gutenberg_id": "52330",
+   "txt_url": "https://www.gutenberg.org/cache/epub/52330/pg52330.txt",
+   "author_qid": "Q58811",
+   "work_qid": "Q2298931"
+  },
+  {
+   "titel_original": "Die Biene Maja und ihre Abenteuer",
+   "book_slug": "die-biene-maja-und-ihre-abenteuer",
+   "autor_name": "Waldemar Bonsels",
+   "originalsprache": "de",
+   "gutenberg_id": "21021",
+   "txt_url": "https://www.gutenberg.org/cache/epub/21021/pg21021.txt",
+   "author_qid": "Q63055",
+   "work_qid": "Q109832680"
+  },
+  {
+   "titel_original": "Kritik der reinen Vernunft",
+   "book_slug": "kritik-der-reinen-vernunft",
+   "autor_name": "Immanuel Kant",
+   "originalsprache": "de",
+   "gutenberg_id": "6342",
+   "txt_url": "https://www.gutenberg.org/cache/epub/6342/pg6342.txt",
+   "author_qid": "Q9312",
+   "work_qid": "Q220002"
+  },
+  {
+   "titel_original": "Jedermann",
+   "book_slug": "jedermann",
+   "autor_name": "Hugo von Hofmannsthal",
+   "originalsprache": "de",
+   "gutenberg_id": "28949",
+   "txt_url": "https://www.gutenberg.org/cache/epub/28949/pg28949.txt",
+   "author_qid": "Q51513",
+   "work_qid": "Q16632333"
+  },
+  {
+   "titel_original": "Immensee",
+   "book_slug": "immensee",
+   "autor_name": "Theodor Storm",
+   "originalsprache": "de",
+   "gutenberg_id": "6651",
+   "txt_url": "https://www.gutenberg.org/cache/epub/6651/pg6651.txt",
+   "author_qid": "Q26993",
+   "work_qid": "Q329111"
+  },
+  {
+   "titel_original": "Der Wehrwolf",
+   "book_slug": "der-wehrwolf",
+   "autor_name": "Hermann Löns",
+   "originalsprache": "de",
+   "gutenberg_id": "22824",
+   "txt_url": "https://www.gutenberg.org/cache/epub/22824/pg22824.txt",
+   "author_qid": "Q77486",
+   "work_qid": "Q1197994"
+  },
+  {
+   "titel_original": "Galgenlieder",
+   "book_slug": "galgenlieder",
+   "autor_name": "Christian Morgenstern",
+   "originalsprache": "de",
+   "gutenberg_id": "33541",
+   "txt_url": "https://www.gutenberg.org/cache/epub/33541/pg33541.txt",
+   "author_qid": "Q44652",
+   "work_qid": "Q1492036"
+  },
+  {
+   "titel_original": "Der Tunnel",
+   "book_slug": "der-tunnel",
+   "autor_name": "Bernhard Kellermann",
+   "originalsprache": "de",
+   "gutenberg_id": "44489",
+   "txt_url": "https://www.gutenberg.org/cache/epub/44489/pg44489.txt",
+   "author_qid": "Q77226",
+   "work_qid": "Q1365837"
+  },
+  {
+   "titel_original": "Faust. Der Tragödie zweiter Teil",
+   "book_slug": "faust-der-tragoedie-zweiter-teil",
+   "autor_name": "Johann Wolfgang von Goethe",
+   "originalsprache": "de",
+   "gutenberg_id": "2230",
+   "txt_url": "https://www.gutenberg.org/cache/epub/2230/pg2230.txt",
+   "author_qid": "Q5879",
+   "work_qid": "Q267510"
+  },
+  {
+   "titel_original": "Schach von Wuthenow",
+   "book_slug": "schach-von-wuthenow",
+   "autor_name": "Theodor Fontane",
+   "originalsprache": "de",
+   "gutenberg_id": "36905",
+   "txt_url": "https://www.gutenberg.org/cache/epub/36905/pg36905.txt",
+   "author_qid": "Q76632",
+   "work_qid": "Q2229265"
+  },
+  {
+   "titel_original": "Deutschland. Ein Wintermärchen",
+   "book_slug": "deutschland-ein-wintermaerchen",
+   "autor_name": "Heinrich Heine",
+   "originalsprache": "de",
+   "gutenberg_id": "6079",
+   "txt_url": "https://www.gutenberg.org/cache/epub/6079/pg6079.txt",
+   "author_qid": "Q44403",
+   "work_qid": "Q261565"
+  },
+  {
+   "titel_original": "Jenseits von Gut und Böse",
+   "book_slug": "jenseits-von-gut-und-boese",
+   "autor_name": "Friedrich Nietzsche",
+   "originalsprache": "de",
+   "gutenberg_id": "7204",
+   "txt_url": "https://www.gutenberg.org/cache/epub/7204/pg7204.txt",
+   "author_qid": "Q9358",
+   "work_qid": "Q579794"
+  },
+  {
+   "titel_original": "Das Urteil",
+   "book_slug": "das-urteil",
+   "autor_name": "Franz Kafka",
+   "originalsprache": "de",
+   "gutenberg_id": "21593",
+   "txt_url": "https://www.gutenberg.org/cache/epub/21593/pg21593.txt",
+   "author_qid": "Q905",
+   "work_qid": "Q278998"
+  },
+  {
+   "titel_original": "Die Aufzeichnungen des Malte Laurids Brigge",
+   "book_slug": "die-aufzeichnungen-des-malte-laurids-brigge",
+   "autor_name": "Rainer Maria Rilke",
+   "originalsprache": "de",
+   "gutenberg_id": "2188",
+   "txt_url": "https://www.gutenberg.org/cache/epub/2188/pg2188.txt",
+   "author_qid": "Q76483",
+   "work_qid": "Q968544"
+  },
+  {
+   "titel_original": "Die Traumdeutung",
+   "book_slug": "die-traumdeutung",
+   "autor_name": "Sigmund Freud",
+   "originalsprache": "de",
+   "gutenberg_id": "40739",
+   "txt_url": "https://www.gutenberg.org/cache/epub/40739/pg40739.txt",
+   "author_qid": "Q9215",
+   "work_qid": "Q726382"
+  },
+  {
+   "titel_original": "In der Strafkolonie",
+   "book_slug": "in-der-strafkolonie",
+   "autor_name": "Franz Kafka",
+   "originalsprache": "de",
+   "gutenberg_id": "25791",
+   "txt_url": "https://www.gutenberg.org/cache/epub/25791/pg25791.txt",
+   "author_qid": "Q905",
+   "work_qid": "Q1660727"
+  },
+  {
+   "titel_original": "Der Jäger von Fall",
+   "book_slug": "der-jaeger-von-fall",
+   "autor_name": "Ludwig Ganghofer",
+   "originalsprache": "de",
+   "gutenberg_id": "64414",
+   "txt_url": "https://www.gutenberg.org/cache/epub/64414/pg64414.txt",
+   "author_qid": "Q77475",
+   "work_qid": "Q28228318"
+  },
+  {
+   "titel_original": "Die Leute von Seldwyla",
+   "book_slug": "die-leute-von-seldwyla",
+   "autor_name": "Gottfried Keller",
+   "originalsprache": "de",
+   "gutenberg_id": "6696",
+   "txt_url": "https://www.gutenberg.org/cache/epub/6696/pg6696.txt",
+   "author_qid": "Q122370",
+   "work_qid": "Q936322"
+  },
+  {
+   "titel_original": "Der Nachsommer",
+   "book_slug": "der-nachsommer",
+   "autor_name": "Adalbert Stifter",
+   "originalsprache": "de",
+   "gutenberg_id": "8126",
+   "txt_url": "https://www.gutenberg.org/cache/epub/8126/pg8126.txt",
+   "author_qid": "Q168542",
+   "work_qid": "Q167320"
+  },
+  {
+   "titel_original": "Deutsche Sagen",
+   "book_slug": "deutsche-sagen",
+   "autor_name": "Jacob und Wilhelm Grimm",
+   "originalsprache": "de",
+   "gutenberg_id": "76558",
+   "txt_url": "https://www.gutenberg.org/cache/epub/76558/pg76558.txt",
+   "author_qid": "Q6701, Q6714",
+   "work_qid": "Q5266294"
+  },
+  {
+   "titel_original": "Buch der Lieder",
+   "book_slug": "buch-der-lieder",
+   "autor_name": "Heinrich Heine",
+   "originalsprache": "de",
+   "gutenberg_id": "3498",
+   "txt_url": "https://www.gutenberg.org/cache/epub/3498/pg3498.txt",
+   "author_qid": "Q44403",
+   "work_qid": "Q24052907"
+  },
+  {
+   "titel_original": "Die Chronik der Sperlingsgasse",
+   "book_slug": "die-chronik-der-sperlingsgasse",
+   "autor_name": "Wilhelm Raabe",
+   "originalsprache": "de",
+   "gutenberg_id": "46411",
+   "txt_url": "https://www.gutenberg.org/cache/epub/46411/pg46411.txt",
+   "author_qid": "Q60647",
+   "work_qid": "Q1211874"
+  },
+  {
+   "titel_original": "Märchen (Hauff)",
+   "book_slug": "maerchen-hauff",
+   "autor_name": "Wilhelm Hauff",
+   "originalsprache": "de",
+   "gutenberg_id": "6638",
+   "txt_url": "https://www.gutenberg.org/cache/epub/6638/pg6638.txt",
+   "author_qid": "Q57966",
+   "work_qid": "Q18026237"
+  },
+  {
+   "titel_original": "Durch die Wüste",
+   "book_slug": "durch-die-wueste",
+   "autor_name": "Karl May",
+   "originalsprache": "de",
+   "gutenberg_id": "29336",
+   "txt_url": "https://www.gutenberg.org/cache/epub/29336/pg29336.txt",
+   "author_qid": "Q22714",
+   "work_qid": "Q14852058"
+  },
+  {
+   "titel_original": "Caspar Hauser",
+   "book_slug": "caspar-hauser",
+   "autor_name": "Jakob Wassermann",
+   "originalsprache": "de",
+   "gutenberg_id": "25721",
+   "txt_url": "https://www.gutenberg.org/cache/epub/25721/pg25721.txt",
+   "author_qid": "Q60369",
+   "work_qid": "Q111241006"
+  },
+  {
+   "titel_original": "Als ich noch der Waldbauernbub war",
+   "book_slug": "als-ich-noch-der-waldbauernbub-war",
+   "autor_name": "Peter Rosegger",
+   "originalsprache": "de",
+   "gutenberg_id": "79665",
+   "txt_url": "https://www.gutenberg.org/cache/epub/79665/pg79665.txt",
+   "author_qid": "Q93841",
+   "work_qid": "Q131152297"
+  }
+ ]
+}
