@@ -63,7 +63,7 @@ class Uebersteuerung(unittest.TestCase):
 
 class Rechenzeit(unittest.TestCase):
     def test_wenige_container(self):
-        self.assertEqual([M.fa_container(z) for z in (0, 12000, 40001, 10 ** 7)], [1, 1, 2, 10])
+        self.assertEqual([M.fa_container(z) for z in (0, 12000, 40001, 10 ** 7)], [1, 1, 2, 2])   # 15.12.: HOER_GPUS
         self.assertEqual([M.hoeren_container(n) for n in (1, 60, 164, 5000)], [1, 1, 3, 10])
 
     def test_gebucht_wird_gemessene_zeit(self):

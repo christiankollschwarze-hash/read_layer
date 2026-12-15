@@ -302,19 +302,27 @@ def _whisper(m, quelle, lg):
             "text": " ".join(s.text.strip() for s in segs), "dauer": round(len(a) / 16000, 2)}
 
 
-def sprache_modal(jobs, werk, lg, stage=STAGE, teil="whisper", mindest=20):
-    from gpu_sprache.sprache_modal import app, pruefen
+def sprache_modal(jobs, werk, lg, stage=STAGE, teil="whisper", mindest=20, offen=None):
+    """offen (15.12.2026): schon laufende Funktion 'pruefen' einer offenen App mit warmen Containern, deren Modal-Plaetze
+    der Aufrufer haelt -> kein app.run(), keine weiteren Plaetze; die Aufrufe verteilen sich auf die warmen Container."""
+    from pipeline import spuren as SP              # Modal-Grenze (10 Jobs, alle Stages)
     t0 = time.time()
     arbeit = [{"key": k, "wav": _wav16(p), "lg": l2, "mess": True} for k, p, l2 in (_job_lg(j, lg) for j in jobs)]
-    out = {}
-    with app.run():
-        from pipeline import spuren as SP              # Modal-Grenze (10 Jobs, alle Stages)
-        stuecke, laeufe = SP.modal_stuecke(arbeit, mindest=mindest), []
-        print(f"[520] Whisper {lg} auf Modal: {len(arbeit)} Saetze "
+    out, laeufe = {}, []
+
+    def abarbeiten(fn, verteilen):
+        stuecke = SP.modal_stuecke(arbeit, mindest=mindest)
+        print(f"[520] Whisper {lg} auf Modal{' (warm)' if offen else ''}: {len(arbeit)} Saetze "
               f"({', '.join(sorted({a['lg'] for a in arbeit}))}) in {len(stuecke)} Aufrufen ...", flush=True)
-        for res in SP.modal_map(pruefen, stuecke):
+        for res in verteilen(fn, stuecke):
             laeufe.append(res.pop("_lauf", None) or {})
             out.update(res)
+    if offen is not None:
+        abarbeiten(offen, lambda fn, st: fn.map(st))
+    else:
+        from gpu_sprache.sprache_modal import app, pruefen
+        with app.run():
+            abarbeiten(pruefen, SP.modal_map)
     print(f"[520] Whisper {lg} fertig ({(time.time() - t0) / 60:.1f} min)", flush=True)
     if usage_log.log_laeufe(werk, stage, laeufe, {"sprache": lg, "teil": teil}) is None:      # Zeit nicht gemeldet
         usage_log.log_gpu(werk, stage, time.time() - t0, extra={"sprache": lg, "teil": teil})

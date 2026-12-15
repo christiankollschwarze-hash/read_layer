@@ -528,9 +528,45 @@ def bericht_lesen(text):
             "rtf": zahl(r"RTF ([\d.]+)"), "audio_s": zahl(r"AUDIO ([\d.]+) s")}
 
 
-def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage="500"):
+LIEFER_TAKT_S = 15          # 15.12.2026: so oft fragt modal_stapel(geliefert=...) nach fertigen Bloecken
+
+
+def _fish_vol():
+    import modal
+    return modal.Volume.from_name("readlayer-fish")
+
+
+def _fertig_lesen(lauf):
+    """Schluessel, die der laufende Fish-Container als fertig gemeldet hat (patchbar fuer Tests)."""
+    try:
+        roh = b"".join(_fish_vol().read_file(f"/fertig/{lauf}.txt"))
+    except Exception:
+        return []
+    return [z for z in roh.decode("utf-8", "replace").splitlines() if z.strip()]
+
+
+def _vol_holen(pfad):
+    """Datei aus dem Volume readlayer-fish -> bytes (patchbar fuer Tests)."""
+    return b"".join(_fish_vol().read_file(pfad))
+
+
+def _ablegen(b_, w_bytes, o, bdir, gpu):
+    """Block-WAV + JSON aus dem Lauf in bdir. -> (wav, woerter, info)"""
+    p = os.path.join(bdir, f"{b_['ids'][0]}.wav")
+    with open(p + ".tmp", "wb") as f:
+        f.write(w_bytes)
+    os.replace(p + ".tmp", p)
+    inf = dict(o.get("info") or {}, weg="modal", gpu=gpu)
+    with open(p[:-4] + ".json", "w", encoding="utf-8") as f:
+        json.dump({"woerter": o["woerter"], "info": inf, "text": b_["text"]}, f, ensure_ascii=False)
+    return p, o["woerter"], inf
+
+
+def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage="500", geliefert=None):
     """Alle Bloecke einer Sprache in EINEM Modal-Lauf -> ({key: (wav, woerter, info)}, bericht{}).
-    Modell-Pruefung: bericht MODELL != drama-3 -> ModellRueckfall. paket/bdir/stage fuer Proben (fish_probe)."""
+    Modell-Pruefung: bericht MODELL != drama-3 -> ModellRueckfall. paket/bdir/stage fuer Proben (fish_probe).
+    geliefert(key, (wav, woerter, info)) (15.12.2026): jeder fertige Block schon waehrend des Laufs (alle LIEFER_TAKT_S
+    Sekunden aus dem Volume); am Ende enthaelt das Ergebnis trotzdem alle Bloecke."""
     paket = paket or paket_name(werk, lg)
     d = os.path.join(config.BASE_DIR, "gpu_fish", paket)
     shutil.rmtree(os.path.join(d, "ref"), ignore_errors=True)
@@ -540,17 +576,42 @@ def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage=
         raise RuntimeError(f"{info['stimme']}: kein klon_{lg}.wav im Archiv")
     shutil.copy2(clip, os.path.join(d, "ref", "ref.wav"))
     jobs = [_modal_jobs(b_, runde) for b_ in bloecke]
+    lauf = f"{paket}_{time.strftime('%Y%m%d%H%M%S')}_{os.getpid()}" if geliefert else None
     manifest.json_atomar(os.path.join(d, "jobs.json"), {"werk": werk, "lang": lg, "stimme": info["stimme"],
                                                         "ref": {"datei": "ref.wav", "text": fish_motor.klon_text(lg)},
-                                                        "jobs": jobs, "fa": not WHISPER_ANKER}, indent=1)
+                                                        "jobs": jobs, "fa": not WHISPER_ANKER,
+                                                        **({"lauf": lauf} if lauf else {})}, indent=1)
     cmd = [sys.executable, "-m", "modal", "run", "gpu_fish/fish_modal.py", "--paket", paket]
     print(f"[503] Modal Fish {lg}: {len(jobs)} Bloecke (Stapel, Resume im Volume)", flush=True)
     bp = os.path.join(d, "bericht.txt")
     if os.path.exists(bp):
         os.remove(bp)
     from pipeline import spuren as SP
+    bdir = bdir or block_dir(werk, lg)
+    os.makedirs(bdir, exist_ok=True)
+    erg, nach_key = {}, {j["key"]: b_ for b_, j in zip(bloecke, jobs)}
     with SP.modal_platz():
-        r = subprocess.run(cmd, cwd=config.BASE_DIR)
+        if not geliefert:
+            r = subprocess.run(cmd, cwd=config.BASE_DIR)
+        else:
+            proc = subprocess.Popen(cmd, cwd=config.BASE_DIR)
+            while True:
+                ende = proc.poll() is not None
+                for k in _fertig_lesen(lauf):
+                    if k not in nach_key or nach_key[k]["key"] in erg:
+                        continue
+                    try:
+                        o = json.loads(_vol_holen(f"/out/{k}.json"))
+                        x = _ablegen(nach_key[k], _vol_holen(f"/out/{k}.wav"), o, bdir, None)
+                    except Exception as e:                 # holt das Ende nach
+                        print(f"[503] Lieferung {k}: {type(e).__name__}: {str(e)[:120]}", flush=True)
+                        continue
+                    erg[nach_key[k]["key"]] = x
+                    geliefert(nach_key[k]["key"], x)
+                if ende:
+                    break
+                time.sleep(LIEFER_TAKT_S)
+            r = subprocess.CompletedProcess(cmd, proc.returncode)
     roh = ""
     if os.path.exists(bp):
         with open(bp, encoding="utf-8") as f:
@@ -560,13 +621,15 @@ def modal_stapel(werk, lg, bloecke, info, runde=0, paket=None, bdir=None, stage=
         raise fish_motor.ModellRueckfall(f"Modal-Checkpoint {ber['modell']} statt drama-3")
     if r.returncode != 0 and not os.path.isdir(os.path.join(d, "out")):
         raise RuntimeError(f"Modal-Fish {paket} Exit {r.returncode}")
-    erg = {}
-    bdir = bdir or block_dir(werk, lg)
-    os.makedirs(bdir, exist_ok=True)
     for b_, j in zip(bloecke, jobs):
         w = os.path.join(d, "out", j["key"] + ".wav")
         js = os.path.join(d, "out", j["key"] + ".json")
         if not (os.path.exists(w) and os.path.exists(js)):
+            continue
+        if b_["key"] in erg:                       # schon waehrend des Laufs geliefert: nur GPU nachtragen
+            erg[b_["key"]][2]["gpu"] = ber["gpu"]
+            for x in (w, js):
+                os.remove(x)
             continue
         p = os.path.join(bdir, f"{b_['ids'][0]}.wav")
         shutil.move(w, p + ".tmp")                 # verschieben: Block-WAV nur einmal auf der Platte

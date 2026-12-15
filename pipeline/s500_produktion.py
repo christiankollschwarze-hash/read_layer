@@ -138,6 +138,8 @@ def schaetzen(e, m, rg, motor, aligner, plan, hoerer=None, hs=None, tempo=1.0):
     s = round(motor.kosten(syn) * PUFFER, 4)
     f = round(aligner.kosten(zeit) * PUFFER, 4)
     h = round(hoerer.kosten(*_zu_hoeren(e, m, plan)) * PUFFER, 4) if hoerer else 0.0
+    if hoerer and syn and getattr(motor, "liefert", False) is True and hasattr(hoerer, "warm_kosten"):        # warme Whisper-Container, solange Fish spricht
+        h = round(h + hoerer.warm_kosten(motor.dauer_s(syn)) * PUFFER, 4)
     x = {k: round(v * PUFFER, 4) for k, v in H.kosten(hs, aligner, hoerer, tempo).items()} if hs else \
         {"vc": 0.0, "fa": 0.0, "pruefung": 0.0}
     f, h, v = round(f + x["fa"], 4), round(h + x["pruefung"], 4), x["vc"]
@@ -276,6 +278,8 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
     syn_vorher = r["kosten_ist"]["synthese"]["usd"]
     ist_syn = lambda: usage_log.teile(werk, STAGE, lg, TEILE)["synthese"]["usd"] - syn_vorher
     rest = None if grenze is None else grenze - ks["fa"] - ks["vc"] - ks["pruefung"]      # fuer die erste Runde zurueckgelegt
+    if hoerer and ks["bloecke"] and getattr(motor, "liefert", False) is True and hasattr(hoerer, "vorwaermen"):
+        hoerer.vorwaermen()                                    # Whisper wird warm, waehrend Fish spricht (15.12.2026)
     try:
         r["lauf"] = F.Fliessband(e, m, rg, motor, al, tempo, plan, grenze=rest,
                                  melden=lambda x: fs.plus(1, len(x["text"])), ist=ist_syn).laufen()
@@ -286,8 +290,12 @@ def bloecke_vertonen(werk, b, e, rg, wer, kf=None, trocken=False, neu=(), bis=No
                                 ist, ks["hoerspiel"])
         ok = not r["lauf"]["abbruch"]
     finally:
-        if zu_tun:
-            fs.ende(ok=ok)
+        try:
+            if hoerer and hasattr(hoerer, "schliessen"):
+                hoerer.schliessen()                            # warme Container frei, bevor das Hoerspiel beginnt
+        finally:
+            if zu_tun:
+                fs.ende(ok=ok)
     r["offen"] = F.hoerliste_schreiben(werk, e, m, r["lauf"]["hoerliste"], gut)
     if r["lauf"]["abbruch"]:
         r["stopp"] = f"Abbruch, Fertiges ist gesichert: {r['lauf']['abbruch']}"

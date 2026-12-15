@@ -37,7 +37,10 @@ FA_ANLAUF_S = 60.0                               # Container und Modell laden
 HOEREN_ANLAUF_S = 40                             # je Whisper-Container: starten, Modell laden, ausklingen (gemessen 22-24 s)
 HOEREN_JE_CONTAINER = 60                         # Saetze; je Container kommt der Anlauf dazu (14.12.2026: 20 -> 60)
 FA_ZEICHEN_JE_CONTAINER = 40000                  # rund 45 Minuten Ton; weniger Container, weil jeder Anlauf und Ausklang kostet
-FA_CONTAINER_MAX = 10
+HOER_GPUS = 2                                    # 15.12.2026 (CK): je Vertonungsspur 2 GPUs zum Hoeren: Wortzeiten
+                                                 # hoechstens so viele Container, Whisper so viele warm ab Fish-Start
+FA_CONTAINER_MAX = HOER_GPUS                     # vorher 10; mit laufender Lieferung kommen die Bloecke verteilt
+HOEREN_CONTAINER_MAX = 10                        # Whisper ohne warme Container (Hoerspiel, Nachrunden)
 FA_LEERLAUF_S = 60                               # so lange haelt Modal einen Container ohne Arbeit offen (Standard)
 FA_LOKAL_BLOECKE = 3                             # bis so viele Bloecke: CPU hier (~95 s je Block) statt Modal
 
@@ -146,8 +149,10 @@ class FishApi(Motor):
 
 
 class FishModal(Motor):
-    """Ein H100-Lauf je Stapel. Nachrunden gehen ueber die Fish-API, wenn das erlaubt und billiger ist als der Kaltstart."""
+    """Ein H100-Lauf je Stapel. Nachrunden gehen ueber die Fish-API, wenn das erlaubt und billiger ist als der Kaltstart.
+    liefert (15.12.2026): fertige Bloecke kommen schon waehrend des Laufs ueber stapel(..., geliefert=)."""
     art = "stapel"
+    liefert = True
 
     def __init__(self, e, b, rg):
         super().__init__(e, b, rg)
@@ -159,28 +164,43 @@ class FishModal(Motor):
             return f"{self.info['stimme']}: kein klon_{self.lg}.wav im Archiv"
         return _modal_da()
 
+    def dauer_s(self, bloecke):
+        """Geschaetzte Laufzeit des H100 inkl. Kaltstart (so lange halten die Hoer-GPUs warm)."""
+        s = fish_motor.modal_schaetzung(self._zeichen(bloecke)) if bloecke else {"gpu_s": 0, "kaltstart_s": 0}
+        return s["gpu_s"] + s["kaltstart_s"] if bloecke else 0.0
+
     def kosten(self, bloecke):
         if not bloecke:
             return 0.0
         s = fish_motor.modal_schaetzung(self._zeichen(bloecke))
         return (s["usd"] + s["kaltstart_usd"]) * float(getattr(config, "FISH_MODAL_AUFSCHLAG", 1.2))
 
-    def stapel(self, liste):
+    def stapel(self, liste, geliefert=None):
+        """geliefert(block_id, {"woerter", "info"}): Aufnahme liegt schon am Ziel, waehrend der Lauf weitergeht."""
         bl = [x for x, _, _ in liste]
         if self.api and all(v > 0 for _, v, _ in liste) and self.api.kosten(bl) < self.kosten(bl) and not self.api.pruefen():
-            return _parallel(self.api, liste)
+            return _parallel(self.api, liste, geliefert)
         from pipeline import s503_vertonung_fish as s503
         out = {}
         for v in sorted({v for _, v, _ in liste}):             # Seed und Ablage im Volume gelten je Versuch
             teil = {x["id"]: (x, z) for x, w, z in liste if w == v}
             auftrag = [{"ids": [i], "text": x["text"], "key": i, "soll": manifest.hash_obj([i, x["text"], self.info])[:20]}
                        for i, (x, _) in teil.items()]
-            erg, _ = s503.modal_stapel(self.werk, self.lg, auftrag, self.info, runde=v, stage=None,
-                                       paket=s503.paket_name(self.werk, self.lg) + "_neu",
-                                       bdir=_arbeit(self.werk, self.lg, "fish"))
-            for i, (p, woerter, info) in erg.items():
+
+            def ab(i, r, teil=teil):
+                p, woerter, info = r
                 os.replace(p, teil[i][1])
                 out[i] = {"woerter": woerter or None, "info": info}
+                if geliefert:
+                    geliefert(i, out[i])
+            erg, _ = s503.modal_stapel(self.werk, self.lg, auftrag, self.info, runde=v, stage=None,
+                                       paket=s503.paket_name(self.werk, self.lg) + "_neu",
+                                       bdir=_arbeit(self.werk, self.lg, "fish"), **({"geliefert": ab} if geliefert else {}))
+            for i, r in erg.items():
+                if i not in out:
+                    ab(i, r)
+                else:
+                    out[i]["info"] = r[2]                      # GPU erst am Ende bekannt
         return out
 
 
@@ -323,7 +343,7 @@ def _arbeit(werk, lg, name):
     return d
 
 
-def _parallel(motor, liste):
+def _parallel(motor, liste, geliefert=None):
     ctx = usage_log._aktiv()
 
     def eins(x):
@@ -331,9 +351,13 @@ def _parallel(motor, liste):
         return motor.sprechen(*x)
     out, fehler = {}, None
     with cf.ThreadPoolExecutor(motor.parallel) as ex:
-        for (block, _, _), f in [(x, ex.submit(eins, x)) for x in liste]:
+        laeuft = {ex.submit(eins, x): x[0] for x in liste}
+        for f in cf.as_completed(laeuft):
+            block = laeuft[f]
             try:
                 out[block["id"]] = f.result()
+                if geliefert:
+                    geliefert(block["id"], out[block["id"]])
             except ABBRUCH as x:
                 fehler = x
             except Exception as x:
@@ -349,7 +373,7 @@ def fa_container(zeichen):
 
 
 def hoeren_container(saetze):
-    return min(FA_CONTAINER_MAX, max(1, -(-int(saetze) // HOEREN_JE_CONTAINER)))
+    return min(HOEREN_CONTAINER_MAX, max(1, -(-int(saetze) // HOEREN_JE_CONTAINER)))
 
 
 class Ausrichter:
@@ -436,10 +460,78 @@ class Ausrichter:
 
 
 class Hoerer:
-    """Whisper je Satz (Sprache und Text), ein Buendel je Runde. Unter spuren.lokal_unter() Saetzen rechnet die CPU."""
+    """Whisper je Satz (Sprache und Text), ein Buendel je Runde. Unter spuren.lokal_unter() Saetzen rechnet die CPU.
+    vorwaermen() (15.12.2026): App oeffnen und HOER_GPUS Container warm halten, waehrend Fish noch spricht; dann hoeren
+    alle Runden ohne Warten auf eine GPU. schliessen() gibt Container und Modal-Plaetze frei und bucht den Leerlauf.
+    Alle Modal-Schritte laufen in einem eigenen Faden (die offene App gehoert zu ihrem Faden)."""
 
     def __init__(self, werk, lg, art):
         self.werk, self.lg, self.art = werk, lg, art
+        self._ex = self._warm = None                           # Faden; {app, fn, plaetze, n, seit, belegt_s}
+        self._start = None
+
+    def warm_kosten(self, sek):
+        """Leerlauf von HOER_GPUS warmen Containern ueber sek Sekunden (Obergrenze: ohne die Rechenzeit darin)."""
+        if self.art != "modal" or mock.aktiv() or not sek:
+            return 0.0
+        return HOER_GPUS * float(sek) / 3600 * float(config.MODAL_L4_USD_H)
+
+    def vorwaermen(self, n=HOER_GPUS):
+        """Startet im Hintergrund; blockiert nicht. -> True, wenn gestartet."""
+        if self.art != "modal" or mock.aktiv() or self._ex is not None:
+            return False
+        self._ex = cf.ThreadPoolExecutor(1)
+        self._start = self._ex.submit(self._oeffnen, n)
+        return True
+
+    def _oeffnen(self, n):
+        import contextlib
+        from gpu_sprache.sprache_modal import app, pruefen
+        from pipeline import grenzen, spuren as SP
+        st = contextlib.ExitStack()
+        try:
+            SP._modal_vermerk("whisper_warm", n)
+            k = st.enter_context(grenzen.plaetze("modal", n))
+            st.enter_context(app.run())
+            pruefen.update_autoscaler(min_containers=k, max_containers=k)
+            self._warm = {"st": st, "fn": pruefen, "n": k, "seit": time.time(), "belegt_s": 0.0}
+            print(f"[500] Whisper {self.lg}: {k} Container warm", flush=True)
+        except Exception:
+            st.close()
+            raise
+
+    def _bereit(self):
+        """Warm und nutzbar? Ein gescheitertes Vorwaermen faellt auf den normalen Weg zurueck."""
+        if self._start is None:
+            return False
+        try:
+            self._start.result()
+        except Exception as x:
+            print(f"[500] Whisper warm nicht moeglich -> normal: {type(x).__name__}: {str(x)[:120]}", flush=True)
+            self._start = None
+            return False
+        return self._warm is not None
+
+    def schliessen(self):
+        if self._ex is None:
+            return
+        try:
+            if self._bereit():
+                self._ex.submit(self._zu).result()
+        finally:
+            self._ex.shutdown(wait=True)
+            self._ex = self._start = self._warm = None
+
+    def _zu(self):
+        w = self._warm
+        try:
+            w["fn"].update_autoscaler(min_containers=0)
+        finally:
+            w["st"].close()
+        leer = max(0.0, w["n"] * (time.time() - w["seit"] - w["belegt_s"]))
+        if leer >= 1:
+            usage_log.log_gpu(self.werk, "500", leer, gpu="L4", extra={"sprache": self.lg, "teil": "pruefung",
+                                                                      "art": "whisper-warm"})
 
     def pruefen(self):
         from pipeline import s520_audio_pruefung as s520
@@ -456,6 +548,19 @@ class Hoerer:
         if mock.aktiv():
             return {i: {"top": self.lg, "p": 1.0, "text": t} for i, _, t in jobs}
         from pipeline import s520_audio_pruefung as s520
+        if jobs and self._bereit():
+            def warm():
+                t0 = time.time()
+                try:
+                    return s520.sprache_modal([(i, p) for i, p, _ in jobs], self.werk, self.lg, stage="500",
+                                              teil="pruefung", mindest=-(-len(jobs) // self._warm["n"]),
+                                              offen=self._warm["fn"])     # auf alle warmen Container verteilt
+                finally:
+                    self._warm["belegt_s"] += time.time() - t0     # diese Zeit bucht log_laeufe
+            try:
+                return self._ex.submit(warm).result()
+            except Exception as x:
+                print(f"[500] Whisper warm gescheitert -> normal: {type(x).__name__}: {str(x)[:120]}", flush=True)
         return s520.sprache([(i, p) for i, p, _ in jobs], self.werk, self.lg, self.art, stage="500", teil="pruefung",
                             mindest=HOEREN_JE_CONTAINER)
 

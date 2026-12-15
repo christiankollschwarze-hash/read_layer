@@ -3,8 +3,9 @@
 Jeder Block laeuft fuer sich durch: Sobald eine Aufnahme da ist, wird sie gesichert, auf Tempo gebracht, ausgerichtet
 (MMS_FA) und geprueft, waehrend andere Bloecke noch gesprochen werden. Ein schlechter Block geht sofort zurueck in die
 Warteschlange; nach 1 + 'versuche' Aufnahmen bleibt die beste stehen und der Block kommt auf die Hoerliste.
-Modal-Motoren (Fish Modal, Chatterbox, Qwen) liefern je Lauf alle Bloecke auf einmal; Rueckgaben sammeln sich dort zu
-einem zweiten Lauf (ein Kaltstart statt vieler).
+Modal-Motoren (Fish Modal, Chatterbox, Qwen) sprechen je Lauf alle Bloecke; Rueckgaben sammeln sich dort zu einem
+zweiten Lauf (ein Kaltstart statt vieler). Motoren mit 'liefert' (Fish Modal, 15.12.2026) geben jeden fertigen Block
+schon waehrend des Laufs heraus: Tempo, Wortzeiten und Pruefung laufen dann neben der GPU, nicht erst danach.
 
   planen(e, m, rg, tempo)   was ist zu tun: neu sprechen | nur Tempo/Wortzeiten | fertig | Hoerliste
   tempo_fuer(e, rg)         Faktor je Stimme vor Motor, sonst Tempo des Chatterbox-Adapters, sonst 1,0
@@ -21,6 +22,7 @@ Grundsaetze:
 import concurrent.futures as cf
 import json
 import os
+import queue
 import re
 from collections import deque
 
@@ -218,6 +220,7 @@ class Fliessband:
         self.erst = {"gut": 0, "schlecht": 0}                  # nur erste Aufnahmen (Bremse)
         self.reihe, self.zurueck, self.gebremst = 0, 0, None
         self.synthesen = 0
+        self._post, self._geliefert = queue.Queue(), set()     # Lieferungen aus dem laufenden Stapel (Faden -> hier)
 
     # ---- Hilfen
     def _key(self, i):
@@ -238,7 +241,24 @@ class Fliessband:
 
     def _stapel(self, liste):
         os.makedirs(self.dir, exist_ok=True)
-        return self.motor.stapel([(self.bl[i], v, self._stamm(i, v) + ".wav") for i, v in liste])
+        auftrag = [(self.bl[i], v, self._stamm(i, v) + ".wav") for i, v in liste]
+        if getattr(self.motor, "liefert", False) is not True:
+            return self.motor.stapel(auftrag)
+        v_von = dict(liste)
+        return self.motor.stapel(auftrag, geliefert=lambda i, r: self._post.put((i, v_von[i], r)))
+
+    def _abholen(self, tempo_warte):
+        """Lieferungen aus dem laufenden Stapel sichern und zu Tempo/Wortzeiten geben (nur im Hauptfaden)."""
+        while True:
+            try:
+                i, v, r = self._post.get_nowait()
+            except queue.Empty:
+                return
+            if (i, v) not in self._geliefert:
+                self._geliefert.add((i, v))
+                self.reihe = 0
+                self._aufnahme(i, v, r)
+                tempo_warte.append(i)
 
     def _aufnahme(self, i, versuch, r):
         """Aufnahme sofort sichern (ohne Wortzeiten); eine gepruefte Vorgaengerin bleibt als 'ersatz' stehen."""
@@ -370,7 +390,10 @@ class Fliessband:
                     zeiten_warte.clear()
                 if not laeuft:
                     break
-                for f in cf.wait(laeuft, return_when=cf.FIRST_COMPLETED)[0]:
+                takt = 0.5 if stapel and zahl("syn") and getattr(self.motor, "liefert", False) is True else None
+                erledigt = cf.wait(laeuft, timeout=takt, return_when=cf.FIRST_COMPLETED)[0]
+                self._abholen(tempo_warte)
+                for f in erledigt:
                     art, was = laeuft.pop(f)
                     if art == "syn":
                         self._synthese_fertig(f, was, stapel, warte, tempo_warte)
@@ -401,6 +424,8 @@ class Fliessband:
             return
         erg = {} if fehler else f.result()
         for i, v in auftrag:
+            if (i, v) in self._geliefert:                      # schon waehrend des Laufs angekommen
+                continue
             if i in erg:
                 self.reihe = 0
                 self._aufnahme(i, v, erg[i])

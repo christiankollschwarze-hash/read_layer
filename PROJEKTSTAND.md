@@ -16,6 +16,16 @@
 - **Offen, zweiter Fehler gleicher Art in `_r_schluessel`, nicht geändert:** Nach „part", „letter", „book", „scene" usw. wird „I" zu „One": „for my own part I have" wird „for my own part One have". 330 Stellen in 122 Rohtexten, 13 Sätze in übersetzten Werken. Hörbar in The Happy Prince `c002_00439_s` (EN).
 - **Tests:** neue Fälle in `tests/test_sprech_roemisch.py`, grün. Gesamtlauf: durch die Änderung kein neuer Fehler. Mit alter wie neuer Regel fallen `test_eu_modus` und `test_s195` (bekannt) und `test_qwen_design` (Zeichensatz der Konsole). Die übrigen Meldungen im Gesamtlauf lagen am Aufruf (ein fremdes Paket `tests` in site-packages) oder traten einzeln nicht wieder auf.
 
+## Audio-Produktion: Hören versetzt zur Vertonung (15.12.2026, CK: „Ja, umbauen")
+
+- **Kein bezahlter Lauf, nur Attrappen.** Anlass: Speichertest zeigte, dass Fish + FA + Whisper auf einer H100 zu knapp sind; CK: höchstens 10 GPUs, je Vertonungsspur grob 2 zum Hören. Sicherung: `archive/2026-12-15_500_versetzt/`. Test: `tests/test_s500_versetzt.py` (12, scheitern 9 am alten Code).
+- **Plätze je Sprache:** 1 Fish-H100 + `HOER_GPUS` = 2 (Wortzeiten höchstens 2 Container statt 10, Whisper 2 warm). Die Sprachen laufen nacheinander; die Stimmwandlung (bis 4) kommt erst danach. Höchstens 5 von 10 gleichzeitig.
+- **Fish liefert laufend:** Der Container schreibt jeden fertigen Block in `/vol/fertig/<lauf>.txt` (Volume-Commit je Block). `s503.modal_stapel(geliefert=...)` holt alle 15 s ab, `FishModal` gibt weiter, das Fließband sichert den Block, bringt ihn auf Tempo, richtet aus und prüft ihn, während Fish weiterspricht. Rückgaben bleiben im zweiten Lauf (wie bisher). Ohne Lieferung (Chatterbox, Qwen, Fish-Probe, alte 503) unverändert.
+- **Whisper warm ab Fish-Start:** `Hoerer.vorwaermen()` öffnet die Whisper-App im Hintergrund, hält 2 Modal-Plätze und setzt `min_containers` = `max_containers` = 2. Jede Hörrunde verteilt sich ohne Warten auf beide. Nach der Satzprüfung, vor dem Hörspiel: `schliessen()`, Leerlauf gebucht als `whisper-warm`. Scheitert das Vorwärmen, hört Whisper wie bisher.
+- **Kosten:** Leerlauf der warmen Container über die geschätzte Fish-Dauer steht in der Schätzung unter „pruefung“ (2 × L4 × Dauer; Alice Kap. 7 rund 0,10 $, ganzes Buch rund 0,25 $ je Sprache).
+- **Noch nicht:** Whisper hört erst, wenn alle Blöcke geschnitten sind (Sätze entstehen in der Satzphase), aber ohne GPU-Wartezeit. Satzweise hören schon während Fish und Wiederholung in den laufenden Fish-Server (Regel 1) sind die nächsten Schritte. Ungetestet auf echter GPU: Lieferung aus dem Container, `update_autoscaler` auf der Whisper-Funktion.
+- `FA_CONTAINER_MAX` 10 → 2 (`test_s500_livetest` angepasst). Ein Paket `tests` in site-packages verdeckt den Projektordner; einige Tests scheitern deshalb schon beim Import (vorbestehend).
+
 ## Audio-Produktion: Speichertest Fish + Whisper, erster Lauf (15.12.2026, CK: „Ja, alles drei")
 
 - **Umgesetzt:** `wortdauer_min` 0,015 s (500, 530; an den vier Werken jetzt 0 bis 0,2 % statt 3,3 bis 5,2 % EN), `FISH_MODAL_AB_ZEICHEN` 25.000.

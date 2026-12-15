@@ -12,6 +12,8 @@ Aufrufe (aus pipeline/s503_vertonung_fish.py, cwd = Projektwurzel):
 Paket gpu_fish/<paket>/: jobs.json {lang, ref: {datei, text}, jobs: [{key, text, woerter: [{w, l}], seed, audio?}]}, ref/<datei>.
   Job mit "audio" (Pfad im Paket): keine Vertonung, nur MMS_FA auf dieses Audio (Pruefblock: FA vs. Fish-API-Zeitmarken).
 Ergebnis gpu_fish/<paket>/out/<key>.wav + <key>.json {woerter, info}, bericht.txt (GPU, WALL, KALTSTART, MODELL, COMMIT).
+Laufende Lieferung (15.12.2026): jobs.json mit "lauf" -> jeder fertige Block landet sofort als Zeile in
+  /vol/fertig/<lauf>.txt (Volume-Commit je Block); s503.modal_stapel(geliefert=...) holt ihn waehrend des Laufs ab.
 Resume: fertige Bloecke liegen im Volume readlayer-fish unter /out/<key>.* und werden nicht neu vertont
 (key = Blockhash aus dem 500-Manifest + Versuch). GPU-Liste: Umgebung READLAYER_FISH_GPU (Standard "H100"; L40S hat zu wenig KV-Cache, 04.12.2026).
 """
@@ -305,6 +307,12 @@ def vertonen(paket_zip: bytes) -> str:
         except Exception:
             return False
     offen = [j for j in jobs["jobs"] if not fertig(j)]
+    lauf = jobs.get("lauf")                        # gesetzt: jeder fertige Block -> /vol/fertig/<lauf>.txt + commit
+    if lauf:
+        os.makedirs("/vol/fertig", exist_ok=True)
+        with open(f"/vol/fertig/{lauf}.txt", "a", encoding="utf-8") as fl:     # schon fertige (Resume) gleich melden
+            fl.writelines(j["key"] + "\n" for j in jobs["jobs"] if j not in offen and not j.get("audio"))
+        vol.commit()
     gpu = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader"],
                          capture_output=True, text=True).stdout.strip()
     modell, cfg = modell_pruefen()
@@ -368,6 +376,10 @@ def vertonen(paket_zip: bytes) -> str:
             Path(f"/vol/out/{j['key']}.json").write_text(json.dumps({"woerter": woerter, "info": info},
                                                                      ensure_ascii=False), encoding="utf-8")
             n += 1
+            if lauf:                               # 15.12.2026: laufende Lieferung, Block sofort sichtbar
+                with open(f"/vol/fertig/{lauf}.txt", "a", encoding="utf-8") as fl:
+                    fl.write(j["key"] + "\n")
+                vol.commit()
             if not j.get("audio"):                 # RTF nur ueber vertonte Bloecke (nicht reine FA-Jobs)
                 audio_s += len(x) / SR
                 tts_s += dt
