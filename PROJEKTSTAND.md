@@ -24,7 +24,13 @@
   - **Fish bleibt gleich schnell:** RTF je Block 0,323 (Vergleich ohne Anteil 0,319), gesamt 0,024; Kaltstart 175 s. MMS_FA lief nebenher (57 s für 4.506 s Audio).
   - **Whisper hat nicht gehört:** `decode_audio` (PyAV) passt nicht zum PyAV im Fish-Image, alle 32 Blöcke mit `TypeError`. Speicher und Tempo von Whisper beim Hören sind damit offen. Behoben: Lesen über soundfile, Umrechnen auf 16 kHz über torchaudio.
   - **Warnzeichen:** Spitze 80,8 von 81,6 GB, also trotz Anteil fast voll. Wer wächst (Server oder FA), ist offen; der Bericht zeigt künftig die Belegung je Prozess bei der Spitze und den Torch-Höchstwert des FA-Prozesses.
-- **Nächster Schritt, nur nach Freigabe CK:** derselbe Test noch einmal (rund 0,40 $), bei Bedarf zusätzlich mit Anteil 0,5. Bericht: `gpu_fish/the-war-of-the-worlds_en_500/speichertest_0.6.txt` (nicht im Git, Kopie im Archiv).
+- **Lauf 2 (CK: „Ja, neu starten"), Anteil 0,6, rund 0,54 $** (408 s H100 inkl. Aufschlag; geschätzt waren 0,40 $, Kaltstart 205 s statt 175 s und Hören länger):
+  - **Fish weiter gleich schnell:** RTF je Block 0,293 (ohne Anteil 0,319).
+  - **Whisper hört mit:** 30 von 32 Blöcken, 82 s für 4.494 s Audio (55-fache Echtzeit).
+  - **Speicher reicht bei 0,6 nicht sicher:** Spitze 81,0 von 81,6 GB. Ein Block Whisper mit CUDA out of memory, ein Folgefehler, MMS_FA einmal auf die CPU zurückgefallen. Der FA-Prozess hielt 10,3 GB reserviert bei 5,9 GB genutzt. Die Abfrage je Prozess zeigt im Container nur `dumb-init`, sie hilft nicht.
+  - **Hören hinkt hinterher:** FA und Whisper nacheinander in einem Faden brauchten 167 s, Fish 98 s; nach dem letzten Block noch 96 s. Für Regel 1 bräuchte das Hören einen zweiten Faden oder kürzere Wege.
+  - Vorbereitet, nicht gelaufen: nach jeder FA `torch.cuda.empty_cache()`. Vorschlag nächster Test Anteil 0,5, geschätzt rund 0,55 $.
+- Berichte: `gpu_fish/the-war-of-the-worlds_en_500/speichertest_0.6.txt` (nicht im Git), Kopien beider Läufe im Archiv.
 
 ## Audio-Produktion: Stage 500 schneller, vier offene Punkte geprüft (15.12.2026, CK: Prompt „Stage 500 schneller“)
 

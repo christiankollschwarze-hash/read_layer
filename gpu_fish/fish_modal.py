@@ -489,6 +489,7 @@ def speichertest(paket_zip: bytes, anteil: float) -> str:
             try:
                 t = time.time()
                 al.ausrichten(p, [w["l"] for w in j["woerter"]])
+                torch.cuda.empty_cache()           # 15.12.: Lauf 2 hielt FA 10,3 GB reserviert bei 5,9 GB genutzt
                 fa_s[0] += time.time() - t
                 t = time.time()
                 # 15.12.: decode_audio (PyAV) passt nicht zum PyAV im Fish-Image -> soundfile + torchaudio
