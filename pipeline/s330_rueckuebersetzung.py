@@ -664,8 +664,8 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
                 res[t] = {"h": h, "ungeprueft": True}
                 continue
             e = altck.get(t)
-            if e and e.get("h") == h and t not in neu_lg:
-                res[t] = e
+            if e and e.get("h") == h and t not in neu_lg and not (align and e.get("s") is None):
+                res[t] = e                           # align: Satz ohne Score nicht uebernehmen -> neu (wie 340)
                 continue
             e = _vom_bestand(alt, t, lg, q, zt, schwelle) if (uebernehmen or trocken) and t not in neu_lg else None
             if e:

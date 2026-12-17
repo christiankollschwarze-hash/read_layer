@@ -186,6 +186,16 @@ class TAlign330(unittest.TestCase):
         self.assertIn(["c001_00001_h", "c001_00002_s"], r)              # halbiert statt gleiches Paket nochmal
         self.assertEqual(g.metriken["je_sprache"]["de"]["nicht_bewertbar"], 0)
 
+    def test_ohne_score_im_checkpoint_neu(self):
+        self.rueck_kaputt = 99
+        g = self.l330(align_aus_330="an")
+        self.assertEqual(g.metriken["je_sprache"]["de"]["nicht_bewertbar"], 5)
+        self.rueck_kaputt = 0
+        n = len(self.art("rueck"))
+        g = self.l330()
+        self.assertEqual(g.metriken["je_sprache"]["de"]["nicht_bewertbar"], 0)
+        self.assertGreater(len(self.art("rueck")), n)
+
     def test_satz_offen_score_bleibt(self):
         self.align = {"c001_00003_s": "kaputt", "c002_00002_s": {"x": "Sie"}}
         g = self.l330(align_aus_330="an")
