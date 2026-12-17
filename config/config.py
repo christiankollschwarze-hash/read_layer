@@ -667,8 +667,8 @@ TEPPICH = {
     "key_env": "FAL.AI_API_KEY",                                    # nur Name; Wert nie loggen
     "crossfade_s": 3.0,
     "blende_s": 1.5,
-    "pegel_db": -12.0,        # vorlaeufig, Standard per Hoerprobe festlegen
-    "ducking_db": -8.0,       # vorlaeufig
+    "pegel_db": -15.0,        # CK 17.12.2026 nach Hoerprobe Amok (vorher -12 vorlaeufig)
+    "ducking_db": -8.0,       # CK 17.12.2026 nach Hoerprobe Amok bestaetigt
     "min_szene_s": 60.0,      # kuerzere Szenen werden mit der Vorgaengerszene verbunden (CK 17.12.2026: 60 s = Clip-Laenge)
 }
 STUECKPREISE["fal-stable-audio-3-small-sfx"] = TEPPICH["usd_je_clip"]    # 550-Clip im Kostenlog (fehlte bis 17.12.2026)
