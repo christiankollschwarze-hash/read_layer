@@ -671,3 +671,4 @@ TEPPICH = {
     "ducking_db": -8.0,       # vorlaeufig
     "min_szene_s": 60.0,      # kuerzere Szenen werden mit der Vorgaengerszene verbunden (CK 17.12.2026: 60 s = Clip-Laenge)
 }
+STUECKPREISE["fal-stable-audio-3-small-sfx"] = TEPPICH["usd_je_clip"]    # 550-Clip im Kostenlog (fehlte bis 17.12.2026)
