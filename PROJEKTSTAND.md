@@ -8,19 +8,23 @@
 - **Gebaut (Commits `a5f134a`–`e3d69bb` + 2 Nachbesserungen):** 330 `bewerte_align` (Score + Alignment im 340-Format, Regeln aus dem 340-Prompt, `PROMPT_V_ALIGN` 2), Pakete ≤ 20 Sätze / 500 Quellwörter, `parse_teilweise` (je ID retten), sonst halbieren (≤ 2×), auch für die Rückübersetzung (`rueck_robust`). Satz ohne verwertbares Alignment = offen, Score bleibt. Checkpoint je Paket; Satz ohne Score im Checkpoint wird neu angefragt. Übergabe `work/330_alignment.json` {saetze: {lg: {id: {h, a, v}}}}. 340 übernimmt bei passendem Hash, grünem `_ausgabe_pruefen` und ohne Satz-unresolved; eigener Lauf nur für Rest, Kapitel/Satz „neu“, Handtext. Regler `align_aus_330` (book.json, Standard aus), `--align-aus-330` in 330/340, Monitor 340 Schalter + „aus 330: n / eigener Lauf: m“. Tests `tests/test_align_aus_330.py` (16), mit 330/340/kette/status 90 grün.
 - **Probelauf 17.12. in einer Kopie** (`archive/2026-12-17_330_probe/werk`, Werk Amok unberührt, Hash geprüft; Amok EN ist vertont, neue Reparaturen hätten die EN-Texte geändert). Stand 16.12. gesichert in `…/stand_16-12/`. 330 in der Kopie als „probe“ freigegeben (Flags 15 % wie am 16.12., dort von CK freigegeben).
 
-  | | 16.12. (alt) | 17.12. (align_aus_330 an) |
-  |---|---|---|
-  | Score erster Durchgang / nach Reparatur | 92,71 / 93,24 | 92,71 / 93,25 |
-  | Reparaturversuche / übernommen / Flags | 542 / 245 / 418 | 581 / 297 / 436 |
-  | 340 Inhalt mit Anker / unresolved / verschoben / doppelt | 97,2 % / 0,31 % / 0,13 % / 0,36 % | 98,0 % / 0,21 % / 0,02 % / 0,39 % |
-  | 340 aus 330 / eigener Lauf | – / 2.789 | 2.777 / 12 |
-  | Handanker-Sätze ohne Befund ohne Handanker (von 38) | 2 | 11 (9 Zielsätze durch neue Reparatur geändert) |
-  | Befundsätze ohne Handanker | 964 | 760 |
-  | Kosten 330 + 340 (+ Prüfaligner) | 0,28 + 0,53 + 0,01 = 0,83 $ | 0,84 + 0,09 + 0,01 = 0,94 $ |
-  | Wandzeit 330 + 340 | ~5 + ~9 min | ~10 + 2 min |
+  | | 16.12. (alt) | 17.12. v2 (Neubewertung mit Alignment) | 17.12. v3 (Neubewertung Kurzprompt, `werk_v3`) |
+  |---|---|---|---|
+  | Score erster Durchgang / nach Reparatur | 92,71 / 93,24 | 92,71 / 93,25 | 92,59 / 93,18 |
+  | Reparaturversuche / übernommen / Flags | 542 / 245 / 418 | 581 / 297 / 436 | 617 / 292 / 440 |
+  | 340 Inhalt mit Anker / unresolved / verschoben / doppelt | 97,2 % / 0,31 % / 0,13 % / 0,36 % | 98,0 % / 0,21 % / 0,02 % / 0,39 % | 98,0 % / 0,29 % / 0,13 % / 0,40 % |
+  | 340 aus 330 / eigener Lauf | – / 2.789 | 2.777 / 12 | 2.482 / 307 (292 reparierte + 15 Ausfälle) |
+  | Handanker-Sätze ohne Befund ohne Handanker (von 38) | 2 | 11 (9 Zielsätze geändert) | 11 (12 Zielsätze geändert) |
+  | Befundsätze ohne Handanker | 964 | 760 | 773 |
+  | Kosten 330 + 340 (+ Prüfaligner) | 0,28 + 0,53 + 0,01 = 0,83 $ | 0,84 + 0,09 + 0,01 = 0,94 $ | 0,68 + 0,16 + 0,01 = 0,85 $ |
+  | Wandzeit 330 + 340 | ~5 + ~9 min | ~10 + 2 min | ~10 + 4 min |
+
+  v3 (CK: „Ja, umbauen“, Commit `0d2c780`): Lauf brach nach 2.631 Sätzen an einer abgerissenen DeepSeek-Antwort ab (`ChunkedEncodingError`, wurde nicht wiederholt → `api_layer._post_robust` behoben, `d4c49b3`, gilt für alle Stages); Wiederaufnahme über die Checkpoints je Paket ohne Doppelkosten.
 
 - **Bewertung:** Qualität gleich (Score) bzw. besser (Alignment, weniger Befunde). **Kostenziel verfehlt** (+0,11 $ statt deutlich darunter): Hauptpakete 0,45 $ (statt 0,53 $ in 340), aber 515 Einzel-Neubewertungen nach Reparaturen tragen je die vollen Alignment-Regeln und erzeugen Alignment auch für verworfene Versuche (0,17 $). Die Ausgabe-Token des Alignments (~740.000) bleiben, sie wandern nur von 340 nach 330.
-- **Empfehlung:** Standard `align_aus_330` vorerst **aus**. Für einen Wechsel des Standards: Neubewertung nach Reparatur ohne Alignment (alter Kurzprompt), angenommene Reparaturen bekommen in 340 einen eigenen Lauf (~300 Sätze) – geschätzt ~0,85 $; deutlich unter 0,81 $ nur mit kompakterem Ausgabeformat (Liste statt Index-Objekt, ~40 % weniger Ausgabe, Risiko Indexverschiebung, durch Prüfaligner messbar). Beides braucht CK-Entscheidung (Startprompt verlangt Alignment aus der Neubewertung).
+- **Nach v3:** Kosten fast gleich (0,85 statt 0,83 $, +2 %), Alignment-Kennzahlen gleich oder besser, rund 20 % weniger Befundsätze ohne Handanker (773 statt 964), Wandzeit etwas kürzer. Ziel „deutlich unter 0,81 $“ bleibt verfehlt; dafür bliebe nur das kompaktere Ausgabeformat.
+- **Empfehlung (v3):** Standard `align_aus_330` **an**, wenn weniger Handarbeit die 0,02 $ je Werk aufwiegt (Vollkosten-Regel: Personal vor GPU). Entscheidung CK.
+- **Empfehlung (v2, überholt):** Standard `align_aus_330` vorerst **aus**. Für einen Wechsel des Standards: Neubewertung nach Reparatur ohne Alignment (alter Kurzprompt), angenommene Reparaturen bekommen in 340 einen eigenen Lauf (~300 Sätze) – geschätzt ~0,85 $; deutlich unter 0,81 $ nur mit kompakterem Ausgabeformat (Liste statt Index-Objekt, ~40 % weniger Ausgabe, Risiko Indexverschiebung, durch Prüfaligner messbar). Beides braucht CK-Entscheidung (Startprompt verlangt Alignment aus der Neubewertung).
 - **Offen:** 340-Nachlauf (verschoben/doppelt) scheitert weiter gelegentlich an `parse_json` (3× im Probelauf) – dort fehlt das Halbieren noch (nicht Teil dieses Pakets). Rückübersetzung ohne `align_aus_330` schluckt Parse-Fehler weiterhin still (`_safe`).
 - **Amok 16.12. (Ausgangswerte):** 2.789 Sätze in 5 Kapiteln, 69.044 Quellwörter (im Mittel 25, höchstens 447 je Satz). 330: 418 Flags, 124 repariert, Schnitt 93,2; 1.107 Übersetzer- + 565 Bewertungsaufrufe, 0,28 $ in 5 min. 340: 196 Aufrufe, 832.000 Token rein, 699.000 Token raus, 0,53 $ + 0,01 $ Prüfaligner in 9 min. Die Ausgabe von 340 (rund 10 Token je Quellwort) ist der Kostentreiber; sie fällt künftig in 330 an.
 
