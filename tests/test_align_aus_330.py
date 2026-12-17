@@ -48,6 +48,7 @@ class TAlign330(unittest.TestCase):
         self.aufrufe = []          # (art, ids)
         self.bew_antwort = []      # je Bewertungsaufruf eine Funktion ids -> raw (leer = normal)
         self.align = {}            # id -> Wert unter "align" (Standard: RICHTIG)
+        self.rueck_kaputt = 0      # so viele Rueckuebersetzungen liefern kaputtes JSON
 
         def normal(ids):
             return json.dumps({i: {"score": 95, "align": self.align.get(i, {str(k): f for k, f in
@@ -74,6 +75,9 @@ class TAlign330(unittest.TestCase):
             ids = re.findall(r'^\s+"(c\d+_\d+_\w+)":', teil, re.M)
             if prompt.startswith("Translate each sentence from de into en"):
                 self.aufrufe.append(("rueck", ids))
+                if self.rueck_kaputt:
+                    self.rueck_kaputt -= 1
+                    return '{"' + ids[0] + '": "abgebroch'
                 texte = dict(re.findall(r'^\s+"(c\d+_\d+_\w+)": (".*")$', teil, re.M))
                 return json.dumps({i: "BACK:" + json.loads(texte[i]) for i in ids}, ensure_ascii=False)
             raise AssertionError(f"unerwarteter Aufruf {task}")
@@ -172,6 +176,15 @@ class TAlign330(unittest.TestCase):
         self.assertEqual(b[1:3], [["c001_00002_s"], ["c001_00003_s"]])   # erster Satz gerettet, Rest halbiert neu
         self.assertEqual(self.a330()["de"]["c001_00001_h"]["a"], {"0": "Kapitel", "1": "IV"})
         self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())
+
+    def test_rueck_kaputt_halbiert(self):
+        self.rueck_kaputt = 2
+        g = self.l330(align_aus_330="an")
+        self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())
+        r = self.art("rueck")
+        self.assertEqual(r[0], ["c001_00001_h", "c001_00002_s", "c001_00003_s"])
+        self.assertIn(["c001_00001_h", "c001_00002_s"], r)              # halbiert statt gleiches Paket nochmal
+        self.assertEqual(g.metriken["je_sprache"]["de"]["nicht_bewertbar"], 0)
 
     def test_satz_offen_score_bleibt(self):
         self.align = {"c001_00003_s": "kaputt", "c002_00002_s": {"x": "Sie"}}

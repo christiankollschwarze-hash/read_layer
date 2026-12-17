@@ -374,14 +374,64 @@ def bewerte_align(werk, items, src, lg, modell=None, z=None, tiefe=0):
     return out
 
 
+def rueck_robust(werk, items, src, lg, modell=None, z=None, tiefe=0):
+    """Wie rueck(), aber kaputtes JSON je ID gerettet und fehlende Saetze halbiert neu (hoechstens HALBIEREN_MAX).
+    Anlass Probelauf Amok 17.12.2026: Pakete um sehr lange Saetze blieben zweimal ohne Rueckuebersetzung."""
+    if not items:
+        return {}
+    if config.RUN_MODE == "mock":
+        return rueck(werk, items, src, lg, modell)
+    usage_log.set_context(werk, STAGE, sprache=lg)
+    ids = [t for t, _ in items]
+    lines = "\n".join(f"  {json.dumps(tid)}: {json.dumps(t, ensure_ascii=False)}" for tid, t in items)
+    prompt = f"""Translate each sentence from {lg} into {src}. Translate literally enough to preserve the meaning.
+Each sentence has a unique ID. Return the translation under the SAME ID.
+Return every ID exactly once. Never merge or split sentences.
+Return ONLY a JSON object mapping each ID to its translation:
+{{ "<id1>": "<translation>", ... }}
+
+There are exactly {len(items)} IDs.
+
+Sentences (as JSON, id -> text):
+{{
+{lines}
+}}"""
+    raw = None
+    try:
+        raw = api_layer.call_model("translator", prompt, max_tokens=16000, modell=modell or None)
+    except EnvironmentError:
+        raise
+    except Exception as e:
+        print(f"      ! Rueckuebersetzung gescheitert ({lg}, {len(items)} Saetze): {str(e)[:120]}")
+    if z is not None:
+        z["llm"] = z.get("llm", 0) + 1
+    p = parse_teilweise(raw, ids)
+    if isinstance(p.get("translations"), dict):
+        p = p["translations"]
+    out = {t: p[t].strip() for t in ids if isinstance(p.get(t), str) and p[t].strip()}
+    fehlt = [x for x in items if x[0] not in out]
+    if fehlt and tiefe < HALBIEREN_MAX and (len(fehlt) > 1 or len(items) > 1):
+        if z is not None:
+            z["halbiert"] = z.get("halbiert", 0) + 1
+        print(f"      ! {len(fehlt)}/{len(items)} Saetze ohne Rueckuebersetzung ({lg}) – Paket halbiert, neu angefragt")
+        h = (len(fehlt) + 1) // 2
+        for teil in (fehlt[:h], fehlt[h:]):
+            if teil:
+                out.update(rueck_robust(werk, teil, src, lg, modell, z, tiefe + 1))
+    return out
+
+
 def rueck_und_bewerten(werk, items, src, lg, batch, m_rueck, m_bew, z, align=False, nach_paket=None):
     """items [(id, quelle, ziel)] -> {id: (rueck|None, score|None, rohalignment|None)}.
     align: Bewertung liefert das Wort-Alignment im 340-Format mit (Pakete nach Saetzen und Woertern).
     nach_paket(teilergebnis) nach jedem Paket (Checkpoint je Paket)."""
     def eins(teil):                                  # ein Batch (Spur innerhalb des Kapitels)
         zt_ = {"llm": 0, "halbiert": 0}
-        r = rueck(werk, [(t, zt) for t, _q, zt in teil], src, lg, m_rueck)
-        zt_["llm"] += 1
+        if align:
+            r = rueck_robust(werk, [(t, zt) for t, _q, zt in teil], src, lg, m_rueck, zt_)
+        else:
+            r = rueck(werk, [(t, zt) for t, _q, zt in teil], src, lg, m_rueck)
+            zt_["llm"] += 1
         if align:
             sc_items = [(t, q, r[t], zt) for t, q, zt in teil if t in r]
             s = bewerte_align(werk, sc_items, src, lg, m_bew, zt_) if sc_items else {}
