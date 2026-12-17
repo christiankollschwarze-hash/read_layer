@@ -3,16 +3,18 @@ Funktion:     Optionale eigene Spur mit Ambient-Klang je Szene (Hoerbuch und Hoe
 Wirkungsweise: 1) Szenen (Text, billig): Kapitel = harte Grenze (Drama: Akt); je Kapitel ein LLM-Aufruf (caster) teilt die
                  Knoten in Szenen (Ortswechsel/Zeitsprung) -> work/550_szenen.json {szenen: [id, kapitel, von_knoten,
                  bis_knoten, ort, tageszeit, stimmung, prompt, seed, clip, an, ...], zeiten: {lg: {id: [start, ende]}}}.
-              2) Zeiten: aus den Satzdauern der Endfassung (520) + Pausen (400) je Kapitel (gleiche Zeitbasis wie 650).
-                 Aendert sich 520, werden nur Zeiten und Mix neu gebaut; Clips bleiben (Clip-Hash).
+              2) Zeiten: aus den Satzdauern der Endfassung + Pausen (400) je Kapitel (gleiche Zeitbasis wie 650).
+                 Endfassung ueber pipeline/endfassung.py: Altkette 520, audio_produktion "neu" 500_produktion_<lg> (17.12.2026).
+                 Aendert sich die Endfassung, werden nur Zeiten und Mix neu gebaut; Clips bleiben (Clip-Hash).
               3) Prompt je Szene (EN, ohne Figurennamen/Handlung) + fester Seed -> 60-s-Clip (fal.ai, Endpunkt in config.TEPPICH),
                  work/550_clips/<hash>.wav; Kosten vorab, Freigabe mit --freigabe.
               4) Mix je Kapitel: Clip per Crossfade auf Szenenlaenge loopen, Ein-/Ausblendung an den Szenengrenzen,
                  Ducking unter der Sprache, Pegel-Regler -> fassungen/<lg>/teppich/<spur>/550_teppich_<kapitel>.wav.
-Eingang:      Gate 520 frei, work/400_regie.json, work/520_pruefung_<lg>.json, bestellte Zusatzoption sound_carpet.
+Eingang:      Gate 520 frei (neu: Gate 500 je <lg>:<spur>), work/400_regie.json, Endfassung (520_pruefung_<lg> bzw.
+              500_produktion_<lg>), bestellte Zusatzoption sound_carpet.
 Ausgabe:      work/550_szenen.json, work/550_clips/, work/550_teppich_<lg>.json (Kapitel: datei, dauer, hash, szenen), WAVs.
 Gate:         jeder Knoten in genau einer Szene (Stopp), Clip je aktiver Szene (Stopp), Mix-Laenge = Sprachspur (Stopp),
-              keine Clipping-Spitzen (Stopp), 520 frei, Mock im Live-Lauf Stopp; Mensch: Szenenschnitt + Prompts + Hoerprobe,
+              keine Clipping-Spitzen (Stopp), 520 bzw. 500 frei, Mock im Live-Lauf Stopp; Mensch: Szenenschnitt + Prompts + Hoerprobe,
               Freigabe gilt bei gleichem ausgabe_hash.
 Kosten:       usage_log Stage 550 (Stueckpreis je Clip); LLM caster je Kapitel (nur bei geaendertem Eingang).
 Regler:       work/550_entscheidungen.json: pegel_db, ducking_db, szene an/aus, Prompt je Szene (manuell), Variante.
@@ -34,7 +36,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
-from pipeline import api_layer, bestellung, gate, manifest, mock, status
+from pipeline import api_layer, bestellung, endfassung, gate, manifest, mock, status
 
 STAGE = "550"
 VERSION = 1
@@ -118,19 +120,20 @@ def teppich_sprachen(b):
     return {lg: sp[0] for lg, sp in teppich_spuren(b).items()}
 
 
-# ------------------------------------------------------------------ Zeiten (aus 520 + 400)
+# ------------------------------------------------------------------ Zeiten (aus Endfassung 520/500 + 400)
 def _wav_dauer(p):
     with wave.open(p, "rb") as w:
         return w.getnframes() / float(w.getframerate())
 
 
-def kapitel_zeitachse(werk, lg, spur, d400=None):
-    """-> (OrderedDict kapitel -> [(tid, start_s, ende_s)], fehlende_ids, mock_ids). Zeitbasis wie 650 (ohne Kopf/Schluss)."""
+def kapitel_zeitachse(werk, lg, spur, d400=None, b=None):
+    """-> (OrderedDict kapitel -> [(tid, start_s, ende_s)], fehlende_ids, mock_ids). Zeitbasis wie 650 (ohne Kopf/Schluss).
+    Endfassung ueber die Weiche (endfassung.py): 520_pruefung_<lg> oder bei audio_produktion "neu" 500_produktion_<lg>."""
     from pipeline import s500_vertonung_gemini as s500
     d400 = d400 or _json(config.work_path(werk, "400_regie"), {}) or {}
     units, _ = s500.einheiten(d400, lg)
-    pfad = config.work_path(werk, f"520_pruefung_{lg}")
-    m5 = manifest.Manifest(werk, f"520_pruefung_{lg}", stage="520") if os.path.exists(pfad) else None
+    b = b or bestellung.lesen(werk)
+    m5 = endfassung.manifest_end(werk, b, lg)
     kap, fehlt, mocks = {}, [], []
     for u in units:
         if u["typ"] == "ansage":
@@ -518,25 +521,33 @@ def run(werk, wer=None, nur=None, freigabe=False, nur_kosten=False, trocken=Fals
     gates, rg = [], regler(werk)
     stt = status.laden(werk)
     szenen_doc = None
+    qs = endfassung.stage(b)               # Stage der Endfassung: '520' (Altkette) oder '500' (neue Audio-Produktion)
     for lg, spuren in sprachen.items():
         g = gate.Gate(werk, STAGE, scope=lg, ruecksprung="550", wer=wer)
-        z520 = status.zustand(werk, "520", scope=lg, d=stt) if (stt["stages"].get("520") or {}).get("teile") \
-            else status.zustand(werk, "520", d=stt)
         pf = g.hinweis if trocken else g.pflicht
-        pf("gate_520", z520 in status.FREI, z520, text=f"Gate 520 frei ({z520})", **({} if trocken else {"ruecksprung": "520"}))
+        if endfassung.neu(b):              # 17.12.2026: Gate 500 je <lg>:<spur>
+            for spur in spuren:
+                (s_, sc), = endfassung.vorgaenger(b, lg, spur)
+                z = status.zustand(werk, s_, scope=sc, d=stt)
+                pf(f"gate_500_{spur}", z in status.FREI, z, text=f"Gate 500 {sc} frei ({z})",
+                   **({} if trocken else {"ruecksprung": "500"}))
+        else:
+            z520 = status.zustand(werk, "520", scope=lg, d=stt) if (stt["stages"].get("520") or {}).get("teile") \
+                else status.zustand(werk, "520", d=stt)
+            pf("gate_520", z520 in status.FREI, z520, text=f"Gate 520 frei ({z520})", **({} if trocken else {"ruecksprung": "520"}))
         if g.fehler():
             g.entscheide(schreiben=not trocken)
             gates.append(g)
             continue
         achsen, fehlt, mocks = {}, [], []
         for spur in spuren:
-            a_, f_, m_ = kapitel_zeitachse(werk, lg, spur, d400)
+            a_, f_, m_ = kapitel_zeitachse(werk, lg, spur, d400, b=b)
             achsen[spur] = a_
             fehlt += [f"{spur}/{t}" for t in f_]
             mocks += m_
         n = sum(len(v) for a_ in achsen.values() for v in a_.values())
-        g.pflicht("abdeckung", n and not fehlt, round(1 - len(fehlt) / (n + len(fehlt)), 4) if n else 0.0, ruecksprung="520",
-                  text=f"Endfassung 520 fuer {n}/{n + len(fehlt)} Saetze" + (f" – fehlt: {', '.join(fehlt[:5])}" if fehlt else ""))
+        g.pflicht("abdeckung", n and not fehlt, round(1 - len(fehlt) / (n + len(fehlt)), 4) if n else 0.0, ruecksprung=qs,
+                  text=f"Endfassung {qs} fuer {n}/{n + len(fehlt)} Saetze" + (f" – fehlt: {', '.join(fehlt[:5])}" if fehlt else ""))
         g.mock(len(mocks), mocks[:3], ruecksprung="500")
         if g.fehler():
             g.entscheide(schreiben=not trocken)

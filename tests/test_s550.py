@@ -36,7 +36,7 @@ class T550(unittest.TestCase):
         T.ERZEUGER = lambda s, ziel: (self.erzeugt.append(s["id"]), rauschen_wav(ziel))
         self.achse = {"c001": [(f"c001_{i:05d}_s", i * 3.0, i * 3.0 + 2.5) for i in range(30)],
                       "c002": [(f"c002_{i:05d}_s", i * 3.0, i * 3.0 + 2.5) for i in range(30)]}
-        T.kapitel_zeitachse = lambda werk, lg, spur, d400=None: (self.achse, [], [])
+        T.kapitel_zeitachse = lambda werk, lg, spur, d400=None, b=None: (self.achse, [], [])
         T.bestellung.lesen = lambda w: Bestellt()
         S.zustand = lambda *a, **k: "frei"
         T.LLM = lambda p: json.dumps({"scenes": [
@@ -132,7 +132,7 @@ class T550(unittest.TestCase):
             {"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella", "extern"], "zusatz": ["sound_carpet"]},
             {"sprache": "de", "inhalt": "hoerspiel", "stufe": "drama", "kanaele": ["taella"], "zusatz": ["sound_carpet"]}]})()
         aufrufe = []
-        T.kapitel_zeitachse = lambda werk, lg, spur, d400=None: (aufrufe.append(spur) or self.achse, [], [])
+        T.kapitel_zeitachse = lambda werk, lg, spur, d400=None, b=None: (aufrufe.append(spur) or self.achse, [], [])
         T.run("w", "t", freigabe=True)
         self.assertEqual(set(aufrufe), {"hoerspiel"})
         self.assertEqual(T.teppich_spuren(T.bestellung.lesen("w")), {"de": ["hoerspiel"]})
@@ -156,6 +156,77 @@ class T550(unittest.TestCase):
         T.ERZEUGER = None
         T.run("w", "t")
         self.assertTrue(os.path.exists(os.path.join(T.clip_dir("w"), json.load(open(T.pfad_szenen("w")))["szenen"][0]["clip"])))
+
+
+class Neu:
+    """Werk der neuen Audio-Produktion (audio_produktion "neu"), Hoerbuch DE mit Teppich."""
+    def __init__(self, art="neu"):
+        self.roh = {"audio_produktion": art}
+        self.produkte = [{"sprache": "de", "inhalt": "hoerbuch", "stufe": "basic", "kanaele": ["taella", "extern"],
+                          "zusatz": ["sound_carpet"]}]
+        self.sprachen = ["de"]
+
+
+class T550Neu(unittest.TestCase):
+    """17.12.2026: 550 an der Weiche – Zeiten aus 500_produktion_<lg>, Gate 500 je <lg>:<spur>, Ruecksprung 500."""
+    def setUp(self):
+        T550.setUp(self)
+        T.bestellung.lesen = lambda w: Neu()
+
+    def tearDown(self):
+        T550.tearDown(self)
+
+    def _werk_500(self, art="neu"):
+        """400_regie mit 3 Saetzen in c001 (Pause 500 ms nach dem ersten) + Endfassung in 500_produktion_de."""
+        from pipeline import manifest as M
+        T.kapitel_zeitachse = self.alt[6]
+        ids = ["c001_00001_s", "c001_00002_s", "c001_00003_s"]
+        d400 = {"content": {t: {"type": "s", "de": f"Satz {i}."} for i, t in enumerate(ids)},
+                "production": {"sprechtext": {t: {"de": f"Satz {i}."} for i, t in enumerate(ids)},
+                               "pause_after_ms": {ids[0]: {"de": 500}}}}
+        m = M.Manifest("w", "500_produktion_de", stage="500")
+        for t, sek in zip(ids, (2, 3, 1)):
+            ziel = os.path.join(self.r, "w", "fassungen", "de", "500", f"{t}.wav")
+            rauschen_wav(ziel, sek=sek)
+            m.setzen(f"hoerbuch/{t}", "e", datei=ziel, woerter=[])
+        M.json_atomar(m.pfad, m.d, indent=1)
+        return d400, Neu(art)
+
+    def test_zeitachse_aus_500(self):
+        d400, b = self._werk_500()
+        achse, fehlt, mocks = T.kapitel_zeitachse("w", "de", "hoerbuch", d400, b=b)
+        self.assertEqual((fehlt, mocks), ([], []))
+        self.assertEqual(achse["c001"], [("c001_00001_s", 0.0, 2.0), ("c001_00002_s", 2.5, 5.5), ("c001_00003_s", 5.5, 6.5)])
+        # Altkette liest die 500-Endfassung nicht (dort fehlt 520_pruefung_de -> alle Saetze fehlen)
+        achse, fehlt, _ = T.kapitel_zeitachse("w", "de", "hoerbuch", d400, b=Neu("alt"))
+        self.assertEqual((achse, len(fehlt)), ({}, 3))
+
+    def test_gate_500_je_spur(self):
+        gesehen = []
+        S.zustand = lambda w, st, scope=None, d=None: (gesehen.append((st, scope)), "frei" if st == "500" else "offen")[1]
+        g = T.run("w", "t", freigabe=True)
+        self.assertIn(("500", "de:hoerbuch"), gesehen)
+        self.assertNotIn("520", [s for s, _ in gesehen])          # 520 gibt es bei "neu" nicht
+        self.assertEqual(g[0].ergebnis["ergebnis"], "mensch")
+        self.assertIn("gate_500_hoerbuch", [p["name"] for p in g[0].pruefungen])
+
+    def test_ruecksprung_500(self):
+        S.zustand = lambda w, st, scope=None, d=None: "mensch" if st == "500" else "frei"
+        g = T.run("w", "t", freigabe=True)
+        self.assertEqual(g[0].ergebnis["ergebnis"], "stopp")
+        self.assertEqual(g[0].ergebnis["ruecksprung"], "500")
+        self.assertEqual(self.erzeugt, [])
+        S.zustand = lambda *a, **k: "frei"                         # Endfassung unvollstaendig -> ebenfalls 500
+        T.kapitel_zeitachse = lambda werk, lg, spur, d400=None, b=None: (self.achse, ["c003_00001_s"], [])
+        g = T.run("w", "t", freigabe=True)
+        self.assertEqual(g[0].ergebnis["ruecksprung"], "500")
+
+    def test_ruecksprung_alt_bleibt_520(self):
+        T.bestellung.lesen = lambda w: Neu("alt")
+        S.zustand = lambda w, st, scope=None, d=None: "mensch" if st == "520" else "frei"
+        g = T.run("w", "t", freigabe=True)
+        self.assertEqual(g[0].ergebnis["ruecksprung"], "520")
+        self.assertIn("gate_520", [p["name"] for p in g[0].pruefungen])
 
 
 if __name__ == "__main__":

@@ -5934,10 +5934,13 @@ M550_DUCK = (-24.0, 0.0)
 
 
 def _m550_probe_satz(book_id, lg, spur, tid):
-    """520-Endfassung des ersten Satzes einer Szene (fuer 'unter Sprache hoeren'); None wenn nicht da."""
-    from pipeline import manifest as MF
+    """Endfassung (520 bzw. 500 bei audio_produktion "neu") des ersten Satzes einer Szene (fuer 'unter Sprache hoeren');
+    None wenn nicht da."""
+    from pipeline import endfassung as EF
     try:
-        m5 = MF.Manifest(book_id, f"520_pruefung_{lg}", stage="520")
+        m5 = EF.manifest_end(book_id, bestellung.lesen(book_id), lg)
+        if m5 is None:
+            return None
         for sp in (spur, "hoerbuch"):
             k = f"{sp}/{tid}"
             e = m5.get(k) or {}

@@ -14,7 +14,7 @@ from pipeline import kette, manifest
 
 
 def neu(b):
-    return kette.ist_neu(b.roh or {})
+    return kette.ist_neu(getattr(b, "roh", None) or {})
 
 
 def stage(b):
