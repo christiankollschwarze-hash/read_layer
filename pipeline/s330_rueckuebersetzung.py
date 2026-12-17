@@ -26,6 +26,12 @@ Regler:       --schwelle 90, --flag-max 0.03, --modell-rueck, --modell-bewertung
               --lang wirkt nur auf Regler/Neubewertung dieser Sprache; andere Sprachen laufen ueber den Checkpoint
               unveraendert mit (vorher fielen sie aus Ausgabe und 330_pruefung.json heraus).
               330_pruefung.json fuehrt auch reparierte Saetze (befund "repariert", score_vorher, ziel_vorher).
+              --align-aus-330 an|aus (book.json align_aus_330, Standard aus, 17.12.2026): die Bewertung liefert je Satz
+              das Wort-Alignment im 340-Format mit (Regeln aus dem 340-Prompt, PROMPT_V_ALIGN), nach einer Reparatur
+              das des neuen Satzes. Pakete hoechstens BATCH_ALIGN Saetze / WORT_MAX Quellwoerter; kaputtes JSON ->
+              je ID retten, sonst Paket halbieren (hoechstens 2x). Satz ohne verwertbares Alignment = offen (340 fragt
+              selbst), Score/Flag bleiben immer. Ausgabe work/330_alignment.json {saetze: {lg: {id: {h, a, v}}}}.
+              Checkpoint je Paket und alle CK_REPARATUR_ALLE Reparaturen (vorher je Kapitel).
 Aufruf:       python -m pipeline.s330_rueckuebersetzung <werk> [Regler] [--wer CK]
 Exit: 0 auto, 2 Stopp, 3 Mensch, 1 Fehler.
 """
@@ -33,7 +39,9 @@ Exit: 0 auto, 2 Stopp, 3 Mensch, 1 Fehler.
 import argparse
 import json
 import os
+import re
 import sys
+import threading
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import config
@@ -44,7 +52,12 @@ from pipeline import spuren as SP
 
 STAGE = "330"
 PROMPT_V = 1
+PROMPT_V_ALIGN = 2           # Bewertung + Wort-Alignment im 340-Format (17.12.2026, Regler align_aus_330)
 BATCH = 25
+BATCH_ALIGN = 20             # Saetze je Paket mit Alignment (Lehre 340: lange Antworten reissen ab)
+WORT_MAX = 500               # Quellwoerter je Paket mit Alignment (ein langer Satz allein darf darueber)
+HALBIEREN_MAX = 2            # Paket ohne verwertbare Antwort: hoechstens 2x halbieren und neu anfragen
+CK_REPARATUR_ALLE = 10       # Checkpoint waehrend der Reparatur alle n Saetze
 SCHWELLE = 90
 FLAG_MAX = 0.03
 FLAG_AB = 300
@@ -206,20 +219,188 @@ Pairs (as JSON, id -> {{original, back}}):
     return out
 
 
-def rueck_und_bewerten(werk, items, src, lg, batch, m_rueck, m_bew, z):
-    """items [(id, quelle, ziel)] -> {id: (rueck|None, score|None)}."""
+# ---- Bewertung mit Wort-Alignment (align_aus_330, 17.12.2026) ----
+
+def _woerter(q):
+    return len(q.split())
+
+
+def pakete(items, n_max=BATCH_ALIGN, w_max=WORT_MAX, wort=lambda x: _woerter(x[1])):
+    """Pakete nach Satzzahl UND Quellwoertern (lange Antworten reissen sonst ab, Befund 340 Amok 16.12.2026)."""
+    out, cur, w = [], [], 0
+    for x in items:
+        n = wort(x)
+        if cur and (len(cur) >= n_max or w + n > w_max):
+            out.append(cur)
+            cur, w = [], 0
+        cur.append(x)
+        w += n
+    if cur:
+        out.append(cur)
+    return out
+
+
+def parse_teilweise(raw, ids):
+    """Modellantwort -> {id: wert} auch bei kaputtem JSON: erst parse_json (repariert Komma am Ende, Kommentare),
+    sonst je ID den Wert einzeln lesen (abgeschnittenes Ende, Muell zwischen Eintraegen). Fehlende IDs fehlen."""
+    try:
+        p = api_layer.parse_json(raw)
+        if isinstance(p, dict) and isinstance(p.get("results"), dict):
+            p = p["results"]
+        if isinstance(p, dict) and any(t in p for t in ids):   # sonst evtl. nur ein innerer Block gelesen
+            return {t: p[t] for t in ids if t in p}
+    except Exception:
+        pass
+    if not raw:
+        return {}
+    s = api_layer._repair_common(api_layer._strip_fences(raw))
+    dec = json.JSONDecoder()
+    out = {}
+    for t in ids:
+        for m in re.finditer(re.escape(json.dumps(t)) + r"\s*:\s*", s):
+            try:
+                out[t] = dec.raw_decode(s, m.end())[0]
+                break
+            except ValueError:
+                continue
+    return out
+
+
+def _score(v):
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return max(0, min(100, int(v)))
+    if isinstance(v, str) and v.strip().isdigit():
+        return max(0, min(100, int(v.strip())))
+    return None
+
+
+def _align_roh(v):
+    """Rohalignment {"0": fragment|None, ...} oder None (nicht verwertbar -> Satz offen, 340 fragt selbst)."""
+    if not isinstance(v, dict) or not v:
+        return None
+    out = {}
+    for k, f in v.items():
+        if not str(k).strip().isdigit():
+            return None
+        if f is not None and not isinstance(f, str):
+            return None
+        out[str(int(str(k).strip()))] = f
+    return out
+
+
+def _prompt_align(items, src, lg):
+    """items [(id, original, rueck, ziel)] -> Prompt: Score wie PROMPT_V 1 + Wort-Alignment mit den Regeln aus 340."""
+    from pipeline import s340_wortalignment as A
+    voll = A._build_prompt([(t, o, zt) for t, o, _b, zt in items], src, lg)
+    regeln = voll.split("\nSentences:\n", 1)[0].rstrip()
+    if regeln == voll.rstrip():
+        raise RuntimeError("340-Prompt ohne 'Sentences:' – Regeln nicht trennbar")
+    S, Z = src.upper(), lg.upper()
+    zname = A.SPRACHNAME.get(lg, lg)
+    blocks = []
+    for t, o, b, zt in items:
+        numbered = " ".join(f'[{w["i"]}]{w["word"]}' for w in A.tokenize_en(o))
+        blocks.append(f'ID {json.dumps(t)}\n'
+                      f'ORIGINAL ({src}): {json.dumps(o, ensure_ascii=False)}\n'
+                      f'BACK ({lg} -> {src}): {json.dumps(b, ensure_ascii=False)}\n'
+                      f'{S} (numbered words): {numbered}\n'
+                      f'{Z} (existing, already translated - do NOT retranslate): {json.dumps(zt, ensure_ascii=False)}\n')
+    return f"""You do two jobs for each sentence ID.
+
+JOB 1 - translation quality.
+Compare the BACK-translation (from {lg} back to {src}) against the ORIGINAL.
+Score how well the meaning was preserved, 0-100 (integer).
+
+JOB 2 - word alignment between the ORIGINAL ({S}, numbered words) and the
+existing {zname} translation ({Z}). Follow these rules exactly:
+
+{regeln}
+
+Sentences:
+{chr(10).join(blocks)}
+Return ONLY a JSON object, one entry per sentence ID, with the score and,
+under "align", each {S} word index (as string) mapped to its {zname} fragment (or null):
+{{
+  "<tag_id>": {{"score": <0-100>, "align": {{"0": "<{zname} fragment or null>", "1": "...", ...}}}},
+  ...
+}}
+
+There are exactly {len(items)} IDs."""
+
+
+def bewerte_align(werk, items, src, lg, modell=None, z=None, tiefe=0):
+    """items [(id, original, rueck, ziel)] -> {id: (score|None, rohalignment|None)}.
+    Score und Alignment getrennt gelesen: ein kaputtes Alignment verwirft nie den Score (Satz bleibt fuer 340 offen).
+    Ohne verwertbare Antwort fuer einen Teil: Paket halbieren und neu anfragen (hoechstens HALBIEREN_MAX)."""
+    if not items:
+        return {}
+    usage_log.set_context(werk, STAGE, sprache=lg)
+    ids = [t for t, _o, _b, _zt in items]
+    if config.RUN_MODE == "mock":
+        from pipeline import s340_wortalignment as A
+        s = _safe(api_layer.call_model("validator", "")).get("score", 95)
+        al = A._mock_antwort([(t, o, zt) for t, o, _b, zt in items])
+        return {t: (int(s), _align_roh(al.get(t))) for t in ids}
+    n_w = sum(_woerter(o) for _t, o, _b, _zt in items)
+    raw = None
+    try:
+        raw = api_layer.call_model("validator", _prompt_align(items, src, lg),
+                                   max_tokens=min(16000, max(2000, n_w * 12 + 40 * len(items))), modell=modell or None)
+    except EnvironmentError:
+        raise
+    except Exception as e:
+        print(f"      ! Bewertung mit Alignment gescheitert ({lg}, {len(items)} Saetze): {str(e)[:120]}")
+    if z is not None:
+        z["llm"] = z.get("llm", 0) + 1
+    p = parse_teilweise(raw, ids)
+    out = {}
+    for t in ids:
+        v = p.get(t)
+        if isinstance(v, dict):
+            out[t] = (_score(v.get("score")), _align_roh(v.get("align")))
+        else:
+            out[t] = (_score(v), None)                  # nur Zahl -> Score ja, Alignment offen
+    fehlt = [x for x in items if out[x[0]][0] is None]
+    if fehlt and tiefe < HALBIEREN_MAX and (len(fehlt) > 1 or len(items) > 1):
+        if z is not None:
+            z["halbiert"] = z.get("halbiert", 0) + 1
+        print(f"      ! {len(fehlt)}/{len(items)} Saetze ohne verwertbare Bewertung ({lg}) – Paket halbiert, neu angefragt")
+        h = (len(fehlt) + 1) // 2
+        for teil in (fehlt[:h], fehlt[h:]):
+            if teil:
+                out.update(bewerte_align(werk, teil, src, lg, modell, z, tiefe + 1))
+    return out
+
+
+def rueck_und_bewerten(werk, items, src, lg, batch, m_rueck, m_bew, z, align=False, nach_paket=None):
+    """items [(id, quelle, ziel)] -> {id: (rueck|None, score|None, rohalignment|None)}.
+    align: Bewertung liefert das Wort-Alignment im 340-Format mit (Pakete nach Saetzen und Woertern).
+    nach_paket(teilergebnis) nach jedem Paket (Checkpoint je Paket)."""
     def eins(teil):                                  # ein Batch (Spur innerhalb des Kapitels)
+        zt_ = {"llm": 0, "halbiert": 0}
         r = rueck(werk, [(t, zt) for t, _q, zt in teil], src, lg, m_rueck)
-        sc_items = [(t, q, r[t]) for t, q, _zt in teil if t in r]
-        s = bewerte(werk, sc_items, src, lg, m_bew) if sc_items else {}
-        return teil, r, s, 1 + (1 if sc_items else 0)
-    teile = [items[i:i + batch] for i in range(0, len(items), batch)]
+        zt_["llm"] += 1
+        if align:
+            sc_items = [(t, q, r[t], zt) for t, q, zt in teil if t in r]
+            s = bewerte_align(werk, sc_items, src, lg, m_bew, zt_) if sc_items else {}
+        else:
+            sc_items = [(t, q, r[t]) for t, q, _zt in teil if t in r]
+            s = {t: (v, None) for t, v in (bewerte(werk, sc_items, src, lg, m_bew) if sc_items else {}).items()}
+            zt_["llm"] += 1 if sc_items else 0
+        teil_out = {t: (r.get(t),) + (s.get(t) or (None, None)) for t, _q, _zt in teil}
+        if nach_paket:
+            nach_paket(teil_out)
+        return teil_out, zt_
+    teile = pakete(items, min(batch, BATCH_ALIGN)) if align else \
+        [items[i:i + batch] for i in range(0, len(items), batch)]
     erg, _info = SP.parallel(None, STAGE, teile, eins, SP.anzahl(stage=STAGE), fortschritt_an=False, text=False)
     out = {}
-    for teil, r, s, n in erg:
-        z["llm"] += n
-        for t, _q, _zt in teil:
-            out[t] = (r.get(t), s.get(t))
+    for teil_out, zt_ in erg:
+        for k, v in zt_.items():
+            z[k] = z.get(k, 0) + v
+        out.update(teil_out)
     return out
 
 
@@ -281,9 +462,29 @@ def _vom_bestand(alt, tid, lg, q, z, schwelle):
             "alt": True, "v": 1}
 
 
+def alignment_pfad(werk):
+    return os.path.join(config.work_dir(werk), "330_alignment.json")
+
+
+def alignment_schreiben(werk, saetze_lg, modell):
+    """Uebergabe an 340: je Sprache und Satz Hash (Quelle + Ziel, wie 340), Rohalignment, Prompt-Version."""
+    manifest.json_atomar(alignment_pfad(werk), {"meta": {"prompt_v": PROMPT_V_ALIGN, "modell": modell,
+                                                         "erzeugt": manifest.jetzt()}, "saetze": saetze_lg}, indent=1)
+
+
+def alignment_lesen(werk):
+    """-> {lg: {id: {h, a, v}}} oder {} (fehlt/kaputt)."""
+    try:
+        with open(alignment_pfad(werk), encoding="utf-8") as f:
+            d = json.load(f)
+        return d.get("saetze") or {} if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, umfang=None, stichprobe=None,
         kapitel=None, saetze_neu=None, satz_text=None, annehmen=None, nur_lang=None, uebernehmen=False, trocken=False,
-        batch=None, spuren=None):
+        batch=None, spuren=None, align_aus_330=None):
     wer = wer or "pipeline"
     if not trocken:                              # Regler je Werk (Monitor 330)
         fe = {}
@@ -297,6 +498,8 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
             fe["rueck_stichprobe"] = float(stichprobe)
         if spuren:
             fe["rueck_spuren"] = int(spuren)
+        if align_aus_330 in ("an", "aus"):
+            fe["align_aus_330"] = align_aus_330
         if fe:
             bestellung.feld_setzen(werk, **fe)
     g = gate.Gate(werk, STAGE, ruecksprung="310", wer=wer)
@@ -316,6 +519,9 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
     batch = int(batch or getattr(config, "BACKTRANS_BATCH_SIZE", BATCH))
     m_rueck_eff = m_rueck or config.MODELS.get("backtranslator") or config.MODELS.get("translator")
     m_bew_eff = m_bew or config.MODELS.get("validator")
+    align = (align_aus_330 or b.roh.get("align_aus_330") or "aus") == "an"
+    prompt_v = PROMPT_V_ALIGN if align else PROMPT_V
+    g.metrik("align_aus_330", "an" if align else "aus")
     for k, v in (("zielsprachen", ziele), ("schwelle", schwelle), ("umfang", umfang), ("modell_rueck", m_rueck_eff),
                  ("modell_bewertung", m_bew_eff)):
         g.metrik(k, v)
@@ -371,10 +577,12 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
     neu_ids = set(saetze_neu or [])
 
     ck = manifest.Checkpoint(werk, STAGE)
-    z = {"llm": 0, "neu_bewertet": 0, "nachbewertet": 0, "repariert": 0, "reparatur_versuche": 0}
+    z = {"llm": 0, "neu_bewertet": 0, "nachbewertet": 0, "repariert": 0, "reparatur_versuche": 0, "halbiert": 0}
+    ck_lock = threading.Lock()
     qr_flag, qr_ns, alle_scores, pruef, je_sprache, ck_soll = [], [], [], {}, {}, []
     n_mock, n_angenommen, n_manuell = 0, 0, 0
     haeufung = {}
+    al_out, al_zahl = {}, {}                         # 330_alignment.json: {lg: {id: {h, a, v}}}
     def kapitel_rechnen(a):
         """Ein Kapitel x Sprache (eine Spur): offene Saetze rueckuebersetzen + bewerten, Reparatur, Checkpoint.
         -> (res, Zaehler). Zaehler lokal (parallele Spuren)."""
@@ -389,6 +597,16 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
             altck = ({} if frisch else (ck.lesen(cid, lg, kontext) or {}).get("saetze")) or {}
         res = {}
         offen = []
+        hmap = {}
+
+        def nach_paket(teil_out):                    # Checkpoint je Paket (Wiederaufnahme ohne Doppelkosten)
+            with ck_lock:
+                for t_, (r_, s_, al_) in teil_out.items():
+                    if s_ is not None and t_ in hmap:
+                        res[t_] = {"h": hmap[t_], "r": r_, "s": s_, "v": 0}
+                        if align:
+                            res[t_]["al"] = al_
+                ck.schreiben(cid, lg, kontext, {"saetze": res})
         for t, q, zt in liste:
             h = satz_hash(q, zt)
             if umfang == "ausreisser" and t not in aus_310.get(lg, set()) and not _stichprobe(t, stichprobe) \
@@ -404,40 +622,55 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
                 res[t] = e
                 continue
             offen.append((t, q, zt))
+            hmap[t] = h
         if offen and not trocken:
-            got = rueck_und_bewerten(werk, offen, src, lg, batch, m_rueck_eff, m_bew_eff, z)
+            got = rueck_und_bewerten(werk, offen, src, lg, batch, m_rueck_eff, m_bew_eff, z, align=align,
+                                     nach_paket=nach_paket)
             z["neu_bewertet"] += len(offen)
             # nicht bewertbar -> 1x neu
             nach = [(t, q, zt) for t, q, zt in offen if got[t][1] is None]
             if nach:
-                got2 = rueck_und_bewerten(werk, nach, src, lg, batch, m_rueck_eff, m_bew_eff, z)
+                got2 = rueck_und_bewerten(werk, nach, src, lg, batch, m_rueck_eff, m_bew_eff, z, align=align,
+                                          nach_paket=nach_paket)
                 z["nachbewertet"] += len(nach)
                 for t, _q, _zt in nach:
                     if got2[t][1] is not None:
                         got[t] = got2[t]
-            for t, q, zt in offen:
-                r, s = got[t]
-                res[t] = {"h": satz_hash(q, zt), "r": r, "s": s, "v": 0}
+            with ck_lock:
+                for t, q, zt in offen:
+                    r, s, al = got[t]
+                    res[t] = {"h": satz_hash(q, zt), "r": r, "s": s, "v": 0}
+                    if align:
+                        res[t]["al"] = al
         # Reparatur: geflaggt (oder --satz) -> 1x neu uebersetzen wie 310
         if not trocken:
             def reparieren(a):                       # ein Satz (Spur): Nachbarn = bisherige Zielsaetze, unabhaengig
                 i, t, q, zt, e, erzwungen = a
-                zr = {"llm": 0, "reparatur_versuche": 0, "repariert": 0}
+                zr = {"llm": 0, "reparatur_versuche": 0, "repariert": 0, "halbiert": 0}
                 nb = s310._nachbarn(liste, i, {x: {"t": y} for x, _q, y in liste})
                 hinweis = (f"the back-translation of your previous version reads '{(e.get('r') or '')[:300]}' "
                            f"(meaning score {e['s']}/100, previous: '{zt[:300]}'); preserve the original meaning")
                 neu = s310.llm(werk, [(t, q)], src, lg, aus, nachbarn=nb, hinweis=hinweis, stage=STAGE)
                 zr["llm"] += 1
                 zr["reparatur_versuche"] += 1
-                e["v"] = 1
                 t2 = neu.get(t)
-                if t2 and t2 != zt:
-                    g2 = rueck_und_bewerten(werk, [(t, q, t2)], src, lg, batch, m_rueck_eff, m_bew_eff, zr)
-                    r2, s2 = g2[t]
+                upd = {"v": 1}
+                if t2 and t2 != zt:                  # Neubewertung liefert bei align das Alignment des neuen Satzes
+                    g2 = rueck_und_bewerten(werk, [(t, q, t2)], src, lg, batch, m_rueck_eff, m_bew_eff, zr,
+                                            align=align)
+                    r2, s2, al2 = g2[t]
                     if s2 is not None and (erzwungen or s2 > e["s"]):
-                        e.update({"t2": t2, "r2": r2, "s2": s2})
+                        upd.update({"t2": t2, "r2": r2, "s2": s2})
+                        if align:
+                            upd["al2"] = al2
                         zr["repariert"] += 1
+                with ck_lock:
+                    e.update(upd)
+                    rep_n[0] += 1
+                    if rep_n[0] % CK_REPARATUR_ALLE == 0:
+                        ck.schreiben(cid, lg, kontext, {"saetze": res})
                 return t, e, zr
+            rep_n = [0]
             kand = []
             for i, (t, q, zt) in enumerate(liste):
                 e = res.get(t) or {}
@@ -452,14 +685,15 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
             for t, e, zr in erg_r:
                 res[t] = e
                 SP.summe(z, zr)
-            ck.schreiben(cid, lg, kontext, {"saetze": res})
+            with ck_lock:
+                ck.schreiben(cid, lg, kontext, {"saetze": res})
         return res, z
 
     # Spuren: alle Kapitel x Sprache parallel rechnen (jedes sichert seinen Checkpoint), danach Zusammenfuehren wie bisher
     vorab, jobs = {}, []
     for lg in ziele:
         mit_lg = not nur_lang or lg == nur_lang
-        kontext = manifest.hash_obj([PROMPT_V, src, lg, m_rueck_eff, m_bew_eff])
+        kontext = manifest.hash_obj([prompt_v, src, lg, m_rueck_eff, m_bew_eff])
         for cid, liste in saetze(data, src, lg).items():
             if liste:
                 jobs.append((lg, cid, liste, mit_lg, neu_ids if mit_lg else set(), kontext))
@@ -475,8 +709,9 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
         mit_lg = not nur_lang or lg == nur_lang          # --lang: Neubewertung nur dieser Sprache
         neu_lg = neu_ids if mit_lg else set()
         flags_lg, ns_lg, sc_lg, pruef[lg] = [], [], [], []
+        al_lg = al_out.setdefault(lg, {})
         n_lg, n_ungeprueft = 0, 0
-        kontext = manifest.hash_obj([PROMPT_V, src, lg, m_rueck_eff, m_bew_eff])
+        kontext = manifest.hash_obj([prompt_v, src, lg, m_rueck_eff, m_bew_eff])
         for cid, liste in kap.items():
             if not liste:
                 continue
@@ -499,6 +734,10 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
                 ziel, sc, rr = (e["t2"], e.get("s2"), e.get("r2")) if e.get("t2") else (zt, e.get("s"), e.get("r"))
                 if k and k.get("text"):
                     ziel, n_manuell = k["text"], n_manuell + 1
+                elif align and e.get("s") is not None:    # Handtext -> kein Eintrag, 340 fragt selbst
+                    z_al = (e["t2"] if e.get("t2") else zt).strip()
+                    al_lg[t] = {"h": satz_hash(q, z_al), "a": e.get("al2") if e.get("t2") else e.get("al"),
+                                "v": PROMPT_V_ALIGN}
                 if mock.ist_text(ziel) or (rr and mock.ist_text(rr)):
                     n_mock += 1
                 data["content"][t][lg] = ziel
@@ -550,6 +789,10 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
                  text=f"{lg}: nicht bewertbar {len(ns_lg)}/{n_lg}" + (f" {ns_lg[:6]}" if ns_lg else ""))
         g.hinweis(f"durchschnitt_{lg}", schnitt is None or schnitt >= SCHNITT_HINWEIS, wert=schnitt,
                   text=f"{lg}: Durchschnitts-Score {schnitt} (Anzeige, Soll >= {SCHNITT_HINWEIS})")
+        if align:
+            n_a = sum(1 for x in al_lg.values() if x.get("a"))
+            al_zahl[lg] = {"mit_alignment": n_a, "offen": len(al_lg) - n_a}
+            print(f"[330] {lg}: Wort-Alignment fuer 340 – {n_a} Saetze mit Alignment, {len(al_lg) - n_a} offen")
         if n_ungeprueft:
             g.hinweis(f"umfang_{lg}", True, text=f"{lg}: Umfang ausreisser – {n_ungeprueft} Saetze nicht geprueft")
 
@@ -564,14 +807,16 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
     g.metrik("angenommen", n_angenommen)
     g.metrik("manuell", n_manuell)
     g.metrik("je_sprache", je_sprache)
+    if align:
+        g.metrik("alignment", al_zahl)
 
     avg = round(sum(alle_scores) / len(alle_scores), 1) if alle_scores else 0
     meta["quality_report"] = {"threshold": schwelle, "average_score": avg, "scored_count": len(alle_scores),
                               "flagged": qr_flag, "not_scored": qr_ns, "je_sprache": je_sprache,
                               "repariert": z["repariert"], "angenommen": n_angenommen, "umfang": umfang,
                               "geprueft": manifest.jetzt()}
-    meta["rueckuebersetzung"] = {"modell_rueck": m_rueck_eff, "modell_bewertung": m_bew_eff, "prompt_v": PROMPT_V,
-                                 "batch": batch}
+    meta["rueckuebersetzung"] = {"modell_rueck": m_rueck_eff, "modell_bewertung": m_bew_eff, "prompt_v": prompt_v,
+                                 "batch": batch, "align_aus_330": "an" if align else "aus"}
     ids = [t for t, e in (data.get("content") or {}).items() if isinstance(e, dict)]
     aus_hash = manifest.hash_obj({lg: {t: (data["content"][t] or {}).get(lg) for t in ids} for lg in ziele}
                                  | {"_flags": qr_flag})
@@ -581,6 +826,8 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
     if not trocken:
         manifest.json_atomar(config.work_path(werk, "330_rueckuebersetzung"), data, indent=2)
         manifest.json_atomar(os.path.join(config.work_dir(werk), "330_pruefung.json"), pruef, indent=1)
+        if align:
+            alignment_schreiben(werk, al_out, m_bew_eff)
         ck.aufraeumen(ck_soll)
     g.entscheide(mensch_immer=verlag, mensch_grund="Mandant verlag: Freigabe Uebersetzungsqualitaet" if verlag else None,
                  schreiben=not trocken)
@@ -607,6 +854,8 @@ def main(argv=None):
     ap.add_argument("--uebernehmen", action="store_true")
     ap.add_argument("--trocken", action="store_true")
     ap.add_argument("--spuren", type=int, help="gleichzeitige Kapitel (je Werk gespeichert)")
+    ap.add_argument("--align-aus-330", choices=["an", "aus"],
+                    help="Bewertung liefert Wort-Alignment fuer 340 mit (je Werk gespeichert, Standard aus)")
     a = ap.parse_args(argv)
     kap = ["alle"] if a.kapitel and "alle" in a.kapitel else a.kapitel
     try:
@@ -614,7 +863,8 @@ def main(argv=None):
             from pipeline import s080_mandant
             s080_mandant.darf(a.werk, "entscheiden", a.wer or "pipeline")
         g = run(a.werk, a.wer, a.schwelle, a.flag_max, a.modell_rueck, a.modell_bewertung, a.umfang, a.stichprobe,
-                kap, a.satz, a.satz_text, a.annehmen, a.lang, a.uebernehmen, a.trocken, a.batch, a.spuren)
+                kap, a.satz, a.satz_text, a.annehmen, a.lang, a.uebernehmen, a.trocken, a.batch, a.spuren,
+                a.align_aus_330)
     except gate.GateHalt as e:
         print(e)
         return e.exit_code
