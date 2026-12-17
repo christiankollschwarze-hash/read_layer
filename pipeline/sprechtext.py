@@ -36,8 +36,9 @@ try:
 except Exception:                                   # pragma: no cover
     _n2w = None
 
-REGELN_V = 6                                        # 4: Abkuerzungen sprechen (22.11.2026); 5: Roemisch (23.11.2026);
-                                                    # 6: "I" nach Namen nur bei Herrschern (14.12.2026)
+REGELN_V = 7                                        # 4: Abkuerzungen sprechen (22.11.2026); 5: Roemisch (23.11.2026);
+                                                    # 6: "I" nach Namen nur bei Herrschern (14.12.2026);
+                                                    # 7: "I" nach Schluesselwort nur als Nummer (17.12.2026)
 SPRACHEN = ("en", "de", "es", "fr", "it")
 
 # ============================================================ Zahlwoerter
@@ -252,10 +253,27 @@ _SCHLUESSEL = {
 _SCHL_RX = re.compile(r"(?<![\w])(?i:(" + "|".join(_SCHLUESSEL.values()) + r"))(\s+)([IVXLCDM]+)(?![\w])")
 
 
+# Nach "I" ein Hilfs- oder Modalverb -> Pronomen ("Book I will", "Psalm I am"); geschlossene Wortklasse, keine Namen.
+_PRONOMEN_I = re.compile(r"['’]\w|\s+(?:am|was|were|have|had|has|will|would|shall|should|can|could|cannot|must|may|"
+                         r"might|do|did|dare|need|ought)\b")
+
+
+def _ist_nummer_i(sp, m):
+    """'Schluesselwort I' (17.12.2026): kleines ausgeschriebenes Schluesselwort -> Pronomen ("for my part I have",
+    "in this letter I said"); gross oder abgekuerzt ("Chapter I", "vol. I, p. 5") -> Nummer, ausser Kurzform oder
+    Hilfsverb folgt ("Chapter I'm", "Book I will")."""
+    kw = m.group(1)
+    if kw.lower() == "world war":
+        return True
+    if not kw[:1].isupper() and not kw.endswith("."):
+        return False
+    return not _PRONOMEN_I.match(sp.t, m.end(3))
+
+
 def _r_schluessel(sp, lg, typ):
     def f(m):
         tok = m.group(3)
-        if not ist_roemisch(tok):
+        if not ist_roemisch(tok) or (tok == "I" and not _ist_nummer_i(sp, m)):
             return None
         w = zahlwort(roemisch_zu_int(tok), lg)
         if not w:

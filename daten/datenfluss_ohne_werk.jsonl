@@ -10,3 +10,4 @@
 {"zeit": "2026-12-14T11:23:25+01:00", "stage": null, "zweck": "auslieferung", "anbieter": "gcs", "sitz": "USA (Google Cloud Storage)", "endpunkt": "storage.googleapis.com", "region": "US", "eu": false, "modell": "readlayer-taella-content"}
 {"zeit": "2026-12-16T13:30:55+00:00", "stage": null, "zweck": "struktur", "anbieter": "openrouter", "sitz": "USA (OpenRouter)", "endpunkt": "openrouter.ai", "region": "US", "eu": false, "modell": "or/moonshotai/kimi-k3.1-pro", "zeichen": 14988}
 {"zeit": "2026-12-17T16:26:47+01:00", "stage": null, "zweck": "modal_job", "anbieter": "modal", "sitz": "USA (Modal Labs)", "endpunkt": "modal.com", "region": "US", "eu": false, "modell": null}
+{"zeit": "2026-12-17T16:44:28+01:00", "stage": null, "zweck": "modal_job", "anbieter": "modal", "sitz": "USA (Modal Labs)", "endpunkt": "modal.com", "region": "US", "eu": false, "modell": null}

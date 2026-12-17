@@ -50,6 +50,20 @@ HERRSCHER = [
     ("Zog II, Cnut IV.", "Zog the Second, Cnut the Fourth."),
 ]
 
+# "I" nach Schluesselwort (REGELN_V 7, 17.12.2026): klein ausgeschrieben = Pronomen, sonst Nummer ausser vor Hilfsverb
+SCHLUESSEL_PRONOMEN = [
+    "For my part I think so.", "In this letter I said nothing.", "She took the book I gave her.",
+    "For my own part I have a mother's feelings.", "My dismal scene I needs must act alone.",
+    "After the first act I asked my friend.", "in the sixth Book I will investigate", "Psalm I am", "Chapter I’m late.",
+]
+SCHLUESSEL_NUMMER = [
+    ("Chapter I.", "Chapter One."), ("CHAPTER I: Down", "CHAPTER ONE: Down"), ("Act I, Scene I.", "Act One, Scene One."),
+    ("Stave I: Marley's Ghost", "Stave One: Marley's Ghost"), ("World War I was over.", "World War One was over."),
+    ("in Part I of the book", "in Part One of the book"), ("Volume I contains", "Volume One contains"),
+    ("see vol. I, p. 5", "see volume one, page five"), ("Part II, Book IV", "Part Two, Book Four"),
+]
+
+
 
 class TRoemisch(unittest.TestCase):
     def test_pronomen_i(self):
@@ -62,6 +76,16 @@ class TRoemisch(unittest.TestCase):
         for ein, soll in HERRSCHER:
             with self.subTest(ein=ein):
                 self.assertEqual(st.sprechtext(ein, "en", "dl"), soll)
+
+    def test_schluessel_pronomen_i(self):
+        for t in SCHLUESSEL_PRONOMEN:
+            with self.subTest(t=t):
+                self.assertEqual(st.sprechtext_abb(t, "en", "s"), (t, []))
+
+    def test_schluessel_nummer_i(self):
+        for ein, soll in SCHLUESSEL_NUMMER:
+            with self.subTest(ein=ein):
+                self.assertEqual(st.sprechtext(ein, "en", "s"), soll)
 
     def test_andere_sprachen_unveraendert(self):
         self.assertEqual(st.sprechtext("Zar Boris I. starb.", "de", "s"), "Zar Boris der Erste starb.")
