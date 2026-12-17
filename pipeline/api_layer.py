@@ -125,7 +125,8 @@ def _post_robust(url, anbieter=None, **kw):
                 ist_429 = r.status_code == 429
             else:
                 return r
-        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout,
+                requests.exceptions.ChunkedEncodingError) as e:   # 17.12.2026: Antwort mittendrin abgerissen
             letzte = e
             if versuch == 5:
                 raise
