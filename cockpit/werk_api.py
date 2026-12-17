@@ -5788,7 +5788,9 @@ def _m710_daten(book_id):
     extern = {}
     for lg, x in (exp.get("extern") or {}).items():
         meta = K._json(os.path.join(K.paket_dir(book_id, lg), "metadaten.json"), {}) or {}
-        extern[lg] = {"paket": x.get("paket"), "dateien": len(x.get("dateien") or {}), "hochgeladen": x.get("hochgeladen"),
+        pk = (os.path.relpath(K.paket_dir(book_id, lg), BASE).replace("\\", "/")   # Download relativ zu read_layer
+              if x.get("paket") else None)                                        # (710 speichert werkrelativ, 17.12.2026)
+        extern[lg] = {"paket": pk, "dateien": len(x.get("dateien") or {}), "hochgeladen": x.get("hochgeladen"),
                       "ergebnis": x.get("ergebnis"), "gruende": x.get("gruende") or [], "zeit": x.get("zeit"),
                       "meta": {k: meta.get(k) for k in ("titel", "autor", "sprecher", "sprache", "isbn", "dauer_s")},
                       "plattformen": [{"name": v.get("name"), "zulaessig": v.get("zulaessig")}
