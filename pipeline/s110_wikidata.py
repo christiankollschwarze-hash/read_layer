@@ -200,6 +200,28 @@ def _resolve_labels(qids: list) -> dict:
     return out
 
 
+def labels_je_sprache(qids: list, sprachen=("de", "en")) -> dict:
+    """Q-IDs -> {sprache: {qid: label}} (16.12.2026, Werktitel je Sprache fuer 600). Fehlt ein Label in einer
+    Sprache, fehlt der Eintrag (kein Rueckfall auf eine andere Sprache)."""
+    out = {lg: {} for lg in sprachen}
+    qids = [q for q in dict.fromkeys(qids) if q]
+    for i in range(0, len(qids), 50):
+        data = _api_get({"action": "wbgetentities", "ids": "|".join(qids[i:i + 50]), "props": "labels",
+                         "languages": "|".join(sprachen)})
+        for qid, ent in data.get("entities", {}).items():
+            for lg in sprachen:
+                v = (ent.get("labels", {}).get(lg) or {}).get("value")
+                if v:
+                    out[lg][qid] = v
+    return out
+
+
+def notable_sprachen(work_ids, sprachen=("de", "en")):
+    """P800-Werke je Sprache: {sprache: [titel ...]} in P800-Reihenfolge."""
+    lm = labels_je_sprache(work_ids, sprachen)
+    return {lg: [lm[lg][w] for w in work_ids if w in lm[lg]] for lg in sprachen}
+
+
 def _author_language_qid(ent: dict) -> str:
     """Sprache des Autors: P103 (Muttersprache) bevorzugt, sonst erstes P1412
     (gesprochene/geschriebene Sprachen). Liefert die Sprach-Q-ID."""
@@ -330,6 +352,10 @@ def confirm(author_slug: str, qid: str):
         aj["geburtsort"] = geburtsort
     if notable:
         aj["notable_works"] = notable
+        try:                                             # Werktitel je Sprache (16.12.2026)
+            aj["notable_works_sprachen"] = notable_sprachen(work_ids)
+        except Exception as e:
+            print(f"  ! notable_works_sprachen: {e}")
     if quelle_weich:
         aj["quelle_weich"] = quelle_weich
     # wirkungssprache nur setzen, wenn leer (manuell Eingetragenes nicht ueberschreiben)

@@ -1,0 +1,46 @@
+{
+  "wikidata_id": "Q78491",
+  "verified": true,
+  "name_display": "Stefan Zweig",
+  "name_sort": "",
+  "geburtsjahr": 1881,
+  "todesjahr": 1942,
+  "geburtsort": "Vienna",
+  "wirkungssprache": "de",
+  "notable_works": [
+    "The Royal Game",
+    "The World of Yesterday",
+    "Letter from an Unknown Woman",
+    "The Post Office Girl",
+    "Beware of Pity"
+  ],
+  "epoche": "",
+  "stilrichtung": [],
+  "bedeutung_kurz": "",
+  "quelle_weich": "https://en.wikipedia.org/wiki/Stefan_Zweig",
+  "werke_im_bestand": [
+    "amok"
+  ],
+  "todesjahr_quelle": {
+    "art": "manuell",
+    "wer": "CK",
+    "wann": "2026-12-16T12:13:35"
+  },
+  "autor_geschlecht": "maennlich",
+  "notable_works_sprachen": {
+    "de": [
+      "Schachnovelle",
+      "Die Welt von Gestern",
+      "Brief einer Unbekannten",
+      "Rausch der Verwandlung",
+      "Ungeduld des Herzens"
+    ],
+    "en": [
+      "The Royal Game",
+      "The World of Yesterday",
+      "Letter from an Unknown Woman",
+      "The Post Office Girl",
+      "Beware of Pity"
+    ]
+  }
+}

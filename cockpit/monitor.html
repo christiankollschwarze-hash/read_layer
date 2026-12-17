@@ -805,6 +805,10 @@ MON["120"]={
     speichern({kapitel_hand:{kapitel:v.positionen,gruppen:M.daten.gruppen,grund:"Kapitel nach Inhaltsverzeichnis übernommen"}}).then(ok=>{if(ok)this.VS=false;});},
   autoWieder(){if(!confirm("Eigene Kapitelgrenzen verwerfen und die automatische Erkennung verwenden?"))return;speichern({kapitel_auto:true});},
   bestaetigen(){speichern({kapitel_ok:true});},
+  strukturNeu(){if(!confirm("Werkstruktur neu von der KI bestimmen lassen (Titelei, Verzeichnis, Kapitel; unter 1 Cent)?"))return;speichern({struktur_neu:true});},
+  skText(d){const s=d.struktur_ki;if(!s||d.quelle_art!="text")return "";
+    if(!s.ok)return `<div class="klein err">KI-Struktur verworfen: ${esc((s.pruefung||[]).join("; "))}</div>`;
+    return `<div class="klein">Kapitel von der KI-Struktur bestimmt${s.sammelband?" · Sammelband":""}${s.verzeichnis?" · Titel aus dem Inhaltsverzeichnis":""}${s.durchnummeriert?" · keine Überschriften, durchnummeriert":""}${(s.unterteile||[]).length?" · Unterteile im Kapitel: "+esc(s.unterteile.join(", ")):""}${(s.hinweise||[]).length?`<details><summary>Hinweise der KI</summary>${s.hinweise.map(h=>"<div>"+esc(h)+"</div>").join("")}</details>`:""}</div>`;},
   modStart(){speichern({});},
   // ---- Regler Modernisierungsstufe (28.11.2026): Original · Sanft · Medium · Progressiv; gespeichert über 115
   STUFE_INFO:{original:"Text bleibt wie die Quelle, keine Modernisierung.",
@@ -877,10 +881,11 @@ MON["120"]={
     if(va.length)return k("",`<button class="haupt" onclick="pruefen()">120 neu prüfen</button>`,`Eine Stage davor hat sich geändert (${va.map(v=>esc(v[0])).join(", ")}) – 120 ist veraltet und muss neu geprüft werden.`,1);
     if(!d.kapitel_gate_ok){
       if(!st||!st.n_kap)return k("",`<button class="haupt" onclick="laufLos('ab','100')">Zurück zu 100: Rohtext prüfen</button>`,"Im Text wurden keine Kapitel gefunden.",1);
-      if(st.n_ref==null)return k("",`<button class="haupt" onclick="MON['120'].bestaetigen()">Kapitelstruktur bestätigen</button>`,`Im Text steht kein Inhaltsverzeichnis. Erkannt wurden <b>${st.n_kap} Kapitel</b> – bitte die Liste unten durchsehen (Titel anklicken zeigt den Text) und bestätigen, wenn sie stimmt.`,1);
+      const skn=d.quelle_art=="text"?` <button onclick="MON['120'].strukturNeu()">Struktur neu ermitteln (KI)</button>`:"";
+      if(st.n_ref==null)return k("",`<button class="haupt" onclick="MON['120'].bestaetigen()">Kapitelstruktur bestätigen</button>${skn}`,`${d.struktur_ki&&d.struktur_ki.ok?"":"Im Text steht kein Inhaltsverzeichnis. "}Erkannt wurden <b>${st.n_kap} Kapitel</b> – bitte die Liste unten durchsehen (Titel anklicken zeigt den Text) und bestätigen, wenn sie stimmt.${this.skText(d)}`,1);
       if(!st.passt){const t=`Im Inhaltsverzeichnis stehen <b>${st.n_ref} Kapitel</b>, im Text erkannt wurden <b>${st.n_kap}</b>`+(st.fehlt?` – ${st.fehlt} nicht gefunden`:"")+(st.extra?`, ${st.extra} gehören nicht dazu`:"")+". Bitte die Kapitelgrenzen prüfen.";
-        return k("",d.vorschlag?`<button class="haupt" onclick="MON['120'].vorschlagZeigen()">Kapitel nach Inhaltsverzeichnis übernehmen (Vorschau)</button>`:`<button class="haupt" onclick="$('kaptab').scrollIntoView()">Kapitel unten zuordnen</button> <span class="klein">fehlende: „Kapitelanfang setzen“ · falsche: „entfernen“</span>`,t,1);}
-      return k("",`<button class="haupt" onclick="MON['120'].bestaetigen()">Kapitelstruktur bestätigen</button>`,`Alle <b>${st.n_kap} Kapitel</b> aus dem Inhaltsverzeichnis wurden im Text gefunden. Bitte kurz durchsehen und bestätigen.`);}
+        return k("",(d.vorschlag?`<button class="haupt" onclick="MON['120'].vorschlagZeigen()">Kapitel nach Inhaltsverzeichnis übernehmen (Vorschau)</button>`:`<button class="haupt" onclick="$('kaptab').scrollIntoView()">Kapitel unten zuordnen</button> <span class="klein">fehlende: „Kapitelanfang setzen“ · falsche: „entfernen“</span>`)+skn,t+this.skText(d),1);}
+      return k("",`<button class="haupt" onclick="MON['120'].bestaetigen()">Kapitelstruktur bestätigen</button>${skn}`,`Alle <b>${st.n_kap} Kapitel</b> aus dem Inhaltsverzeichnis wurden im Text gefunden. Bitte kurz durchsehen und bestätigen.${this.skText(d)}`);}
     const ok=`Kapitel stimmen (${d.kapitel.length}).`;
     const ml=(M.mitlaeufer||[]).find(m=>m.bestellt!==false&&!["frei","auto","entfaellt"].includes(m.zustand));
     const mlKnopf=ml?`<button class="haupt" onclick="laufLos('nur','${esc(ml.stage)}')">Prüfung „${esc(ml.name)}“ laufen lassen</button>`:"";

@@ -165,10 +165,18 @@ def autor_laden(werk):
 
 
 def autor_fakten(a):
+    f = _autor_fakten(a)
+    if not f["notable_works_sprachen"]:                 # nur wenn gefuellt: Eingangs-Hash alter Werke bleibt gleich
+        del f["notable_works_sprachen"]
+    return f
+
+
+def _autor_fakten(a):
     return {"name": a.get("name_display", ""), "verified": a.get("verified", False),
             "geburtsjahr": a.get("geburtsjahr"), "todesjahr": a.get("todesjahr"),
             "geburtsort": a.get("geburtsort", ""), "sterbeort": a.get("sterbeort", ""),
-            "notable_works": a.get("notable_works", []), "epoche": a.get("epoche", ""),
+            "notable_works": a.get("notable_works", []),
+            "notable_works_sprachen": a.get("notable_works_sprachen") or {}, "epoche": a.get("epoche", ""),
             "stilrichtung": a.get("stilrichtung", []), "bedeutung_kurz": a.get("bedeutung_kurz", "")}
 
 
@@ -265,6 +273,8 @@ def bloecke_erzeugen(werk, meta, fakten, langs, bloecke=("einordnung", "autor"),
              "Block einordnung: 2-3 Saetze zu Werk, Genre und Stimmung. "
              "Block autor: 1-3 Saetze AUSSCHLIESSLICH aus 'autor_fakten'; keine Jahreszahlen, Orte oder Namen, "
              "die dort nicht stehen; bei verified=false oder leeren Feldern knapp und neutral, nichts aus Vorwissen. "
+             "Werktitel je Sprache: im Satz der Sprache X nur Titel aus notable_works_sprachen[X]; fehlt dort ein Titel, "
+             "ihn in dieser Sprache weglassen (nicht selbst uebersetzen). "
              f"Jeden Satz in ALLEN Sprachen ({', '.join(langs)}), inhaltsgleich, idiomatisch. "
              "Reiner Text: kein Markdown, keine Unterstriche/Sternchen, keine doppelten Bindestriche.")
     facts = {"sprachen": langs, "metadaten_aus_text": {k: meta.get(k) for k in

@@ -1,0 +1,53 @@
+{
+  "lang": "en",
+  "snippets": [
+    {
+      "id": "koeder_01",
+      "block": "koeder",
+      "index": 1,
+      "text": "When I awoke, it was quite dark and close in the little coffin of the cabin."
+    },
+    {
+      "id": "koeder_02",
+      "block": "koeder",
+      "index": 2,
+      "text": "I had turned off the fan, so the air smoldered fatty and damp against my temples."
+    },
+    {
+      "id": "koeder_03",
+      "block": "koeder",
+      "index": 3,
+      "text": "My senses were somehow benumbed: I needed minutes to find my way back to time and place."
+    },
+    {
+      "id": "einordnung_01",
+      "block": "einordnung",
+      "index": 1,
+      "text": "This story takes the listener to March 1912 aboard the passenger steamer Oceania traveling from Calcutta to Naples as well as to a horse racetrack."
+    },
+    {
+      "id": "einordnung_02",
+      "block": "einordnung",
+      "index": 2,
+      "text": "At its center is a first-person narrator recounting agonizing confinement and an eerie nocturnal encounter with a mysterious passenger, while another depiction concerns Lajos, his wife, and a betting win following a malicious prank."
+    },
+    {
+      "id": "einordnung_03",
+      "block": "einordnung",
+      "index": 3,
+      "text": "The work captivates through its atmospheric, introspective, and oppressive tone."
+    },
+    {
+      "id": "autor_01",
+      "block": "autor",
+      "index": 1,
+      "text": "Stefan Zweig was born in Vienna in 1881 and died in 1942."
+    },
+    {
+      "id": "autor_02",
+      "block": "autor",
+      "index": 2,
+      "text": "His notable works include The Royal Game, The World of Yesterday, Letter from an Unknown Woman, The Post Office Girl, and Beware of Pity."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "book_slug": "dantons-tod",
+  "author_slug": "buechner-g",
+  "author_wikidata_id": "",
+  "work_wikidata_id": "",
+  "publisher": "<eigenes-label>",
+  "titel_original": "Dantons Tod",
+  "originalsprache": "de",
+  "erscheinungsjahr": null,
+  "gutenberg_id": "5072",
+  "quell_uebersetzer": "",
+  "quell_uebersetzer_todesjahr": null,
+  "thema_codes": [],
+  "bisac_codes": [],
+  "genre_eigen": "",
+  "ton": "",
+  "schauplatz": "",
+  "essenz": "",
+  "leseprobe_zitat": "",
+  "inhaltshinweise": [],
+  "sicherheit": "",
+  "bedeutung_werk": "",
+  "fassungen": [],
+  "quelle": "gutenberg",
+  "quellsprache": "de",
+  "textquelle": {
+    "art": "gutenberg",
+    "quelle": "https://www.gutenberg.org/cache/epub/5072/pg5072.txt"
+  }
+}

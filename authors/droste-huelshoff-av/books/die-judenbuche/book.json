@@ -1,0 +1,30 @@
+{
+  "book_slug": "die-judenbuche",
+  "author_slug": "droste-huelshoff-av",
+  "author_wikidata_id": "",
+  "work_wikidata_id": "",
+  "publisher": "<eigenes-label>",
+  "titel_original": "Die Judenbuche",
+  "originalsprache": "de",
+  "erscheinungsjahr": null,
+  "gutenberg_id": "45798",
+  "quell_uebersetzer": "",
+  "quell_uebersetzer_todesjahr": null,
+  "thema_codes": [],
+  "bisac_codes": [],
+  "genre_eigen": "",
+  "ton": "",
+  "schauplatz": "",
+  "essenz": "",
+  "leseprobe_zitat": "",
+  "inhaltshinweise": [],
+  "sicherheit": "",
+  "bedeutung_werk": "",
+  "fassungen": [],
+  "quelle": "gutenberg",
+  "quellsprache": "de",
+  "textquelle": {
+    "art": "gutenberg",
+    "quelle": "https://www.gutenberg.org/cache/epub/45798/pg45798.txt"
+  }
+}

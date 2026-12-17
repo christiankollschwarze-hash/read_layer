@@ -1,0 +1,30 @@
+{
+  "book_slug": "die-aufzeichnungen-des-malte-laurids-brigge",
+  "author_slug": "rilke-rm",
+  "author_wikidata_id": "",
+  "work_wikidata_id": "",
+  "publisher": "<eigenes-label>",
+  "titel_original": "Die Aufzeichnungen des Malte Laurids Brigge",
+  "originalsprache": "de",
+  "erscheinungsjahr": null,
+  "gutenberg_id": "2188",
+  "quell_uebersetzer": "",
+  "quell_uebersetzer_todesjahr": null,
+  "thema_codes": [],
+  "bisac_codes": [],
+  "genre_eigen": "",
+  "ton": "",
+  "schauplatz": "",
+  "essenz": "",
+  "leseprobe_zitat": "",
+  "inhaltshinweise": [],
+  "sicherheit": "",
+  "bedeutung_werk": "",
+  "fassungen": [],
+  "quelle": "gutenberg",
+  "quellsprache": "de",
+  "textquelle": {
+    "art": "gutenberg",
+    "quelle": "https://www.gutenberg.org/cache/epub/2188/pg2188.txt"
+  }
+}

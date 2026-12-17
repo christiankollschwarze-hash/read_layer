@@ -1,0 +1,30 @@
+{
+  "book_slug": "nathan-der-weise",
+  "author_slug": "lessing-ge",
+  "author_wikidata_id": "",
+  "work_wikidata_id": "",
+  "publisher": "<eigenes-label>",
+  "titel_original": "Nathan der Weise",
+  "originalsprache": "de",
+  "erscheinungsjahr": null,
+  "gutenberg_id": "9186",
+  "quell_uebersetzer": "",
+  "quell_uebersetzer_todesjahr": null,
+  "thema_codes": [],
+  "bisac_codes": [],
+  "genre_eigen": "",
+  "ton": "",
+  "schauplatz": "",
+  "essenz": "",
+  "leseprobe_zitat": "",
+  "inhaltshinweise": [],
+  "sicherheit": "",
+  "bedeutung_werk": "",
+  "fassungen": [],
+  "quelle": "gutenberg",
+  "quellsprache": "de",
+  "textquelle": {
+    "art": "gutenberg",
+    "quelle": "https://www.gutenberg.org/cache/epub/9186/pg9186.txt"
+  }
+}

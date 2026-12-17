@@ -1,0 +1,30 @@
+{
+  "book_slug": "die-wahlverwandtschaften",
+  "author_slug": "goethe-jwv",
+  "author_wikidata_id": "",
+  "work_wikidata_id": "",
+  "publisher": "<eigenes-label>",
+  "titel_original": "Die Wahlverwandtschaften",
+  "originalsprache": "de",
+  "erscheinungsjahr": null,
+  "gutenberg_id": "2403",
+  "quell_uebersetzer": "",
+  "quell_uebersetzer_todesjahr": null,
+  "thema_codes": [],
+  "bisac_codes": [],
+  "genre_eigen": "",
+  "ton": "",
+  "schauplatz": "",
+  "essenz": "",
+  "leseprobe_zitat": "",
+  "inhaltshinweise": [],
+  "sicherheit": "",
+  "bedeutung_werk": "",
+  "fassungen": [],
+  "quelle": "gutenberg",
+  "quellsprache": "de",
+  "textquelle": {
+    "art": "gutenberg",
+    "quelle": "https://www.gutenberg.org/cache/epub/2403/pg2403.txt"
+  }
+}

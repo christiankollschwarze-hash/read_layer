@@ -1289,7 +1289,14 @@ def _m120_daten(book_id):
         vorschlag = {"kapitel": [{"titel": t, "absaetze": len(p), "woerter": S._woerter(p)} for t, p in vk],
                      "positionen": S.positionen(tk["bloecke"], vk)}
     hand = (tk or {}).get("hand")
-    return {"fassung": fassung, "fassung_aus_115": "fassung" not in b.abgeleitet, "fehler": fehler,
+    sk = (tk or {}).get("struktur")                     # Struktur-Schritt (16.12.2026)
+    ske = (sk or {}).get("ergebnis") or {}
+    struktur_ki = ({"ok": sk.get("ok"), "pruefung": sk.get("pruefung") or [], "wann": sk.get("wann"),
+                    "sammelband": ske.get("sammelband"), "verzeichnis": ske.get("verzeichnis_block") is not None,
+                    "durchnummeriert": bool(ske.get("durchnummerieren")),
+                    "unterteile": [u.get("titel") for u in ske.get("unterteile") or []][:20],
+                    "hinweise": (ske.get("hinweise") or [])[:8]} if sk else None)
+    return {"fassung": fassung, "struktur_ki": struktur_ki, "fassung_aus_115": "fassung" not in b.abgeleitet, "fehler": fehler,
             "quelle_art": "text" if tk else "epub", "struktur": struktur, "vorschlag": vorschlag,
             "gruppen": gruppen, "bloecke_n": len(tk["bloecke"]) if tk else None,
             "hand": ({k: hand.get(k) for k in ("wer", "wann", "grund")} if hand else None),
@@ -1503,6 +1510,8 @@ def _m120_argv(book_id, e, wer):
         argv += [f"--kapitel-datei={pf}", f"--grund={grund}"]
     if e.get("kapitel_auto"):
         argv.append("--kapitel-auto")
+    if e.get("struktur_neu"):
+        argv.append("--struktur-neu")
     if e.get("probe") not in (None, ""):               # Stufenvergleich an einem Kapitel (28.11.2026)
         from pipeline import s120_modernisierung as S_
         argv.append(f"--probe={int(e['probe'])}")

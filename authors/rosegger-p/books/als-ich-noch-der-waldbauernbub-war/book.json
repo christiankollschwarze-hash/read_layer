@@ -1,0 +1,30 @@
+{
+  "book_slug": "als-ich-noch-der-waldbauernbub-war",
+  "author_slug": "rosegger-p",
+  "author_wikidata_id": "",
+  "work_wikidata_id": "",
+  "publisher": "<eigenes-label>",
+  "titel_original": "Als ich noch der Waldbauernbub war",
+  "originalsprache": "de",
+  "erscheinungsjahr": null,
+  "gutenberg_id": "79665",
+  "quell_uebersetzer": "",
+  "quell_uebersetzer_todesjahr": null,
+  "thema_codes": [],
+  "bisac_codes": [],
+  "genre_eigen": "",
+  "ton": "",
+  "schauplatz": "",
+  "essenz": "",
+  "leseprobe_zitat": "",
+  "inhaltshinweise": [],
+  "sicherheit": "",
+  "bedeutung_werk": "",
+  "fassungen": [],
+  "quelle": "gutenberg",
+  "quellsprache": "de",
+  "textquelle": {
+    "art": "gutenberg",
+    "quelle": "https://www.gutenberg.org/cache/epub/79665/pg79665.txt"
+  }
+}

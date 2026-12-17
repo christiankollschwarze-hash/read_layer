@@ -1,0 +1,30 @@
+{
+  "book_slug": "wilhelm-meisters-lehrjahre",
+  "author_slug": "goethe-jwv",
+  "author_wikidata_id": "",
+  "work_wikidata_id": "",
+  "publisher": "<eigenes-label>",
+  "titel_original": "Wilhelm Meisters Lehrjahre",
+  "originalsprache": "de",
+  "erscheinungsjahr": null,
+  "gutenberg_id": "2335",
+  "quell_uebersetzer": "",
+  "quell_uebersetzer_todesjahr": null,
+  "thema_codes": [],
+  "bisac_codes": [],
+  "genre_eigen": "",
+  "ton": "",
+  "schauplatz": "",
+  "essenz": "",
+  "leseprobe_zitat": "",
+  "inhaltshinweise": [],
+  "sicherheit": "",
+  "bedeutung_werk": "",
+  "fassungen": [],
+  "quelle": "gutenberg",
+  "quellsprache": "de",
+  "textquelle": {
+    "art": "gutenberg",
+    "quelle": "https://www.gutenberg.org/cache/epub/2335/pg2335.txt"
+  }
+}

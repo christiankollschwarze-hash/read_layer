@@ -8,3 +8,4 @@
 {"zeit": "2026-11-29T14:15:00+00:00", "stage": null, "zweck": "tts", "anbieter": "gemini", "sitz": "USA (Google)", "endpunkt": "generativelanguage.googleapis.com", "region": "US", "eu": false, "modell": "gemini-3.8-flash-tts", "zeichen": 36}
 {"zeit": "2026-12-13T20:53:33+01:00", "stage": null, "zweck": "auslieferung", "anbieter": "gcs", "sitz": "USA (Google Cloud Storage)", "endpunkt": "storage.googleapis.com", "region": "US", "eu": false, "modell": "readlayer-taella-content"}
 {"zeit": "2026-12-14T11:23:25+01:00", "stage": null, "zweck": "auslieferung", "anbieter": "gcs", "sitz": "USA (Google Cloud Storage)", "endpunkt": "storage.googleapis.com", "region": "US", "eu": false, "modell": "readlayer-taella-content"}
+{"zeit": "2026-12-16T13:30:55+00:00", "stage": null, "zweck": "struktur", "anbieter": "openrouter", "sitz": "USA (OpenRouter)", "endpunkt": "openrouter.ai", "region": "US", "eu": false, "modell": "or/moonshotai/kimi-k3.1-pro", "zeichen": 14988}

@@ -336,15 +336,16 @@ class Daten:
         self.text = self.d330 or w("200_tagging") or {}
         self.d340 = w("340_wortalignment") or {}
         self.d400 = w("400_regie") or {}
-        self.d535 = w("535_wortbruecke") or {}
+        from pipeline import endfassung as EF            # Altkette oder neue Stage 500 (16.12.2026)
+        self.EF = EF
+        self.d535 = EF.wortbruecke(werk, b) or {}
         self.d600 = w("600_klappentext") or {}
         self.d420 = w("420_sprecher") or {}
         self.casting = _json(os.path.join(config.work_dir(werk), "casting.json")) or {}
         self.d530 = {}
         for lg in b.sprachen:
             for spur in AUDIO:
-                n = f"530_wortzeiten_{lg}{'_hoerspiel' if spur == 'hoerspiel' else ''}"     # = s530.pfad
-                self.d530[(lg, spur)] = ((_json(config.work_path(werk, n)) or {}).get("tags")) or {}
+                self.d530[(lg, spur)] = EF.wortzeiten(werk, b, lg, spur) or {}
         self.m520 = {}
 
     @property
@@ -357,9 +358,7 @@ class Daten:
 
     def manifest520(self, lg):
         if lg not in self.m520:
-            p = config.work_path(self.werk, f"520_pruefung_{lg}")
-            self.m520[lg] = manifest.Manifest(self.werk, f"520_pruefung_{lg}", stage="520") if os.path.exists(p) \
-                else None
+            self.m520[lg] = self.EF.manifest_end(self.werk, self.b, lg)
         return self.m520[lg]
 
     def pause(self, tid, lg):
@@ -576,7 +575,7 @@ def paket(D, lg, inhalte, werk_id, bitrate, titel, autor):
     if hb and not D.d400:
         P.befunde.append(("regie", "400_regie.json fehlt (Audio bestellt)", "400"))
     if hb and m520 is None:
-        P.befunde.append(("endfassung", f"520_pruefung_{lg}.json fehlt", "520"))
+        P.befunde.append(("endfassung", f"{D.EF.manifest_name(D.b, lg)}.json fehlt", D.EF.stage(D.b)))
     for tid in soll_audio:
         k = f"hoerbuch/{tid}"
         e = m520.get(k) if m520 else None
@@ -674,16 +673,16 @@ def paket(D, lg, inhalte, werk_id, bitrate, titel, autor):
                           "310" if lg != src else "200"))
     if fehlt_audio:
         P.befunde.append(("audio", f"Hoerbuch {lg}: {len(fehlt_audio)}/{len(soll_audio)} ohne aktuelle Endfassung "
-                                   f"(z. B. {', '.join(fehlt_audio[:3])})", "520"))
+                                   f"(z. B. {', '.join(fehlt_audio[:3])})", D.EF.stage(D.b)))
     if fehlt_hs:
         P.befunde.append(("audio_hoerspiel", f"Hoerspiel {lg}: {len(fehlt_hs)} ohne aktuelle Endfassung "
-                                             f"(z. B. {', '.join(fehlt_hs[:3])})", "520"))
+                                             f"(z. B. {', '.join(fehlt_hs[:3])})", D.EF.stage(D.b)))
     if fehlt_wt:
         P.befunde.append(("wortzeiten", f"Wortzeiten {lg}: {len(fehlt_wt)}/{len(audio_rel)} Saetze ohne Zeiten "
-                                        f"(z. B. {', '.join(fehlt_wt[:3])})", "530"))
+                                        f"(z. B. {', '.join(fehlt_wt[:3])})", D.EF.wz_stage(D.b)))
     if fehlt_wths:
         P.befunde.append(("wortzeiten_hoerspiel", f"Wortzeiten Hoerspiel {lg}: {len(fehlt_wths)} ohne Zeiten "
-                                                  f"(z. B. {', '.join(fehlt_wths[:3])})", "530"))
+                                                  f"(z. B. {', '.join(fehlt_wths[:3])})", D.EF.wz_stage(D.b)))
     if lg == src and ziele and not any(f"align_{z}" in n for n in saetze for z in ziele):
         P.befunde.append(("anker", f"keine Anker align_{'/'.join(ziele)} im Manifest {lg}", "340"))
 

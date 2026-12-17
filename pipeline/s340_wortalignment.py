@@ -918,8 +918,8 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
                     n_mock += 1
                 h = satz_hash(q, zt)
                 e = altck.get(t)
-                if e and e.get("h") == h and t not in neu_lg:
-                    res[t] = e
+                if e and e.get("h") == h and t not in neu_lg and e.get("a") is not None:
+                    res[t] = e                   # Satz ohne Ergebnis (a None) nicht uebernehmen -> neu (16.12.2026)
                     continue
                 a = (alt or {}).get(t)
                 if a and a[0] == zt and t not in neu_lg and \

@@ -234,12 +234,15 @@ class Pruefer:
         return self.pruefe(("520", lg, spur), self._end520, lg, spur)
 
     def _end520(self, lg, spur):
-        a = self._art("520", f"endfassung_{spur}_{lg}", datei=f"work/520_pruefung_{lg}.json")
-        if not os.path.exists(config.work_path(self.werk, f"520_pruefung_{lg}")):
-            a["befunde"].append(f"520_pruefung_{lg}.json fehlt")
+        from pipeline import endfassung as EF            # Altkette 520 oder neue Stage 500 (16.12.2026)
+        st_, mn = EF.stage(self.b), EF.manifest_name(self.b, lg)
+        a = self._art(st_, f"endfassung_{spur}_{lg}", scope=f"{lg}:{spur}" if EF.neu(self.b) else None,
+                      datei=f"work/{mn}.json")
+        if not os.path.exists(config.work_path(self.werk, mn)):
+            a["befunde"].append(f"{mn}.json fehlt")
             return self._gate(a)
         try:
-            m = manifest.Manifest(self.werk, f"520_pruefung_{lg}", stage="520")
+            m = EF.manifest_end(self.werk, self.b, lg)
         except RuntimeError as e:
             a["befunde"].append(str(e))
             return self._gate(a)
@@ -272,7 +275,8 @@ class Pruefer:
             a["befunde"].append(f"Mock-Audio {len(mocks)} (z. B. {mocks[0]})")
             a["ruecksprung"] = "500"
         a["hash"] = manifest.hash_obj(hs)
-        nach = [("400", None), ("500", None)] + ([("510", None)] if spur == "hoerspiel" else [])
+        nach = [("400", None)] + (EF.vorgaenger(self.b, lg, spur) if EF.neu(self.b) else
+                                  [("500", None)] + ([("510", None)] if spur == "hoerspiel" else []))
         return self._gate(a, nach)
 
     def teppich(self, lg):
@@ -299,34 +303,38 @@ class Pruefer:
                     break
         a["hash"] = manifest.hash_obj({"s": [(s["id"], s["clip"], s["an"]) for s in (doc or {}).get("szenen") or []],
                                        "m": {k: v.get("datei_hash") for k, v in kap.items()}})
-        return self._gate(a, [("520", None)])
+        from pipeline import endfassung as EF
+        return self._gate(a, EF.vorgaenger(self.b, lg))
 
     def wortzeiten(self, lg, spur):
-        a = self._art("530", f"wortzeiten_{spur}_{lg}")
+        from pipeline import endfassung as EF            # 530 oder neue Stage 500 (16.12.2026)
+        a = self._art(EF.wz_stage(self.b), f"wortzeiten_{spur}_{lg}", scope=f"{lg}:{spur}" if EF.neu(self.b) else None)
         from pipeline import s530_wortzeiten as s530
-        p = s530.pfad(self.werk, lg, spur)
+        p = config.work_path(self.werk, EF.manifest_name(self.b, lg)) if EF.neu(self.b) else s530.pfad(self.werk, lg, spur)
         a["datei"] = self._rel(p)
-        d = _json(p)
-        if not d or not d.get("tags"):
+        tags = EF.wortzeiten(self.werk, self.b, lg, spur)
+        if not tags:
             a["befunde"].append(f"Wortzeiten {spur} {lg} fehlen")
+        a["hash"] = manifest.hash_obj(tags)
+        if EF.neu(self.b):                               # Frische: gleiches Manifest wie die Endfassung, Gate 500 je Teil
+            return self._gate(a, [("340", None)])
         h = self.pruefe(("530",), self._hash530)
-        a["hash"] = manifest.hash_obj((d or {}).get("tags"))
         if h is None:
-            a["befunde"].append("Wortzeiten 530 unvollstaendig")
+            a["befunde"].append(f"Wortzeiten {EF.wz_stage(self.b)} unvollstaendig")
         else:
             self._status_hash(a, h)
-        return self._gate(a, [("520", None), ("340", None)])
+        return self._gate(a, (EF.vorgaenger(self.b, lg, spur) if EF.neu(self.b) else [("520", None)]) + [("340", None)])
 
     def _hash530(self):
-        from pipeline import s530_wortzeiten as s530
+        from pipeline import s530_wortzeiten as s530, endfassung as EF
         aus = {}
         for lg, spuren in s530._spuren(self.b).items():
             for spur in spuren:
-                d = _json(s530.pfad(self.werk, lg, spur))
-                if d is None:
+                t = EF.wortzeiten(self.werk, self.b, lg, spur)
+                if t is None:
                     return None
-                aus[f"{lg}/{spur}"] = d.get("tags")
-        br = self._lade("535_wortbruecke")
+                aus[f"{lg}/{spur}"] = t
+        br = EF.wortbruecke(self.werk, self.b)
         if "340" in self.laeuft and br is not None:
             aus["535"] = {lg: x.get("tags") for lg, x in (br.get("je_ziel") or {}).items()}
         return manifest.hash_obj(aus)

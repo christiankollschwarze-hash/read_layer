@@ -469,6 +469,12 @@ def text_kapitel(werk):
             vorschlag, gliederung = r
             if len(ohne_struktur(ref_voll)) != len(ohne_struktur([t for t, _p in kap])):
                 kap = vorschlag                                     # Heuristik weicht ab -> entlang Verzeichnis
+    from pipeline import s120_struktur                      # Struktur-Schritt (16.12.2026)
+    struktur = s120_struktur.lesen(werk, th)
+    if struktur and struktur.get("ok"):
+        skap, sref = s120_struktur.kapitel(bl, struktur, _block_absatz)
+        if skap:
+            kap, herkunft, vorschlag, gliederung, ref_voll = skap, "raw.txt (Struktur)", None, [], sref
     gruppen = list(gliederung) or [t for t in (ref_voll or []) if ist_gruppe(t)]
     hand = kapitel_hand_lesen(werk)
     hand_veraltet = bool(hand) and hand.get("text_hash") != th
@@ -478,7 +484,8 @@ def text_kapitel(werk):
         gruppen = list(hand.get("gruppen") or gruppen)
     ref = [t for t in ref_voll if t not in gruppen] if ref_voll else None
     return {"kap": kap, "ref": ref, "ref_voll": ref_voll, "herkunft": herkunft, "bloecke": bl, "gruppen": gruppen,
-            "vorschlag": vorschlag, "hand": hand, "hand_veraltet": hand_veraltet, "text_hash": th}
+            "vorschlag": vorschlag, "hand": hand, "hand_veraltet": hand_veraltet, "text_hash": th,
+            "struktur": struktur}
 
 
 def kapitel_hand_setzen(werk, pos, gruppen, wer, grund):
@@ -571,6 +578,29 @@ def titel_treffer(kap, ref):
     return hit / len(kap)
 
 
+def struktur_vorlauf(werk, b, wer=None, neu=False):
+    """Struktur-Schritt (16.12.2026): LLM nur, wenn die Kapitelerkennung nicht traegt (kein Verzeichnis oder
+    Abweichung), nichts bestaetigt/von Hand gesetzt ist und noch keine Kapitel modernisiert sind. Cache je Text-Hash.
+    neu=True erzwingt einen neuen Lauf. -> Ergebnis-dict oder None (kein Lauf)."""
+    from pipeline import s120_struktur
+    tk = text_kapitel(werk)
+    if tk["hand"] and not tk["hand_veraltet"] and not neu:
+        return None
+    if not neu:
+        if tk.get("struktur") is not None or kapitel_bestaetigt(werk, tk["kap"]):
+            return None
+        ref = tk["ref"]
+        if ref and len(ohne_struktur(ref)) == len(ohne_struktur([t for t, _p in tk["kap"]])) \
+                and titel_treffer(tk["kap"], ref) >= TITEL_TREFFER_MIN:
+            return None
+        d = mod_dir(werk)
+        if os.path.isdir(d) and any(re.fullmatch(r"chapter-\d+\.json", f) for f in os.listdir(d)):
+            return None
+    roh = b.roh or {}
+    return s120_struktur.ermitteln(werk, tk["bloecke"], tk["text_hash"], roh.get("titel_original"),
+                                   roh.get("autor_name"), b.quellsprache, wer)
+
+
 def kapitel_gate(g, werk, kap, ref, herkunft):
     """Prueft Kapitelstruktur (ohne LLM). -> True, wenn ohne Mensch weiter."""
     g.metrik("kapitel", len(kap))
@@ -578,7 +608,7 @@ def kapitel_gate(g, werk, kap, ref, herkunft):
     g.metrik("kapitel_herkunft", herkunft)
     g.metrik("kapitel_liste", [f"{i}. {t} ({_woerter(p)} W.)" for i, (t, p) in enumerate(kap, 1)][:60])
     g.pflicht("kapitel_vorhanden", len(kap) >= 1 and _woerter([x for _t, p in kap for x in p]) > 0,
-              wert=len(kap), ruecksprung="100" if herkunft == "raw.txt" else "150", text="Kapitel erkannt")
+              wert=len(kap), ruecksprung="100" if herkunft.startswith("raw.txt") else "150", text="Kapitel erkannt")
     kurz = [i for i, (_t, p) in enumerate(kap, 1) if _woerter(p) < KURZ_WOERTER]
     g.hinweis("kurze_kapitel", not kurz, wert=kurz[:20],
               text=f"{len(kurz)} Kapitel < {KURZ_WOERTER} Woerter" if kurz else "keine kurzen Kapitel")
@@ -982,12 +1012,12 @@ def abk_schritt(g, werk, b, kap, wer, abk, fassung):
 
 def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None, kapitel=None,
         absatz=None, absatz_text=None, kapitel_ok=False, force=False, fremd=None, abk=None, grund=None,
-        kapitel_hand=None, kapitel_auto=False, probe=None, probe_stufen=None, quelle=None):
+        kapitel_hand=None, kapitel_auto=False, probe=None, probe_stufen=None, quelle=None, struktur_neu=False):
     """Gate 120. Rueckgabe auto | mensch | stopp.
     fremd = {entscheidung [ID=E], text [ID=T], annehmen [ID|alle], neu [ID], regler {schwelle, min_woerter, vorgabe}}"""
     wer = s080_mandant.nutzer(wer)
     regler = any([staerke, modell, temperatur is not None, stueck, kapitel, absatz, absatz_text, kapitel_ok, force,
-                  kapitel_hand, kapitel_auto, probe is not None, quelle,
+                  kapitel_hand, kapitel_auto, probe is not None, quelle, struktur_neu,
                   any((fremd or {}).values()), any(v is not None and v != [] for v in (abk or {}).values())])
     if regler:
         s080_mandant.darf(werk, "bestellen", wer)
@@ -1014,6 +1044,14 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         else:
             kapitel_hand_setzen(werk, kapitel_hand.get("kapitel") or [], kapitel_hand.get("gruppen"), wer,
                                 grund or kapitel_hand.get("grund") or "Kapitelgrenzen von Hand")
+    from pipeline import s090_eingang as _eing
+    if _eing.eingangsart(b.roh)[0] in bestellung.TEXT_EINGANG and config.RUN_MODE == "live" and quelle is None:
+        try:
+            st_ = struktur_vorlauf(werk, b, wer, neu=struktur_neu)
+            if st_ is not None:
+                g.metrik("struktur_lauf", {"ok": st_.get("ok"), "kandidaten": st_.get("kandidaten")})
+        except Exception as e:                           # Struktur ist Vorschlag; Ausfall -> heutige Erkennung
+            g.hinweis("struktur", False, text=f"Struktur-Schritt fehlgeschlagen ({type(e).__name__}: {e})")
     try:
         kap, ref, herkunft = original_kapitel(werk, b)
     except (FileNotFoundError, RuntimeError) as e:
@@ -1025,10 +1063,23 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
         print(g.bericht())
         return e2
 
+    if herkunft.startswith("raw.txt"):
+        from pipeline import s120_struktur
+        _st = s120_struktur.lesen(werk, (text_kapitel(werk) or {}).get("text_hash"))
+        if _st:
+            _e = _st.get("ergebnis") or {}
+            g.metrik("struktur", {"ok": _st.get("ok"), "sammelband": _e.get("sammelband"),
+                                  "verzeichnis_block": _e.get("verzeichnis_block"),
+                                  "durchnummerieren": _e.get("durchnummerieren"),
+                                  "unterteile": [u.get("titel") for u in _e.get("unterteile") or []][:20],
+                                  "hinweise": (_e.get("hinweise") or [])[:8]})
+            g.hinweis("struktur_pruefung", bool(_st.get("ok")),
+                      text="Struktur-Vorschlag stimmig" if _st.get("ok") else
+                      "Struktur-Vorschlag verworfen: " + "; ".join(_st.get("pruefung") or [])[:300])
     if kapitel_ok:
         kapitel_bestaetigen(werk, kap, wer)
     hd = kapitel_hand_lesen(werk)
-    if hd and herkunft == "raw.txt":
+    if hd and herkunft.startswith("raw.txt") and "Hand" not in herkunft:
         g.hinweis("kapitel_hand_veraltet", False,
                   text="Kapitelgrenzen von Hand passen nicht mehr zum Text (raw.txt geaendert) -> automatische Erkennung")
     if not kapitel_gate(g, werk, kap, ref, herkunft):
@@ -1051,7 +1102,7 @@ def run(werk, wer=None, staerke=None, modell=None, temperatur=None, stueck=None,
 
     # Nur Kapitel-Aktion (bestaetigen / Grenzen von Hand / automatisch, 28.11.2026): kein LLM-Lauf nebenbei.
     # Fehlen modernisierte Kapitel, haelt 120 hier an; die Modernisierung startet der Mensch eigens (Kosten).
-    nur_kapitel = (kapitel_ok or kapitel_hand is not None or kapitel_auto) and not any(
+    nur_kapitel = (kapitel_ok or kapitel_hand is not None or kapitel_auto or struktur_neu) and not any(
         [staerke, modell, temperatur is not None, stueck, kapitel, absatz, absatz_text, force,
          any((fremd or {}).values()), any(v is not None and v != [] for v in (abk or {}).values())])
     if nur_kapitel and fassung == "modernisiert":
@@ -1236,6 +1287,7 @@ def main(argv=None):
     ap.add_argument("--kapitel-datei", help='JSON {"kapitel": [{titel, kopf, ab, bis}], "gruppen": [...]} '
                                             '(Kapitelgrenzen von Hand, Monitor 120; Bloecke wie text_kapitel)')
     ap.add_argument("--kapitel-auto", action="store_true", help="Kapitelgrenzen von Hand verwerfen (automatisch)")
+    ap.add_argument("--struktur-neu", action="store_true", help="Struktur-Schritt neu ausfuehren (LLM, Cent-Betrag)")
     ap.add_argument("--force", action="store_true", help="alle Kapitel neu")
     ap.add_argument("--quelle", choices=("neu",), help="fremd geaenderte raw_modernized.txt durch die Fassung aus 120 "
                                                        "ersetzen (alte wird gesichert; keine neue Modernisierung)")
@@ -1266,7 +1318,7 @@ def main(argv=None):
                 a.absatz_text, a.kapitel_ok, a.force, fremd,
                 {"entscheidung": a.abk, "werk": a.abk_werk,
                  "lesetext": None if a.abk_lesetext is None else a.abk_lesetext == "an"}, a.grund,
-                kh, a.kapitel_auto, a.probe, a.probe_stufe, a.quelle)
+                kh, a.kapitel_auto, a.probe, a.probe_stufe, a.quelle, a.struktur_neu)
     except ValueError as x:
         print(f"[120] Fehler: {x}")
         return 1

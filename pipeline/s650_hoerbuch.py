@@ -267,7 +267,10 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
                 continue
         g = gate.Gate(werk, STAGE, scope=lg, ruecksprung="650", wer=wer)
         g.metrik("profile", prof)
-        vor = [("520", None)] + ([("615", f"{lg}:quadrat")] if "extern" in prof else [])
+        from pipeline import kette as _kette              # neue Stage 500 (16.12.2026): Endfassung aus 500
+        neu500 = _kette.ist_neu(b.roh)
+        vor = ([("500", f"{lg}:hoerbuch")] if neu500 else [("520", None)]) + \
+              ([("615", f"{lg}:quadrat")] if "extern" in prof else [])
         if "extern" in prof:
             from pipeline import s550_klangteppich
             vor += [("550", lg)] if lg in s550_klangteppich.teppich_sprachen(b) else []
@@ -295,8 +298,9 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
         if not ansagen_an:
             units = [u for u in units if u["typ"] != "ansage"]
             g.hinweis("ansagen_aus", False, text="Ansagen aus (Regler)")
-        m5p = config.work_path(werk, f"520_pruefung_{lg}")
-        m5 = manifest.Manifest(werk, f"520_pruefung_{lg}", stage="520") if os.path.exists(m5p) else None
+        q5 = ("500_produktion", "500") if neu500 else ("520_pruefung", "520")
+        m5p = config.work_path(werk, f"{q5[0]}_{lg}")
+        m5 = manifest.Manifest(werk, f"{q5[0]}_{lg}", stage=q5[1]) if os.path.exists(m5p) else None
         quelle, fehlt, mocks = {}, [], []
         for u in units:
             k = f"hoerbuch/{u['id']}"
@@ -309,8 +313,8 @@ def run(werk, wer=None, nur=None, neu=False, freigeben=False, trocken=False, gru
             if mock.ist_datei(p):
                 mocks.append(u["id"])
         n = len(units)
-        g.pflicht("abdeckung", n and not fehlt, round(1 - len(fehlt) / n, 4) if n else 0.0, ruecksprung="520",
-                  text=f"Abdeckung {n - len(fehlt)}/{n} Saetze mit aktueller Endfassung 520"
+        g.pflicht("abdeckung", n and not fehlt, round(1 - len(fehlt) / n, 4) if n else 0.0, ruecksprung=q5[1],
+                  text=f"Abdeckung {n - len(fehlt)}/{n} Saetze mit aktueller Endfassung {q5[1]}"
                        + (f" – fehlt: {', '.join(fehlt[:5])}" if fehlt else ""))
         g.mock(len(mocks), mocks[:3], ruecksprung="500")
         grp = gruppen(units)

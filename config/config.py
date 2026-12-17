@@ -246,7 +246,7 @@ DEEPSEEK_MAX_OUT = 64000   # Obergrenze max_tokens fuer DeepSeek (17.10.2026: 16
 # Ausdrucks-/Regieanweisungen, Klangteppich-Planung) auf Gemini 3.8 Flash; Produktion (Tagging, Uebersetzung,
 # Pruefung, Alignment, Modernisierung) bleibt DeepSeek. EU-Modus: Regie-Aufgaben weichen auf REGIE_MODELL_EU aus.
 REGIE_MODELL = "gemini-3.8-flash"
-REGIE_AUFGABEN = ("profiler", "caster", "ssml")
+REGIE_AUFGABEN = ("profiler", "caster", "ssml", "struktur")
 REGIE_MODELL_EU = "lyc/moonshotai/kimi-k3.1-pro"   # CK 12.12.2026: Kimi bei Lyceum (Berlin, EU); vorher deepseek-flash ueber Mistral (Preview = Training erlaubt)
 FIGUREN_MODELL_EU = REGIE_MODELL_EU               # 210 Figurentabelle im EU-Modus
 REGIE_DENK_BUDGET = 4096                # Gemini-Denkbudget je Aufruf, wenn der Aufrufer keins setzt (kommt zu max_tokens dazu)
@@ -586,6 +586,7 @@ STIMMEN_DIR = os.path.join(BASE_DIR, "stimmen_archiv")
 # und Sprecherzuordnung (420) – 21 vs. 19 von 26 strittigen Faellen, 18 s statt 683 s, keine leeren Antworten.
 # Profil/Klappentext (profiler) und Audio-Regie (ssml) bleiben auf REGIE_MODELL (ungetestet).
 KIMI_REGIE = "or/moonshotai/kimi-k3.1-pro"
+MODELS["struktur"] = KIMI_REGIE                # 120 Struktur-Schritt: Titelei/Verzeichnis/Kapitel (16.12.2026, Probelauf Amok + Grimm)
 MODELS["caster"] = KIMI_REGIE                  # 410 Casting, 420 Sprecher, 430 Fish-Regie, 550 Klangteppich (vorher Gemini, 09.12.2026)
 FIGUREN_MODELL = KIMI_REGIE                    # 210 Figurentabelle ganzes Buch (pipeline/figuren.MODELL)
 OPENROUTER_MAX_OUT = 64000                     # Kimi-Figurentabelle schnitt bei 32k ab (Denk- + Ausgabetoken)
