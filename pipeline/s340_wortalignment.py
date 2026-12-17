@@ -34,6 +34,12 @@ Regler:       --modell, --batch, --kapitel N|alle, --satz ID (neu alignen), --an
               Tempo/Abbruch (13.11.2026): Kapitel parallel (ALIGN_PARALLEL; seit 22.11.2026 Standard config.SPUREN_STANDARD 12), Checkpoint je Kapitel
               sofort nach dem Alignment -> Abbruch kostet keinen zweiten Lauf; Nachlaeufe ebenfalls parallel.
               340_pruefung.json: zusaetzlich Befund "ohne_anker" (Inhaltswort ohne Anker), Pruefanker "p", Ketten.
+              --align-aus-330 an|aus (book.json align_aus_330, Standard aus, 17.12.2026): Saetze aus
+              work/330_alignment.json mit passendem Hash (Quelle + Ziel), gruener _ausgabe_pruefen und ohne
+              Satz-unresolved werden uebernommen (Eintrag q "330"); eigenen LLM-Lauf bekommen nur offene Saetze,
+              Ausfaelle, nicht bewertete Saetze (Umfang ausreisser), Saetze mit Handtext/Aenderung nach 330 und
+              Kapitel/Saetze, die ausdruecklich neu aligned werden. Handanker, Pruefaligner, Nachlauf, Gate unveraendert.
+              Checkpoint-Kontext mit "aus_330" (Umschalten = einmal neu). Log: uebernommen / neu angefragt / Hand.
 Aufruf:       python -m pipeline.s340_wortalignment <werk> [Regler] [--wer CK]
 Exit: 0 auto, 2 Stopp, 3 Mensch, 1 Fehler.
 
@@ -815,10 +821,11 @@ def _ausgabe_pruefen(align, q, z, src, lg):
 
 def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, anker_regler=None, pruefaligner=None,
         kette=None, ankerverlust=None, inhalt_min=None, unresolved_max=None, verschoben_max=None, doppelt_max=None,
-        nur_lang=None, uebernehmen=False, trocken=False):
+        nur_lang=None, uebernehmen=False, trocken=False, align_aus_330=None):
     wer = wer or "pipeline"
     werte = {"pruefaligner": pruefaligner, "kette": kette, "ankerverlust": ankerverlust, "inhalt_min": inhalt_min,
-             "unresolved_max": unresolved_max, "verschoben_max": verschoben_max, "doppelt_max": doppelt_max}
+             "unresolved_max": unresolved_max, "verschoben_max": verschoben_max, "doppelt_max": doppelt_max,
+             "aus_330": align_aus_330}
     if not trocken:                              # Regler je Werk (Monitor 340)
         fe = {f"align_{k}": v for k, v in werte.items() if v is not None}
         if fe:
@@ -841,8 +848,9 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
     unresolved_max = float(w_("unresolved_max", UNRESOLVED_MAX))
     verschoben_max = float(w_("verschoben_max", VERSCHOBEN_MAX))
     doppelt_max = float(w_("doppelt_max", DOPPELT_MAX))
+    aus330 = w_("aus_330", "aus") == "an"
     for k, v in (("zielsprachen", ziele), ("modell", modell_eff), ("batch", batch), ("pruefaligner", pa),
-                 ("kette", kette), ("ankerverlust", ankerverlust)):
+                 ("kette", kette), ("ankerverlust", ankerverlust), ("align_aus_330", "an" if aus330 else "aus")):
         g.metrik(k, v)
 
     ip = config.work_path(werk, "330_rueckuebersetzung")
@@ -885,11 +893,16 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
     neu_ids = set(saetze_neu or [])
     ck = manifest.Checkpoint(werk, STAGE)
     zz = {"llm": 0, "neu_aligned": 0, "nachgefordert": 0, "unresolved_repariert": 0, "verschoben_versucht": 0,
-          "verschoben_uebernommen": 0, "pruefaligner_saetze": 0, "pruefaligner_wiederholt": 0, "manuell": 0, "altbestand": 0}
+          "verschoben_uebernommen": 0, "pruefaligner_saetze": 0, "pruefaligner_wiederholt": 0, "manuell": 0, "altbestand": 0,
+          "aus_330": 0, "aus_330_ausfall": 0}
     pruef, je_sprache, ck_soll = {}, {}, []
     n_mock = 0
     erste = ziele[0]
     zl = threading.Lock()
+    a330_alle = {}
+    if aus330:                                       # Uebergabe aus 330 (align_aus_330, 17.12.2026)
+        from pipeline import s330_rueckuebersetzung as s330
+        a330_alle = s330.alignment_lesen(werk)
 
     def _zaehl(k, n=1):
         with zl:
@@ -903,7 +916,9 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
         if trocken and alt is None:
             g.pflicht(f"bestand_{lg}", False, text=f"{lg}: 340_wortalignment.json fehlt (Probe ohne LLM)")
             continue
-        kontext = manifest.hash_obj([PROMPT_V, src, lg, modell_eff])
+        kontext = manifest.hash_obj([PROMPT_V, src, lg, modell_eff] + (["aus_330"] if aus330 else []))
+        a330 = a330_alle.get(lg) or {}
+        n330 = {"uebernommen": 0, "offen": 0, "ausfall": 0, "ohne": 0, "checkpoint": 0}
         res_lg = {}                      # cid -> {tid: eintrag}
         arbeit = []                      # (cid, res, offen)
         for cid, liste in kap.items():
@@ -920,7 +935,22 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
                 e = altck.get(t)
                 if e and e.get("h") == h and t not in neu_lg and e.get("a") is not None:
                     res[t] = e                   # Satz ohne Ergebnis (a None) nicht uebernehmen -> neu (16.12.2026)
+                    n330["checkpoint"] += 1
                     continue
+                if aus330 and not frisch and t not in neu_lg:   # Kapitel/Satz neu = eigener Lauf, nicht 330
+                    x = a330.get(t)
+                    if not x or x.get("h") != h:
+                        n330["ohne"] += 1        # nicht bewertet, Handtext oder Satz nach 330 geaendert
+                    elif not isinstance(x.get("a"), dict):
+                        n330["offen"] += 1
+                    else:
+                        al = resolve_alignment(q, zt, x["a"], src, lg)
+                        if _ausgabe_pruefen(normieren(json.loads(json.dumps(al)), q, zt, src, lg), q, zt, src, lg) \
+                                == (True, 0) and not _satz_unresolved(al):
+                            res[t] = {"h": h, "a": al, "v": 1, "vv": 0, "q": "330"}
+                            n330["uebernommen"] += 1
+                            continue
+                        n330["ausfall"] += 1
                 a = (alt or {}).get(t)
                 if a and a[0] == zt and t not in neu_lg and \
                         _ausgabe_pruefen(normieren(json.loads(json.dumps(a[1])), q, zt, src, lg), q, zt, src, lg) == (True, 0):
@@ -931,6 +961,16 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
             res_lg[cid] = res
             if offen and not trocken:
                 arbeit.append((cid, res, offen))
+        if aus330:
+            n_neu = sum(len(o) for _c, _r, o in arbeit)
+            n_hand = sum(1 for liste in kap.values() for t, q, zt in liste
+                         if ((korr.get(lg) or {}).get(t) or {}).get("h") == satz_hash(q, zt)
+                         and ((korr.get(lg) or {}).get(t) or {}).get("anker"))
+            _zaehl("aus_330", n330["uebernommen"])
+            _zaehl("aus_330_ausfall", n330["ausfall"])
+            print(f"[340] {lg}: aus 330 uebernommen {n330['uebernommen']} · neu angefragt {n_neu} "
+                  f"(offen {n330['offen']}, Ausfall {n330['ausfall']}, ohne 330 {n330['ohne']}) · "
+                  f"Checkpoint {n330['checkpoint']} · Hand {n_hand}")
 
         def _kapitel(job):
             """Ein Kapitel alignen (+ 1x Nachforderung), danach sofort Checkpoint (Abbruch kostet nichts doppelt)."""
@@ -1057,6 +1097,7 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
         # Ergebnis + Metriken je Sprache
         kk = korr.get(lg) or {}
         n_s = n_w = n_inh = n_inh_a = n_unres = n_versch = n_dopp = n_fehlt = n_spanf = n_abd = n_ohne_p = 0
+        n_q330 = 0
         pruef[lg] = []
         for cid, liste in kap.items():
             for t, q, zt in liste:
@@ -1090,6 +1131,7 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
                 n_versch += len(vs)
                 n_dopp += len(dp)
                 n_ohne_p += 1 if e.get("p") is None else 0
+                n_q330 += 1 if e.get("q") == "330" else 0
                 ent = data["content"][t]
                 ent[f"align_{lg}"] = al
                 ent.setdefault("align_h", {})[lg] = h
@@ -1121,7 +1163,8 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
         a_vs = round(n_versch / n_w, 4) if n_w else 0.0
         a_dp = round(n_dopp / n_w, 4) if n_w else 0.0
         je_sprache[lg] = {"saetze": n_s, "woerter": n_w, "inhalt_mit_anker": a_inh, "unresolved": a_ur,
-                          "verschoben": a_vs, "doppelt": a_dp, "fehlt": n_fehlt, "ohne_pruefung": n_ohne_p}
+                          "verschoben": a_vs, "doppelt": a_dp, "fehlt": n_fehlt, "ohne_pruefung": n_ohne_p,
+                          "aus_330": n_q330, "eigener_lauf": n_s - n_fehlt - n_q330}
         bsp = lambda b_: [x["id"] for x in pruef[lg] if b_ in x["befund"]][:6]
         g.pruefe(f"abdeckung_{lg}", n_fehlt == 0 and n_abd == 0, wert=n_fehlt + n_abd, schwelle="= 0",
                  bei_fehler="stopp", text=f"{lg}: Abdeckung – {n_fehlt} Saetze ohne Alignment, {n_abd} mit falscher Wortzahl"
@@ -1154,6 +1197,7 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
         g.metrik(k_, v)
     g.metrik("je_sprache", je_sprache)
     meta["wortalignment"] = {"modell": modell_eff, "prompt_v": PROMPT_V, "batch": batch, "pruefaligner": pa,
+                             "align_aus_330": "an" if aus330 else "aus",
                              "kette": kette, "zielsprachen": ziele, "je_sprache": je_sprache,
                              "geprueft": manifest.jetzt()}
     ids = [t for t, e in (data.get("content") or {}).items() if isinstance(e, dict)]
@@ -1188,6 +1232,8 @@ def main(argv=None):
     ap.add_argument("--lang", help="nur diese Zielsprache")
     ap.add_argument("--uebernehmen", action="store_true")
     ap.add_argument("--trocken", action="store_true")
+    ap.add_argument("--align-aus-330", choices=["an", "aus"],
+                    help="Alignment aus der 330-Bewertung uebernehmen (je Werk gespeichert, Standard aus)")
     a = ap.parse_args(argv)
     kap = ["alle"] if a.kapitel and "alle" in a.kapitel else a.kapitel
     try:
@@ -1195,7 +1241,8 @@ def main(argv=None):
             from pipeline import s080_mandant
             s080_mandant.darf(a.werk, "entscheiden", a.wer or "pipeline")
         g = run(a.werk, a.wer, a.modell, a.batch, kap, a.satz, a.anker, a.pruefaligner, a.kette, a.ankerverlust,
-                a.inhalt_min, a.unresolved_max, a.verschoben_max, a.doppelt_max, a.lang, a.uebernehmen, a.trocken)
+                a.inhalt_min, a.unresolved_max, a.verschoben_max, a.doppelt_max, a.lang, a.uebernehmen, a.trocken,
+                a.align_aus_330)
     except gate.GateHalt as e:
         print(e)
         return e.exit_code
