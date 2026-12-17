@@ -1,5 +1,12 @@
 # PROJEKTSTAND — Read Layer
 
+## 330/340: Wort-Alignment in der Bewertung (17.12.2026, CK: Startprompt „Umbau 330“)
+
+- **Auftrag:** Die Bewertung in 330 liefert je Satz die Wortpaare mit, 340 übernimmt sie und fragt nur den Rest an. `claude/PROMPT_alignment_in_330.md` gibt es im Repo nicht; gebaut nach dem Startprompt. Sicherungs-Commit `6665830`.
+- **Bestand 330 (Schritt 1):** je Kapitel × Zielsprache (Spuren parallel), offene Sätze in Paketen zu 25 (`BACKTRANS_BATCH_SIZE`): (1) Rückübersetzung Ziel → Quelle (Rolle translator/backtranslator, Antwort `{id: text}`), (2) Bewertung Original gegen Rückübersetzung (Rolle validator, Antwort `{id: score}`). Sätze ohne Score 1× neu. (3) Reparatur: Score < Schwelle (90) → 1× Neuübersetzung wie 310 (Einzelsatz mit Nachbarn, Hinweis), (4) Neubewertung (Rück + Bewertung); bessere Fassung bleibt. Checkpoint `work/ckpt/330/<kap>__<lg>.json` erst nach dem ganzen Kapitel (Hash Quelle+Ziel je Satz, Kontext = Prompt-Version + Modelle). Ausgaben: `330_rueckuebersetzung.json` (Zieltexte nach Reparatur + `meta.quality_report`), `330_pruefung.json` (flag/repariert/nicht_bewertbar).
+- **Bestand 340 (LLM-Format):** Prompt `_build_prompt` mit nummerierten Quellwörtern (`[i]wort`, \S+-Token) und festem Zielsatz; Antwort `{"<id>": {"0": "<Fragment>"|null, "1": …}}`. `resolve_alignment(q, z, {index: fragment})` → Wortliste mit Spans, `normieren` verteilt Doppelwörter, `_ausgabe_pruefen` prüft Wortzahl und Spans. Pakete 20 Sätze, Nachforderung bei fehlender Antwort oder ≥ 2 unresolved (Pakete 10), danach Prüfaligner, Nachlauf verschoben/doppelt, Handanker aus `340_korrekturen.json`.
+- **Amok 16.12. (Ausgangswerte):** 2.789 Sätze in 5 Kapiteln, 69.044 Quellwörter (im Mittel 25, höchstens 447 je Satz). 330: 418 Flags, 124 repariert, Schnitt 93,2; 1.107 Übersetzer- + 565 Bewertungsaufrufe, 0,28 $ in 5 min. 340: 196 Aufrufe, 832.000 Token rein, 699.000 Token raus, 0,53 $ + 0,01 $ Prüfaligner in 9 min. Die Ausgabe von 340 (rund 10 Token je Quellwort) ist der Kostentreiber; sie fällt künftig in 330 an.
+
 ## Sprechtext: englisches „I" nicht mehr als Königsnummer (14.12.2026)
 
 - **Regel korrigiert** (`pipeline/sprechtext.py`, `_r_herrscher`, `REGELN_V` 6). „I" gilt im Englischen nur noch nach einem bekannten Herrschernamen oder nach Titel plus Name als Nummer („Charles I.", „King Zog I,"). Sonst ist es das Pronomen. Vorher entschied eine Ausschlussliste, die nie vollständig war.
