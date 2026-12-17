@@ -2403,7 +2403,7 @@ def _m340_regler(roh, P):
             "ankerverlust": float(w("ankerverlust", P.ANKERVERLUST)), "inhalt_min": float(w("inhalt_min", P.INHALT_MIN)),
             "unresolved_max": float(w("unresolved_max", P.UNRESOLVED_MAX)),
             "verschoben_max": float(w("verschoben_max", P.VERSCHOBEN_MAX)),
-            "doppelt_max": float(w("doppelt_max", P.DOPPELT_MAX))}
+            "doppelt_max": float(w("doppelt_max", P.DOPPELT_MAX)), "aus_330": w("aus_330", "aus")}
 
 
 def _m340_daten(book_id):
@@ -2442,6 +2442,7 @@ def _m340_daten(book_id):
                           "ok": v is None or ist_ok(v, soll)})
         kk = korr.get(lg) or {}
         sprachen[lg] = {"befunde": bf, "pruef": pruef, "saetze": js.get("saetze"), "woerter": js.get("woerter"),
+                        "aus_330": js.get("aus_330"), "eigener_lauf": js.get("eigener_lauf"),
                         "fehlt": js.get("fehlt") or 0, "ohne_pruefung": js.get("ohne_pruefung") or 0,
                         "manuell": [{"id": t, "n": len(v.get("anker") or {}), "wer": v.get("wer"), "wann": v.get("wann")}
                                     for t, v in sorted(kk.items())]}
@@ -2450,7 +2451,7 @@ def _m340_daten(book_id):
             "sprachen": sprachen, "regler": r, "modell": modell, "geprueft": wa.get("geprueft"),
             "standard": {"pruefaligner": "an", "kette": P.KETTE, "ankerverlust": P.ANKERVERLUST,
                          "inhalt_min": P.INHALT_MIN, "unresolved_max": P.UNRESOLVED_MAX,
-                         "verschoben_max": P.VERSCHOBEN_MAX, "doppelt_max": P.DOPPELT_MAX},
+                         "verschoben_max": P.VERSCHOBEN_MAX, "doppelt_max": P.DOPPELT_MAX, "aus_330": "aus"},
             "kosten_neu": round(P.kosten_schaetzen(zeichen, woerter, n, modell, r["pruefaligner"] == "an"), 3),
             "kosten_satz": round(P.kosten_schaetzen(zeichen / n, woerter / n, 1, modell, r["pruefaligner"] == "an")
                                  + 0.0003, 4)}
@@ -2544,6 +2545,10 @@ def _m340_argv(book_id, e, wer):
         a.append(f"--pruefaligner={e['pruefaligner']}")
     elif e.get("pruefaligner"):
         raise ValueError("Pruefaligner an|aus")
+    if e.get("aus_330") in ("an", "aus"):
+        a.append(f"--align-aus-330={e['aus_330']}")
+    elif e.get("aus_330"):
+        raise ValueError("Alignment aus 330 an|aus")
     if e.get("alle"):
         a.append("--kapitel=alle")
     if e.get("trocken"):
