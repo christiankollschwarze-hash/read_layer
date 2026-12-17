@@ -45,6 +45,13 @@ PEAK_MAX_DB = -1.0
 LAENGE_TOL = 0.05
 CLIP_RMS_DB = -23.0         # Clip wird vor dem Pegelregler auf diesen RMS normiert
 PROMPT_ENDE = "Steady, loopable. No music, no melody, no drums, no intelligible speech."
+# CK 17.12.2026 (Amok): Geraeusch-Elemente mit Musik, Stimme oder Handlung fallen aus dem Prompt (nur Atmosphaere)
+STOPP_GERAEUSCH = re.compile(
+    r"\b(music\w*|melod\w*|songs?|sing|sings|singing|singers?|sung|choir\w*|chant\w*|band|orchestra\w*|piano\w*|organ|violins?|guitars?|"
+    r"fiddles?|drums?|drumming|voices?|vocal\w*|speech|speaking|talk\w*|chatter\w*|whisper\w*|laugh\w*|giggl\w*|"
+    r"sob|sobs|sobbing|cry|cries|crying|weep\w*|wail\w*|scream\w*|shout\w*|yell\w*|breath\w*|swallow\w*|cough\w*|"
+    r"gasp\w*|groan\w*|moan\w*|slam\w*|gunshots?|shots?|explosions?|knock\w*|toppl\w*|fumbl\w*|grip\w*|flung|"
+    r"approaching)\b", re.I)
 
 
 # ------------------------------------------------------------------ Ablage
@@ -234,11 +241,17 @@ def szenen_fuer_kapitel(werk, kid, knoten, texte, drama, cache):
     return sz
 
 
+def geraeusche_filtern(txt):
+    """'a, b, c' -> (behalten 'a, c', gestrichen ['b']) nach STOPP_GERAEUSCH."""
+    teile = [t.strip() for t in str(txt or "").strip().rstrip(".").split(",") if t.strip()]
+    return ", ".join(t for t in teile if not STOPP_GERAEUSCH.search(t)), [t for t in teile if STOPP_GERAEUSCH.search(t)]
+
+
 def prompt_bauen(s):
     ort = (s.get("ort") or "unspecified place").strip().rstrip(".")
     zeit = (s.get("tageszeit") or "").strip()
     zeit = "" if zeit in ("", "unknown") else f", {zeit}"
-    el = (s.get("geraeusche") or "").strip().rstrip(".")
+    el, _ = geraeusche_filtern(s.get("geraeusche"))
     return f"{ort[:1].upper() + ort[1:]}{zeit}. Ambient sounds: {el}. {PROMPT_ENDE}" if el else \
         f"{ort[:1].upper() + ort[1:]}{zeit}. {PROMPT_ENDE}"
 
@@ -253,6 +266,24 @@ def clip_hash(s):
                               "ep": t["endpunkt"]})[:16]
 
 
+def kurze_anhaengen(roh, achse, min_s):
+    """Szenen (from/to 1-basiert) kuerzer als min_s Sekunden an die Vorgaengerszene haengen (erste Szene des Kapitels:
+    an die Nachfolgerin). Laenge aus der Zeitachse der ersten Teppich-Sprache. -> neue Liste."""
+    out = [dict(r) for r in roh]
+    def dauer(r):
+        return achse[r["to"] - 1][2] - achse[r["from"] - 1][1]
+    while len(out) > 1:
+        i = next((i for i, r in enumerate(out) if dauer(r) < min_s), None)
+        if i is None:
+            break
+        if i == 0:
+            out[1] = {**out[1], "from": out[0]["from"]}
+        else:
+            out[i - 1] = {**out[i - 1], "to": out[i]["to"]}
+        del out[i]
+    return out
+
+
 def szenen_bilden(werk, lg0, zeitachse, d400, drama):
     """Szenenliste (sprachunabhaengig) aus Knoten der ersten Audiosprache; bestehende Szenen behalten Prompt/Seed/an."""
     alt = _json(pfad_szenen(werk), {}) or {}
@@ -265,6 +296,7 @@ def szenen_bilden(werk, lg0, zeitachse, d400, drama):
         knoten = [t for t, _, _ in achse]
         texte = {t: (content.get(t) or {}).get(lg0, "") for t in knoten}
         roh = szenen_fuer_kapitel(werk, kid, knoten, texte, drama, cache)
+        roh = kurze_anhaengen(roh, achse, float(config.TEPPICH.get("min_szene_s") or 0))
         for i, r in enumerate(roh, 1):
             von, bis = knoten[r["from"] - 1], knoten[r["to"] - 1]
             sid = f"{kid}_s{i:02d}"
@@ -274,6 +306,9 @@ def szenen_bilden(werk, lg0, zeitachse, d400, drama):
             s["prompt"] = (ents.get("prompts") or {}).get(sid) or a.get("prompt_manuell") or prompt_bauen(s)
             if (ents.get("prompts") or {}).get(sid):
                 s["prompt_manuell"] = s["prompt"]
+            gestr = geraeusche_filtern(s["geraeusche"])[1]
+            if gestr:
+                s["geraeusche_gestrichen"] = gestr
             s["seed"] = a.get("seed") or seed_fuer(werk, sid)
             s["an"] = bool((ents.get("szenen_an") or {}).get(sid, a.get("an", True)))
             s["clip"] = clip_hash(s) + ".wav"

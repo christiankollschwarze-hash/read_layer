@@ -28,7 +28,8 @@ class T550(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.r = self.tmp.name
         self.alt = (config.book_dir, config.work_dir, config.RUN_MODE, T.ERZEUGER, T.LLM, T.bestellung.lesen,
-                    T.kapitel_zeitachse, S.zustand)
+                    T.kapitel_zeitachse, S.zustand, config.TEPPICH)
+        config.TEPPICH = {**config.TEPPICH, "min_szene_s": 20.0}       # Testszenen sind 45 s lang
         config.book_dir = lambda b: os.path.join(self.r, b)
         config.work_dir = lambda b: os.makedirs(os.path.join(self.r, b, "work"), exist_ok=True) or os.path.join(self.r, b, "work")
         config.RUN_MODE = "live"
@@ -46,7 +47,7 @@ class T550(unittest.TestCase):
 
     def tearDown(self):
         (config.book_dir, config.work_dir, config.RUN_MODE, T.ERZEUGER, T.LLM, T.bestellung.lesen,
-         T.kapitel_zeitachse, S.zustand) = self.alt
+         T.kapitel_zeitachse, S.zustand, config.TEPPICH) = self.alt
         self.tmp.cleanup()
 
     def test_pruefen_schliesst_luecken(self):
@@ -58,6 +59,30 @@ class T550(unittest.TestCase):
         p = T.prompt_bauen({"ort": "garden", "tageszeit": "morning", "geraeusche": "birds, wind"})
         self.assertIn("No music, no melody, no drums, no intelligible speech", p)
         self.assertTrue(p.startswith("Garden, morning."))
+
+    def test_stoppliste_geraeusche(self):
+        """CK 17.12.2026: Musik, Stimme, Handlung fallen aus dem Prompt (Beispiele aus Amok)."""
+        bleibt, weg = T.geraeusche_filtern("servants' soft footsteps, watch ticking, crowd rustle, dance music from adjoining room, "
+                                           "glasses at buffet, ceiling fans")
+        self.assertEqual(weg, ["dance music from adjoining room"])
+        self.assertNotIn("music", bleibt)
+        _, weg = T.geraeusche_filtern("hesitant servant footsteps, door movement, muffled sobbing, harbor water at night")
+        self.assertEqual(weg, ["muffled sobbing"])
+        _, weg = T.geraeusche_filtern("labored breathing, piano scales, distant singing, door slam, approaching police boots, "
+                                      "low laughter, crystal glasses, single bell")
+        self.assertEqual(weg, ["labored breathing", "piano scales", "distant singing", "door slam", "approaching police boots",
+                               "low laughter"])
+        p = T.prompt_bauen({"ort": "hotel lounge", "tageszeit": "night", "geraeusche": "piano scales, creaking armchairs"})
+        self.assertEqual(p, "Hotel lounge, night. Ambient sounds: creaking armchairs. " + T.PROMPT_ENDE)
+
+    def test_kurze_szenen_anhaengen(self):
+        achse = [(f"c001_{i:05d}_s", i * 10.0, i * 10.0 + 9.0) for i in range(21)]      # 10 s je Satz
+        roh = [{"from": 1, "to": 2, "place_en": "a"}, {"from": 3, "to": 12, "place_en": "b"},
+               {"from": 13, "to": 14, "place_en": "c"}, {"from": 15, "to": 21, "place_en": "d"}]
+        r = T.kurze_anhaengen(roh, achse, 60.0)
+        self.assertEqual([(x["from"], x["to"], x["place_en"]) for x in r], [(1, 14, "b"), (15, 21, "d")])
+        self.assertEqual(len(T.kurze_anhaengen(roh[:1], achse, 600.0)), 1)                # Kapitel kuerzer: bleibt eine Szene
+        self.assertEqual(T.kurze_anhaengen(roh, achse, 0.0), roh)
 
     def test_loop_laenge_und_ducking(self):
         x = np.ones((T.SR * 5, 2), np.float32) * 0.1

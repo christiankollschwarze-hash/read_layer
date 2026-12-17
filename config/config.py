@@ -669,5 +669,5 @@ TEPPICH = {
     "blende_s": 1.5,
     "pegel_db": -12.0,        # vorlaeufig, Standard per Hoerprobe festlegen
     "ducking_db": -8.0,       # vorlaeufig
-    "min_szene_s": 20.0,      # kuerzere Szenen werden mit der Vorgaengerszene verbunden
+    "min_szene_s": 60.0,      # kuerzere Szenen werden mit der Vorgaengerszene verbunden (CK 17.12.2026: 60 s = Clip-Laenge)
 }
