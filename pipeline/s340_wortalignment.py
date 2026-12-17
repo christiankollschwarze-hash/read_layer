@@ -34,7 +34,8 @@ Regler:       --modell, --batch, --kapitel N|alle, --satz ID (neu alignen), --an
               Tempo/Abbruch (13.11.2026): Kapitel parallel (ALIGN_PARALLEL; seit 22.11.2026 Standard config.SPUREN_STANDARD 12), Checkpoint je Kapitel
               sofort nach dem Alignment -> Abbruch kostet keinen zweiten Lauf; Nachlaeufe ebenfalls parallel.
               340_pruefung.json: zusaetzlich Befund "ohne_anker" (Inhaltswort ohne Anker), Pruefanker "p", Ketten.
-              --align-aus-330 an|aus (book.json align_aus_330, Standard aus, 17.12.2026): Saetze aus
+              --align-aus-330 an|aus (book.json align_aus_330, 17.12.2026; ohne Eintrag an, wenn
+              work/330_alignment.json vorliegt – Bestand ohne Uebergabe bleibt beim eigenen Lauf/Checkpoint): Saetze aus
               work/330_alignment.json mit passendem Hash (Quelle + Ziel), gruener _ausgabe_pruefen und ohne
               Satz-unresolved werden uebernommen (Eintrag q "330"); eigenen LLM-Lauf bekommen nur offene Saetze,
               Ausfaelle, nicht bewertete Saetze (Umfang ausreisser), Saetze mit Handtext/Aenderung nach 330 und
@@ -848,7 +849,8 @@ def run(werk, wer=None, modell=None, batch=None, kapitel=None, saetze_neu=None, 
     unresolved_max = float(w_("unresolved_max", UNRESOLVED_MAX))
     verschoben_max = float(w_("verschoben_max", VERSCHOBEN_MAX))
     doppelt_max = float(w_("doppelt_max", DOPPELT_MAX))
-    aus330 = w_("aus_330", "aus") == "an"
+    aus330 = w_("aus_330", None) == "an" if w_("aus_330", None) is not None else \
+        os.path.exists(os.path.join(config.work_dir(werk), "330_alignment.json"))
     for k, v in (("zielsprachen", ziele), ("modell", modell_eff), ("batch", batch), ("pruefaligner", pa),
                  ("kette", kette), ("ankerverlust", ankerverlust), ("align_aus_330", "an" if aus330 else "aus")):
         g.metrik(k, v)

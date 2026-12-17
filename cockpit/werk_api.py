@@ -2418,6 +2418,9 @@ def _m340_daten(book_id):
     pr = _m200_lesen(book_id, "340_pruefung.json") or {}
     korr = P.korrekturen_lesen(book_id)
     r = _m340_regler(roh, P)
+    if roh.get("align_aus_330") is None:          # Standard: an, sobald 330 die Uebergabe geschrieben hat
+        from pipeline import s330_rueckuebersetzung as R330
+        r["aus_330"] = "an" if os.path.exists(R330.alignment_pfad(book_id)) else "aus"
     modell = wa.get("modell") or config.MODELS.get("aligner")
     kap, zeichen, woerter, n = set(), 0, 0, 0
     sprachen = {}
@@ -2451,7 +2454,7 @@ def _m340_daten(book_id):
             "sprachen": sprachen, "regler": r, "modell": modell, "geprueft": wa.get("geprueft"),
             "standard": {"pruefaligner": "an", "kette": P.KETTE, "ankerverlust": P.ANKERVERLUST,
                          "inhalt_min": P.INHALT_MIN, "unresolved_max": P.UNRESOLVED_MAX,
-                         "verschoben_max": P.VERSCHOBEN_MAX, "doppelt_max": P.DOPPELT_MAX, "aus_330": "aus"},
+                         "verschoben_max": P.VERSCHOBEN_MAX, "doppelt_max": P.DOPPELT_MAX, "aus_330": "an"},
             "kosten_neu": round(P.kosten_schaetzen(zeichen, woerter, n, modell, r["pruefaligner"] == "an"), 3),
             "kosten_satz": round(P.kosten_schaetzen(zeichen / n, woerter / n, 1, modell, r["pruefaligner"] == "an")
                                  + 0.0003, 4)}

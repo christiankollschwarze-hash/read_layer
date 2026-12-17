@@ -35,6 +35,7 @@
 - **Vergleich alt gegen neu, nur gelesen:** 257 Rohtexte, 1.340 falsche Stellen in 225 Werken korrigiert, 98 echte Nummern bleiben. Nicht mehr erkannt werden sehr seltene Namen (Marco Polo: „Bhuwaneka Bahu I.", „Arikbuga I.") und Nummern wie „Note I." oder „Axiom I."; dort bleibt jetzt „I" stehen, vorher stand da „the First".
 - **Hörbar falsch, mit lokalem Whisper nachgeprüft (0 $), jeweils Englisch:**
   - Christmas Carol `c005_00231_s`: „It's the first." (Hörbuch und Hörspiel)
+- **Umgestellt (CK 17.12.2026: „Ja, umstellen“):** ohne book.json-Eintrag gilt `align_aus_330` an – in 330 für Werke ohne 330-Ausgabe oder mit einer Ausgabe, die schon mit Alignment entstand (`s330.align_standard`), in 340, sobald `work/330_alignment.json` vorliegt. Bestandswerke bleiben ohne Eintrag auf dem alten Weg (sonst rechnete der nächste 330-Lauf alle Sätze neu, z. B. Amok ~0,7 $, und 340 alle Sätze selbst); umstellen per Monitor 340 oder `--align-aus-330 an`. `tests/test_s330.py` setzt `align_aus_330: aus` (prüft den alten Weg).
   - Thief of Bagdad `c004_00069_dl`: „Wouldn't the first?" (Hörbuch und Hörspiel)
   - War of the Worlds `c024_00230_s`: „Says the first, food won't last this way" (Hörbuch)
 - **Falsch berechnet, aber richtig gesprochen** (die Aufnahmen brauchen nichts): Alice 6 Sätze, Winnie-the-Pooh 1, As You Like It 3, Die Spiegelschwestern 1.

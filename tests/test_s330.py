@@ -68,6 +68,7 @@ class T330(unittest.TestCase):
     def werk(self, mandant="somnio", de=None, gate320=True):
         b = {"book_slug": "w", "quelle": "gutenberg", "quellsprache": "en", "fassung": "modernisiert",
              "mandant": mandant, "produkte": [{"sprache": "de", "inhalt": "text", "kanaele": ["taella"]}],
+             "align_aus_330": "aus",                       # alter Weg (Standard seit 17.12.2026: an)
              "rechte": {"art": "gemeinfrei", "bearbeitung": True, "versichert": {"wer": "t", "wann": "x"}}}
         with open(os.path.join(self.d, "book.json"), "w", encoding="utf-8") as f:
             json.dump(b, f)

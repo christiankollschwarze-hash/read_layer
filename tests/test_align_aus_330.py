@@ -134,13 +134,34 @@ class TAlign330(unittest.TestCase):
             return json.load(f)["content"]
 
     # ---- 330 ----
-    def test_standard_aus_unveraendert(self):
-        g = self.l330()
+    def test_regler_aus_unveraendert(self):
+        g = self.l330(align_aus_330="aus")
         self.assertEqual(g.ergebnis["ergebnis"], "auto", g.bericht())
         self.assertEqual(len(self.art("bewertung")), 2)
         self.assertEqual(self.art("bewertung_align"), [])
         self.assertFalse(os.path.exists(P330.alignment_pfad("w")))
         self.assertEqual(g.metriken["align_aus_330"], "aus")
+
+    def test_standard_an_fuer_neues_werk(self):
+        g = self.l330()
+        self.assertEqual(g.metriken["align_aus_330"], "an")
+        self.assertTrue(os.path.exists(P330.alignment_pfad("w")))
+        self.l340()
+        self.assertEqual(self.art("aligner"), [])                       # 340 ohne Eintrag: an (Uebergabe da)
+
+    def test_standard_bestand_bleibt_aus(self):
+        self.l330(align_aus_330="aus")                                  # Bestand: 330 ohne Alignment gelaufen
+        with open(os.path.join(self.d, "book.json"), encoding="utf-8") as f:
+            b = json.load(f)
+        b.pop("align_aus_330")                                          # kein Eintrag -> Standard
+        with open(os.path.join(self.d, "book.json"), "w", encoding="utf-8") as f:
+            json.dump(b, f)
+        n = len(self.aufrufe)
+        g = self.l330()
+        self.assertEqual(g.metriken["align_aus_330"], "aus")
+        self.assertEqual(len(self.aufrufe), n)                          # kein Neulauf aller Saetze
+        self.l340()
+        self.assertEqual(len(self.art("aligner")), 2)                   # 340 ohne Uebergabe: eigener Lauf
 
     def test_330_liefert_alignment(self):
         g = self.l330(align_aus_330="an")

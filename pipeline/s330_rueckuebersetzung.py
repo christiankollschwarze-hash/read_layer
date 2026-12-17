@@ -26,7 +26,8 @@ Regler:       --schwelle 90, --flag-max 0.03, --modell-rueck, --modell-bewertung
               --lang wirkt nur auf Regler/Neubewertung dieser Sprache; andere Sprachen laufen ueber den Checkpoint
               unveraendert mit (vorher fielen sie aus Ausgabe und 330_pruefung.json heraus).
               330_pruefung.json fuehrt auch reparierte Saetze (befund "repariert", score_vorher, ziel_vorher).
-              --align-aus-330 an|aus (book.json align_aus_330, Standard aus, 17.12.2026): die Bewertung liefert je Satz
+              --align-aus-330 an|aus (book.json align_aus_330, 17.12.2026; Standard an seit CK 17.12.2026 – ohne
+              Eintrag an fuer Werke ohne 330-Ausgabe, Bestand bleibt auf dem alten Weg, siehe align_standard): die Bewertung liefert je Satz
               das Wort-Alignment im 340-Format mit (Regeln aus dem 340-Prompt, PROMPT_V_ALIGN). Die Neubewertung
               nach einer Reparatur laeuft mit dem Kurzprompt ohne Alignment (Probelauf: 515 Einzelaufrufe mit vollen
               Regeln = 0,17 $); angenommene Reparaturen sind fuer 340 offen. Pakete hoechstens BATCH_ALIGN Saetze / WORT_MAX Quellwoerter; kaputtes JSON ->
@@ -514,6 +515,20 @@ def _vom_bestand(alt, tid, lg, q, z, schwelle):
             "alt": True, "v": 1}
 
 
+def align_standard(werk):
+    """Standard ohne book.json-Eintrag (CK 17.12.2026: an). Bestandswerke, deren 330-Ausgabe ohne Alignment
+    entstand, bleiben aus: sonst rechnete der naechste Lauf alle Saetze neu (neue Prompt-Version)."""
+    p = config.work_path(werk, "330_rueckuebersetzung")
+    if not os.path.exists(p):
+        return "an"
+    try:
+        with open(p, encoding="utf-8") as f:
+            m = (json.load(f).get("meta") or {}).get("rueckuebersetzung") or {}
+    except (OSError, ValueError, AttributeError):
+        return "aus"
+    return "an" if m.get("align_aus_330") == "an" else "aus"
+
+
 def alignment_pfad(werk):
     return os.path.join(config.work_dir(werk), "330_alignment.json")
 
@@ -571,7 +586,7 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
     batch = int(batch or getattr(config, "BACKTRANS_BATCH_SIZE", BATCH))
     m_rueck_eff = m_rueck or config.MODELS.get("backtranslator") or config.MODELS.get("translator")
     m_bew_eff = m_bew or config.MODELS.get("validator")
-    align = (align_aus_330 or b.roh.get("align_aus_330") or "aus") == "an"
+    align = (align_aus_330 or b.roh.get("align_aus_330") or align_standard(werk)) == "an"
     prompt_v = PROMPT_V_ALIGN if align else PROMPT_V
     g.metrik("align_aus_330", "an" if align else "aus")
     for k, v in (("zielsprachen", ziele), ("schwelle", schwelle), ("umfang", umfang), ("modell_rueck", m_rueck_eff),
