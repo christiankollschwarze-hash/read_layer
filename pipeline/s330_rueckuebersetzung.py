@@ -27,8 +27,9 @@ Regler:       --schwelle 90, --flag-max 0.03, --modell-rueck, --modell-bewertung
               unveraendert mit (vorher fielen sie aus Ausgabe und 330_pruefung.json heraus).
               330_pruefung.json fuehrt auch reparierte Saetze (befund "repariert", score_vorher, ziel_vorher).
               --align-aus-330 an|aus (book.json align_aus_330, Standard aus, 17.12.2026): die Bewertung liefert je Satz
-              das Wort-Alignment im 340-Format mit (Regeln aus dem 340-Prompt, PROMPT_V_ALIGN), nach einer Reparatur
-              das des neuen Satzes. Pakete hoechstens BATCH_ALIGN Saetze / WORT_MAX Quellwoerter; kaputtes JSON ->
+              das Wort-Alignment im 340-Format mit (Regeln aus dem 340-Prompt, PROMPT_V_ALIGN). Die Neubewertung
+              nach einer Reparatur laeuft mit dem Kurzprompt ohne Alignment (Probelauf: 515 Einzelaufrufe mit vollen
+              Regeln = 0,17 $); angenommene Reparaturen sind fuer 340 offen. Pakete hoechstens BATCH_ALIGN Saetze / WORT_MAX Quellwoerter; kaputtes JSON ->
               je ID retten, sonst Paket halbieren (hoechstens 2x). Satz ohne verwertbares Alignment = offen (340 fragt
               selbst), Score/Flag bleiben immer. Ausgabe work/330_alignment.json {saetze: {lg: {id: {h, a, v}}}}.
               Checkpoint je Paket und alle CK_REPARATUR_ALLE Reparaturen (vorher je Kapitel).
@@ -52,7 +53,8 @@ from pipeline import spuren as SP
 
 STAGE = "330"
 PROMPT_V = 1
-PROMPT_V_ALIGN = 2           # Bewertung + Wort-Alignment im 340-Format (17.12.2026, Regler align_aus_330)
+PROMPT_V_ALIGN = 3           # Bewertung + Wort-Alignment im 340-Format (17.12.2026, Regler align_aus_330);
+                             # 3: Neubewertung nach Reparatur ohne Alignment (CK 17.12.2026 nach Probelauf)
 BATCH = 25
 BATCH_ALIGN = 20             # Saetze je Paket mit Alignment (Lehre 340: lange Antworten reissen ab)
 WORT_MAX = 500               # Quellwoerter je Paket mit Alignment (ein langer Satz allein darf darueber)
@@ -705,14 +707,11 @@ def run(werk, wer=None, schwelle=None, flag_max=None, m_rueck=None, m_bew=None, 
                 zr["reparatur_versuche"] += 1
                 t2 = neu.get(t)
                 upd = {"v": 1}
-                if t2 and t2 != zt:                  # Neubewertung liefert bei align das Alignment des neuen Satzes
-                    g2 = rueck_und_bewerten(werk, [(t, q, t2)], src, lg, batch, m_rueck_eff, m_bew_eff, zr,
-                                            align=align)
-                    r2, s2, al2 = g2[t]
+                if t2 and t2 != zt:                  # Neubewertung mit Kurzprompt (ohne Alignment, CK 17.12.):
+                    g2 = rueck_und_bewerten(werk, [(t, q, t2)], src, lg, batch, m_rueck_eff, m_bew_eff, zr)
+                    r2, s2, _al = g2[t]              # angenommene Reparatur ist fuer 340 offen (eigener Lauf)
                     if s2 is not None and (erzwungen or s2 > e["s"]):
                         upd.update({"t2": t2, "r2": r2, "s2": s2})
-                        if align:
-                            upd["al2"] = al2
                         zr["repariert"] += 1
                 with ck_lock:
                     e.update(upd)

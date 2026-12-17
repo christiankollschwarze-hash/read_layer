@@ -21,6 +21,9 @@ RICHTIG = {"c001_00001_h": ["Kapitel", "IV"],
            "c002_00002_s": ["Sie", "klopfte", "zweimal", "an", "die", "Tür"]}
 
 
+REPARIERT = "Die Tür stand offen und der Wind war kalt."
+
+
 def _spans(z, frags):
     out, cur = [], 0
     for i, f in enumerate(frags):
@@ -49,9 +52,10 @@ class TAlign330(unittest.TestCase):
         self.bew_antwort = []      # je Bewertungsaufruf eine Funktion ids -> raw (leer = normal)
         self.align = {}            # id -> Wert unter "align" (Standard: RICHTIG)
         self.rueck_kaputt = 0      # so viele Rueckuebersetzungen liefern kaputtes JSON
+        self.score = {}            # id -> Score in der Bewertung mit Alignment (Standard 95)
 
         def normal(ids):
-            return json.dumps({i: {"score": 95, "align": self.align.get(i, {str(k): f for k, f in
+            return json.dumps({i: {"score": self.score.get(i, 95), "align": self.align.get(i, {str(k): f for k, f in
                                                                              enumerate(RICHTIG[i])})} for i in ids},
                               ensure_ascii=False)
         self.normal = normal
@@ -80,7 +84,9 @@ class TAlign330(unittest.TestCase):
                     return '{"' + ids[0] + '": "abgebroch'
                 texte = dict(re.findall(r'^\s+"(c\d+_\d+_\w+)": (".*")$', teil, re.M))
                 return json.dumps({i: "BACK:" + json.loads(texte[i]) for i in ids}, ensure_ascii=False)
-            raise AssertionError(f"unerwarteter Aufruf {task}")
+            ids = re.findall(r'"(c\d+_\d+_\w+)"', prompt)
+            self.aufrufe.append(("reparatur", sorted(set(ids) & set(Q))))
+            return json.dumps({i: REPARIERT for i in set(ids) & set(Q)}, ensure_ascii=False)
         api_layer.call_model = fake
 
         def pa(werk, lg, paare):
@@ -195,6 +201,25 @@ class TAlign330(unittest.TestCase):
         g = self.l330()
         self.assertEqual(g.metriken["je_sprache"]["de"]["nicht_bewertbar"], 0)
         self.assertGreater(len(self.art("rueck")), n)
+
+    def test_reparatur_ohne_alignment_offen_fuer_340(self):
+        self.score = {"c001_00003_s": 40}
+        g = self.l330(align_aus_330="an")
+        self.assertEqual(g.metriken["repariert"], 1)
+        self.assertEqual(self.art("reparatur"), [["c001_00003_s"]])
+        self.assertEqual(self.art("bewertung"), [["c001_00003_s"]])     # Neubewertung mit Kurzprompt
+        self.assertEqual(len(self.art("bewertung_align")), 2)           # nur die Hauptpakete
+        e = self.a330()["de"]["c001_00003_s"]
+        self.assertIsNone(e["a"])
+        self.assertEqual(e["h"], P340.satz_hash(Q["c001_00003_s"][1], REPARIERT))
+        RICHTIG["c001_00003_s_alt"] = RICHTIG["c001_00003_s"]
+        RICHTIG["c001_00003_s"] = ["Die", "Tür", None, "offen", "und", "der", "Wind", "war", "kalt"]
+        try:
+            g = self.l340()
+        finally:
+            RICHTIG["c001_00003_s"] = RICHTIG.pop("c001_00003_s_alt")
+        self.assertEqual(self.art("aligner"), [["c001_00003_s"]])        # nur der reparierte Satz
+        self.assertEqual(g.metriken["je_sprache"]["de"]["aus_330"], 4)
 
     def test_satz_offen_score_bleibt(self):
         self.align = {"c001_00003_s": "kaputt", "c002_00002_s": {"x": "Sie"}}
