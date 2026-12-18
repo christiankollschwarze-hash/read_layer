@@ -43,6 +43,7 @@ VERSION = 1
 SR = 44100                  # Teppich stereo 44,1 kHz; Zeitbasis (Sekunden) = Sprachspur
 PEAK_MAX_DB = -1.0
 LAENGE_TOL = 0.05
+ANHEBEN_MAX_DB = 24.0       # App-Clip hoechstens so weit anheben (fast stumme Clips nicht zu Rauschen aufblasen)
 CLIP_RMS_DB = -23.0         # Clip wird vor dem Pegelregler auf diesen RMS normiert
 PROMPT_ENDE = "Steady, loopable. No music, no melody, no drums, no intelligible speech."
 # CK 17.12.2026 (Amok): Geraeusch-Elemente mit Musik, Stimme oder Handlung fallen aus dem Prompt (nur Atmosphaere)
@@ -510,9 +511,11 @@ def app_daten(werk, lg, b=None):
     doc = _json(pfad_szenen(werk), {}) or {}
     sz = [dict(s) for s in doc.get("szenen") or [] if s.get("an") and os.path.exists(os.path.join(clip_dir(werk), s["clip"]))]
     rg = regler(werk)
-    for s in sz:      # App: Wiedergabepegel je Clip (HTML-Audio kann nur daempfen): Ziel wie im Mix, unter Sprache (Ducking)
+    for s in sz:      # App: Wiedergabepegel je Clip, Ziel wie im Mix unter Sprache (Ducking). Die App kann nur daempfen:
+        # fehlt einem leisen Clip Pegel, hebt 710 die MP3 um anheben_db an (18.12.2026)
         rms = clip_rms_db(os.path.join(clip_dir(werk), s["clip"]))
-        s["gain_db"] = round(min(0.0, CLIP_RMS_DB + rg["pegel_db"] + rg["ducking_db"] - rms), 1)
+        g = round(CLIP_RMS_DB + rg["pegel_db"] + rg["ducking_db"] - rms, 1)
+        s["gain_db"], s["anheben_db"] = min(0.0, g), min(ANHEBEN_MAX_DB, max(0.0, g))
     return {"szenen": sz, "regler": rg} if sz else None
 
 

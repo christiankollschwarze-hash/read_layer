@@ -311,10 +311,12 @@ def _zweimal(fn, *a):
 
 
 # ============================================================ MP3
-def mp3_ffmpeg(quelle, ziel, bitrate):
+def mp3_ffmpeg(quelle, ziel, bitrate, anheben_db=0.0):
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
     tmp = ziel + ".tmp.mp3"
-    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", quelle, "-codec:a", "libmp3lame", "-b:a", bitrate,
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", quelle,
+                        *(["-af", f"volume={anheben_db}dB,alimiter=limit=0.89:level=disabled"] if anheben_db else []),
+                        "-codec:a", "libmp3lame", "-b:a", bitrate,
                         "-map_metadata", "-1", tmp], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0 or not os.path.exists(tmp):
         raise RuntimeError(f"ffmpeg {os.path.basename(quelle)}: {r.stderr.strip()[:200]}")
@@ -538,9 +540,10 @@ class Plan:
         self.dateien[rel] = {"art": "kopie", "quelle": quelle, "quelle_hash": manifest.hash_datei(quelle),
                              "ctype": ctype}
 
-    def mp3(self, rel, quelle, quelle_hash, cache, bitrate):
-        self.dateien[rel] = {"art": "mp3", "quelle": quelle, "quelle_hash": manifest.hash_obj([quelle_hash, bitrate]),
-                             "ctype": "audio/mpeg", "cache": cache, "bitrate": bitrate}
+    def mp3(self, rel, quelle, quelle_hash, cache, bitrate, anheben_db=0.0):
+        self.dateien[rel] = {"art": "mp3", "quelle": quelle, "ctype": "audio/mpeg", "cache": cache, "bitrate": bitrate,
+                             "quelle_hash": manifest.hash_obj([quelle_hash, bitrate] + ([anheben_db] if anheben_db else [])),
+                             "anheben_db": anheben_db}
 
 
 def inhalte_lieferbar(werk, lg):
@@ -619,14 +622,17 @@ def paket(D, lg, inhalte, werk_id, bitrate, titel, autor):
     if hb and lg in s550.teppich_sprachen(b) and not tp:
         P.befunde.append(("teppich", f"Klangteppich {lg} bestellt, aber Gate 550 nicht frei oder keine Clips", "550"))
     if tp:
+        def clip_name(z):        # angehobene Clips heissen anders: Zwischenspeicher (App, Cloud) liefern sonst den leisen
+            h = z.get("anheben_db") or 0.0
+            return z["clip"][:-4] + (f"_p{round(h * 10)}" if h else "") + ".mp3"
         for sz in tp["szenen"]:
-            P.mp3(f"teppich/{lg}/{sz['clip'][:-4]}.mp3", os.path.join(s550.clip_dir(werk), sz["clip"]),
-                  sz["clip"][:-4], os.path.join(config.work_dir(werk), "_710", lg, "teppich", f"{sz['clip'][:-4]}.mp3"), bitrate)
+            P.mp3(f"teppich/{lg}/{clip_name(sz)}", os.path.join(s550.clip_dir(werk), sz["clip"]), sz["clip"][:-4],
+                  os.path.join(config.work_dir(werk), "_710", lg, "teppich", clip_name(sz)), bitrate, sz.get("anheben_db") or 0.0)
         rg_ = tp["regler"]
         teppich = {"version": 1, "standard": False, "symbol": "teppich", "loop": True,
                    "pegel_db": rg_["pegel_db"], "ducking_db": rg_["ducking_db"],
                    "crossfade_s": rg_["crossfade_s"], "blende_s": rg_["blende_s"],
-                   "szenen": [{"id": z["id"], "kapitel": z["kapitel"], "clip": f"teppich/{lg}/{z['clip'][:-4]}.mp3",
+                   "szenen": [{"id": z["id"], "kapitel": z["kapitel"], "clip": f"teppich/{lg}/{clip_name(z)}",
                                "gain_db": z["gain_db"], "von_knoten": z["von_knoten"], "bis_knoten": z["bis_knoten"], "ort": z.get("ort", ""),
                                "stimmung": z.get("stimmung", "")} for z in tp["szenen"]]}
 
@@ -791,7 +797,7 @@ def ausfuehren(ziel, prefix, plan, alt, inventar, nur_manifest=False):
                 if a.get("quelle_hash") == d["quelle_hash"] and os.path.exists(c) and os.path.getsize(c) == a.get("groesse"):
                     md5, gr = a["md5"], a["groesse"]
                 else:
-                    _mp3(d["quelle"], c, d["bitrate"])
+                    _mp3(d["quelle"], c, d["bitrate"], **({"anheben_db": d["anheben_db"]} if d.get("anheben_db") else {}))
                     md5, gr = md5_datei(c), os.path.getsize(c)
                 quelle = c
             elif d["art"] == "kopie":

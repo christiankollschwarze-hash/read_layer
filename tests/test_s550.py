@@ -151,6 +151,19 @@ class T550(unittest.TestCase):
         self.assertEqual(T.teppich_fuer("w", "de", spur="hoerspiel"), {})
         self.assertIsNone(T.app_daten("w", "de"))
 
+    def test_app_daten_leiser_clip_wird_angehoben(self):
+        T.run("w", "t", freigabe=True)
+        S.zustand = lambda *a, **k: "frei"
+        rg, alt = T.regler("w"), T.clip_rms_db
+        ziel = T.CLIP_RMS_DB + rg["pegel_db"] + rg["ducking_db"]
+        try:
+            for rms, gain, hoch in ((ziel + 10, -10.0, 0.0), (ziel, 0.0, 0.0), (ziel - 7.2, 0.0, 7.2), (-120.0, 0.0, T.ANHEBEN_MAX_DB)):
+                T.clip_rms_db = lambda p, r=rms: r
+                z = T.app_daten("w", "de")["szenen"][0]
+                self.assertAlmostEqual(z["gain_db"], gain); self.assertAlmostEqual(z["anheben_db"], hoch)
+        finally:
+            T.clip_rms_db = alt
+
     def test_hoerspiel_ohne_hoerbuch_teppich(self):
         """CK 30.11.2026: Hoerspiel bestellt -> Teppich nur in der Hoerspiel-Spur, Hoerbuch bleibt ohne."""
         T.bestellung.lesen = lambda w: type("B", (), {"produkte": [

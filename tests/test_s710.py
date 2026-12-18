@@ -44,6 +44,22 @@ class T710(unittest.TestCase):
          P._mp3) = self.alt
         self.tmp.cleanup()
 
+    def test_mp3_anheben(self):
+        """Leise Teppich-Clips: echter Wandler hebt an, Quell-Hash aendert sich nur dann."""
+        import subprocess
+        q = os.path.join(self.r, "leise.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=f=300:d=3", "-af", "volume=-35dB", q], check=True)
+        def pegel(p):
+            e = subprocess.run(["ffmpeg", "-i", p, "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+            return float(e.split("mean_volume: ")[1].split(" ")[0])
+        a, b = os.path.join(self.r, "a.mp3"), os.path.join(self.r, "b.mp3")
+        P.mp3_ffmpeg(q, a, "128k"); P.mp3_ffmpeg(q, b, "128k", 7.2)
+        self.assertAlmostEqual(pegel(b) - pegel(a), 7.2, delta=0.3)
+        pl = P.Plan()
+        pl.mp3("x", q, "h", a, "128k"); pl.mp3("y", q, "h", b, "128k", 7.2)
+        self.assertEqual(pl.dateien["x"]["quelle_hash"], P.manifest.hash_obj(["h", "128k"]))   # sonst liefert 710 alles neu
+        self.assertNotEqual(pl.dateien["x"]["quelle_hash"], pl.dateien["y"]["quelle_hash"])
+
     # ------------------------------------------------------------ Werk
     def werk(self, w="w", produkte=PRODUKTE, mandant="somnio", g700="auto", motor=None):
         d = os.path.join(self.r, w)
